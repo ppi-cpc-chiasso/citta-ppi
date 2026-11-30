@@ -1,5 +1,21 @@
 # City Lab — piano delle modifiche
 
+## 30.11.2026 sera — Claude: telefoni/tablet = qualità bassa con DPR 2 e immagini nitide (`TEX_NITIDE`), adattiva 30–38 img/s; iPad riconosciuto; folla ridotta (`riduciFolla`, `?folla=piena`); memoria all'avvio ridotta. Misurato su iPhone e iPad dell'utente.
+
+Sostituisce le consegne del 30.11 («fluida», «avvio», «leggera»). PATCH 30.11b/c/d, `?moodle`, `?q=`, `?leggera`, `?fps`/F e `?diag` restano. `assets/voci` era già identico e non è cambiato. `dati.json`, `aziende.json` e i loghi non sono stati toccati.
+
+Misure di Claude (rete di casa, 30.11): iPhone 11,7 s all'avvio, ~38 img/s, definizione 2× (prima ~33 img/s a 1×); iPad 11,3 s, ~31 img/s, definizione 1,5× (prima 18,5 s e ~30 img/s a 1×). Mac e PC (anche quello della scuola) restano in qualità alta o media, definizione mai sotto il 100 %.
+
+Misure headless nostre (Chrome + SwiftShader, tela 1600×1000, dopo l'avvio, dati.json attuale):
+
+- Vista di giorno, qualità media, stessa inquadratura: **170 disegni · 305.189 triangoli** (consegna 1b70fac: 170 · 314.106). Con `?folla=piena`: **170 disegni · 314.058 triangoli** (allineato a 1b70fac).
+- `?diag` normale (nessuna GPU simulata, SwiftShader): 125 disegni · 214.193 triangoli (prima 126 · 219.595).
+- `?diag&debug&gpu=ANGLE (Intel, Intel(R) UHD Graphics 630 Direct3D11 vs_5_0 ps_5_0)`: qualità media, pr 1, ombre 1024, **177 disegni · 306.549 triangoli** (prima 178 · 315.488).
+- `?diag&debug&telefono` (telefono debole): qualità bassa, 382 disegni · 381.902 triangoli.
+- `?diag&debug&telefono&gpu=Apple GPU`: qualità bassa (città leggera nitida), non debole, 382 disegni · 381.894 triangoli. Safari «Macintosh» con tocco multiplo è riconosciuto come iPad e non parte più in qualità alta.
+
+Da verificare sul PC della scuola: img/s con il pannello F.
+
 ## 30.11.2026 — parametro `?moodle`
 
 Con `?moodle` nell'indirizzo, in iframe (incorporazione Moodle):
