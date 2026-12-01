@@ -1,5 +1,14 @@
 # City Lab — piano delle modifiche
 
+## 01.12.2026 — Claude: pannello ⚙ Impostazioni grafica (`IMPOSTAZIONI`, localStorage `cityLabImpostazioni`). Livello, Persone e Auto alla ricarica; Risoluzione, Ombre, Distanza e limite img/s subito, sopra l'adattivo.
+
+Pulsante ⚙ nella barra in basso, oppure tasto G. L'indirizzo ha sempre la precedenza (`?q=`, `?leggera`, `?folla=piena`). «Tutto automatico» cancella le scelte salvate. Include la consegna 30.11 sera. PATCH 30.11b/c/d, `?moodle`, `?q=`, `?leggera`, `?fps`/F e `?diag` restano. `dati.json`, `aziende.json` e i loghi non sono stati toccati; `assets/voci` era già identico.
+
+Misure headless nostre (Chrome + SwiftShader, tela 1600×1000, dopo l'avvio, dati.json attuale, senza scelte salvate):
+
+- Vista di giorno, qualità media, stessa inquadratura: **170 disegni · 305.189 triangoli** (identico a 7a4fe45).
+- Pannello: si apre con il pulsante e con G; «Bassa» + 100 % + Poche + massimo 30 resta dopo la ricarica; «Tutto automatico» resetta; `?q=alta` vince sul livello salvato «bassa». Moodle in iframe invariato.
+
 ## 30.11.2026 sera — Claude: telefoni/tablet = qualità bassa con DPR 2 e immagini nitide (`TEX_NITIDE`), adattiva 30–38 img/s; iPad riconosciuto; folla ridotta (`riduciFolla`, `?folla=piena`); memoria all'avvio ridotta. Misurato su iPhone e iPad dell'utente.
 
 Sostituisce le consegne del 30.11 («fluida», «avvio», «leggera»). PATCH 30.11b/c/d, `?moodle`, `?q=`, `?leggera`, `?fps`/F e `?diag` restano. `assets/voci` era già identico e non è cambiato. `dati.json`, `aziende.json` e i loghi non sono stati toccati.
