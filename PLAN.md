@@ -1,5 +1,15 @@
 # City Lab — piano delle modifiche
 
+## 01.12.2026 — Claude: pannello ⚙ Impostazioni grafica (`IMPOSTAZIONI`). Su Intel: tolto l'obbligo di ombre (compito 102), unione lontani spenta. Analisi di Gemini 4 Neon in agy104.log, con altri 10 interventi da valutare dopo la prova a scuola.
+
+Sostituisce la consegna 01.12 delle impostazioni e include il 30.11 sera. Nuova opzione «Palazzi lontani uniti» e parametro `?unione=0/1`. Sulla grafica Intel l'unione è spenta in automatico (anche su «Bassa»); `?unione=1` o il pannello la riaccendono. Scendendo di livello le ombre si spengono di nuovo per prime. PATCH 30.11b/c/d, `?moodle` e gli altri parametri restano. `dati.json`, `aziende.json` e i loghi non sono stati toccati.
+
+Misure headless nostre (Chrome + SwiftShader, tela 1600×1000, dopo l'avvio, dati.json attuale):
+
+- Vista di giorno, qualità media (non Intel): **170 disegni · 305.161 triangoli** (ff5b2e5: 170 · 305.189).
+- `?debug&gpu=ANGLE (Intel, Intel(R) UHD Graphics 630 …)`: unione spenta, **742 disegni · 1.104.855 triangoli**; con `?unione=1` torna a **170 · 305.161**.
+- Pannello: l'opzione è visibile; le scelte (incluso «unione: Sì») restano dopo la ricarica; «Tutto automatico» resetta. Moodle in iframe invariato.
+
 ## 01.12.2026 — Claude: pannello ⚙ Impostazioni grafica (`IMPOSTAZIONI`, localStorage `cityLabImpostazioni`). Livello, Persone e Auto alla ricarica; Risoluzione, Ombre, Distanza e limite img/s subito, sopra l'adattivo.
 
 Pulsante ⚙ nella barra in basso, oppure tasto G. L'indirizzo ha sempre la precedenza (`?q=`, `?leggera`, `?folla=piena`). «Tutto automatico» cancella le scelte salvate. Include la consegna 30.11 sera. PATCH 30.11b/c/d, `?moodle`, `?q=`, `?leggera`, `?fps`/F e `?diag` restano. `dati.json`, `aziende.json` e i loghi non sono stati toccati; `assets/voci` era già identico.
