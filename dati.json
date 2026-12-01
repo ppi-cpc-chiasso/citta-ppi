@@ -1,5 +1,5 @@
 {
-  "aggiornato": "27.11.2026",
+  "aggiornato": "1.12.2026",
   "aziende": [
     {
       "ord": 4,
@@ -32,7 +32,7 @@
       "pag": 0
     },
     {
-      "ord": 5,
+      "ord": 6,
       "proc": 3,
       "fatt": 0,
       "pag": 0
@@ -44,7 +44,7 @@
       "pag": 0
     },
     {
-      "ord": 5,
+      "ord": 6,
       "proc": 3,
       "fatt": 0,
       "pag": 0
@@ -68,25 +68,25 @@
       "pag": 0
     },
     {
-      "ord": 4,
+      "ord": 5,
       "proc": 3,
       "fatt": 0,
       "pag": 0
     },
     {
-      "ord": 4,
+      "ord": 5,
       "proc": 3,
       "fatt": 0,
       "pag": 0
     },
     {
-      "ord": 4,
+      "ord": 5,
       "proc": 3,
       "fatt": 1,
       "pag": 0
     },
     {
-      "ord": 4,
+      "ord": 5,
       "proc": 2,
       "fatt": 0,
       "pag": 0
@@ -98,37 +98,37 @@
       "pag": 0
     },
     {
-      "ord": 14,
-      "proc": 9,
-      "fatt": 0,
-      "pag": 0
-    },
-    {
-      "ord": 11,
-      "proc": 6,
-      "fatt": 0,
-      "pag": 0
-    },
-    {
       "ord": 15,
       "proc": 9,
       "fatt": 0,
       "pag": 0
     },
     {
-      "ord": 13,
-      "proc": 8,
+      "ord": 12,
+      "proc": 6,
+      "fatt": 0,
+      "pag": 0
+    },
+    {
+      "ord": 17,
+      "proc": 9,
       "fatt": 0,
       "pag": 0
     },
     {
       "ord": 14,
+      "proc": 8,
+      "fatt": 0,
+      "pag": 0
+    },
+    {
+      "ord": 16,
       "proc": 9,
       "fatt": 1,
       "pag": 0
     },
     {
-      "ord": 2,
+      "ord": 3,
       "proc": 2,
       "fatt": 0,
       "pag": 0
@@ -141,6 +141,125 @@
     }
   ],
   "acquisti": [
+    {
+      "id": "PPI-01-85",
+      "da": "Libreria Cartoleria Vanoni Sagl",
+      "a": "StreetWear SA",
+      "data": "1.12.2026",
+      "cosa": "1× Giubbotto invernale con cappuccio e pelliccia (S-2XL; nero, bianco, blu, grigio, rosso) – blu, taglia L; 1× Varsity Jacket Light Blue (M-2XL) – azzurro, taglia M; 2× Diamant Belt bianca (105 cm, 115 cm) – 105 cm",
+      "importo": 505.8,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no",
+      "fasi": [
+        {
+          "data": "1.12.2026",
+          "evento": "ordinato"
+        }
+      ],
+      "invio": "2026-12-01 10:15"
+    },
+    {
+      "id": "PPI-01-84",
+      "da": "Hotel Riva Verbano Sagl",
+      "a": "Sapori di casa",
+      "data": "1.12.2026",
+      "cosa": "12× Vino rosso Barolo (Piemonte); 25× Pizza Margherita pronta Regina; 12× Poke pronto; 15× Panuozzo bresaola, mozzarella e rucola; 6× Coca-Cola Original; 24× Acqua frizzante San Benedetto 0.5 L",
+      "importo": 568.25,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no",
+      "fasi": [
+        {
+          "data": "1.12.2026",
+          "evento": "ordinato"
+        }
+      ],
+      "invio": "2026-12-01 09:47"
+    },
+    {
+      "id": "PPI-01-83",
+      "da": "Elettro Brenni SA",
+      "a": "SpaceOffice",
+      "data": "1.12.2026",
+      "cosa": "1× Stampante HP; 1× Proiettore PicoPix; 1× Set penne a sfera Bic blu; 2× Chiavette USB",
+      "importo": 539.4,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no",
+      "fasi": [
+        {
+          "data": "1.12.2026",
+          "evento": "ordinato"
+        }
+      ],
+      "invio": "2026-12-01 09:29"
+    },
+    {
+      "id": "PPI-01-82",
+      "da": "Vivaio Morcote Sagl",
+      "a": "Sportime",
+      "data": "1.12.2026",
+      "cosa": "2× Scarpa basket Nike Kyrie 5, taglia 42; 2× Palla basket NBA Wilson, misura 7; 2× Pantaloncini Lakers NBA giallo-viola, taglia M",
+      "importo": 335.2,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no",
+      "fasi": [
+        {
+          "data": "1.12.2026",
+          "evento": "ordinato"
+        }
+      ],
+      "invio": "2026-12-01 09:11"
+    },
+    {
+      "id": "PPI-01-81",
+      "da": "Trasporti Leventina SA",
+      "a": "Royal Parfums SA",
+      "data": "1.12.2026",
+      "cosa": "2× Jean Paul Gaultier Le Male Le Parfum; 2× Yves Saint Laurent Opio Nero, profumo donna; 2× Yves Saint Laurent Myself, profumo uomo",
+      "importo": 341.55,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no",
+      "fasi": [
+        {
+          "data": "1.12.2026",
+          "evento": "ordinato"
+        }
+      ],
+      "invio": "2026-12-01 08:52"
+    },
+    {
+      "id": "PPI-01-80",
+      "da": "Centro Fitness Monte Brè Sagl",
+      "a": "Sapori di casa",
+      "data": "1.12.2026",
+      "cosa": "24× Patatine Takis Blue Heat 250 g; 24× Patatine al formaggio Fonzies 250 g; 24× Toffifee (Storck) caramello e cioccolato; 24× Caramelle Trolli vermi alla frutta; 8× Coca-Cola Original; 36× Succo di frutta Michel 0.25 L",
+      "importo": 339.2,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no",
+      "fasi": [
+        {
+          "data": "1.12.2026",
+          "evento": "ordinato"
+        }
+      ],
+      "invio": "2026-12-01 08:34"
+    },
+    {
+      "id": "PPI-01-79",
+      "da": "Agenzia Viaggi Gottardo SA",
+      "a": "StreetWear SA",
+      "data": "1.12.2026",
+      "cosa": "1× Sneaker Croce (36-44; rosso, viola, bianco) – rosso, taglia 42; 1× Sneaker Croce (36-44; rosso, viola, bianco) – rosso, taglia 43; 3× Polo Chief Keef bianca (XS-XXL) – bianca, taglia M; 2× Beanie Syna World (blu, rosso, giallo) – blu",
+      "importo": 359.65,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no",
+      "fasi": [
+        {
+          "data": "1.12.2026",
+          "evento": "ordinato"
+        }
+      ],
+      "invio": "2026-12-01 08:19"
+    },
     {
       "id": "PPI-27-70",
       "da": "Centro Fitness Monte Brè Sagl",

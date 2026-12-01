@@ -1,5 +1,20 @@
 # City Lab — piano delle modifiche
 
+## 01.12.2026 — Ordini inviati PPI-01-79–85 (verificati in Posta inviata) e contatori aggiornati
+
+Aggiunti in `dati.json` solo i 7 ordini del 1.12.2026 effettivamente partiti e non ancora presenti (PPI-01-79–85). Data 1.12.2026, stato «ordinato», conferma no, importo = totale del bollettino, `invio` all'orario di Zurigo. `index.html`, `aziende.json`, i loghi e `assets/voci` non sono stati toccati. Nessun rebuild del sorgente (la build offusca e cambierebbe `index.html`).
+
+PPI-30-71–78 del 30.11 **non** sono in `dati.json`: in `/workspace/ppi/inviati/2026-11-30-pronti/` non c'è verifica di invio (nessuno screenshot `71..78-inviato.png`; `INVIO-OGGI-71-78.md` al 30.11 13:40 li lascia «pronto, non inviato»). Non aggiunti.
+
+Contatori (somma `ord/proc/fatt/pag`):
+
+- laboratorio (5 aziende esterne): **67/41/1/0 → 74/41/1/0**
+- tutte le 23 aziende: **134/82/2/0 → 148/82/2/0**
+- acquisti: **67 → 74**; `aggiornato` 1.12.2026
+
+Orari: 79 Gottardo→StreetWear 08:19 (previsto 08:16); 80 Monte Brè→Sapori 08:34; 81 Leventina→Royal Parfums 08:52; 82 Morcote→Sportime 09:11; 83 Brenni→SpaceOffice 09:29; 84 Riva Verbano→Sapori e 85 Vanoni→StreetWear: in `invio` restano gli orari programmati di Zurigo 09:47 e 10:15. Outlook in Posta inviata mostra 08:47 e 09:15 (esattamente un'ora prima). Su Brenni, stessa interfaccia Outlook, l'orario coincide col programmato (09:29): la differenza su 84 e 85 è compatibile con il fuso della casella impostato su UTC (in dicembre Zurigo è UTC+1). Le caselle non sono state toccate.
+
+
 ## 01.12.2026 — Claude: pannello ⚙ Impostazioni grafica (`IMPOSTAZIONI`). Su Intel: tolto l'obbligo di ombre (compito 102), unione lontani spenta. Analisi di Gemini 4 Neon in agy104.log, con altri 10 interventi da valutare dopo la prova a scuola.
 
 Sostituisce la consegna 01.12 delle impostazioni e include il 30.11 sera. Nuova opzione «Palazzi lontani uniti» e parametro `?unione=0/1`. Sulla grafica Intel l'unione è spenta in automatico (anche su «Bassa»); `?unione=1` o il pannello la riaccendono. Scendendo di livello le ombre si spengono di nuovo per prime. PATCH 30.11b/c/d, `?moodle` e gli altri parametri restano. `dati.json`, `aziende.json` e i loghi non sono stati toccati.
