@@ -1,5 +1,18 @@
 # City Lab — piano delle modifiche
 
+## 01.12.2026 — Ordini inviati PPI-30-71–78 del 30.11.2026 (verificati in Posta inviata) e contatori aggiornati
+
+Aggiunti in `dati.json` i 8 ordini del 30.11.2026 effettivamente partiti e non ancora presenti (PPI-30-71–78). Data 30.11.2026, stato «ordinato», conferma no, importo = totale del bollettino, `invio` all'orario di Zurigo. `index.html`, `aziende.json`, i loghi e `assets/voci` non sono stati toccati. Nessun rebuild del sorgente.
+
+Contatori (somma `ord/proc/fatt/pag`):
+
+- laboratorio (5 aziende esterne): **74/41/1/0 → 82/41/1/0**
+- tutte le 23 aziende: **148/82/2/0 → 164/82/2/0**
+- acquisti: **74 → 82**; `aggiornato` resta 1.12.2026
+
+Orari di Zurigo: 71 Bernasconi→SpaceOffice 14:18; 72 Fontana→Royal Parfums 14:41 (Outlook mostra 13:41, casella su UTC); 73 Al Ponte→Sportime 15:03 (Outlook 14:03, UTC); 74 Morbio→Sapori 13:58 (Proton a mano); 75 Rezzonico→StreetWear 15:27; 76 Ceresio→SpaceOffice 15:49; 77 Cattaneo→Royal Parfums 13:59 (Proton a mano); 78 Lavizzari→Sportime 16:14. Nessun rimbalzo. Screenshot `_controlli/71,72,73,75,76,78-inviato.png`; 74 e 77 confermati nella chat del 30.11.
+
+
 ## 01.12.2026 — Ordini inviati PPI-01-79–85 (verificati in Posta inviata) e contatori aggiornati
 
 Aggiunti in `dati.json` solo i 7 ordini del 1.12.2026 effettivamente partiti e non ancora presenti (PPI-01-79–85). Data 1.12.2026, stato «ordinato», conferma no, importo = totale del bollettino, `invio` all'orario di Zurigo. `index.html`, `aziende.json`, i loghi e `assets/voci` non sono stati toccati. Nessun rebuild del sorgente (la build offusca e cambierebbe `index.html`).

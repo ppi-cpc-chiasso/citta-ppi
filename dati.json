@@ -2,7 +2,19 @@
   "aggiornato": "1.12.2026",
   "aziende": [
     {
-      "ord": 4,
+      "ord": 5,
+      "proc": 3,
+      "fatt": 0,
+      "pag": 0
+    },
+    {
+      "ord": 6,
+      "proc": 3,
+      "fatt": 0,
+      "pag": 0
+    },
+    {
+      "ord": 5,
       "proc": 3,
       "fatt": 0,
       "pag": 0
@@ -15,18 +27,6 @@
     },
     {
       "ord": 4,
-      "proc": 3,
-      "fatt": 0,
-      "pag": 0
-    },
-    {
-      "ord": 4,
-      "proc": 3,
-      "fatt": 0,
-      "pag": 0
-    },
-    {
-      "ord": 4,
       "proc": 2,
       "fatt": 0,
       "pag": 0
@@ -38,7 +38,7 @@
       "pag": 0
     },
     {
-      "ord": 4,
+      "ord": 5,
       "proc": 2,
       "fatt": 0,
       "pag": 0
@@ -50,19 +50,19 @@
       "pag": 0
     },
     {
-      "ord": 4,
+      "ord": 5,
       "proc": 1,
       "fatt": 0,
       "pag": 0
     },
     {
-      "ord": 4,
+      "ord": 5,
       "proc": 2,
       "fatt": 0,
       "pag": 0
     },
     {
-      "ord": 4,
+      "ord": 5,
       "proc": 3,
       "fatt": 0,
       "pag": 0
@@ -98,18 +98,6 @@
       "pag": 0
     },
     {
-      "ord": 15,
-      "proc": 9,
-      "fatt": 0,
-      "pag": 0
-    },
-    {
-      "ord": 12,
-      "proc": 6,
-      "fatt": 0,
-      "pag": 0
-    },
-    {
       "ord": 17,
       "proc": 9,
       "fatt": 0,
@@ -117,12 +105,24 @@
     },
     {
       "ord": 14,
-      "proc": 8,
+      "proc": 6,
+      "fatt": 0,
+      "pag": 0
+    },
+    {
+      "ord": 18,
+      "proc": 9,
       "fatt": 0,
       "pag": 0
     },
     {
       "ord": 16,
+      "proc": 8,
+      "fatt": 0,
+      "pag": 0
+    },
+    {
+      "ord": 17,
       "proc": 9,
       "fatt": 1,
       "pag": 0
@@ -259,6 +259,142 @@
         }
       ],
       "invio": "2026-12-01 08:19"
+    },
+    {
+      "id": "PPI-30-78",
+      "da": "Boutique Lavizzari Sagl",
+      "a": "Sportime",
+      "data": "30.11.2026",
+      "cosa": "2× Maglietta Chicago Bulls MJ rossa (S e M); 3× Pantaloncini Napoli blu (S e M)",
+      "importo": 351.8,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no",
+      "fasi": [
+        {
+          "data": "30.11.2026",
+          "evento": "ordinato"
+        }
+      ],
+      "invio": "2026-11-30 16:14"
+    },
+    {
+      "id": "PPI-30-77",
+      "da": "Falegnameria Cattaneo SA",
+      "a": "Royal Parfums SA",
+      "data": "30.11.2026",
+      "cosa": "4× Jean Paul Gaultier Le Male Le Parfum; 3× Paco Rabanne Invictus, profumo uomo; 2× Valentino Born in Roma, profumo donna",
+      "importo": 596.71,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no",
+      "fasi": [
+        {
+          "data": "30.11.2026",
+          "evento": "ordinato"
+        }
+      ],
+      "invio": "2026-11-30 13:59"
+    },
+    {
+      "id": "PPI-30-76",
+      "da": "Tipografia Ceresio SA",
+      "a": "SpaceOffice",
+      "data": "30.11.2026",
+      "cosa": "1× Cassettiera bianca (Kayar mobile bianco), 100x80x40 cm; 2× Scaffale bianco 150x100 cm (Kayar); 5× Classificatori neri; 1× Set penne a sfera Bic blu; 2× Cestino (Cestus) 6 L",
+      "importo": 332.4,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no",
+      "fasi": [
+        {
+          "data": "30.11.2026",
+          "evento": "ordinato"
+        }
+      ],
+      "invio": "2026-11-30 15:49"
+    },
+    {
+      "id": "PPI-30-75",
+      "da": "Studio Fiduciario Rezzonico & Partner Sagl",
+      "a": "StreetWear SA",
+      "data": "30.11.2026",
+      "cosa": "1× Purple Zip Hoodie 4TUNE, viola (XS-XL) – viola, taglia M; 1× Purple Zip Hoodie 4TUNE, viola (XS-XL) – viola, taglia L; 2× Jeans Grunge (XS-XL; blu, viola, grigio) – blu, taglia M; 2× Diamant Belt bianca (105 cm, 115 cm) – 105 cm",
+      "importo": 353.7,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no",
+      "fasi": [
+        {
+          "data": "30.11.2026",
+          "evento": "ordinato"
+        }
+      ],
+      "invio": "2026-11-30 15:27"
+    },
+    {
+      "id": "PPI-30-74",
+      "da": "Farmacia Morbio Sagl",
+      "a": "Sapori di casa",
+      "data": "30.11.2026",
+      "cosa": "10× Poke pronto; 8× Biscotti vegani al cacao Natruly; 24× Succo di frutta Michel 0.25 L; 24× Acqua naturale Evian 0.5 L; 10× Fusilli senza glutine Barilla; 20× Latte di cocco bio Matt",
+      "importo": 328.3,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no",
+      "fasi": [
+        {
+          "data": "30.11.2026",
+          "evento": "ordinato"
+        }
+      ],
+      "invio": "2026-11-30 13:58"
+    },
+    {
+      "id": "PPI-30-73",
+      "da": "Ristorante Al Ponte Sagl",
+      "a": "Sportime",
+      "data": "30.11.2026",
+      "cosa": "2× Maglia Real Madrid Adidas, bianca e oro, taglia L; 4× Pantaloncini Lakers NBA giallo-viola, taglia M; 2× Pallone Champions League Adidas, misura 5",
+      "importo": 346.2,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no",
+      "fasi": [
+        {
+          "data": "30.11.2026",
+          "evento": "ordinato"
+        }
+      ],
+      "invio": "2026-11-30 15:03"
+    },
+    {
+      "id": "PPI-30-72",
+      "da": "Panetteria Fontana Sagl",
+      "a": "Royal Parfums SA",
+      "data": "30.11.2026",
+      "cosa": "3× Yves Saint Laurent Opio Nero, profumo donna; 3× Yves Saint Laurent Myself, profumo uomo; 2× Victoria's Secret Bare Vanilla",
+      "importo": 367.45,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no",
+      "fasi": [
+        {
+          "data": "30.11.2026",
+          "evento": "ordinato"
+        }
+      ],
+      "invio": "2026-11-30 14:41"
+    },
+    {
+      "id": "PPI-30-71",
+      "da": "Ferramenta Bernasconi SA",
+      "a": "SpaceOffice",
+      "data": "30.11.2026",
+      "cosa": "1× Stampante HP; 4× Classificatori neri; 1× Set penne a sfera Bic blu; 2× Chiavette USB; 3× Cestino (Cestus) 6 L",
+      "importo": 377.15,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no",
+      "fasi": [
+        {
+          "data": "30.11.2026",
+          "evento": "ordinato"
+        }
+      ],
+      "invio": "2026-11-30 14:18"
     },
     {
       "id": "PPI-27-70",
