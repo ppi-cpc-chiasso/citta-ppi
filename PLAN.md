@@ -1,5 +1,45 @@
 # City Lab — piano delle modifiche
 
+## 03.12.2026 — Consegna: Interazioni, stazione, treno e ultraleggero, città più grande
+
+Sostituisce `CityLab-consegna-01-12-scuola.zip` e include anche gli aggiornamenti del 30.11 e dell'01.12. Nello zip c'erano solo `index.html` e `assets/voci`: `assets/voci` era già identico e non è stato toccato. `dati.json`, `aziende.json` e i loghi non sono stati toccati.
+
+Compiti 105 (Interazioni, Codex), 106 (stazione, treno e ultraleggero, Gemini Neon), 107/107b (città più grande, Codex), 108 (viaggiatori, Codex), 109 (ultraleggero acrobatico, Gemini Neon). Strumenti `strumenti/controlla.mjs` e `strumenti/zip-bot.sh`.
+
+Cosa cambia:
+
+1. **Interazioni**: le righe dell'elenco stanno nelle caselle (tipo in prima riga, «Da → A» in seconda); le date sono in una griglia ordinata; c'è la tendina **Aziende** («Tutte», poi laboratorio, poi città) che filtra elenco, conteggi, date e archi; sulle aziende di laboratorio c'è un solo logo invece di due.
+2. **Città più grande**: 20 isolati nuovi a est e a ovest, nello stile del centro, con un parco e due circuiti di piste ciclabili. La città di prima resta identica.
+3. **Stazione City Lab** a nord, ferrovia a due binari e galleria: un treno ad alta velocità passa ogni 1-2 minuti e una volta su due si ferma; alcuni passanti sono diventati viaggiatori (salgono e scendono). Il numero totale di persone resta uguale.
+4. **Ultraleggero** con lo striscione «CITY LAB», ogni 1,5-3 minuti: arriva sopra le montagne, sorvola la città facendo due acrobazie, poi se ne va. Lo striscione segue la scia.
+5. Treno e ultraleggero si possono cliccare e seguire con la telecamera. Con l'audio acceso si sentono.
+
+Mac, iPhone e iPad: come prima. Pannello ⚙, `?q=`, `?leggera`, `?moodle`, `?fps`/F e `?diag` invariati.
+
+`eventoFaseAcquisto` (`includes` su «pagamento», «pagato», «fattura», «conferma», «sollecito») è identico alla versione 01.12: le fasi «bonifico autorizzato…» e «contestazione…» non alzano il contatore `pag` e non compaiono come Pagamento o Fattura.
+
+Contatori invariati: tutte **166/106/26/0** (somma città + laboratorio), laboratorio **83/53/13/0**.
+
+Backup per tornare alla versione fluida 01.12 (PC della scuola), senza force push: tag git `backup-pre-03-12` (commit `6143d297b690af7fe5be88134f45a48173397952`) e copia in `/workspace/citta-backup-2026-12-03`.
+
+```
+cd /workspace/citta/site
+git checkout backup-pre-03-12 -- index.html PLAN.md
+cp /workspace/citta-backup-2026-12-03/src/index.html /workspace/citta/src/index.html
+git add index.html PLAN.md
+git commit -m "Ripristino versione 01.12 (tag backup-pre-03-12)"
+git push origin main
+```
+
+In alternativa, se questo commit è ancora l'ultimo su main: `git revert --no-edit <questo-commit>` e poi lo stesso `cp` del sorgente e `git push origin main`.
+
+Verifiche headless nostre (Chrome + SwiftShader, tela 1600×1000, dopo l'avvio, dati.json attuale): pagina caricata senza errori JS, `dati.json` letto (aggiornato 03.12.2026), tendina Aziende presente (Tutte + 5 di laboratorio + 18 della città), striscia e Riepilogo laboratorio **83/53/13/0**, totali di gruppo città e laboratorio **83/53/13/0** ciascuno. Interazioni del 03.12.2026: **23 eventi** (11 conferme, 12 fatture); bonifici autorizzati e contestazioni esclusi, come previsto. Avvisi «modello non caricato» solo nel controllo locale (il server HTTP faticava con tante richieste parallele; i file `.glb` sul sito ci sono).
+
+Da verificare: immagini al secondo (tasto F) sul PC della scuola, con la città più grande.
+
+Screenshot: `/workspace/citta/screens-2026-12-03/riepilogo.png`, `/workspace/citta/screens-2026-12-03/interazioni.png`.
+Sorgente in `src/index.html` (backup della 01.12: `src/index.html.2026-12-01-scuola.bak`).
+
 ## 3.12.2026 — Bonifici autorizzati in SuisBank e contestazioni StreetWear
 
 Registrati e autorizzati in SuisBank (non ancora eseguiti; lo stato resta «fatturato», il contatore `pag` non cambia):
