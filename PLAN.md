@@ -1,5 +1,20 @@
 # City Lab — piano delle modifiche
 
+## 3.12.2026 — Conferma Royal Parfums V-059 e fattura StreetWear V-051 (Cattaneo) e contatori aggiornati
+
+Arrivate stamattina alle 10:22 e 10:30 nella casella Proton di Falegnameria Cattaneo, dopo il giro delle 9:58. PDF letti da `/home/box/Downloads/` (copie in `/workspace/ppi/ricevute-2026-12-03/`). Nessuna e-mail di risposta e nessun pagamento.
+
+- PPI-30-77 Cattaneo→Royal Parfums: conferma V-059 del 3.12.2026 (ordine del 30.11, CHF 596.71). Stato «confermato». Errori verificati sul PDF: totali di riga uguali al prezzo unitario (CHF 58.00 / 70.00 / 55.00 invece di 232.00 / 210.00 / 110.00); descrizioni abbreviate (solo «Jean Paul Gaultier», «Paco Rabanne», «Valentino»); consegna settimana 16 invece della 51 (14-18.12, due settimane dopo la conferma). Quantità, codici e prezzi unitari corretti. La mancanza di totale, IVA e condizioni di pagamento in conferma non è un errore.
+- PPI-18-27 Cattaneo→StreetWear: fattura V-051 del 3.12.2026, CHF 345.60, scadenza 2.1.2027 (30 giorni netto). Stato «fatturato». Cliente e indirizzo (Via dei Pini 33, 6710 Biasca) e numero fattura V-051 corretti; 4 hoodie 279.80 + 2 beanie 39.90 = 319.70, IVA 8.1% 25.90 calcolata giusta ma non andava aggiunta (ordine CHF 319.70 già IVA inclusa). Errori: IVA doppia; hoodie nero M×2 e L×2 fuse in una riga da 4 pezzi, senza colore né taglia; beanie senza colore (ordinati gialli). Nessun documento «merce». La conferma V-051 del 26.11 resta in nota (hoodie blu invece di nero, berretti senza colore, sett. 42).
+
+`index.html`, `aziende.json`, i loghi e `assets/voci` non sono stati toccati. Nessun rebuild del sorgente. Acquisti invariati (82).
+
+Contatori (somma `ord/proc/fatt/pag`):
+
+- laboratorio (5 aziende esterne): **82/42/4/0 → 82/43/5/0**
+- tutte le 23 aziende: **164/84/8/0 → 164/86/10/0**
+- `aggiornato` resta 3.12.2026
+
 ## 3.12.2026 — Fatture StreetWear (Fontana V-056, Verbano Tours V-055, Morbio V-054) e contatori aggiornati
 
 Ricevute oggi tre fatture da StreetWear SA (`streetwearcontact1@gmail.com`). Le conferme del 27.11 già presenti in `dati.json` (Sapori V-SAP-2026-60, 061 e 062; SpaceOffice V-SPA-2026-071–076; StreetWear V-057 e V-058) non sono state ritoccate. Nessun ordine nuovo aggiunto.

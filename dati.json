@@ -57,8 +57,8 @@
     },
     {
       "ord": 5,
-      "proc": 2,
-      "fatt": 0,
+      "proc": 3,
+      "fatt": 1,
       "pag": 0
     },
     {
@@ -105,7 +105,7 @@
     },
     {
       "ord": 14,
-      "proc": 6,
+      "proc": 7,
       "fatt": 0,
       "pag": 0
     },
@@ -124,7 +124,7 @@
     {
       "ord": 17,
       "proc": 10,
-      "fatt": 4,
+      "fatt": 5,
       "pag": 0
     },
     {
@@ -284,12 +284,16 @@
       "data": "30.11.2026",
       "cosa": "4× Jean Paul Gaultier Le Male Le Parfum; 3× Paco Rabanne Invictus, profumo uomo; 2× Valentino Born in Roma, profumo donna",
       "importo": 596.71,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no",
+      "stato": "confermato",
+      "nota": "Conferma d'ordine: sì, 3.12.2026 (V-059). Errori: i totali di riga ripetono il prezzo unitario invece di quantità × prezzo (CHF 58.00 invece di 232.00, 70.00 invece di 210.00, 55.00 invece di 110.00); descrizioni abbreviate (ROY010 «Jean Paul Gaultier» senza Le Male Le Parfum 75ml; ROY007 «Paco Rabanne» senza Invictus 50ml; ROY003 «Valentino» senza Born in Roma 30ml); consegna settimana 16 invece della 51 (14-18.12, due settimane dopo la conferma del 3.12). Quantità, codici e prezzi unitari coincidono con l'ordine del 30.11.",
       "fasi": [
         {
           "data": "30.11.2026",
           "evento": "ordinato"
+        },
+        {
+          "data": "3.12.2026",
+          "evento": "conferma d'ordine V-059 ricevuta da Royal Parfums (totali di riga errati, descrizioni abbreviate, consegna sett. 16)"
         }
       ],
       "invio": "2026-11-30 13:59"
@@ -1291,8 +1295,8 @@
       "data": "23.11.2026",
       "cosa": "2× Hoodie Hellstar – nero, taglia M; 2× Hoodie Hellstar – nero, taglia L; 2× Beanie Syna World (blu, rosso, giallo) – giallo",
       "importo": 319.7,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-051). Errori: hoodie Hellstar blu (M e L) invece di nero come ordinato; berretti Syna World senza colore (ordinati gialli); termine di consegna settimana 42 già passata. Prezzi e quantità corretti.",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-051). Errori: hoodie Hellstar blu (M e L) invece di nero come ordinato; berretti Syna World senza colore (ordinati gialli); termine di consegna settimana 42 già passata. Prezzi e quantità corretti. Fattura: V-051, 3.12.2026, CHF 345.60, scadenza 2.1.2027 (30 giorni netto). Errori: totale CHF 345.60 con IVA 8.1% aggiunta (ordine CHF 319.70 già IVA inclusa); le due righe hoodie (nero, taglia M×2 e nero, taglia L×2) sono fuse in una sola riga da 4 pezzi, senza colore né taglia; mancano colore e taglia anche sul beanie (giallo). Nessun documento «merce» allegato.",
       "fasi": [
         {
           "data": "23.11.2026",
@@ -1301,6 +1305,10 @@
         {
           "data": "26.11.2026",
           "evento": "conferma d'ordine V-051 ricevuta da StreetWear (hoodie blu invece di nero, berretti senza colore, consegna sett. 42 già passata)"
+        },
+        {
+          "data": "3.12.2026",
+          "evento": "fattura V-051 ricevuta da StreetWear (IVA doppia, senza colore e taglia)"
         }
       ]
     },
