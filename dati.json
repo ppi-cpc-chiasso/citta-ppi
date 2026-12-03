@@ -1,5 +1,5 @@
 {
-  "aggiornato": "3.12.2026",
+  "aggiornato": "03.12.2026",
   "aziende": [
     {
       "ord": 5,
@@ -145,14 +145,14 @@
       "id": "PPI-01-85",
       "da": "Libreria Cartoleria Vanoni Sagl",
       "a": "StreetWear SA",
-      "data": "1.12.2026",
+      "data": "01.12.2026",
       "cosa": "1× Giubbotto invernale con cappuccio e pelliccia (S-2XL; nero, bianco, blu, grigio, rosso) – blu, taglia L; 1× Varsity Jacket Light Blue (M-2XL) – azzurro, taglia M; 2× Diamant Belt bianca (105 cm, 115 cm) – 105 cm",
       "importo": 505.8,
       "stato": "ordinato",
       "nota": "Conferma d'ordine: no",
       "fasi": [
         {
-          "data": "1.12.2026",
+          "data": "01.12.2026",
           "evento": "ordinato"
         }
       ],
@@ -162,14 +162,14 @@
       "id": "PPI-01-84",
       "da": "Hotel Riva Verbano Sagl",
       "a": "Sapori di casa",
-      "data": "1.12.2026",
+      "data": "01.12.2026",
       "cosa": "12× Vino rosso Barolo (Piemonte); 25× Pizza Margherita pronta Regina; 12× Poke pronto; 15× Panuozzo bresaola, mozzarella e rucola; 6× Coca-Cola Original; 24× Acqua frizzante San Benedetto 0.5 L",
       "importo": 568.25,
       "stato": "ordinato",
       "nota": "Conferma d'ordine: no",
       "fasi": [
         {
-          "data": "1.12.2026",
+          "data": "01.12.2026",
           "evento": "ordinato"
         }
       ],
@@ -179,14 +179,14 @@
       "id": "PPI-01-83",
       "da": "Elettro Brenni SA",
       "a": "SpaceOffice",
-      "data": "1.12.2026",
+      "data": "01.12.2026",
       "cosa": "1× Stampante HP; 1× Proiettore PicoPix; 1× Set penne a sfera Bic blu; 2× Chiavette USB",
       "importo": 539.4,
       "stato": "ordinato",
       "nota": "Conferma d'ordine: no",
       "fasi": [
         {
-          "data": "1.12.2026",
+          "data": "01.12.2026",
           "evento": "ordinato"
         }
       ],
@@ -196,19 +196,20 @@
       "id": "PPI-01-82",
       "da": "Vivaio Morcote Sagl",
       "a": "Sportime",
-      "data": "1.12.2026",
+      "data": "01.12.2026",
       "cosa": "2× Scarpa basket Nike Kyrie 5, taglia 42; 2× Palla basket NBA Wilson, misura 7; 2× Pantaloncini Lakers NBA giallo-viola, taglia M",
       "importo": 335.2,
       "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 3.12.2026 (V-SPO-2026-063). Errori: mancano taglia e misura (scarpe Kyrie 5 senza taglia 42; palla Wilson senza misura 7; pantaloncini Lakers senza taglia M); descrizioni diverse dal bollettino («Scarpa da basket nike Kyrie 5», «Palla da basket NBA \"wilson\"», «Pantaloncini gialli e viola dei \"Los Angeles Lakers\"»); consegna settimana 49 invece della 51 (14-18.12, due settimane dopo la conferma del 3.12); refusi «Vostro ordinel del» e «Termina di consegna». Quantità, codici, prezzi unitari, totali di riga e totale CHF 335.20 (IVA 8.1% inclusa) coincidono con l'ordine del 1.12. Cliente e indirizzo corretti.",
+      "nota": "Conferma d'ordine: sì, 03.12.2026 (V-SPO-2026-063). Errori: mancano taglia e misura (scarpe Kyrie 5 senza taglia 42; palla Wilson senza misura 7; pantaloncini Lakers senza taglia M); descrizioni diverse dal bollettino («Scarpa da basket nike Kyrie 5», «Palla da basket NBA \"wilson\"», «Pantaloncini gialli e viola dei \"Los Angeles Lakers\"»); consegna settimana 49 invece della 51 (14-18.12, due settimane dopo la conferma del 3.12); refusi «Vostro ordinel del» e «Termina di consegna». Quantità, codici, prezzi unitari, totali di riga e totale CHF 335.20 (IVA 8.1% inclusa) coincidono con l'ordine del 1.12. Cliente e indirizzo corretti.",
       "fasi": [
         {
-          "data": "1.12.2026",
+          "data": "01.12.2026",
           "evento": "ordinato"
         },
         {
-          "data": "3.12.2026",
-          "evento": "conferma d'ordine V-SPO-2026-063 ricevuta da Sportime (senza taglie/misure, consegna sett. 49, refusi ordinel/Termina)"
+          "data": "03.12.2026",
+          "evento": "conferma d'ordine V-SPO-2026-063 ricevuta da Sportime alle 11:14 (senza taglie/misure, consegna sett. 49, refusi ordinel/Termina)",
+          "ora": "11:14"
         }
       ],
       "invio": "2026-12-01 09:11"
@@ -217,14 +218,14 @@
       "id": "PPI-01-81",
       "da": "Trasporti Leventina SA",
       "a": "Royal Parfums SA",
-      "data": "1.12.2026",
+      "data": "01.12.2026",
       "cosa": "2× Jean Paul Gaultier Le Male Le Parfum; 2× Yves Saint Laurent Opio Nero, profumo donna; 2× Yves Saint Laurent Myself, profumo uomo",
       "importo": 341.55,
       "stato": "ordinato",
       "nota": "Conferma d'ordine: no",
       "fasi": [
         {
-          "data": "1.12.2026",
+          "data": "01.12.2026",
           "evento": "ordinato"
         }
       ],
@@ -234,14 +235,14 @@
       "id": "PPI-01-80",
       "da": "Centro Fitness Monte Brè Sagl",
       "a": "Sapori di casa",
-      "data": "1.12.2026",
+      "data": "01.12.2026",
       "cosa": "24× Patatine Takis Blue Heat 250 g; 24× Patatine al formaggio Fonzies 250 g; 24× Toffifee (Storck) caramello e cioccolato; 24× Caramelle Trolli vermi alla frutta; 8× Coca-Cola Original; 36× Succo di frutta Michel 0.25 L",
       "importo": 339.2,
       "stato": "ordinato",
       "nota": "Conferma d'ordine: no",
       "fasi": [
         {
-          "data": "1.12.2026",
+          "data": "01.12.2026",
           "evento": "ordinato"
         }
       ],
@@ -251,14 +252,14 @@
       "id": "PPI-01-79",
       "da": "Agenzia Viaggi Gottardo SA",
       "a": "StreetWear SA",
-      "data": "1.12.2026",
+      "data": "01.12.2026",
       "cosa": "1× Sneaker Croce (36-44; rosso, viola, bianco) – rosso, taglia 42; 1× Sneaker Croce (36-44; rosso, viola, bianco) – rosso, taglia 43; 3× Polo Chief Keef bianca (XS-XXL) – bianca, taglia M; 2× Beanie Syna World (blu, rosso, giallo) – blu",
       "importo": 359.65,
       "stato": "ordinato",
       "nota": "Conferma d'ordine: no",
       "fasi": [
         {
-          "data": "1.12.2026",
+          "data": "01.12.2026",
           "evento": "ordinato"
         }
       ],
@@ -289,15 +290,16 @@
       "cosa": "4× Jean Paul Gaultier Le Male Le Parfum; 3× Paco Rabanne Invictus, profumo uomo; 2× Valentino Born in Roma, profumo donna",
       "importo": 596.71,
       "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 3.12.2026 (V-059). Errori: i totali di riga ripetono il prezzo unitario invece di quantità × prezzo (CHF 58.00 invece di 232.00, 70.00 invece di 210.00, 55.00 invece di 110.00); descrizioni abbreviate (ROY010 «Jean Paul Gaultier» senza Le Male Le Parfum 75ml; ROY007 «Paco Rabanne» senza Invictus 50ml; ROY003 «Valentino» senza Born in Roma 30ml); consegna settimana 16 invece della 51 (14-18.12, due settimane dopo la conferma del 3.12). Quantità, codici e prezzi unitari coincidono con l'ordine del 30.11.",
+      "nota": "Conferma d'ordine: sì, 03.12.2026 (V-059). Errori: i totali di riga ripetono il prezzo unitario invece di quantità × prezzo (CHF 58.00 invece di 232.00, 70.00 invece di 210.00, 55.00 invece di 110.00); descrizioni abbreviate (ROY010 «Jean Paul Gaultier» senza Le Male Le Parfum 75ml; ROY007 «Paco Rabanne» senza Invictus 50ml; ROY003 «Valentino» senza Born in Roma 30ml); consegna settimana 16 invece della 51 (14-18.12, due settimane dopo la conferma del 3.12). Quantità, codici e prezzi unitari coincidono con l'ordine del 30.11.",
       "fasi": [
         {
           "data": "30.11.2026",
           "evento": "ordinato"
         },
         {
-          "data": "3.12.2026",
-          "evento": "conferma d'ordine V-059 ricevuta da Royal Parfums (totali di riga errati, descrizioni abbreviate, consegna sett. 16)"
+          "data": "03.12.2026",
+          "evento": "conferma d'ordine V-059 ricevuta da Royal Parfums alle 10:30 (totali di riga errati, descrizioni abbreviate, consegna sett. 16)",
+          "ora": "10:30"
         }
       ],
       "invio": "2026-11-30 13:59"
@@ -616,15 +618,16 @@
       "cosa": "6× Victoria's Secret Coconut Passion Shimmer; 6× Victoria's Secret Bare Vanilla; 2× Valentino Born in Roma, profumo donna",
       "importo": 378.22,
       "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 3.12.2026 (V-060, file Word; l'oggetto dell'email diceva «Fattura V-060», ma il documento è una conferma). Errori: descrizioni abbreviate (ROY005 «Victoria's Coconut» invece di Victoria's Secret Coconut Passion Shimmer, 250ml; ROY006 «Victoria's Vanilla» invece di Victoria's Secret Bare Vanilla, 250ml; ROY003 «Valentino» invece di Valentino Born in Roma, 30ml); consegna settimana 50 invece della 51 (14-18.12, due settimane dopo la conferma del 3.12). Quantità, codici, prezzi unitari e totali di riga coincidono con l'ordine del 27.11 (6×19.99 = 119.94, 2×55.00 = 110.00). Cliente e indirizzo corretti (Via dei Giardini 7, 6922 Morcote).",
+      "nota": "Conferma d'ordine: sì, 03.12.2026 (V-060, file Word; l'oggetto dell'email diceva «Fattura V-060», ma il documento è una conferma). Errori: descrizioni abbreviate (ROY005 «Victoria's Coconut» invece di Victoria's Secret Coconut Passion Shimmer, 250ml; ROY006 «Victoria's Vanilla» invece di Victoria's Secret Bare Vanilla, 250ml; ROY003 «Valentino» invece di Valentino Born in Roma, 30ml); consegna settimana 50 invece della 51 (14-18.12, due settimane dopo la conferma del 3.12). Quantità, codici, prezzi unitari e totali di riga coincidono con l'ordine del 27.11 (6×19.99 = 119.94, 2×55.00 = 110.00). Cliente e indirizzo corretti (Via dei Giardini 7, 6922 Morcote).",
       "fasi": [
         {
           "data": "27.11.2026",
           "evento": "ordinato"
         },
         {
-          "data": "3.12.2026",
-          "evento": "conferma d'ordine V-060 ricevuta da Royal Parfums (descrizioni abbreviate, consegna sett. 50)"
+          "data": "03.12.2026",
+          "evento": "conferma d'ordine V-060 ricevuta da Royal Parfums alle 10:47 (descrizioni abbreviate, consegna sett. 50)",
+          "ora": "10:47"
         }
       ],
       "invio": "2026-11-27 09:03"
@@ -688,15 +691,16 @@
       "cosa": "3× Pallone Champions League Adidas (misura 4 e 5); 8× Parastinchi Nike Mercurial (taglia unica)",
       "importo": 389.9,
       "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 3.12.2026 (V-SPO-2026-062). Errori: prezzi unitari e totali di riga tutti errati (hanno usato i totali di riga dell'ordine come prezzo unitario: pallone SPO-002 CHF 129.90 invece di 43.30, riga CHF 389.70 invece di 129.90; parastinchi SPO-004 CHF 260.00 invece di 32.50, riga CHF 2'080.00 invece di 260.00); totale CHF 2'469.70 invece di 389.90 già IVA inclusa; descrizioni senza «Adidas, misura 5» e senza «taglia unica»; consegna settimana 49 invece della 51 (14-18.12); refuso «Termina di consegna». Quantità e codici coincidono con l'ordine del 27.11. Cliente e indirizzo corretti.",
+      "nota": "Conferma d'ordine: sì, 03.12.2026 (V-SPO-2026-062). Errori: prezzi unitari e totali di riga tutti errati (hanno usato i totali di riga dell'ordine come prezzo unitario: pallone SPO-002 CHF 129.90 invece di 43.30, riga CHF 389.70 invece di 129.90; parastinchi SPO-004 CHF 260.00 invece di 32.50, riga CHF 2'080.00 invece di 260.00); totale CHF 2'469.70 invece di 389.90 già IVA inclusa; descrizioni senza «Adidas, misura 5» e senza «taglia unica»; consegna settimana 49 invece della 51 (14-18.12); refuso «Termina di consegna». Quantità e codici coincidono con l'ordine del 27.11. Cliente e indirizzo corretti.",
       "fasi": [
         {
           "data": "27.11.2026",
           "evento": "ordinato"
         },
         {
-          "data": "3.12.2026",
-          "evento": "conferma d'ordine V-SPO-2026-062 ricevuta da Sportime (prezzi e totale CHF 2'469.70 invece di 389.90, consegna sett. 49)"
+          "data": "03.12.2026",
+          "evento": "conferma d'ordine V-SPO-2026-062 ricevuta da Sportime alle 11:03 (prezzi e totale CHF 2'469.70 invece di 389.90, consegna sett. 49)",
+          "ora": "11:03"
         }
       ],
       "invio": "2026-11-27 08:29"
@@ -726,15 +730,16 @@
       "cosa": "6× Vino bianco Chardonnay (Borgogna); 20× Panuozzo bresaola, mozzarella e rucola; 6× Cannoli siciliani; 24× Acqua naturale Evian 0.5 L; 24× Acqua frizzante San Benedetto 0.5 L; 10× Tiramisù",
       "importo": 349.5,
       "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 2.12.2026 (V-SAP-2026-064, ricevuta il 3.12). Corretta, consegna sett. 51 (14-18.12, due settimane dopo la conferma del 2.12; righe, codici, quantità, prezzi e totale CHF 349.50 coincidono con l'ordine del 27.11). Descrizioni da listino o abbreviate: SAP-007 senza «(Borgogna)»; SAP-014 «Panuozzo» invece di «Panuozzo bresaola, mozzarella e rucola»; Evian e San Benedetto senza 0.5 L. Cliente e indirizzo corretti.",
+      "nota": "Conferma d'ordine: sì, 03.12.2026 (V-SAP-2026-064, documento datato 02.12.2026). Corretta, consegna sett. 51 (14-18.12, due settimane dopo la conferma del 02.12; righe, codici, quantità, prezzi e totale CHF 349.50 coincidono con l'ordine del 27.11). Descrizioni da listino o abbreviate: SAP-007 senza «(Borgogna)»; SAP-014 «Panuozzo» invece di «Panuozzo bresaola, mozzarella e rucola»; Evian e San Benedetto senza 0.5 L. Cliente e indirizzo corretti.",
       "fasi": [
         {
           "data": "27.11.2026",
           "evento": "ordinato"
         },
         {
-          "data": "3.12.2026",
-          "evento": "conferma d'ordine V-SAP-2026-064 ricevuta da Sapori di casa (datata 2.12, consegna sett. 51 corretta, descrizioni abbreviate)"
+          "data": "03.12.2026",
+          "evento": "conferma d'ordine V-SAP-2026-064 ricevuta da Sapori di casa alle 11:39 (datata 02.12, consegna sett. 51 corretta, descrizioni abbreviate)",
+          "ora": "11:39"
         }
       ],
       "invio": "2026-11-27 08:20"
@@ -863,15 +868,16 @@
       "cosa": "1× Giubbotto invernale con cappuccio e pelliccia – blu, taglia L; 2× Hoodie Hellstar – nero, taglia M; 1× Hoodie Hellstar – nero, taglia L; 3× Beanie Syna World (blu, rosso, giallo) – blu",
       "importo": 619.65,
       "stato": "fatturato",
-      "nota": "Conferma d'ordine: no. Fattura: V-055, 3.12.2026, CHF 669.84, scadenza 2.1.2027 (30 giorni netto). Errori: totale CHF 669.84 con IVA 8.1% aggiunta (ordine CHF 619.65 già IVA inclusa); le due righe hoodie (nero, taglia M×2 e nero, taglia L×1) sono fuse in una sola riga da 3 pezzi, senza colore né taglia; mancano colore e taglia anche sul beanie (blu) e sul giubbotto (blu, taglia L); giubbotto descritto in inglese «JACKET WITH HOOD AND FUR». Allegato «merce»: bollettino di consegna SuisGros n. 86138 del 28.11.2026 intestato a StreetWear SA, non a Verbano Tours; V/ordine V-055 del 26.11.2026 (l'ordine è del 24.11).",
+      "nota": "Conferma d'ordine: no. Fattura: V-055, 03.12.2026, CHF 669.84, scadenza 02.01.2027 (30 giorni netto). Errori: totale CHF 669.84 con IVA 8.1% aggiunta (ordine CHF 619.65 già IVA inclusa); le due righe hoodie (nero, taglia M×2 e nero, taglia L×1) sono fuse in una sola riga da 3 pezzi, senza colore né taglia; mancano colore e taglia anche sul beanie (blu) e sul giubbotto (blu, taglia L); giubbotto descritto in inglese «JACKET WITH HOOD AND FUR». Allegato «merce»: bollettino di consegna SuisGros n. 86138 del 28.11.2026 intestato a StreetWear SA, non a Verbano Tours; V/ordine V-055 del 26.11.2026 (l'ordine è del 24.11).",
       "fasi": [
         {
           "data": "24.11.2026",
           "evento": "ordinato"
         },
         {
-          "data": "3.12.2026",
-          "evento": "fattura V-055 ricevuta da StreetWear (IVA doppia, senza colore e taglia)"
+          "data": "03.12.2026",
+          "evento": "fattura V-055 ricevuta da StreetWear alle 09:15 (IVA doppia, senza colore e taglia)",
+          "ora": "09:15"
         }
       ]
     },
@@ -923,7 +929,7 @@
       "cosa": "2× Hoodie Hellstar rosa, taglia S; 3× Beanie Syna World rosso",
       "importo": 199.75,
       "stato": "fatturato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-056). Errori: berretto Syna World rosso a CHF 19.90 invece di 19.95 (riga CHF 59.70 invece di 59.85); termine di consegna (settimana) vuoto. Hoodie Hellstar rosa, taglia S, quantità e altri prezzi corretti, ordine del 24.11 giusto. Fattura: V-056, 3.12.2026, CHF 215.93, scadenza 2.1.2027 (30 giorni netto). Errori: totale CHF 215.93 con IVA 8.1% aggiunta (ordine CHF 199.75 già IVA inclusa); mancano colore e taglia (hoodie Hellstar rosa, taglia S; beanie Syna World rosso). Allegati «merce»: pagine 2/3 e 3/3 di un bollettino di consegna SuisGros intestato a StreetWear SA, non alla Fontana; manca la prima pagina.",
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-056). Errori: berretto Syna World rosso a CHF 19.90 invece di 19.95 (riga CHF 59.70 invece di 59.85); termine di consegna (settimana) vuoto. Hoodie Hellstar rosa, taglia S, quantità e altri prezzi corretti, ordine del 24.11 giusto. Fattura: V-056, 03.12.2026, CHF 215.93, scadenza 02.01.2027 (30 giorni netto). Errori: totale CHF 215.93 con IVA 8.1% aggiunta (ordine CHF 199.75 già IVA inclusa); mancano colore e taglia (hoodie Hellstar rosa, taglia S; beanie Syna World rosso). Allegati «merce»: pagine 2/3 e 3/3 di un bollettino di consegna SuisGros intestato a StreetWear SA, non alla Fontana; manca la prima pagina.",
       "fasi": [
         {
           "data": "24.11.2026",
@@ -934,8 +940,9 @@
           "evento": "conferma d'ordine V-056 ricevuta da StreetWear (prezzo berretto 19.90 invece di 19.95, consegna vuota)"
         },
         {
-          "data": "3.12.2026",
-          "evento": "fattura V-056 ricevuta da StreetWear (IVA doppia, senza colore e taglia)"
+          "data": "03.12.2026",
+          "evento": "fattura V-056 ricevuta da StreetWear alle 07:46 (IVA doppia, senza colore e taglia)",
+          "ora": "07:46"
         }
       ]
     },
@@ -1048,7 +1055,7 @@
       "cosa": "1× Giubbotto invernale con cappuccio e pelliccia – grigio, taglia M; 1× Hoodie Hellstar – blu, taglia L; 1× Beanie Syna World (blu, rosso, giallo) – rosso",
       "importo": 439.85,
       "stato": "fatturato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-053). Errore: termine di consegna (settimana) mancante. Righe, colori, taglie, prezzi e quantità corretti. Fattura: V-054, 3.12.2026, CHF 475.48, scadenza 2.1.2027 (30 giorni netto). Errori: numero fattura V-054 invece di V-053; indirizzo «Pontile del Lungolago, 6900 Lugano» invece di Piazza Grande 1, 6834 Morbio Inferiore (è l'indirizzo di Al Ponte); totale CHF 475.48 con IVA 8.1% aggiunta (ordine CHF 439.85 già IVA inclusa); mancano colore e taglia (giubbotto grigio, taglia M; hoodie Hellstar blu, taglia L; beanie Syna World rosso); giubbotto descritto in inglese «JACKET WITH HOOD AND FUR». Allegato «merce»: bollettino di consegna SuisGros n. 86136 del 28.11.2026 intestato a StreetWear SA, non alla farmacia; V/ordine V-053 del 26.11.2026 (l'ordine è del 23.11).",
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-053). Errore: termine di consegna (settimana) mancante. Righe, colori, taglie, prezzi e quantità corretti. Fattura: V-054, 03.12.2026, CHF 475.48, scadenza 02.01.2027 (30 giorni netto). Errori: numero fattura V-054 invece di V-053; indirizzo «Pontile del Lungolago, 6900 Lugano» invece di Piazza Grande 1, 6834 Morbio Inferiore (è l'indirizzo di Al Ponte); totale CHF 475.48 con IVA 8.1% aggiunta (ordine CHF 439.85 già IVA inclusa); mancano colore e taglia (giubbotto grigio, taglia M; hoodie Hellstar blu, taglia L; beanie Syna World rosso); giubbotto descritto in inglese «JACKET WITH HOOD AND FUR». Allegato «merce»: bollettino di consegna SuisGros n. 86136 del 28.11.2026 intestato a StreetWear SA, non alla farmacia; V/ordine V-053 del 26.11.2026 (l'ordine è del 23.11).",
       "fasi": [
         {
           "data": "23.11.2026",
@@ -1059,8 +1066,9 @@
           "evento": "conferma d'ordine V-053 ricevuta da StreetWear (consegna mancante)"
         },
         {
-          "data": "3.12.2026",
-          "evento": "fattura V-054 ricevuta da StreetWear (numero V-054 invece di V-053, indirizzo di Al Ponte, IVA doppia)"
+          "data": "03.12.2026",
+          "evento": "fattura V-054 ricevuta da StreetWear alle 09:56 (numero V-054 invece di V-053, indirizzo di Al Ponte, IVA doppia)",
+          "ora": "09:56"
         }
       ]
     },
@@ -1230,7 +1238,7 @@
       "cosa": "4× Paco Rabanne Invictus, profumo uomo; 4× Dolce & Gabbana Devotion Intense, profumo donna",
       "importo": 562.12,
       "stato": "fatturato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-057). Errori: descrizioni abbreviate (Paco Rabanne senza Invictus, Dolce & Gabbana senza Devotion Intense); consegna settimana 49 invece della 50. Quantità e prezzi coincidono con l'ordine del 23.11. Fattura: FV/2026/V-057, 3.12.2026, CHF 562.12, scadenza 2.1.2027 (30 giorni netto). Totale uguale all'ordine (CHF 520.00 IVA esclusa + IVA 8.1% CHF 42.12): i prezzi del bollettino sono netti, l'IVA è aggiunta correttamente. Cliente e indirizzo corretti (Via Monte Ceneri 8, 6815 Melide); data ordine 23.11 corretta. Errori: descrizioni abbreviate (Paco Rabanne senza Invictus 50ml; «Dolce e Gabbana» senza Devotion Intense 50ml); codici ROY-007 e ROY-001 con trattino (sul bollettino ROY007 e ROY001); e-mail nel piè di pagina royalparfums@gmail.com invece di royal.parfums2026@gmail.com.",
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-057). Errori: descrizioni abbreviate (Paco Rabanne senza Invictus, Dolce & Gabbana senza Devotion Intense); consegna settimana 49 invece della 50. Quantità e prezzi coincidono con l'ordine del 23.11. Fattura: FV/2026/V-057, 03.12.2026, CHF 562.12, scadenza 02.01.2027 (30 giorni netto). Totale uguale all'ordine (CHF 520.00 IVA esclusa + IVA 8.1% CHF 42.12): i prezzi del bollettino sono netti, l'IVA è aggiunta correttamente. Cliente e indirizzo corretti (Via Monte Ceneri 8, 6815 Melide); data ordine 23.11 corretta. Errori: descrizioni abbreviate (Paco Rabanne senza Invictus 50ml; «Dolce e Gabbana» senza Devotion Intense 50ml); codici ROY-007 e ROY-001 con trattino (sul bollettino ROY007 e ROY001); e-mail nel piè di pagina royalparfums@gmail.com invece di royal.parfums2026@gmail.com.",
       "fasi": [
         {
           "data": "26.11.2026",
@@ -1241,8 +1249,9 @@
           "evento": "conferma d'ordine V-057 ricevuta da Royal Parfums (descrizioni abbreviate, consegna sett. 49)"
         },
         {
-          "data": "3.12.2026",
-          "evento": "fattura FV/2026/V-057 ricevuta da Royal Parfums (totale CHF 562.12 corretto; e-mail royalparfums@gmail.com nel piè di pagina, descrizioni abbreviate)"
+          "data": "03.12.2026",
+          "evento": "fattura FV/2026/V-057 ricevuta da Royal Parfums alle 10:40 (totale CHF 562.12 corretto; e-mail royalparfums@gmail.com nel piè di pagina, descrizioni abbreviate)",
+          "ora": "10:40"
         }
       ],
       "invio": "2026-11-26"
@@ -1316,7 +1325,7 @@
       "cosa": "2× Hoodie Hellstar – nero, taglia M; 2× Hoodie Hellstar – nero, taglia L; 2× Beanie Syna World (blu, rosso, giallo) – giallo",
       "importo": 319.7,
       "stato": "fatturato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-051). Errori: hoodie Hellstar blu (M e L) invece di nero come ordinato; berretti Syna World senza colore (ordinati gialli); termine di consegna settimana 42 già passata. Prezzi e quantità corretti. Fattura: V-051, 3.12.2026, CHF 345.60, scadenza 2.1.2027 (30 giorni netto). Errori: totale CHF 345.60 con IVA 8.1% aggiunta (ordine CHF 319.70 già IVA inclusa); le due righe hoodie (nero, taglia M×2 e nero, taglia L×2) sono fuse in una sola riga da 4 pezzi, senza colore né taglia; mancano colore e taglia anche sul beanie (giallo). Nessun documento «merce» allegato.",
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-051). Errori: hoodie Hellstar blu (M e L) invece di nero come ordinato; berretti Syna World senza colore (ordinati gialli); termine di consegna settimana 42 già passata. Prezzi e quantità corretti. Fattura: V-051, 03.12.2026, CHF 345.60, scadenza 02.01.2027 (30 giorni netto). Errori: totale CHF 345.60 con IVA 8.1% aggiunta (ordine CHF 319.70 già IVA inclusa); le due righe hoodie (nero, taglia M×2 e nero, taglia L×2) sono fuse in una sola riga da 4 pezzi, senza colore né taglia; mancano colore e taglia anche sul beanie (giallo). Nessun documento «merce» allegato.",
       "fasi": [
         {
           "data": "23.11.2026",
@@ -1327,8 +1336,9 @@
           "evento": "conferma d'ordine V-051 ricevuta da StreetWear (hoodie blu invece di nero, berretti senza colore, consegna sett. 42 già passata)"
         },
         {
-          "data": "3.12.2026",
-          "evento": "fattura V-051 ricevuta da StreetWear (IVA doppia, senza colore e taglia)"
+          "data": "03.12.2026",
+          "evento": "fattura V-051 ricevuta da StreetWear alle 10:22 (IVA doppia, senza colore e taglia)",
+          "ora": "10:22"
         }
       ]
     },
@@ -1440,7 +1450,7 @@
       "cosa": "Palloni Champions League Adidas, palle basket Wilson e set elastici fitness Snowpea",
       "importo": 308.1,
       "stato": "fatturato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-SPO-2026-051). Errori: «vostro ordine del» 16/11/2026 invece del 17.11.2026; data conferma 19/11/2026 ma email arrivata il 26.11; consegna settimana 47 già passata. Righe, prezzi, quantità e totale CHF 308.10 corretti. Fattura: V-SPO-2026-051, 3.12.2026, CHF 308.10, scadenza 2.1.2027 (30 giorni netto). I prezzi di riga del bollettino sono già IVA 8.1% inclusa (3×43.30, 3×43.25, 3×16.15 = 308.10); in fattura il netto CHF 285.01 + IVA 23.09 = 308.10 è la scomposizione corretta del lordo, non un'IVA aggiunta sul totale già compreso. Cliente e indirizzo corretti (Via San Gottardo 12, 6780 Airolo). Errori: «vostro ordine del» 16/11/2026 invece del 17.11.2026 (stesso errore della conferma); descrizioni abbreviate e senza misure («Pallone calcio \"champions league\"» senza Adidas e misura 5; «Palla da basket NBA wilson» senza misura 7; «Set elastici» senza fitness Snowpea). Allegato «bollettino»: bollettino di consegna SuisGros n. 86068 del 21.11.2026 intestato a Sportime, non a Gottardo; V/ordine del 19.11.2026 (l'ordine è del 17.11); codici fornitore diversi; «Balle de basket Wilson» in francese; refuso «piÃ¨ce».",
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-SPO-2026-051). Errori: «vostro ordine del» 16/11/2026 invece del 17.11.2026; data conferma 19/11/2026 ma email arrivata il 26.11; consegna settimana 47 già passata. Righe, prezzi, quantità e totale CHF 308.10 corretti. Fattura: V-SPO-2026-051, 03.12.2026, CHF 308.10, scadenza 02.01.2027 (30 giorni netto). I prezzi di riga del bollettino sono già IVA 8.1% inclusa (3×43.30, 3×43.25, 3×16.15 = 308.10); in fattura il netto CHF 285.01 + IVA 23.09 = 308.10 è la scomposizione corretta del lordo, non un'IVA aggiunta sul totale già compreso. Cliente e indirizzo corretti (Via San Gottardo 12, 6780 Airolo). Errori: «vostro ordine del» 16/11/2026 invece del 17.11.2026 (stesso errore della conferma); descrizioni abbreviate e senza misure («Pallone calcio \"champions league\"» senza Adidas e misura 5; «Palla da basket NBA wilson» senza misura 7; «Set elastici» senza fitness Snowpea). Allegato «bollettino»: bollettino di consegna SuisGros n. 86068 del 21.11.2026 intestato a Sportime, non a Gottardo; V/ordine del 19.11.2026 (l'ordine è del 17.11); codici fornitore diversi; «Balle de basket Wilson» in francese; refuso «piÃ¨ce».",
       "fasi": [
         {
           "data": "17.11.2026",
@@ -1451,8 +1461,9 @@
           "evento": "conferma d'ordine V-SPO-2026-051 ricevuta da Sportime (ordine del 16/11 invece del 17.11, conferma datata 19/11, consegna sett. 47 già passata)"
         },
         {
-          "data": "3.12.2026",
-          "evento": "fattura V-SPO-2026-051 ricevuta da Sportime (totale CHF 308.10 corretto, scomposizione IVA del lordo; data ordine 16/11 invece del 17.11; bollettino SuisGros intestato a Sportime)"
+          "data": "03.12.2026",
+          "evento": "fattura V-SPO-2026-051 ricevuta da Sportime alle 11:37 (totale CHF 308.10 corretto, scomposizione IVA del lordo; data ordine 16/11 invece del 17.11; bollettino SuisGros intestato a Sportime)",
+          "ora": "11:37"
         }
       ]
     },
@@ -1640,7 +1651,7 @@
       "cosa": "Profumi Dolce & Gabbana Devotion Intense, Lancôme La Nuit Trésor, Paco Rabanne Invictus e Diesel Only The Brave",
       "importo": 356.62,
       "stato": "fatturato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-51). Corretta, consegna sett. 49 (CHF 329.90 IVA esclusa, coincide con l'ordine). Risposta di Farmacia Morbio alle 9:11. Fattura: FV/2026/V-051, 3.12.2026, CHF 356.62, scadenza 2.1.2027 (30 giorni netto). Totale uguale all'ordine (CHF 329.90 IVA esclusa + IVA 8.1% CHF 26.72): i prezzi del bollettino sono netti, l'IVA è aggiunta correttamente. Data ordine 16.11 e referente Elena Soldati corretti. Errori: indirizzo «Via Piazza Grande 1» invece di Piazza Grande 1, 6834 Morbio Inferiore; descrizioni abbreviate (Dolce e Gabbana senza Devotion Intense 50ml; «Lancome» senza La Nuit Trésor 50ml; Paco Rabanne senza Invictus 50ml; Diesel senza Only The Brave 50ml); codici ROY-001, ROY-002, ROY-007 e ROY-012 con trattino (sul bollettino ROY001, ROY002, ROY007, ROY012); e-mail nel piè di pagina royalparfums@gmail.com invece di royal.parfums2026@gmail.com.",
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-51). Corretta, consegna sett. 49 (CHF 329.90 IVA esclusa, coincide con l'ordine). Risposta di Farmacia Morbio alle 9:11. Fattura: FV/2026/V-051, 03.12.2026, CHF 356.62, scadenza 02.01.2027 (30 giorni netto). Totale uguale all'ordine (CHF 329.90 IVA esclusa + IVA 8.1% CHF 26.72): i prezzi del bollettino sono netti, l'IVA è aggiunta correttamente. Data ordine 16.11 e referente Elena Soldati corretti. Errori: indirizzo «Via Piazza Grande 1» invece di Piazza Grande 1, 6834 Morbio Inferiore; descrizioni abbreviate (Dolce e Gabbana senza Devotion Intense 50ml; «Lancome» senza La Nuit Trésor 50ml; Paco Rabanne senza Invictus 50ml; Diesel senza Only The Brave 50ml); codici ROY-001, ROY-002, ROY-007 e ROY-012 con trattino (sul bollettino ROY001, ROY002, ROY007, ROY012); e-mail nel piè di pagina royalparfums@gmail.com invece di royal.parfums2026@gmail.com.",
       "fasi": [
         {
           "data": "16.11.2026",
@@ -1659,8 +1670,9 @@
           "evento": "risposta di Farmacia Morbio alle 9:11"
         },
         {
-          "data": "3.12.2026",
-          "evento": "fattura FV/2026/V-051 ricevuta da Royal Parfums (totale CHF 356.62 corretto; e-mail royalparfums@gmail.com nel piè, descrizioni abbreviate, «Via Piazza Grande 1»)"
+          "data": "03.12.2026",
+          "evento": "fattura FV/2026/V-051 ricevuta da Royal Parfums alle 11:37 (totale CHF 356.62 corretto; e-mail royalparfums@gmail.com nel piè, descrizioni abbreviate, «Via Piazza Grande 1»)",
+          "ora": "11:37"
         }
       ]
     },

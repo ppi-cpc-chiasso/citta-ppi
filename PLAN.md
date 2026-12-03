@@ -1,5 +1,11 @@
 # City Lab — piano delle modifiche
 
+## 3.12.2026 — Interazioni: ogni documento ricevuto va registrato anche nel pannello
+
+Regola da oggi: quando si registra una conferma o una fattura in `dati.json`, va messa anche come interazione. Il pannello `#interazioniPanel` (solo lettura di `src/index.html`, niente modifiche a `build.js`) costruisce gli eventi da `acquisti`: l'ordine dalla `data` (o dalla fase «ordinato»), conferma e fattura dalla nota («Conferma d'ordine: sì, GG.MM.AAAA (riferimento)», «Fattura: …, GG.MM.AAAA») e dalle `fasi` il cui `evento` contiene «conferma»/«fattura». La data deve essere `GG.MM.AAAA` con giorno e mese a due cifre (`giornoAcquisto`): `3.12.2026` non compare. Conferma, fattura e sollecito hanno la freccia dal fornitore al cliente; ordine e pagamento dal cliente al fornitore. Il pannello raggruppa solo per giorno, non legge `ora`; l'ora di arrivo dell'email si registra comunque in `fasi[].ora` (e nel testo dell'evento) per la cronologia.
+
+Corretto oggi: le 12 ricezioni del 3.12 (e le date «1.12.2026» degli ordini PPI-01-79–85, prima invisibili) sono passate a `03.12.2026` / `01.12.2026`. Sulle fasi di ricezione è stata aggiunta l'ora reale dell'email (Europe/Zurich): Fontana V-056 07:46, Verbano Tours V-055 09:15, Morbio StreetWear V-054 09:56, Cattaneo StreetWear V-051 10:22, Cattaneo Royal V-059 10:30, Ceresio Royal V-057 10:40 (CreationDate del PDF, nella finestra 10:35–11:05), Morcote Royal V-060 10:47 (docx 09:47 UTC), Cattaneo Sportime V-SPO-2026-062 11:03 (CreationDate), Morcote Sportime V-SPO-2026-063 11:14, Morbio Royal V-051 e Gottardo Sportime V-SPO-2026-051 11:37, Gottardo Sapori V-SAP-2026-064 11:39 (documento datato 02.12, evento il 03.12 perché è arrivato oggi). Verifica con una replica di `eventiInterazioni`: **12 interazioni il 03.12.2026** (5 conferme, 7 fatture), direzioni corrette, nessun doppione; il 01.12.2026 mostra i 7 ordini. `index.html` e `build.js` non sono stati toccati.
+
 ## 3.12.2026 — Conferme Sportime V-SPO-2026-063 (Morcote) e Sapori V-SAP-2026-064 (Gottardo); fatture Royal FV/2026/V-051 (Morbio) e Sportime V-SPO-2026-051 (Gottardo)
 
 Documenti arrivati dopo le 11:05, copiati in `/workspace/ppi/ricevute-2026-12-03/` con nomi che non sovrascrivono `cattaneo_fattura-V-051.pdf` (StreetWear, già elaborata). Nessuna e-mail di risposta e nessun pagamento.
