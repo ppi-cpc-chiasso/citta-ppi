@@ -1,5 +1,25 @@
 # City Lab — piano delle modifiche
 
+## 3.12.2026 — Fatture StreetWear (Fontana V-056, Verbano Tours V-055, Morbio V-054) e contatori aggiornati
+
+Ricevute oggi tre fatture da StreetWear SA (`streetwearcontact1@gmail.com`). Le conferme del 27.11 già presenti in `dati.json` (Sapori V-SAP-2026-60, 061 e 062; SpaceOffice V-SPA-2026-071–076; StreetWear V-057 e V-058) non sono state ritoccate. Nessun ordine nuovo aggiunto.
+
+Aggiornati solo i tre acquisti già in `dati.json`, con nota e fase della fattura (stato «fatturato»), nello stesso stile di PPI-17-26:
+
+- PPI-24-40 Fontana→StreetWear: fattura V-056 del 3.12.2026, CHF 215.93, scadenza 2.1.2027 (30 giorni netto). Errori: IVA 8.1% aggiunta su prezzi già IVA compresa (ordine CHF 199.75); mancano colore e taglia (hoodie Hellstar rosa, taglia S; beanie Syna World rosso). Conferma V-056 del 26.11 già registrata.
+- PPI-24-50 Verbano Tours→StreetWear: fattura V-055 del 3.12.2026, CHF 669.84, scadenza 2.1.2027. Errori: IVA doppia (ordine CHF 619.65 già IVA inclusa); hoodie nero M×2 e L×1 fuse in una riga da 3 pezzi; mancano colore e taglia; giubbotto in inglese «JACKET WITH HOOD AND FUR». Conferma d'ordine: no.
+- PPI-23-34 Morbio→StreetWear: fattura V-054 del 3.12.2026, CHF 475.48, scadenza 2.1.2027. Errori: numero V-054 invece di V-053 (la conferma del 26.11 era V-053); indirizzo «Pontile del Lungolago, 6900 Lugano» invece di Piazza Grande 1, 6834 Morbio Inferiore (indirizzo di Al Ponte); IVA doppia (ordine CHF 439.85 già IVA inclusa); mancano colore e taglia; giubbotto in inglese. Conferma V-053 del 26.11 già registrata.
+
+Allegati «merce»: bollettini di consegna SuisGros intestati a StreetWear SA, non ai clienti (Fontana: solo pag. 2/3 e 3/3, manca la prima pagina; Verbano Tours n. 86138 del 28.11, V/ordine V-055 del 26.11 invece del 24.11; Morbio n. 86136 del 28.11, V/ordine V-053 del 26.11 invece del 23.11). `index.html`, `aziende.json`, i loghi e `assets/voci` non sono stati toccati. Nessun rebuild del sorgente. Nessuna e-mail inviata e nessun pagamento.
+
+Contatori (somma `ord/proc/fatt/pag`):
+
+- laboratorio (5 aziende esterne): **82/41/1/0 → 82/42/4/0**
+- tutte le 23 aziende: **164/82/2/0 → 164/84/8/0**
+- acquisti: 82 (invariato); `aggiornato` 3.12.2026
+
+Il `proc` sale di 1 lato laboratorio perché PPI-24-50 non aveva conferma e passa da «ordinato» a «fatturato».
+
 ## 01.12.2026 — Ordini inviati PPI-30-71–78 del 30.11.2026 (verificati in Posta inviata) e contatori aggiornati
 
 Aggiunti in `dati.json` i 8 ordini del 30.11.2026 effettivamente partiti e non ancora presenti (PPI-30-71–78). Data 30.11.2026, stato «ordinato», conferma no, importo = totale del bollettino, `invio` all'orario di Zurigo. `index.html`, `aziende.json`, i loghi e `assets/voci` non sono stati toccati. Nessun rebuild del sorgente.

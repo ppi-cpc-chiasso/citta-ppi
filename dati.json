@@ -1,5 +1,5 @@
 {
-  "aggiornato": "1.12.2026",
+  "aggiornato": "3.12.2026",
   "aziende": [
     {
       "ord": 5,
@@ -40,7 +40,7 @@
     {
       "ord": 5,
       "proc": 2,
-      "fatt": 0,
+      "fatt": 1,
       "pag": 0
     },
     {
@@ -64,7 +64,7 @@
     {
       "ord": 5,
       "proc": 3,
-      "fatt": 0,
+      "fatt": 1,
       "pag": 0
     },
     {
@@ -123,8 +123,8 @@
     },
     {
       "ord": 17,
-      "proc": 9,
-      "fatt": 1,
+      "proc": 10,
+      "fatt": 4,
       "pag": 0
     },
     {
@@ -135,8 +135,8 @@
     },
     {
       "ord": 1,
-      "proc": 0,
-      "fatt": 0,
+      "proc": 1,
+      "fatt": 1,
       "pag": 0
     }
   ],
@@ -842,12 +842,16 @@
       "data": "24.11.2026",
       "cosa": "1× Giubbotto invernale con cappuccio e pelliccia – blu, taglia L; 2× Hoodie Hellstar – nero, taglia M; 1× Hoodie Hellstar – nero, taglia L; 3× Beanie Syna World (blu, rosso, giallo) – blu",
       "importo": 619.65,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: no. Fattura: V-055, 3.12.2026, CHF 669.84, scadenza 2.1.2027 (30 giorni netto). Errori: totale CHF 669.84 con IVA 8.1% aggiunta (ordine CHF 619.65 già IVA inclusa); le due righe hoodie (nero, taglia M×2 e nero, taglia L×1) sono fuse in una sola riga da 3 pezzi, senza colore né taglia; mancano colore e taglia anche sul beanie (blu) e sul giubbotto (blu, taglia L); giubbotto descritto in inglese «JACKET WITH HOOD AND FUR». Allegato «merce»: bollettino di consegna SuisGros n. 86138 del 28.11.2026 intestato a StreetWear SA, non a Verbano Tours; V/ordine V-055 del 26.11.2026 (l'ordine è del 24.11).",
       "fasi": [
         {
           "data": "24.11.2026",
           "evento": "ordinato"
+        },
+        {
+          "data": "3.12.2026",
+          "evento": "fattura V-055 ricevuta da StreetWear (IVA doppia, senza colore e taglia)"
         }
       ]
     },
@@ -898,8 +902,8 @@
       "data": "24.11.2026",
       "cosa": "2× Hoodie Hellstar rosa, taglia S; 3× Beanie Syna World rosso",
       "importo": 199.75,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-056). Errori: berretto Syna World rosso a CHF 19.90 invece di 19.95 (riga CHF 59.70 invece di 59.85); termine di consegna (settimana) vuoto. Hoodie Hellstar rosa, taglia S, quantità e altri prezzi corretti, ordine del 24.11 giusto.",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-056). Errori: berretto Syna World rosso a CHF 19.90 invece di 19.95 (riga CHF 59.70 invece di 59.85); termine di consegna (settimana) vuoto. Hoodie Hellstar rosa, taglia S, quantità e altri prezzi corretti, ordine del 24.11 giusto. Fattura: V-056, 3.12.2026, CHF 215.93, scadenza 2.1.2027 (30 giorni netto). Errori: totale CHF 215.93 con IVA 8.1% aggiunta (ordine CHF 199.75 già IVA inclusa); mancano colore e taglia (hoodie Hellstar rosa, taglia S; beanie Syna World rosso). Allegati «merce»: pagine 2/3 e 3/3 di un bollettino di consegna SuisGros intestato a StreetWear SA, non alla Fontana; manca la prima pagina.",
       "fasi": [
         {
           "data": "24.11.2026",
@@ -908,6 +912,10 @@
         {
           "data": "26.11.2026",
           "evento": "conferma d'ordine V-056 ricevuta da StreetWear (prezzo berretto 19.90 invece di 19.95, consegna vuota)"
+        },
+        {
+          "data": "3.12.2026",
+          "evento": "fattura V-056 ricevuta da StreetWear (IVA doppia, senza colore e taglia)"
         }
       ]
     },
@@ -1019,8 +1027,8 @@
       "data": "23.11.2026",
       "cosa": "1× Giubbotto invernale con cappuccio e pelliccia – grigio, taglia M; 1× Hoodie Hellstar – blu, taglia L; 1× Beanie Syna World (blu, rosso, giallo) – rosso",
       "importo": 439.85,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-053). Errore: termine di consegna (settimana) mancante. Righe, colori, taglie, prezzi e quantità corretti.",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-053). Errore: termine di consegna (settimana) mancante. Righe, colori, taglie, prezzi e quantità corretti. Fattura: V-054, 3.12.2026, CHF 475.48, scadenza 2.1.2027 (30 giorni netto). Errori: numero fattura V-054 invece di V-053; indirizzo «Pontile del Lungolago, 6900 Lugano» invece di Piazza Grande 1, 6834 Morbio Inferiore (è l'indirizzo di Al Ponte); totale CHF 475.48 con IVA 8.1% aggiunta (ordine CHF 439.85 già IVA inclusa); mancano colore e taglia (giubbotto grigio, taglia M; hoodie Hellstar blu, taglia L; beanie Syna World rosso); giubbotto descritto in inglese «JACKET WITH HOOD AND FUR». Allegato «merce»: bollettino di consegna SuisGros n. 86136 del 28.11.2026 intestato a StreetWear SA, non alla farmacia; V/ordine V-053 del 26.11.2026 (l'ordine è del 23.11).",
       "fasi": [
         {
           "data": "23.11.2026",
@@ -1029,6 +1037,10 @@
         {
           "data": "26.11.2026",
           "evento": "conferma d'ordine V-053 ricevuta da StreetWear (consegna mancante)"
+        },
+        {
+          "data": "3.12.2026",
+          "evento": "fattura V-054 ricevuta da StreetWear (numero V-054 invece di V-053, indirizzo di Al Ponte, IVA doppia)"
         }
       ]
     },
