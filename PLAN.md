@@ -1,5 +1,21 @@
 # City Lab — piano delle modifiche
 
+## 3.12.2026 — Conferme Royal V-060 (Morcote) e Sportime V-SPO-2026-062 (Cattaneo), fattura Royal FV/2026/V-057 (Ceresio)
+
+Documenti arrivati dopo le 10:35, copiati in `/workspace/ppi/ricevute-2026-12-03/`. Nessuna e-mail di risposta e nessun pagamento.
+
+- PPI-27-58 Morcote→Royal Parfums: conferma V-060 del 3.12.2026 (docx; l'oggetto dell'email diceva «Fattura V-060», ma il documento è una conferma). Stato «confermato». Quantità, codici, prezzi unitari e totali di riga corretti (6×19.99 = 119.94, 2×55.00 = 110.00). Errori: descrizioni abbreviate («Victoria's Coconut», «Victoria's Vanilla», «Valentino»); consegna settimana 50 invece della 51 (14-18.12). La mancanza di totale, IVA e condizioni di pagamento in conferma non è un errore. Cliente e indirizzo corretti.
+- PPI-27-54 Cattaneo→Sportime: conferma V-SPO-2026-062 del 3.12.2026. Stato «confermato». Errore grave di importo: sul bollettino i prezzi unitari sono CHF 43.30 (pallone, riga 129.90) e CHF 32.50 (parastinchi, riga 260.00), totale CHF 389.90 IVA inclusa; la conferma ha usato quei totali di riga come prezzo unitario (129.90×3 = 389.70 e 260.00×8 = 2'080.00), totale CHF 2'469.70. Anche: descrizioni senza «Adidas, misura 5» e «taglia unica»; consegna settimana 49 invece della 51; refuso «Termina di consegna». Cliente e indirizzo corretti.
+- PPI-18-11 Ceresio→Royal Parfums: fattura FV/2026/V-057 del 3.12.2026, CHF 562.12, scadenza 2.1.2027 (30 giorni netto). Stato «fatturato». I 70.00 e 60.00 del bollettino sono IVA esclusa; 4×70 + 4×60 = 520.00 + IVA 8.1% 42.12 = 562.12, uguale all'ordine (non è il caso delle fatture StreetWear di oggi). Cliente, indirizzo e data ordine 23.11 corretti. Errori: descrizioni abbreviate; codici ROY-007/ROY-001 con trattino; e-mail nel piè di pagina royalparfums@gmail.com invece di royal.parfums2026@gmail.com. La conferma V-057 del 26.11 resta in nota.
+
+`index.html`, `aziende.json`, i loghi e `assets/voci` non sono stati toccati. Nessun rebuild del sorgente. Acquisti invariati (82).
+
+Contatori (somma `ord/proc/fatt/pag`):
+
+- laboratorio (5 aziende esterne): **82/43/5/0 → 82/45/6/0**
+- tutte le 23 aziende: **164/86/10/0 → 164/90/12/0**
+- `aggiornato` resta 3.12.2026
+
 ## 3.12.2026 — Conferma Royal Parfums V-059 e fattura StreetWear V-051 (Cattaneo) e contatori aggiornati
 
 Arrivate stamattina alle 10:22 e 10:30 nella casella Proton di Falegnameria Cattaneo, dopo il giro delle 9:58. PDF letti da `/home/box/Downloads/` (copie in `/workspace/ppi/ricevute-2026-12-03/`). Nessuna e-mail di risposta e nessun pagamento.

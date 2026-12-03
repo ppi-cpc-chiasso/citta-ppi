@@ -10,7 +10,7 @@
     {
       "ord": 6,
       "proc": 3,
-      "fatt": 0,
+      "fatt": 1,
       "pag": 0
     },
     {
@@ -57,7 +57,7 @@
     },
     {
       "ord": 5,
-      "proc": 3,
+      "proc": 4,
       "fatt": 1,
       "pag": 0
     },
@@ -75,7 +75,7 @@
     },
     {
       "ord": 5,
-      "proc": 3,
+      "proc": 4,
       "fatt": 0,
       "pag": 0
     },
@@ -105,8 +105,8 @@
     },
     {
       "ord": 14,
-      "proc": 7,
-      "fatt": 0,
+      "proc": 8,
+      "fatt": 1,
       "pag": 0
     },
     {
@@ -117,7 +117,7 @@
     },
     {
       "ord": 16,
-      "proc": 8,
+      "proc": 9,
       "fatt": 0,
       "pag": 0
     },
@@ -611,12 +611,16 @@
       "data": "27.11.2026",
       "cosa": "6× Victoria's Secret Coconut Passion Shimmer; 6× Victoria's Secret Bare Vanilla; 2× Valentino Born in Roma, profumo donna",
       "importo": 378.22,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no",
+      "stato": "confermato",
+      "nota": "Conferma d'ordine: sì, 3.12.2026 (V-060, file Word; l'oggetto dell'email diceva «Fattura V-060», ma il documento è una conferma). Errori: descrizioni abbreviate (ROY005 «Victoria's Coconut» invece di Victoria's Secret Coconut Passion Shimmer, 250ml; ROY006 «Victoria's Vanilla» invece di Victoria's Secret Bare Vanilla, 250ml; ROY003 «Valentino» invece di Valentino Born in Roma, 30ml); consegna settimana 50 invece della 51 (14-18.12, due settimane dopo la conferma del 3.12). Quantità, codici, prezzi unitari e totali di riga coincidono con l'ordine del 27.11 (6×19.99 = 119.94, 2×55.00 = 110.00). Cliente e indirizzo corretti (Via dei Giardini 7, 6922 Morcote).",
       "fasi": [
         {
           "data": "27.11.2026",
           "evento": "ordinato"
+        },
+        {
+          "data": "3.12.2026",
+          "evento": "conferma d'ordine V-060 ricevuta da Royal Parfums (descrizioni abbreviate, consegna sett. 50)"
         }
       ],
       "invio": "2026-11-27 09:03"
@@ -679,12 +683,16 @@
       "data": "27.11.2026",
       "cosa": "3× Pallone Champions League Adidas (misura 4 e 5); 8× Parastinchi Nike Mercurial (taglia unica)",
       "importo": 389.9,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no",
+      "stato": "confermato",
+      "nota": "Conferma d'ordine: sì, 3.12.2026 (V-SPO-2026-062). Errori: prezzi unitari e totali di riga tutti errati (hanno usato i totali di riga dell'ordine come prezzo unitario: pallone SPO-002 CHF 129.90 invece di 43.30, riga CHF 389.70 invece di 129.90; parastinchi SPO-004 CHF 260.00 invece di 32.50, riga CHF 2'080.00 invece di 260.00); totale CHF 2'469.70 invece di 389.90 già IVA inclusa; descrizioni senza «Adidas, misura 5» e senza «taglia unica»; consegna settimana 49 invece della 51 (14-18.12); refuso «Termina di consegna». Quantità e codici coincidono con l'ordine del 27.11. Cliente e indirizzo corretti.",
       "fasi": [
         {
           "data": "27.11.2026",
           "evento": "ordinato"
+        },
+        {
+          "data": "3.12.2026",
+          "evento": "conferma d'ordine V-SPO-2026-062 ricevuta da Sportime (prezzi e totale CHF 2'469.70 invece di 389.90, consegna sett. 49)"
         }
       ],
       "invio": "2026-11-27 08:29"
@@ -1213,8 +1221,8 @@
       "data": "26.11.2026",
       "cosa": "4× Paco Rabanne Invictus, profumo uomo; 4× Dolce & Gabbana Devotion Intense, profumo donna",
       "importo": 562.12,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-057). Errori: descrizioni abbreviate (Paco Rabanne senza Invictus, Dolce & Gabbana senza Devotion Intense); consegna settimana 49 invece della 50. Quantità e prezzi coincidono con l'ordine del 23.11.",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-057). Errori: descrizioni abbreviate (Paco Rabanne senza Invictus, Dolce & Gabbana senza Devotion Intense); consegna settimana 49 invece della 50. Quantità e prezzi coincidono con l'ordine del 23.11. Fattura: FV/2026/V-057, 3.12.2026, CHF 562.12, scadenza 2.1.2027 (30 giorni netto). Totale uguale all'ordine (CHF 520.00 IVA esclusa + IVA 8.1% CHF 42.12): i prezzi del bollettino sono netti, l'IVA è aggiunta correttamente. Cliente e indirizzo corretti (Via Monte Ceneri 8, 6815 Melide); data ordine 23.11 corretta. Errori: descrizioni abbreviate (Paco Rabanne senza Invictus 50ml; «Dolce e Gabbana» senza Devotion Intense 50ml); codici ROY-007 e ROY-001 con trattino (sul bollettino ROY007 e ROY001); e-mail nel piè di pagina royalparfums@gmail.com invece di royal.parfums2026@gmail.com.",
       "fasi": [
         {
           "data": "26.11.2026",
@@ -1223,6 +1231,10 @@
         {
           "data": "26.11.2026",
           "evento": "conferma d'ordine V-057 ricevuta da Royal Parfums (descrizioni abbreviate, consegna sett. 49)"
+        },
+        {
+          "data": "3.12.2026",
+          "evento": "fattura FV/2026/V-057 ricevuta da Royal Parfums (totale CHF 562.12 corretto; e-mail royalparfums@gmail.com nel piè di pagina, descrizioni abbreviate)"
         }
       ],
       "invio": "2026-11-26"
