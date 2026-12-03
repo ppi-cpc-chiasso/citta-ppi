@@ -1,5 +1,22 @@
 # City Lab — piano delle modifiche
 
+## 3.12.2026 — Conferme Sportime V-SPO-2026-063 (Morcote) e Sapori V-SAP-2026-064 (Gottardo); fatture Royal FV/2026/V-051 (Morbio) e Sportime V-SPO-2026-051 (Gottardo)
+
+Documenti arrivati dopo le 11:05, copiati in `/workspace/ppi/ricevute-2026-12-03/` con nomi che non sovrascrivono `cattaneo_fattura-V-051.pdf` (StreetWear, già elaborata). Nessuna e-mail di risposta e nessun pagamento.
+
+- PPI-01-82 Morcote→Sportime: conferma V-SPO-2026-063 del 3.12.2026. Stato «confermato». Totale CHF 335.20 (IVA 8.1% inclusa) e prezzi unitari (108.10, 43.25, 16.25) coincidono con il bollettino; non c'è l'errore di importo visto su Cattaneo V-SPO-2026-062. Errori: mancano taglia 42, misura 7 e taglia M; descrizioni diverse dal bollettino; consegna settimana 49 invece della 51; refusi «Vostro ordinel del» e «Termina di consegna». Cliente e indirizzo corretti. Nessun altro allegato Sportime in Downloads oltre a questa conferma.
+- PPI-16-08 Morbio→Royal Parfums: fattura FV/2026/V-051 del 3.12.2026, CHF 356.62, scadenza 2.1.2027 (30 giorni netto). Stato «fatturato». I prezzi del bollettino sono IVA esclusa (329.90 + 8.1% 26.72 = 356.62): l'IVA è aggiunta correttamente, come sulla fattura Ceresio V-057. Errori: indirizzo «Via Piazza Grande 1» invece di Piazza Grande 1; descrizioni abbreviate; codici con trattino; e-mail nel piè royalparfums@gmail.com invece di royal.parfums2026@gmail.com. La conferma V-51 del 26.11 resta in nota.
+- PPI-17-19 Gottardo→Sportime: fattura V-SPO-2026-051 del 3.12.2026, CHF 308.10, scadenza 2.1.2027. Stato «fatturato». I prezzi di riga del bollettino sono già IVA inclusa (129.90+129.75+48.45 = 308.10); netto 285.01 + IVA 23.09 = 308.10 è la scomposizione corretta del lordo, non un'IVA aggiunta. Errori: data ordine 16/11 invece del 17.11 (stesso errore della conferma); descrizioni senza Adidas/misura 5, misura 7 e Snowpea. Allegato: bollettino di consegna SuisGros n. 86068 del 21.11 intestato a Sportime, non a Gottardo (V/ordine 19.11; «Balle de basket Wilson»; refuso «piÃ¨ce»).
+- PPI-27-52 Gottardo→Sapori di casa: conferma V-SAP-2026-064 datata 2.12.2026, ricevuta il 3.12 (file non citato nel primo controllo: è questa conferma Sapori). Stato «confermato». Corretta: consegna sett. 51, righe, prezzi e totale CHF 349.50 coincidono con l'ordine del 27.11. Descrizioni da listino o abbreviate (Chardonnay senza Borgogna, Panuozzo senza farcitura, Evian e San Benedetto senza 0.5 L).
+
+`index.html`, `aziende.json`, i loghi e `assets/voci` non sono stati toccati. Nessun rebuild del sorgente. Acquisti invariati (82).
+
+Contatori (somma `ord/proc/fatt/pag`):
+
+- laboratorio (5 aziende esterne): **82/45/6/0 → 82/47/8/0**
+- tutte le 23 aziende: **164/90/12/0 → 164/94/16/0**
+- `aggiornato` resta 3.12.2026
+
 ## 3.12.2026 — Conferme Royal V-060 (Morcote) e Sportime V-SPO-2026-062 (Cattaneo), fattura Royal FV/2026/V-057 (Ceresio)
 
 Documenti arrivati dopo le 10:35, copiati in `/workspace/ppi/ricevute-2026-12-03/`. Nessuna e-mail di risposta e nessun pagamento.

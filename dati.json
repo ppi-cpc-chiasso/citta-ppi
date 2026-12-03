@@ -64,18 +64,18 @@
     {
       "ord": 5,
       "proc": 3,
-      "fatt": 1,
-      "pag": 0
-    },
-    {
-      "ord": 5,
-      "proc": 3,
-      "fatt": 0,
+      "fatt": 2,
       "pag": 0
     },
     {
       "ord": 5,
       "proc": 4,
+      "fatt": 1,
+      "pag": 0
+    },
+    {
+      "ord": 5,
+      "proc": 5,
       "fatt": 0,
       "pag": 0
     },
@@ -106,19 +106,19 @@
     {
       "ord": 14,
       "proc": 8,
-      "fatt": 1,
+      "fatt": 2,
       "pag": 0
     },
     {
       "ord": 18,
-      "proc": 9,
+      "proc": 10,
       "fatt": 0,
       "pag": 0
     },
     {
       "ord": 16,
-      "proc": 9,
-      "fatt": 0,
+      "proc": 10,
+      "fatt": 1,
       "pag": 0
     },
     {
@@ -199,12 +199,16 @@
       "data": "1.12.2026",
       "cosa": "2× Scarpa basket Nike Kyrie 5, taglia 42; 2× Palla basket NBA Wilson, misura 7; 2× Pantaloncini Lakers NBA giallo-viola, taglia M",
       "importo": 335.2,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no",
+      "stato": "confermato",
+      "nota": "Conferma d'ordine: sì, 3.12.2026 (V-SPO-2026-063). Errori: mancano taglia e misura (scarpe Kyrie 5 senza taglia 42; palla Wilson senza misura 7; pantaloncini Lakers senza taglia M); descrizioni diverse dal bollettino («Scarpa da basket nike Kyrie 5», «Palla da basket NBA \"wilson\"», «Pantaloncini gialli e viola dei \"Los Angeles Lakers\"»); consegna settimana 49 invece della 51 (14-18.12, due settimane dopo la conferma del 3.12); refusi «Vostro ordinel del» e «Termina di consegna». Quantità, codici, prezzi unitari, totali di riga e totale CHF 335.20 (IVA 8.1% inclusa) coincidono con l'ordine del 1.12. Cliente e indirizzo corretti.",
       "fasi": [
         {
           "data": "1.12.2026",
           "evento": "ordinato"
+        },
+        {
+          "data": "3.12.2026",
+          "evento": "conferma d'ordine V-SPO-2026-063 ricevuta da Sportime (senza taglie/misure, consegna sett. 49, refusi ordinel/Termina)"
         }
       ],
       "invio": "2026-12-01 09:11"
@@ -721,12 +725,16 @@
       "data": "27.11.2026",
       "cosa": "6× Vino bianco Chardonnay (Borgogna); 20× Panuozzo bresaola, mozzarella e rucola; 6× Cannoli siciliani; 24× Acqua naturale Evian 0.5 L; 24× Acqua frizzante San Benedetto 0.5 L; 10× Tiramisù",
       "importo": 349.5,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no",
+      "stato": "confermato",
+      "nota": "Conferma d'ordine: sì, 2.12.2026 (V-SAP-2026-064, ricevuta il 3.12). Corretta, consegna sett. 51 (14-18.12, due settimane dopo la conferma del 2.12; righe, codici, quantità, prezzi e totale CHF 349.50 coincidono con l'ordine del 27.11). Descrizioni da listino o abbreviate: SAP-007 senza «(Borgogna)»; SAP-014 «Panuozzo» invece di «Panuozzo bresaola, mozzarella e rucola»; Evian e San Benedetto senza 0.5 L. Cliente e indirizzo corretti.",
       "fasi": [
         {
           "data": "27.11.2026",
           "evento": "ordinato"
+        },
+        {
+          "data": "3.12.2026",
+          "evento": "conferma d'ordine V-SAP-2026-064 ricevuta da Sapori di casa (datata 2.12, consegna sett. 51 corretta, descrizioni abbreviate)"
         }
       ],
       "invio": "2026-11-27 08:20"
@@ -1431,8 +1439,8 @@
       "data": "17.11.2026",
       "cosa": "Palloni Champions League Adidas, palle basket Wilson e set elastici fitness Snowpea",
       "importo": 308.1,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-SPO-2026-051). Errori: «vostro ordine del» 16/11/2026 invece del 17.11.2026; data conferma 19/11/2026 ma email arrivata il 26.11; consegna settimana 47 già passata. Righe, prezzi, quantità e totale CHF 308.10 corretti.",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-SPO-2026-051). Errori: «vostro ordine del» 16/11/2026 invece del 17.11.2026; data conferma 19/11/2026 ma email arrivata il 26.11; consegna settimana 47 già passata. Righe, prezzi, quantità e totale CHF 308.10 corretti. Fattura: V-SPO-2026-051, 3.12.2026, CHF 308.10, scadenza 2.1.2027 (30 giorni netto). I prezzi di riga del bollettino sono già IVA 8.1% inclusa (3×43.30, 3×43.25, 3×16.15 = 308.10); in fattura il netto CHF 285.01 + IVA 23.09 = 308.10 è la scomposizione corretta del lordo, non un'IVA aggiunta sul totale già compreso. Cliente e indirizzo corretti (Via San Gottardo 12, 6780 Airolo). Errori: «vostro ordine del» 16/11/2026 invece del 17.11.2026 (stesso errore della conferma); descrizioni abbreviate e senza misure («Pallone calcio \"champions league\"» senza Adidas e misura 5; «Palla da basket NBA wilson» senza misura 7; «Set elastici» senza fitness Snowpea). Allegato «bollettino»: bollettino di consegna SuisGros n. 86068 del 21.11.2026 intestato a Sportime, non a Gottardo; V/ordine del 19.11.2026 (l'ordine è del 17.11); codici fornitore diversi; «Balle de basket Wilson» in francese; refuso «piÃ¨ce».",
       "fasi": [
         {
           "data": "17.11.2026",
@@ -1441,6 +1449,10 @@
         {
           "data": "26.11.2026",
           "evento": "conferma d'ordine V-SPO-2026-051 ricevuta da Sportime (ordine del 16/11 invece del 17.11, conferma datata 19/11, consegna sett. 47 già passata)"
+        },
+        {
+          "data": "3.12.2026",
+          "evento": "fattura V-SPO-2026-051 ricevuta da Sportime (totale CHF 308.10 corretto, scomposizione IVA del lordo; data ordine 16/11 invece del 17.11; bollettino SuisGros intestato a Sportime)"
         }
       ]
     },
@@ -1627,8 +1639,8 @@
       "data": "16.11.2026",
       "cosa": "Profumi Dolce & Gabbana Devotion Intense, Lancôme La Nuit Trésor, Paco Rabanne Invictus e Diesel Only The Brave",
       "importo": 356.62,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-51). Corretta, consegna sett. 49 (CHF 329.90 IVA esclusa, coincide con l'ordine). Risposta di Farmacia Morbio alle 9:11.",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-51). Corretta, consegna sett. 49 (CHF 329.90 IVA esclusa, coincide con l'ordine). Risposta di Farmacia Morbio alle 9:11. Fattura: FV/2026/V-051, 3.12.2026, CHF 356.62, scadenza 2.1.2027 (30 giorni netto). Totale uguale all'ordine (CHF 329.90 IVA esclusa + IVA 8.1% CHF 26.72): i prezzi del bollettino sono netti, l'IVA è aggiunta correttamente. Data ordine 16.11 e referente Elena Soldati corretti. Errori: indirizzo «Via Piazza Grande 1» invece di Piazza Grande 1, 6834 Morbio Inferiore; descrizioni abbreviate (Dolce e Gabbana senza Devotion Intense 50ml; «Lancome» senza La Nuit Trésor 50ml; Paco Rabanne senza Invictus 50ml; Diesel senza Only The Brave 50ml); codici ROY-001, ROY-002, ROY-007 e ROY-012 con trattino (sul bollettino ROY001, ROY002, ROY007, ROY012); e-mail nel piè di pagina royalparfums@gmail.com invece di royal.parfums2026@gmail.com.",
       "fasi": [
         {
           "data": "16.11.2026",
@@ -1645,6 +1657,10 @@
         {
           "data": "26.11.2026",
           "evento": "risposta di Farmacia Morbio alle 9:11"
+        },
+        {
+          "data": "3.12.2026",
+          "evento": "fattura FV/2026/V-051 ricevuta da Royal Parfums (totale CHF 356.62 corretto; e-mail royalparfums@gmail.com nel piè, descrizioni abbreviate, «Via Piazza Grande 1»)"
         }
       ]
     },
