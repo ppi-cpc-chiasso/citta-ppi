@@ -16,7 +16,7 @@
     {
       "ord": 5,
       "proc": 3,
-      "fatt": 0,
+      "fatt": 1,
       "pag": 0
     },
     {
@@ -26,21 +26,21 @@
       "pag": 0
     },
     {
-      "ord": 4,
-      "proc": 2,
+      "ord": 5,
+      "proc": 3,
       "fatt": 0,
       "pag": 0
     },
     {
       "ord": 6,
-      "proc": 3,
-      "fatt": 0,
+      "proc": 4,
+      "fatt": 1,
       "pag": 0
     },
     {
       "ord": 5,
-      "proc": 2,
-      "fatt": 1,
+      "proc": 5,
+      "fatt": 2,
       "pag": 0
     },
     {
@@ -64,7 +64,7 @@
     {
       "ord": 5,
       "proc": 3,
-      "fatt": 2,
+      "fatt": 3,
       "pag": 0
     },
     {
@@ -87,7 +87,7 @@
     },
     {
       "ord": 5,
-      "proc": 2,
+      "proc": 3,
       "fatt": 0,
       "pag": 0
     },
@@ -98,27 +98,27 @@
       "pag": 0
     },
     {
-      "ord": 17,
-      "proc": 9,
-      "fatt": 0,
-      "pag": 0
-    },
-    {
-      "ord": 14,
-      "proc": 8,
+      "ord": 18,
+      "proc": 11,
       "fatt": 2,
       "pag": 0
     },
     {
+      "ord": 14,
+      "proc": 9,
+      "fatt": 4,
+      "pag": 0
+    },
+    {
       "ord": 18,
-      "proc": 10,
+      "proc": 12,
       "fatt": 0,
       "pag": 0
     },
     {
       "ord": 16,
-      "proc": 10,
-      "fatt": 1,
+      "proc": 11,
+      "fatt": 2,
       "pag": 0
     },
     {
@@ -130,7 +130,7 @@
     {
       "ord": 3,
       "proc": 2,
-      "fatt": 0,
+      "fatt": 1,
       "pag": 0
     },
     {
@@ -238,12 +238,17 @@
       "data": "01.12.2026",
       "cosa": "24× Patatine Takis Blue Heat 250 g; 24× Patatine al formaggio Fonzies 250 g; 24× Toffifee (Storck) caramello e cioccolato; 24× Caramelle Trolli vermi alla frutta; 8× Coca-Cola Original; 36× Succo di frutta Michel 0.25 L",
       "importo": 339.2,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no",
+      "stato": "confermato",
+      "nota": "Conferma d'ordine: sì, 03.12.2026 (V-SAP-2026-065). Corretta: consegna settimana 51, righe, quantità, prezzi e totale CHF 339.20 (IVA 2.6% inclusa) coincidono con l'ordine del 1.12. Arrivata nella casella Tuta di Monte Brè.",
       "fasi": [
         {
           "data": "01.12.2026",
           "evento": "ordinato"
+        },
+        {
+          "data": "03.12.2026",
+          "evento": "conferma d'ordine V-SAP-2026-065 ricevuta da Sapori di casa alle 11:51 (corretta, consegna sett. 51)",
+          "ora": "11:51"
         }
       ],
       "invio": "2026-12-01 08:34"
@@ -379,12 +384,17 @@
       "data": "30.11.2026",
       "cosa": "3× Yves Saint Laurent Opio Nero, profumo donna; 3× Yves Saint Laurent Myself, profumo uomo; 2× Victoria's Secret Bare Vanilla",
       "importo": 367.45,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no",
+      "stato": "confermato",
+      "nota": "Conferma d'ordine: sì, 03.12.2026 (V-061). Errori: consegna settimana 16 invece della 51 (14-18.12, due settimane dopo la conferma del 3.12); totali di riga uguali al prezzo unitario invece di quantità × prezzo (CHF 49.99 invece di 149.97 per YSL Opio Nero e Myself, CHF 19.99 invece di 39.98 per Victoria's Secret); totale complessivo assente (non è errore sulla conferma). Quantità, codici e prezzi unitari coincidono con l'ordine del 30.11 (totale ordine CHF 367.45 = 339.92 + IVA 8.1%).",
       "fasi": [
         {
           "data": "30.11.2026",
           "evento": "ordinato"
+        },
+        {
+          "data": "03.12.2026",
+          "evento": "conferma d'ordine V-061 ricevuta da Royal Parfums alle 10:26 (consegna sett. 16, totali di riga errati)",
+          "ora": "10:26"
         }
       ],
       "invio": "2026-11-30 14:41"
@@ -600,12 +610,17 @@
       "data": "27.11.2026",
       "cosa": "4× Pallone Champions League Adidas (misura 4 e 5); 5× Parastinchi Nike Mercurial (taglia unica)",
       "importo": 335.7,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no",
+      "stato": "confermato",
+      "nota": "Conferma d'ordine: sì, 03.12.2026 (V-SPO-2026-064). Errori: consegna settimana 49 invece della 51 (14-18.12, due settimane dopo la conferma del 3.12). Righe, quantità, prezzi (4×43.30, 5×32.50) e totale CHF 335.70 (IVA 8.1% inclusa) coincidono con l'ordine del 27.11. Verificato solo il primo allegato (la mail ha un secondo file non aperto).",
       "fasi": [
         {
           "data": "27.11.2026",
           "evento": "ordinato"
+        },
+        {
+          "data": "03.12.2026",
+          "evento": "conferma d'ordine V-SPO-2026-064 ricevuta da Sportime alle 10:19 (consegna sett. 49)",
+          "ora": "10:19"
         }
       ],
       "invio": "2026-11-27 09:11"
@@ -751,12 +766,17 @@
       "data": "27.11.2026",
       "cosa": "1× Tavolo da ufficio grigio scuro 170x70 cm; 2× Sedia da ufficio ergonomica nera (Korel); 1× Orologio digitale da scrivania, nero; 3× Cestino (Cestus) 6 L; 2× Classificatori neri",
       "importo": 530.55,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no",
+      "stato": "confermato",
+      "nota": "Conferma d'ordine: sì, 03.12.2026 (V-SPA-2026-081). Corretta: consegna settimana 51, righe, quantità, prezzi e totale CHF 530.55 coincidono con l'ordine del 27.11.",
       "fasi": [
         {
           "data": "27.11.2026",
           "evento": "ordinato"
+        },
+        {
+          "data": "03.12.2026",
+          "evento": "conferma d'ordine V-SPA-2026-081 ricevuta da SpaceOffice alle 10:25 (corretta, consegna sett. 51)",
+          "ora": "10:25"
         }
       ],
       "invio": "2026-11-27 08:18"
@@ -908,8 +928,8 @@
       "data": "24.11.2026",
       "cosa": "2× Scaffale bianco 150x100 cm (Kayar); 3× Set penne a sfera Bic blu; 6× Set matite; 4× Classificatori neri; 3× Chiavette USB",
       "importo": 320.1,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-SPA-2026-070). Errori: SPA-012 Chiavette USB con prezzo unitario CHF 16.30 invece di 12.30 (il totale di riga CHF 36.90 è però corretto); consegna settimana 49 invece della 50; refuso «nostgra» nel ringraziamento. Le altre righe coincidono con l'ordine del 24.11.",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-SPA-2026-070). Errori: SPA-012 Chiavette USB con prezzo unitario CHF 16.30 invece di 12.30 (il totale di riga CHF 36.90 è però corretto); consegna settimana 49 invece della 50; refuso «nostgra» nel ringraziamento. Le altre righe coincidono con l'ordine del 24.11. Fattura: SPA-070, 03.12.2026, scadenza 02.01.2027 (30 giorni netto), SuisBank Bellinzona IBAN CH9368306505650424328. Totale CHF 318.80 invece di 320.10 dell'ordine (-1.30). Errori: SPA-012 chiavette USB 3 × 11.30 invece di 12.30; IVA CHF 24.00 invece di 23.88 (8.1% su 294.80); righe senza descrizione tranne SPA-007. Fattura scansionata come immagine.",
       "fasi": [
         {
           "data": "24.11.2026",
@@ -918,6 +938,11 @@
         {
           "data": "26.11.2026",
           "evento": "conferma d'ordine V-SPA-2026-070 ricevuta da SpaceOffice (prezzo unitario SPA-012 16.30 invece di 12.30, consegna sett. 49)"
+        },
+        {
+          "data": "03.12.2026",
+          "evento": "fattura SPA-070 ricevuta da SpaceOffice alle 10:06 (totale 318.80 invece di 320.10, SPA-012 a 11.30, righe senza descrizione)",
+          "ora": "10:06"
         }
       ]
     },
@@ -945,6 +970,28 @@
           "ora": "07:46"
         }
       ]
+    },
+    {
+      "id": "PPI-24-41",
+      "da": "Garage Valmara SA",
+      "a": "SpaceOffice",
+      "data": "24.11.2026",
+      "cosa": "4× Sedia da ufficio ergonomica nera (Korel); 1× Orologio digitale da scrivania, nero; 2× Cestino (Cestus) 6 L",
+      "importo": 369.15,
+      "stato": "confermato",
+      "nota": "Conferma d'ordine: sì, 03.12.2026 (V-SPA-2026-080). Righe, quantità, prezzi e totale CHF 369.15 coincidono con l'ordine del 24.11. Consegna sett. 51 corretta. Descrizioni abbreviate: SPA-005 «Sedia da ufficio» invece di «Sedia da ufficio ergonomica nera (Korel)»; SPA-002 «Orologio digitale» senza «da scrivania, nero»; SPA-003 «Cestino» senza «Cestus 6 L». Refuso «nostgra» nel ringraziamento. Cliente e indirizzo corretti (Via Cantonale 40, 6830 Chiasso).",
+      "fasi": [
+        {
+          "data": "24.11.2026",
+          "evento": "ordinato"
+        },
+        {
+          "data": "03.12.2026",
+          "evento": "conferma d'ordine V-SPA-2026-080 ricevuta da SpaceOffice alle 10:08 (descrizioni abbreviate, refuso nostgra, consegna sett. 51)",
+          "ora": "10:08"
+        }
+      ],
+      "invio": "2026-11-24 16:40"
     },
     {
       "id": "PPI-24-39",
@@ -1197,8 +1244,8 @@
       "data": "23.11.2026",
       "cosa": "1× Cassettiera bianca (Kayar mobile bianco), 100x80x40 cm; 2× Scaffale bianco 150x100 cm (Kayar); 1× Orologio digitale da scrivania, nero; 3× Cestino (Cestus) 6 L; 2× Classificatori neri",
       "importo": 312.9,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-SPA-2026-067). Errori: consegna settimana 49 invece della 50; refuso «nostgra» nel ringraziamento. Righe, codici, quantità e prezzi coincidono con l'ordine del 23.11.",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-SPA-2026-067). Errori: consegna settimana 49 invece della 50; refuso «nostgra» nel ringraziamento. Righe, codici, quantità e prezzi coincidono con l'ordine del 23.11. Fattura: SPA-067, 03.12.2026, scadenza 02.01.2027 (30 giorni netto), IBAN CH9368306505650424328. Totale CHF 312.25 invece di 312.90 dell'ordine (-0.65). Errori: totale con IVA CHF 312.25 mentre 289.26 + 23.00 = 312.26; IVA CHF 23.00 invece di 23.43 (8.1%); prezzi unitari SPA-002 CHF 42.96 e SPA-003 CHF 9.20 diversi da quelli usati nelle altre fatture SpaceOffice (46.45 e 9.95), da verificare sul listino. Fattura scansionata come immagine. Da controllare riga per riga con l'ordine.",
       "fasi": [
         {
           "data": "23.11.2026",
@@ -1207,6 +1254,11 @@
         {
           "data": "26.11.2026",
           "evento": "conferma d'ordine V-SPA-2026-067 ricevuta da SpaceOffice (consegna sett. 49 invece della 50)"
+        },
+        {
+          "data": "03.12.2026",
+          "evento": "fattura SPA-067 ricevuta da SpaceOffice alle 10:41 (totale 312.25 invece di 312.90, IVA 23.00)",
+          "ora": "10:41"
         }
       ]
     },
@@ -1263,8 +1315,8 @@
       "data": "26.11.2026",
       "cosa": "3× Giorgio Armani Acqua di Giò; 3× Yves Saint Laurent Myself, profumo uomo",
       "importo": 323.94,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-55). Errori: destinatario indicato «Royal Parfums SA, Via Vincenzo Vela 7, Chiasso» invece dello Studio Rezzonico; consegna settimana 49 invece della 50. Righe, quantità e prezzi coincidono con l'ordine del 23.11.",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-55). Errori: destinatario indicato «Royal Parfums SA, Via Vincenzo Vela 7, Chiasso» invece dello Studio Rezzonico; consegna settimana 49 invece della 50. Righe, quantità e prezzi coincidono con l'ordine del 23.11. Fattura: V-055, 03.12.2026, CHF 323.94, scadenza 02.01.2027 (30 giorni netto). Totale uguale all'ordine (299.67 + IVA 8.1% 24.27). Errori: intestatario «Studio Fiduciario Rezzoni & Partner Sa» (manca una n, Sa invece di Sagl); totali di riga arrotondati a CHF 150 (esatti 149.70 e 149.97). IBAN CH9368306630662924453.",
       "fasi": [
         {
           "data": "26.11.2026",
@@ -1273,6 +1325,11 @@
         {
           "data": "26.11.2026",
           "evento": "conferma d'ordine V-55 ricevuta da Royal Parfums (destinatario errato, consegna sett. 49)"
+        },
+        {
+          "data": "03.12.2026",
+          "evento": "fattura V-055 ricevuta da Royal Parfums alle 10:06 (totale corretto, intestatario con refuso, righe arrotondate a 150)",
+          "ora": "10:06"
         }
       ],
       "invio": "2026-11-26"
@@ -1429,8 +1486,8 @@
       "data": "17.11.2026",
       "cosa": "Proteine Sponser vaniglia, creatina Biotech e set elastici fitness Snowpea",
       "importo": 340.2,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-SPO-2026-052). Errori: «vostro ordine del» 16/11/2026 invece del 17.11.2026; data conferma 19/11/2026 ma email arrivata il 26.11; consegna settimana 47 già passata. Righe, prezzi, quantità e totale CHF 340.20 corretti.",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-SPO-2026-052). Errori: «vostro ordine del» 16/11/2026 invece del 17.11.2026; data conferma 19/11/2026 ma email arrivata il 26.11; consegna settimana 47 già passata. Righe, prezzi, quantità e totale CHF 340.20 corretti. Fattura: V-SPO-2026-052, 03.12.2026, CHF 340.20, scadenza 02.01.2027 (30 giorni dall'emissione). Righe 3×59.50 + 4×32.35 + 2×16.15 = 340.20 (IVA inclusa), scomposte in 314.71 + IVA 8.1% 25.49: corretto, uguale all'ordine. Errore: data ordine 16/11 invece del 17.11. Allegato bollettino di consegna SuisGros n. 86069 (21.11, ordine 19.11, 4 pagine) con quantità 3/4/2 coerenti ma codici fornitore diversi e senza descrizione; intestato a Sportime. Non aperti il resto della conversazione e due allegati.",
       "fasi": [
         {
           "data": "17.11.2026",
@@ -1439,6 +1496,11 @@
         {
           "data": "26.11.2026",
           "evento": "conferma d'ordine V-SPO-2026-052 ricevuta da Sportime (ordine del 16/11 invece del 17.11, conferma datata 19/11, consegna sett. 47 già passata)"
+        },
+        {
+          "data": "03.12.2026",
+          "evento": "fattura V-SPO-2026-052 ricevuta da Sportime alle 11:40 (corretta nei totali, data ordine 16/11)",
+          "ora": "11:40"
         }
       ]
     },
@@ -1474,12 +1536,17 @@
       "data": "17.11.2026",
       "cosa": "Succhi Michel, acqua Evian, Fonzies, caramelle Trolli, ciambelle marshmallow e Takis Blue Heat",
       "importo": 314.2,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no",
+      "stato": "confermato",
+      "nota": "Conferma d'ordine: sì, 03.12.2026 (V-SAP-2026-063). Corretta: consegna settimana 51, righe, quantità, prezzi e totale CHF 314.20 (IVA 2.6% inclusa) coincidono con l'ordine del 17.11.",
       "fasi": [
         {
           "data": "17.11.2026",
           "evento": "ordinato"
+        },
+        {
+          "data": "03.12.2026",
+          "evento": "conferma d'ordine V-SAP-2026-063 ricevuta da Sapori di casa alle 10:37 (corretta, consegna sett. 51)",
+          "ora": "10:37"
         }
       ]
     },
@@ -1683,8 +1750,8 @@
       "data": "16.11.2026",
       "cosa": "Profumi Victoria's Secret Coconut Passion Shimmer, Bare Vanilla e Giorgio Armani Acqua di Giò",
       "importo": 367.19,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-52). Errori: ROY005 e ROY006 hanno la stessa descrizione «Victoria's Secret»; ROY011 descritto solo «Giorgio Armani» e totale di riga CHF 99.00 invece di 99.80; consegna settimana 49 invece della 50. Quantità e prezzi unitari coincidono con l'ordine del 16.11.",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-52). Errori: ROY005 e ROY006 hanno la stessa descrizione «Victoria's Secret»; ROY011 descritto solo «Giorgio Armani» e totale di riga CHF 99.00 invece di 99.80; consegna settimana 49 invece della 50. Quantità e prezzi unitari coincidono con l'ordine del 16.11. Fattura: V-052, 03.12.2026, CHF 367.19, scadenza 02.01.2027 (30 giorni netto). Corretta: 339.68 + IVA 8.1% 27.51 = 367.19, uguale all'ordine del 16.11; righe 6×19.99, 6×19.99, 2×49.90 coerenti. IBAN CH9368306630662924453, IVA n. 156634.",
       "fasi": [
         {
           "data": "16.11.2026",
@@ -1697,6 +1764,11 @@
         {
           "data": "26.11.2026",
           "evento": "conferma d'ordine V-52 ricevuta da Royal Parfums (descrizioni abbreviate, totale riga ROY011 CHF 99.00, consegna sett. 49)"
+        },
+        {
+          "data": "03.12.2026",
+          "evento": "fattura V-052 ricevuta da Royal Parfums alle 10:06 (corretta, CHF 367.19)",
+          "ora": "10:06"
         }
       ]
     },

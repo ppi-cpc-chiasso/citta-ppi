@@ -1,5 +1,13 @@
 # City Lab — piano delle modifiche
 
+## 3.12.2026 — Aggiunto PPI-24-41 (Valmara→SpaceOffice) con conferma V-SPA-2026-080
+
+L'ordine del 24.11.2026 (CHF 369.15, 4 sedie Korel, orologio, 2 cestini) era stato inviato alle 16:40 da garage.valmara@outlook.com (email.md e bollettino in `/workspace/ppi/inviati/2026-11-23-pronti/25_PPI-24-41_Valmara_SpaceOffice/`) ma non era mai stato messo in `dati.json`. Aggiunto ora (data 24.11.2026, invio 2026-11-24 16:40) insieme alla conferma V-SPA-2026-080 arrivata il 03.12 alle 10:08: nota, fase con `ora` 10:08, stato «confermato», interazione il 03.12. Copia del PDF in `/workspace/ppi/ricevute-2026-12-03/valmara_spaceoffice_conferma-V-SPA-2026-080.pdf`.
+
+Sulla conferma il totale CHF 369.15, le quantità, i prezzi e la consegna settimana 51 coincidono con l'ordine. Descrizioni abbreviate (sedia senza «ergonomica nera (Korel)», orologio senza «da scrivania, nero», cestino senza «Cestus 6 L»); refuso «nostgra». Cliente e indirizzo corretti. La mancanza di condizioni di pagamento non è un errore in conferma (il totale c'è ed è giusto).
+
+Contatori (somma `ord/proc/fatt/pag`): tutte **164/104/26/0 → 166/106/26/0**; laboratorio **82/52/13/0 → 83/53/13/0**. Acquisti 82 → 83. Questo commit include anche il controllo delle 12:00 (5 conferme e 5 fatture già pronte in bozza).
+
 ## 3.12.2026 — Interazioni: ogni documento ricevuto va registrato anche nel pannello
 
 Regola da oggi: quando si registra una conferma o una fattura in `dati.json`, va messa anche come interazione. Il pannello `#interazioniPanel` (solo lettura di `src/index.html`, niente modifiche a `build.js`) costruisce gli eventi da `acquisti`: l'ordine dalla `data` (o dalla fase «ordinato»), conferma e fattura dalla nota («Conferma d'ordine: sì, GG.MM.AAAA (riferimento)», «Fattura: …, GG.MM.AAAA») e dalle `fasi` il cui `evento` contiene «conferma»/«fattura». La data deve essere `GG.MM.AAAA` con giorno e mese a due cifre (`giornoAcquisto`): `3.12.2026` non compare. Conferma, fattura e sollecito hanno la freccia dal fornitore al cliente; ordine e pagamento dal cliente al fornitore. Il pannello raggruppa solo per giorno, non legge `ora`; l'ora di arrivo dell'email si registra comunque in `fasi[].ora` (e nel testo dell'evento) per la cronologia.
@@ -179,3 +187,16 @@ iPhone/iPad con "Apple GPU" e Android con Adreno 6xx–8xx, Mali-G6xx/G7xx recen
 ## 30.11.2026 — PATCH CLAUDE 30.11: `?debug&gpu=` e `?debug&telefono` per le prove
 
 Solo con `?debug`: `?debug&gpu=<nome scheda>` simula il profilo della GPU (es. `ANGLE (Intel, Intel(R) UHD Graphics 630 Direct3D11 vs_5_0 ps_5_0)`); `?debug&telefono` fa comportare la pagina come un telefono (con `gpu=Apple GPU` diventa un telefono capace). Verificato in headless come sopra.
+
+
+## 3.12.2026 (controllo delle 12:00) — 5 conferme e 5 fatture nuove (dopo le 09:50)
+
+Letto dalle caselle (sola lettura, nessuna risposta, nessun pagamento). Allegati in /home/box/Downloads. Nello spam solo «Offerta Natalizia SwissPhone», ignorata.
+
+Conferme: PPI-30-72 Fontana→Royal V-061 (10:26, consegna sett. 16, totali di riga errati); PPI-27-59 Fontana→Sportime V-SPO-2026-064 (10:19, sett. 49); PPI-17-15 Fontana→Sapori V-SAP-2026-063 (10:37, corretta); PPI-01-80 Monte Brè→Sapori V-SAP-2026-065 (11:51, corretta, casella Tuta); PPI-27-51 Riva Verbano→SpaceOffice V-SPA-2026-081 (10:25, corretta).
+
+Fatture: PPI-18-05 Fontana←SpaceOffice SPA-067 (312.25 invece di 312.90, IVA 23.00); PPI-24-47 Vanoni←SpaceOffice SPA-070 (318.80 invece di 320.10, SPA-012 a 11.30); PPI-16-07 Riva←Royal V-052 (367.19, corretta); PPI-18-10 Rezzonico←Royal V-055 (323.94, intestatario con refuso, righe arrotondate a 150); PPI-17-20 Farmacia Morbio←Sportime V-SPO-2026-052 (340.20, corretta nei totali, data ordine 16/11).
+
+PPI-24-41 Valmara→SpaceOffice (ordine del 24.11, CHF 369.15, inviato alle 16:40, conferma V-SPA-2026-080 alle 10:08) mancava in dati.json ed è stato aggiunto con la conferma: descrizioni abbreviate, refuso «nostgra», consegna sett. 51 e totale CHF 369.15 corretti. Contatori tutte 164/104/26/0 → 166/106/26/0.
+
+Contatori (tutte le 23 aziende): 164/94/16 → 164/104/26. Registrate anche come interazioni (fasi del 03.12.2026 con ora). Da controllare: fatture SpaceOffice (immagini scansionate, verifica riga per riga).
