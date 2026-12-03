@@ -888,7 +888,7 @@
       "cosa": "1× Giubbotto invernale con cappuccio e pelliccia – blu, taglia L; 2× Hoodie Hellstar – nero, taglia M; 1× Hoodie Hellstar – nero, taglia L; 3× Beanie Syna World (blu, rosso, giallo) – blu",
       "importo": 619.65,
       "stato": "fatturato",
-      "nota": "Conferma d'ordine: no. Fattura: V-055, 03.12.2026, CHF 669.84, scadenza 02.01.2027 (30 giorni netto). Errori: totale CHF 669.84 con IVA 8.1% aggiunta (ordine CHF 619.65 già IVA inclusa); le due righe hoodie (nero, taglia M×2 e nero, taglia L×1) sono fuse in una sola riga da 3 pezzi, senza colore né taglia; mancano colore e taglia anche sul beanie (blu) e sul giubbotto (blu, taglia L); giubbotto descritto in inglese «JACKET WITH HOOD AND FUR». Allegato «merce»: bollettino di consegna SuisGros n. 86138 del 28.11.2026 intestato a StreetWear SA, non a Verbano Tours; V/ordine V-055 del 26.11.2026 (l'ordine è del 24.11).",
+      "nota": "Conferma d'ordine: no. Fattura: V-055, 03.12.2026, CHF 669.84, scadenza 02.01.2027 (30 giorni netto). Errori: totale CHF 669.84 con IVA 8.1% aggiunta (ordine CHF 619.65 già IVA inclusa); le due righe hoodie (nero, taglia M×2 e nero, taglia L×1) sono fuse in una sola riga da 3 pezzi, senza colore né taglia; mancano colore e taglia anche sul beanie (blu) e sul giubbotto (blu, taglia L); giubbotto descritto in inglese «JACKET WITH HOOD AND FUR». Allegato «merce»: bollettino di consegna SuisGros n. 86138 del 28.11.2026 intestato a StreetWear SA, non a Verbano Tours; V/ordine V-055 del 26.11.2026 (l'ordine è del 24.11). Il 03.12.2026 alle 16:50 inviata contestazione a StreetWear: IVA aggiunta due volte; il bonifico partirà alla ricezione del documento corretto.",
       "fasi": [
         {
           "data": "24.11.2026",
@@ -898,6 +898,11 @@
           "data": "03.12.2026",
           "evento": "fattura V-055 ricevuta da StreetWear alle 09:15 (IVA doppia, senza colore e taglia)",
           "ora": "09:15"
+        },
+        {
+          "data": "03.12.2026",
+          "evento": "contestazione V-055: IVA doppia, bonifico alla ricezione del documento corretto",
+          "ora": "16:50"
         }
       ]
     },
@@ -929,7 +934,7 @@
       "cosa": "2× Scaffale bianco 150x100 cm (Kayar); 3× Set penne a sfera Bic blu; 6× Set matite; 4× Classificatori neri; 3× Chiavette USB",
       "importo": 320.1,
       "stato": "fatturato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-SPA-2026-070). Errori: SPA-012 Chiavette USB con prezzo unitario CHF 16.30 invece di 12.30 (il totale di riga CHF 36.90 è però corretto); consegna settimana 49 invece della 50; refuso «nostgra» nel ringraziamento. Le altre righe coincidono con l'ordine del 24.11. Fattura: SPA-070, 03.12.2026, scadenza 02.01.2027 (30 giorni netto), SuisBank Bellinzona IBAN CH9368306505650424328. Totale CHF 318.80 invece di 320.10 dell'ordine (-1.30). Errori: SPA-012 chiavette USB 3 × 11.30 invece di 12.30; IVA CHF 24.00 invece di 23.88 (8.1% su 294.80); righe senza descrizione tranne SPA-007. Fattura scansionata come immagine.",
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-SPA-2026-070). Errori: SPA-012 Chiavette USB con prezzo unitario CHF 16.30 invece di 12.30 (il totale di riga CHF 36.90 è però corretto); consegna settimana 49 invece della 50; refuso «nostgra» nel ringraziamento. Le altre righe coincidono con l'ordine del 24.11. Fattura: SPA-070, 03.12.2026, scadenza 02.01.2027 (30 giorni netto), SuisBank Bellinzona IBAN CH9368306505650424328. Totale CHF 318.80 invece di 320.10 dell'ordine (-1.30). Errori: SPA-012 chiavette USB 3 × 11.30 invece di 12.30; IVA CHF 24.00 invece di 23.88 (8.1% su 294.80); righe senza descrizione tranne SPA-007. Fattura scansionata come immagine. Bonifico autorizzato in SuisBank il 03.12.2026 alle 16:35: CHF 318.80, esecuzione 15.12.2026 (non ancora eseguito).",
       "fasi": [
         {
           "data": "24.11.2026",
@@ -943,6 +948,11 @@
           "data": "03.12.2026",
           "evento": "fattura SPA-070 ricevuta da SpaceOffice alle 10:06 (totale 318.80 invece di 320.10, SPA-012 a 11.30, righe senza descrizione)",
           "ora": "10:06"
+        },
+        {
+          "data": "03.12.2026",
+          "evento": "bonifico autorizzato SuisBank CHF 318.80, esecuzione 15.12.2026",
+          "ora": "16:35"
         }
       ]
     },
@@ -954,7 +964,7 @@
       "cosa": "2× Hoodie Hellstar rosa, taglia S; 3× Beanie Syna World rosso",
       "importo": 199.75,
       "stato": "fatturato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-056). Errori: berretto Syna World rosso a CHF 19.90 invece di 19.95 (riga CHF 59.70 invece di 59.85); termine di consegna (settimana) vuoto. Hoodie Hellstar rosa, taglia S, quantità e altri prezzi corretti, ordine del 24.11 giusto. Fattura: V-056, 03.12.2026, CHF 215.93, scadenza 02.01.2027 (30 giorni netto). Errori: totale CHF 215.93 con IVA 8.1% aggiunta (ordine CHF 199.75 già IVA inclusa); mancano colore e taglia (hoodie Hellstar rosa, taglia S; beanie Syna World rosso). Allegati «merce»: pagine 2/3 e 3/3 di un bollettino di consegna SuisGros intestato a StreetWear SA, non alla Fontana; manca la prima pagina.",
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-056). Errori: berretto Syna World rosso a CHF 19.90 invece di 19.95 (riga CHF 59.70 invece di 59.85); termine di consegna (settimana) vuoto. Hoodie Hellstar rosa, taglia S, quantità e altri prezzi corretti, ordine del 24.11 giusto. Fattura: V-056, 03.12.2026, CHF 215.93, scadenza 02.01.2027 (30 giorni netto). Errori: totale CHF 215.93 con IVA 8.1% aggiunta (ordine CHF 199.75 già IVA inclusa); mancano colore e taglia (hoodie Hellstar rosa, taglia S; beanie Syna World rosso). Allegati «merce»: pagine 2/3 e 3/3 di un bollettino di consegna SuisGros intestato a StreetWear SA, non alla Fontana; manca la prima pagina. Il 03.12.2026 alle 16:50 inviata contestazione a StreetWear: IVA aggiunta due volte; il bonifico partirà alla ricezione del documento corretto.",
       "fasi": [
         {
           "data": "24.11.2026",
@@ -968,6 +978,11 @@
           "data": "03.12.2026",
           "evento": "fattura V-056 ricevuta da StreetWear alle 07:46 (IVA doppia, senza colore e taglia)",
           "ora": "07:46"
+        },
+        {
+          "data": "03.12.2026",
+          "evento": "contestazione V-056: IVA doppia, bonifico alla ricezione del documento corretto",
+          "ora": "16:50"
         }
       ]
     },
@@ -1102,7 +1117,7 @@
       "cosa": "1× Giubbotto invernale con cappuccio e pelliccia – grigio, taglia M; 1× Hoodie Hellstar – blu, taglia L; 1× Beanie Syna World (blu, rosso, giallo) – rosso",
       "importo": 439.85,
       "stato": "fatturato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-053). Errore: termine di consegna (settimana) mancante. Righe, colori, taglie, prezzi e quantità corretti. Fattura: V-054, 03.12.2026, CHF 475.48, scadenza 02.01.2027 (30 giorni netto). Errori: numero fattura V-054 invece di V-053; indirizzo «Pontile del Lungolago, 6900 Lugano» invece di Piazza Grande 1, 6834 Morbio Inferiore (è l'indirizzo di Al Ponte); totale CHF 475.48 con IVA 8.1% aggiunta (ordine CHF 439.85 già IVA inclusa); mancano colore e taglia (giubbotto grigio, taglia M; hoodie Hellstar blu, taglia L; beanie Syna World rosso); giubbotto descritto in inglese «JACKET WITH HOOD AND FUR». Allegato «merce»: bollettino di consegna SuisGros n. 86136 del 28.11.2026 intestato a StreetWear SA, non alla farmacia; V/ordine V-053 del 26.11.2026 (l'ordine è del 23.11).",
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-053). Errore: termine di consegna (settimana) mancante. Righe, colori, taglie, prezzi e quantità corretti. Fattura: V-054, 03.12.2026, CHF 475.48, scadenza 02.01.2027 (30 giorni netto). Errori: numero fattura V-054 invece di V-053; indirizzo «Pontile del Lungolago, 6900 Lugano» invece di Piazza Grande 1, 6834 Morbio Inferiore (è l'indirizzo di Al Ponte); totale CHF 475.48 con IVA 8.1% aggiunta (ordine CHF 439.85 già IVA inclusa); mancano colore e taglia (giubbotto grigio, taglia M; hoodie Hellstar blu, taglia L; beanie Syna World rosso); giubbotto descritto in inglese «JACKET WITH HOOD AND FUR». Allegato «merce»: bollettino di consegna SuisGros n. 86136 del 28.11.2026 intestato a StreetWear SA, non alla farmacia; V/ordine V-053 del 26.11.2026 (l'ordine è del 23.11). Il 03.12.2026 alle 16:50 inviata contestazione a StreetWear: IVA aggiunta due volte e indirizzo errato; il bonifico partirà alla ricezione del documento corretto.",
       "fasi": [
         {
           "data": "23.11.2026",
@@ -1116,6 +1131,11 @@
           "data": "03.12.2026",
           "evento": "fattura V-054 ricevuta da StreetWear alle 09:56 (numero V-054 invece di V-053, indirizzo di Al Ponte, IVA doppia)",
           "ora": "09:56"
+        },
+        {
+          "data": "03.12.2026",
+          "evento": "contestazione V-054: IVA doppia e indirizzo errato, bonifico alla ricezione del documento corretto",
+          "ora": "16:50"
         }
       ]
     },
@@ -1382,7 +1402,7 @@
       "cosa": "2× Hoodie Hellstar – nero, taglia M; 2× Hoodie Hellstar – nero, taglia L; 2× Beanie Syna World (blu, rosso, giallo) – giallo",
       "importo": 319.7,
       "stato": "fatturato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-051). Errori: hoodie Hellstar blu (M e L) invece di nero come ordinato; berretti Syna World senza colore (ordinati gialli); termine di consegna settimana 42 già passata. Prezzi e quantità corretti. Fattura: V-051, 03.12.2026, CHF 345.60, scadenza 02.01.2027 (30 giorni netto). Errori: totale CHF 345.60 con IVA 8.1% aggiunta (ordine CHF 319.70 già IVA inclusa); le due righe hoodie (nero, taglia M×2 e nero, taglia L×2) sono fuse in una sola riga da 4 pezzi, senza colore né taglia; mancano colore e taglia anche sul beanie (giallo). Nessun documento «merce» allegato.",
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-051). Errori: hoodie Hellstar blu (M e L) invece di nero come ordinato; berretti Syna World senza colore (ordinati gialli); termine di consegna settimana 42 già passata. Prezzi e quantità corretti. Fattura: V-051, 03.12.2026, CHF 345.60, scadenza 02.01.2027 (30 giorni netto). Errori: totale CHF 345.60 con IVA 8.1% aggiunta (ordine CHF 319.70 già IVA inclusa); le due righe hoodie (nero, taglia M×2 e nero, taglia L×2) sono fuse in una sola riga da 4 pezzi, senza colore né taglia; mancano colore e taglia anche sul beanie (giallo). Nessun documento «merce» allegato. Il 03.12.2026 alle 16:50 inviata contestazione a StreetWear: IVA aggiunta due volte; il bonifico partirà alla ricezione del documento corretto.",
       "fasi": [
         {
           "data": "23.11.2026",
@@ -1396,6 +1416,11 @@
           "data": "03.12.2026",
           "evento": "fattura V-051 ricevuta da StreetWear alle 10:22 (IVA doppia, senza colore e taglia)",
           "ora": "10:22"
+        },
+        {
+          "data": "03.12.2026",
+          "evento": "contestazione V-051: IVA doppia, bonifico alla ricezione del documento corretto",
+          "ora": "16:50"
         }
       ]
     },
@@ -1487,7 +1512,7 @@
       "cosa": "Proteine Sponser vaniglia, creatina Biotech e set elastici fitness Snowpea",
       "importo": 340.2,
       "stato": "fatturato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-SPO-2026-052). Errori: «vostro ordine del» 16/11/2026 invece del 17.11.2026; data conferma 19/11/2026 ma email arrivata il 26.11; consegna settimana 47 già passata. Righe, prezzi, quantità e totale CHF 340.20 corretti. Fattura: V-SPO-2026-052, 03.12.2026, CHF 340.20, scadenza 02.01.2027 (30 giorni dall'emissione). Righe 3×59.50 + 4×32.35 + 2×16.15 = 340.20 (IVA inclusa), scomposte in 314.71 + IVA 8.1% 25.49: corretto, uguale all'ordine. Errore: data ordine 16/11 invece del 17.11. Allegato bollettino di consegna SuisGros n. 86069 (21.11, ordine 19.11, 4 pagine) con quantità 3/4/2 coerenti ma codici fornitore diversi e senza descrizione; intestato a Sportime. Non aperti il resto della conversazione e due allegati.",
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-SPO-2026-052). Errori: «vostro ordine del» 16/11/2026 invece del 17.11.2026; data conferma 19/11/2026 ma email arrivata il 26.11; consegna settimana 47 già passata. Righe, prezzi, quantità e totale CHF 340.20 corretti. Fattura: V-SPO-2026-052, 03.12.2026, CHF 340.20, scadenza 02.01.2027 (30 giorni dall'emissione). Righe 3×59.50 + 4×32.35 + 2×16.15 = 340.20 (IVA inclusa), scomposte in 314.71 + IVA 8.1% 25.49: corretto, uguale all'ordine. Errore: data ordine 16/11 invece del 17.11. Allegato bollettino di consegna SuisGros n. 86069 (21.11, ordine 19.11, 4 pagine) con quantità 3/4/2 coerenti ma codici fornitore diversi e senza descrizione; intestato a Sportime. Non aperti il resto della conversazione e due allegati. Bonifico autorizzato in SuisBank il 03.12.2026 alle 16:45: CHF 304.20 invece di 340.20 (importo volutamente errato, mancano 36.00), esecuzione 10.12.2026 (non ancora eseguito).",
       "fasi": [
         {
           "data": "17.11.2026",
@@ -1501,6 +1526,11 @@
           "data": "03.12.2026",
           "evento": "fattura V-SPO-2026-052 ricevuta da Sportime alle 11:40 (corretta nei totali, data ordine 16/11)",
           "ora": "11:40"
+        },
+        {
+          "data": "03.12.2026",
+          "evento": "bonifico autorizzato SuisBank CHF 304.20, esecuzione 10.12.2026 (importo volutamente errato: documento 340.20, mancano 36.00)",
+          "ora": "16:45"
         }
       ]
     },
@@ -1512,7 +1542,7 @@
       "cosa": "Palloni Champions League Adidas, palle basket Wilson e set elastici fitness Snowpea",
       "importo": 308.1,
       "stato": "fatturato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-SPO-2026-051). Errori: «vostro ordine del» 16/11/2026 invece del 17.11.2026; data conferma 19/11/2026 ma email arrivata il 26.11; consegna settimana 47 già passata. Righe, prezzi, quantità e totale CHF 308.10 corretti. Fattura: V-SPO-2026-051, 03.12.2026, CHF 308.10, scadenza 02.01.2027 (30 giorni netto). I prezzi di riga del bollettino sono già IVA 8.1% inclusa (3×43.30, 3×43.25, 3×16.15 = 308.10); in fattura il netto CHF 285.01 + IVA 23.09 = 308.10 è la scomposizione corretta del lordo, non un'IVA aggiunta sul totale già compreso. Cliente e indirizzo corretti (Via San Gottardo 12, 6780 Airolo). Errori: «vostro ordine del» 16/11/2026 invece del 17.11.2026 (stesso errore della conferma); descrizioni abbreviate e senza misure («Pallone calcio \"champions league\"» senza Adidas e misura 5; «Palla da basket NBA wilson» senza misura 7; «Set elastici» senza fitness Snowpea). Allegato «bollettino»: bollettino di consegna SuisGros n. 86068 del 21.11.2026 intestato a Sportime, non a Gottardo; V/ordine del 19.11.2026 (l'ordine è del 17.11); codici fornitore diversi; «Balle de basket Wilson» in francese; refuso «piÃ¨ce».",
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-SPO-2026-051). Errori: «vostro ordine del» 16/11/2026 invece del 17.11.2026; data conferma 19/11/2026 ma email arrivata il 26.11; consegna settimana 47 già passata. Righe, prezzi, quantità e totale CHF 308.10 corretti. Fattura: V-SPO-2026-051, 03.12.2026, CHF 308.10, scadenza 02.01.2027 (30 giorni netto). I prezzi di riga del bollettino sono già IVA 8.1% inclusa (3×43.30, 3×43.25, 3×16.15 = 308.10); in fattura il netto CHF 285.01 + IVA 23.09 = 308.10 è la scomposizione corretta del lordo, non un'IVA aggiunta sul totale già compreso. Cliente e indirizzo corretti (Via San Gottardo 12, 6780 Airolo). Errori: «vostro ordine del» 16/11/2026 invece del 17.11.2026 (stesso errore della conferma); descrizioni abbreviate e senza misure («Pallone calcio \"champions league\"» senza Adidas e misura 5; «Palla da basket NBA wilson» senza misura 7; «Set elastici» senza fitness Snowpea). Allegato «bollettino»: bollettino di consegna SuisGros n. 86068 del 21.11.2026 intestato a Sportime, non a Gottardo; V/ordine del 19.11.2026 (l'ordine è del 17.11); codici fornitore diversi; «Balle de basket Wilson» in francese; refuso «piÃ¨ce». Bonifico autorizzato in SuisBank il 03.12.2026 alle 16:47: CHF 308.10, esecuzione 08.01.2027 (non ancora eseguito).",
       "fasi": [
         {
           "data": "17.11.2026",
@@ -1526,6 +1556,11 @@
           "data": "03.12.2026",
           "evento": "fattura V-SPO-2026-051 ricevuta da Sportime alle 11:37 (totale CHF 308.10 corretto, scomposizione IVA del lordo; data ordine 16/11 invece del 17.11; bollettino SuisGros intestato a Sportime)",
           "ora": "11:37"
+        },
+        {
+          "data": "03.12.2026",
+          "evento": "bonifico autorizzato SuisBank CHF 308.10, esecuzione 08.01.2027",
+          "ora": "16:47"
         }
       ]
     },
@@ -1718,7 +1753,7 @@
       "cosa": "Profumi Dolce & Gabbana Devotion Intense, Lancôme La Nuit Trésor, Paco Rabanne Invictus e Diesel Only The Brave",
       "importo": 356.62,
       "stato": "fatturato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-51). Corretta, consegna sett. 49 (CHF 329.90 IVA esclusa, coincide con l'ordine). Risposta di Farmacia Morbio alle 9:11. Fattura: FV/2026/V-051, 03.12.2026, CHF 356.62, scadenza 02.01.2027 (30 giorni netto). Totale uguale all'ordine (CHF 329.90 IVA esclusa + IVA 8.1% CHF 26.72): i prezzi del bollettino sono netti, l'IVA è aggiunta correttamente. Data ordine 16.11 e referente Elena Soldati corretti. Errori: indirizzo «Via Piazza Grande 1» invece di Piazza Grande 1, 6834 Morbio Inferiore; descrizioni abbreviate (Dolce e Gabbana senza Devotion Intense 50ml; «Lancome» senza La Nuit Trésor 50ml; Paco Rabanne senza Invictus 50ml; Diesel senza Only The Brave 50ml); codici ROY-001, ROY-002, ROY-007 e ROY-012 con trattino (sul bollettino ROY001, ROY002, ROY007, ROY012); e-mail nel piè di pagina royalparfums@gmail.com invece di royal.parfums2026@gmail.com.",
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-51). Corretta, consegna sett. 49 (CHF 329.90 IVA esclusa, coincide con l'ordine). Risposta di Farmacia Morbio alle 9:11. Fattura: FV/2026/V-051, 03.12.2026, CHF 356.62, scadenza 02.01.2027 (30 giorni netto). Totale uguale all'ordine (CHF 329.90 IVA esclusa + IVA 8.1% CHF 26.72): i prezzi del bollettino sono netti, l'IVA è aggiunta correttamente. Data ordine 16.11 e referente Elena Soldati corretti. Errori: indirizzo «Via Piazza Grande 1» invece di Piazza Grande 1, 6834 Morbio Inferiore; descrizioni abbreviate (Dolce e Gabbana senza Devotion Intense 50ml; «Lancome» senza La Nuit Trésor 50ml; Paco Rabanne senza Invictus 50ml; Diesel senza Only The Brave 50ml); codici ROY-001, ROY-002, ROY-007 e ROY-012 con trattino (sul bollettino ROY001, ROY002, ROY007, ROY012); e-mail nel piè di pagina royalparfums@gmail.com invece di royal.parfums2026@gmail.com. Bonifico autorizzato in SuisBank il 03.12.2026 alle 16:45: CHF 356.62, esecuzione 10.12.2026 (non ancora eseguito).",
       "fasi": [
         {
           "data": "16.11.2026",
@@ -1740,6 +1775,11 @@
           "data": "03.12.2026",
           "evento": "fattura FV/2026/V-051 ricevuta da Royal Parfums alle 11:37 (totale CHF 356.62 corretto; e-mail royalparfums@gmail.com nel piè, descrizioni abbreviate, «Via Piazza Grande 1»)",
           "ora": "11:37"
+        },
+        {
+          "data": "03.12.2026",
+          "evento": "bonifico autorizzato SuisBank CHF 356.62, esecuzione 10.12.2026",
+          "ora": "16:45"
         }
       ]
     },

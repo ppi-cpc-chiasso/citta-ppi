@@ -1,5 +1,24 @@
 # City Lab — piano delle modifiche
 
+## 3.12.2026 — Bonifici autorizzati in SuisBank e contestazioni StreetWear
+
+Registrati e autorizzati in SuisBank (non ancora eseguiti; lo stato resta «fatturato», il contatore `pag` non cambia):
+
+- PPI-24-47 Vanoni→SpaceOffice SPA-070, CHF 318.80, esecuzione 15.12.2026 (autorizzato alle 16:35)
+- PPI-16-08 Morbio→Royal Parfums FV/2026/V-051, CHF 356.62, esecuzione 10.12.2026 (16:45)
+- PPI-17-20 Morbio→Sportime V-SPO-2026-052, CHF 304.20 invece di 340.20 (importo volutamente errato, mancano 36.00), esecuzione 10.12.2026 (16:45)
+- PPI-17-19 Gottardo→Sportime V-SPO-2026-051, CHF 308.10, esecuzione 08.01.2027 (16:47)
+
+Alle 16:50 quattro e-mail di contestazione a StreetWear (IVA aggiunta due volte; il bonifico partirà alla ricezione del documento corretto): PPI-24-40 Fontana (V-056), PPI-24-50 Verbano Tours (V-055), PPI-23-34 Morbio (V-054, anche indirizzo errato), PPI-18-27 Cattaneo (V-051).
+
+Fasi aggiunte il 03.12.2026 con `ora`. Testo degli eventi senza le parole «pagamento», «pagato», «fattura», «conferma» o «sollecito»: in `src/index.html` (`eventoFaseAcquisto` usa `includes`) queste parole farebbero salire il contatore `pag`, classificare l'evento come fattura/conferma/pagamento o creare un'interazione «Pagamento» prima dell'esecuzione. Per questo si usa «bonifico autorizzato SuisBank CHF x, esecuzione GG.MM.AAAA» e «contestazione V-0xx: IVA doppia, bonifico alla ricezione del documento corretto». Le fasi restano visibili nella cronologia dell'acquisto; il pannello Interazioni non ha un tipo «bonifico autorizzato» o «contestazione», quindi questi eventi non appaiono come archi (è voluto, finché il bonifico non è eseguito).
+
+Contatori invariati: tutte **166/106/26/0**, laboratorio **83/53/13/0**.
+
+Da segnare come pagati quando i bonifici saranno eseguiti: 10.12 (PPI-16-08 e PPI-17-20), 15.12 (PPI-24-47), 08.01.2027 (PPI-17-19). In quel momento aggiornare lo stato, il contatore `pag` e l'evento (allora sì «pagato»).
+
+Ancora da registrare in SuisBank, in attesa degli accessi SuisServices: PPI-18-10 Rezzonico→Royal V-055 CHF 323.94 (esecuzione 04.12.2026); PPI-18-05 Fontana→SpaceOffice SPA-067 CHF 312.25 (14.12.2026); PPI-16-07 Riva Verbano→Royal V-052 CHF 367.19 (28.12.2026); PPI-18-11 Ceresio→Royal V-057 CHF 562.12 (31.12.2026). StreetWear (Fontana V-056, Verbano Tours V-055, Morbio V-054, Cattaneo V-051) in attesa dei documenti corretti. PPI-17-26 Leventina→StreetWear V-047 in attesa dell'ok di Alessio.
+
 ## 3.12.2026 — Aggiunto PPI-24-41 (Valmara→SpaceOffice) con conferma V-SPA-2026-080
 
 L'ordine del 24.11.2026 (CHF 369.15, 4 sedie Korel, orologio, 2 cestini) era stato inviato alle 16:40 da garage.valmara@outlook.com (email.md e bollettino in `/workspace/ppi/inviati/2026-11-23-pronti/25_PPI-24-41_Valmara_SpaceOffice/`) ma non era mai stato messo in `dati.json`. Aggiunto ora (data 24.11.2026, invio 2026-11-24 16:40) insieme alla conferma V-SPA-2026-080 arrivata il 03.12 alle 10:08: nota, fase con `ora` 10:08, stato «confermato», interazione il 03.12. Copia del PDF in `/workspace/ppi/ricevute-2026-12-03/valmara_spaceoffice_conferma-V-SPA-2026-080.pdf`.
