@@ -1,5 +1,43 @@
 # City Lab — piano delle modifiche
 
+## 04.12.2026 sera — Consegna: Safari e iPhone, polizia cantonale, bus elettrico, viale cinema e stadio, luci e ombre
+
+Zip con solo `index.html` (nessun file di note). `assets/voci` non era nello zip e non è stato toccato. `dati.json`, `aziende.json` e i loghi non sono stati toccati.
+
+Compiti 115 (Safari e iPhone, Codex), 116/116b (polizia cantonale, Codex), 117 (misure e prestazioni, Codex), 118 (ombre, Codex), 119 (cinema, Codex), 120 (luci sulle panchine, Codex), 121 (lampioni, Codex), 122 (bus elettrico e ricarica, Codex), 123/123b (viale e passaggi a livello, Codex). Comprende anche ritocchi ai compiti 110, 112, 113 e 114 della mattina.
+
+Cosa cambia, in breve:
+
+1. **Telefoni e Safari**: la pagina si vede meglio su iPhone e iPad (aree sicure, schermo intero, avvio più affidabile anche sui Safari più vecchi).
+2. **Polizia cantonale**: una pattuglia in SUV (livrea ticinese, due agenti) circola in città.
+3. **Bus elettrico**: il bus urbano è elettrico, in stile bus postale; si ferma a ricaricarsi sotto un pantografo e mostra la linea a LED «1 Chiasso Stazione».
+4. **Viale per cinema e stadio**: una strada alberata porta a cinema e stadio, con incrocio, cartelli e passaggi a livello quando passa il treno; ci sono anche le auto degli spettatori.
+5. **Cinema**: si vede l'interno, una vetrata e il cartellone con il film in corso e il prossimo.
+6. **Luci e ombre**: di sera si vedono meglio i lampioni e le panchine illuminate; le ombre seguono il sole in modo più coerente. Qualità e prestazioni sono state ritoccate (misura reale dei fotogrammi, auto in movimento non stampate nelle ombre fisse).
+
+Mac, iPhone e iPad: come prima, con i miglioramenti Safari del compito 115. Pannello ⚙, `?q=`, `?leggera`, `?moodle`, `?fps`/F e `?diag` invariati.
+
+`eventoFaseAcquisto` resta quello già in uso: le fasi «bonifico autorizzato…» e «contestazione…» non alzano il contatore `pag`.
+
+Contatori invariati: tutte **166/112/44/0** (somma città + laboratorio), laboratorio **83/56/22/0**.
+
+Backup per tornare alla versione 04.12 della mattina, senza force push: tag git `backup-pre-04-12-sera` (commit `201e3ab92c7d62c6ce7019c04cf4980e772b0389`) e copia in `/workspace/citta-backup-2026-12-04-sera`.
+
+```
+cd /workspace/citta/site
+git checkout backup-pre-04-12-sera -- index.html PLAN.md
+cp /workspace/citta-backup-2026-12-04-sera/src/index.html /workspace/citta/src/index.html
+git add index.html PLAN.md
+git commit -m "Ripristino versione 04.12 mattina (tag backup-pre-04-12-sera)"
+git push origin main
+```
+
+In alternativa, se questo commit è ancora l'ultimo su main: `git revert --no-edit <questo-commit>` e poi lo stesso `cp` del sorgente e `git push origin main`. Non ripristinare `dati.json` da quella copia se nel frattempo sono stati registrati nuovi ordini.
+
+Verifiche headless nostre (Chrome + SwiftShader, dopo l'avvio, dati.json attuale): pagina caricata senza errori JS, tendina Aziende presente (Tutte + 5 di laboratorio + 18 della città), striscia laboratorio **83/56/22/0**.
+
+Sorgente in `src/index.html` (backup della 04.12 mattina: `src/index.html.2026-12-04.bak`).
+
 ## 04.12.2026 — Consegna: ponte ciclabile, piste fino alla periferia, cinema, stadio, treno e stazione
 
 Sostituisce `CityLab-consegna-03-12.zip` e include anche tutti gli aggiornamenti del 03.12. Nello zip c'erano solo `index.html` e `assets/voci`: `assets/voci` era già identico (114 file, stessi hash) e non è stato toccato. `dati.json`, `aziende.json` e i loghi non sono stati toccati.
