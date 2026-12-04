@@ -1,5 +1,38 @@
 # City Lab — piano delle modifiche
 
+## 04.12.2026 — Aggiornamenti dopo audit (compito 124)
+
+Zip con solo `index.html` (nessun file di note o PLAN). `assets/voci` non era nello zip e non è stato toccato. `dati.json`, `aziende.json` e i loghi non sono stati toccati. I 10 ordini PPI-04-86–95 restano quelli già registrati.
+
+Compito 124 (audit): correzioni su Safari, prestazioni, sicurezza dei testi e orologio condiviso. Non introduce edifici o itinerari nuovi.
+
+Cosa cambia, in breve:
+
+1. **Safari**: niente animazione continua sopra la scena 3D (il luccichio del logo è spento su Safari); niente profondità logaritmica; pannelli più opachi e leggibili; gesti e puntatore più affidabili (cattura, pinch, un gesto annullato non conta come clic; i comandi della scena ignorano i campi in scrittura).
+2. **Prestazioni**: gli oggetti nascosti non ricalcolano le matrici a ogni fotogramma; meno lavoro su transiti fermi, striscioni non visibili, minimappa, lotti vuoti e attraversamenti della scena; un solo calcolo delle date al secondo; memoria dei log limitata; il vecchio contatore di fotogrammi di produzione è stato tolto (resta la misura del pannello QA / F).
+3. **Testi e loghi**: i colori devono essere esadecimali e non possono introdurre CSS o HTML; l’`onerror` dei loghi è assegnato in JavaScript, senza interpretare l’icona come HTML.
+4. **Orologio condiviso**: la polizia e il traffico usano lo stesso tempo simulato; una scheda sospesa non consuma il tempo della pattuglia.
+
+Mac, iPhone e iPad: come prima, con i ritocchi Safari del compito 124. Pannello ⚙, `?q=`, `?leggera`, `?moodle`, `?fps`/F e `?diag` invariati.
+
+`eventoFaseAcquisto` resta quello già in uso: le fasi «bonifico autorizzato…» e «contestazione…» non alzano il contatore `pag`.
+
+Contatori invariati: laboratorio **93/56/22/0**, tutte **186/112/44/0**. Acquisti: **93**. `aggiornato` 04.12.2026.
+
+Backup per tornare alla versione 04.12 sera (con i 10 ordini), senza force push: tag git `backup-pre-04-12-audit` (commit `6d3693f89d8fa93356c7671fabc62d8cdeeef373`) e copia in `/workspace/citta-backup-2026-12-04-audit`.
+
+```
+cd /workspace/citta/site
+git checkout backup-pre-04-12-audit -- index.html PLAN.md
+cp /workspace/citta-backup-2026-12-04-audit/src/index.html /workspace/citta/src/index.html
+git add index.html PLAN.md
+git commit -m "Ripristino versione 04.12 sera + ordini (tag backup-pre-04-12-audit)"
+git push origin main
+```
+
+In alternativa, se questo commit è ancora l'ultimo su main: `git revert --no-edit <questo-commit>` e poi lo stesso `cp` del sorgente e `git push origin main`. Non ripristinare `dati.json` da quella copia se nel frattempo sono stati registrati nuovi documenti.
+
+
 ## 04.12.2026 — Ordini inviati PPI-04-86–95 (verificati in Posta inviata) e contatori aggiornati
 
 Aggiunti in `dati.json` i 10 ordini del 04.12.2026 effettivamente partiti (PPI-04-86–95, 2 per ogni azienda di laboratorio, importi CHF 600–740 decisi da Alessio). Data 04.12.2026, stato «ordinato», conferma no, importo = totale del bollettino, `invio` all'orario di Zurigo (HH:MM). `index.html` (ultimo commit ec70a5d), `aziende.json`, i loghi e `assets/voci` non sono stati toccati. Nessun rebuild del sorgente.
