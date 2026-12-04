@@ -1,5 +1,45 @@
 # City Lab — piano delle modifiche
 
+## 04.12.2026 — Consegna: ponte ciclabile, piste fino alla periferia, cinema, stadio, treno e stazione
+
+Sostituisce `CityLab-consegna-03-12.zip` e include anche tutti gli aggiornamenti del 03.12. Nello zip c'erano solo `index.html` e `assets/voci`: `assets/voci` era già identico (114 file, stessi hash) e non è stato toccato. `dati.json`, `aziende.json` e i loghi non sono stati toccati.
+
+Compiti 110 (ponte, Codex), 111+114 (piste fino alla periferia e precedenze, Codex), 112 (cinema e stadio, Codex), 113 (treno e stazione, Gemini Neon).
+
+Cosa cambia:
+
+1. **Ponte ciclabile ad arco** sull'angolo est del lungolago, vicino alla Cartoleria: le bici passano sopra, le auto sotto (4,5 m liberi). L'attraversamento a raso è stato tolto.
+2. **Piste ciclabili** prolungate fino all'inizio della periferia, con la precedenza su tutti gli attraversamenti. Le auto non si fermano più sopra la pista e le bici non passano più attraverso le auto.
+3. **Cinema City Lab** con insegna luminosa, locandine e parcheggio. Spettacoli alle 17:30, 20:30 e 22:45.
+4. **Stadio City Lab** con tribune, torri faro, tabellone e parcheggio grande. Partite il sabato e la domenica alle 15:00 e alle 20:30 (ora svizzera), con giocatori, pubblico e fari accesi la sera.
+5. **Treno**: finestrini trasparenti con sedili e passeggeri; di sera l'interno è illuminato e il treno ha fari e fanali come le auto.
+6. **Stazione** di sera e di notte: banchine, pensiline e insegna più illuminate, panchine illuminate, atrio visibile con biglietteria, tabellone e persone in attesa.
+
+Mac, iPhone e iPad: come prima. Pannello ⚙, `?q=`, `?leggera`, `?moodle`, `?fps`/F e `?diag` invariati.
+
+`eventoFaseAcquisto` (`includes` su «pagamento», «pagato», «fattura», «conferma», «sollecito») è identico alla versione 03.12: le fasi «bonifico autorizzato…» e «contestazione…» non alzano il contatore `pag` e non compaiono come Pagamento o Fattura.
+
+Contatori invariati: tutte **166/112/44/0** (somma città + laboratorio), laboratorio **83/56/22/0**.
+
+Backup per tornare alla versione 03.12 (consegna + documenti del 3.12 registrati), senza force push: tag git `backup-pre-04-12` (commit `ab58d093b0b3aee73d2e85a6185438af467daf71`) e copia in `/workspace/citta-backup-2026-12-04`.
+
+```
+cd /workspace/citta/site
+git checkout backup-pre-04-12 -- index.html PLAN.md
+cp /workspace/citta-backup-2026-12-04/src/index.html /workspace/citta/src/index.html
+git add index.html PLAN.md
+git commit -m "Ripristino versione 03.12 (tag backup-pre-04-12)"
+git push origin main
+```
+
+In alternativa, se questo commit è ancora l'ultimo su main: `git revert --no-edit <questo-commit>` e poi lo stesso `cp` del sorgente e `git push origin main`.
+
+Verifiche headless nostre (Chrome + SwiftShader, dopo l'avvio, dati.json attuale): pagina caricata senza errori JS, `dati.json` letto (aggiornato 04.12.2026), tendina Aziende presente (Tutte + 5 di laboratorio + 18 della città), striscia laboratorio **83/56/22/0**. Nel sorgente ci sono il ponte ciclabile, il Cinema City Lab, lo Stadio City Lab, il treno e la stazione.
+
+Da verificare: immagini al secondo (tasto F) sul PC della scuola, con tutte le novità.
+
+Sorgente in `src/index.html` (backup della 03.12: `src/index.html.2026-12-03.bak`).
+
 ## 04.12.2026 — Documenti del 3.12 registrati (2 conferme, 1 conferma corretta e 9 fatture)
 
 Letti i PDF in `/workspace/ppi/ricevute-2026-12-04/`. Solo `dati.json` e `PLAN.md`. `index.html`, `aziende.json`, i loghi e `assets/voci` non sono stati toccati. Nessun rebuild del sorgente. Nessuna e-mail di contestazione inviata (serve l'ok di Alessio). La casella di Bellavista non è stata controllata: il codice di verifica va a un indirizzo Outlook (`bo*****@outlook.com`) che non possiamo leggere.
