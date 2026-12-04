@@ -1,5 +1,17 @@
 # City Lab — piano delle modifiche
 
+## 04.12.2026 — Ordini inviati PPI-04-86–95 (verificati in Posta inviata) e contatori aggiornati
+
+Aggiunti in `dati.json` i 10 ordini del 04.12.2026 effettivamente partiti (PPI-04-86–95, 2 per ogni azienda di laboratorio, importi CHF 600–740 decisi da Alessio). Data 04.12.2026, stato «ordinato», conferma no, importo = totale del bollettino, `invio` all'orario di Zurigo (HH:MM). `index.html` (ultimo commit ec70a5d), `aziende.json`, i loghi e `assets/voci` non sono stati toccati. Nessun rebuild del sorgente.
+
+Contatori (somma `ord/proc/fatt/pag`):
+
+- laboratorio (5 aziende esterne): **83/56/22/0 → 93/56/22/0**
+- tutte le 23 aziende: **166/112/44/0 → 186/112/44/0**
+- acquisti: **83 → 93**; `aggiornato` 04.12.2026
+
+Orari reali di Zurigo: 86 Bernasconi→StreetWear 17:43; 87 Al Ponte→SpaceOffice 17:44; 88 Verbano Tours→Sportime 17:46; 89 Riva Verbano→Royal Parfums 17:47; 90 Rezzonico→Sapori 17:49; 91 Valmara→StreetWear 17:52; 92 Lavizzari→SpaceOffice 17:54 (Outlook, ricevuta di recapito attiva); 93 Gottardo→Sportime 17:56; 94 Leventina→Sapori 17:58; 95 Morbio→Royal Parfums 18:01 (Proton, senza ricevuta di recapito).
+
 ## 04.12.2026 sera — Consegna: Safari e iPhone, polizia cantonale, bus elettrico, viale cinema e stadio, luci e ombre
 
 Zip con solo `index.html` (nessun file di note). `assets/voci` non era nello zip e non è stato toccato. `dati.json`, `aziende.json` e i loghi non sono stati toccati.

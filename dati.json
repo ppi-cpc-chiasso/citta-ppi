@@ -2,7 +2,7 @@
   "aggiornato": "04.12.2026",
   "aziende": [
     {
-      "ord": 5,
+      "ord": 6,
       "proc": 3,
       "fatt": 3,
       "pag": 0
@@ -14,25 +14,25 @@
       "pag": 0
     },
     {
-      "ord": 5,
-      "proc": 3,
-      "fatt": 1,
-      "pag": 0
-    },
-    {
-      "ord": 5,
-      "proc": 3,
-      "fatt": 0,
-      "pag": 0
-    },
-    {
-      "ord": 5,
+      "ord": 6,
       "proc": 3,
       "fatt": 1,
       "pag": 0
     },
     {
       "ord": 6,
+      "proc": 3,
+      "fatt": 0,
+      "pag": 0
+    },
+    {
+      "ord": 6,
+      "proc": 3,
+      "fatt": 1,
+      "pag": 0
+    },
+    {
+      "ord": 7,
       "proc": 4,
       "fatt": 1,
       "pag": 0
@@ -50,7 +50,7 @@
       "pag": 0
     },
     {
-      "ord": 5,
+      "ord": 6,
       "proc": 3,
       "fatt": 3,
       "pag": 0
@@ -62,13 +62,13 @@
       "pag": 0
     },
     {
-      "ord": 5,
+      "ord": 6,
       "proc": 3,
       "fatt": 3,
       "pag": 0
     },
     {
-      "ord": 5,
+      "ord": 6,
       "proc": 4,
       "fatt": 2,
       "pag": 0
@@ -80,7 +80,7 @@
       "pag": 0
     },
     {
-      "ord": 5,
+      "ord": 6,
       "proc": 4,
       "fatt": 1,
       "pag": 0
@@ -98,31 +98,31 @@
       "pag": 0
     },
     {
-      "ord": 18,
+      "ord": 20,
       "proc": 13,
       "fatt": 4,
       "pag": 0
     },
     {
-      "ord": 14,
+      "ord": 16,
       "proc": 10,
       "fatt": 6,
       "pag": 0
     },
     {
-      "ord": 18,
+      "ord": 20,
       "proc": 12,
       "fatt": 1,
       "pag": 0
     },
     {
-      "ord": 16,
+      "ord": 18,
       "proc": 11,
       "fatt": 3,
       "pag": 0
     },
     {
-      "ord": 17,
+      "ord": 19,
       "proc": 10,
       "fatt": 8,
       "pag": 0
@@ -134,13 +134,183 @@
       "pag": 0
     },
     {
-      "ord": 1,
+      "ord": 2,
       "proc": 1,
       "fatt": 1,
       "pag": 0
     }
   ],
   "acquisti": [
+    {
+      "id": "PPI-04-95",
+      "da": "Farmacia Morbio Sagl",
+      "a": "Royal Parfums SA",
+      "data": "04.12.2026",
+      "cosa": "4× Valentino Born in Roma, profumo donna; 4× Yves Saint Laurent Opio Nero, profumo donna; 4× Giorgio Armani Acqua di Giò",
+      "importo": 669.74,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no",
+      "fasi": [
+        {
+          "data": "04.12.2026",
+          "evento": "ordinato"
+        }
+      ],
+      "invio": "2026-12-04 18:01"
+    },
+    {
+      "id": "PPI-04-94",
+      "da": "Trasporti Leventina SA",
+      "a": "Sapori di casa",
+      "data": "04.12.2026",
+      "cosa": "30× Pizza Margherita pronta Regina; 30× Panuozzo bresaola, mozzarella e rucola; 10× Coca-Cola Original; 25× Tiramisù; 6× Vino rosso Barolo (Piemonte); 24× Acqua naturale Evian 0.5 L",
+      "importo": 658.65,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no",
+      "fasi": [
+        {
+          "data": "04.12.2026",
+          "evento": "ordinato"
+        }
+      ],
+      "invio": "2026-12-04 17:58"
+    },
+    {
+      "id": "PPI-04-93",
+      "da": "Agenzia Viaggi Gottardo SA",
+      "a": "Sportime",
+      "data": "04.12.2026",
+      "cosa": "4× Orologio fitness smart resistente all'acqua; 6× Tappetino stretch/yoga rosso; 5× Set elastici fitness Snowpea",
+      "importo": 630.25,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no",
+      "fasi": [
+        {
+          "data": "04.12.2026",
+          "evento": "ordinato"
+        }
+      ],
+      "invio": "2026-12-04 17:56"
+    },
+    {
+      "id": "PPI-04-92",
+      "da": "Boutique Lavizzari Sagl",
+      "a": "SpaceOffice",
+      "data": "04.12.2026",
+      "cosa": "2× Armadio da ufficio in metallo 180x100 cm; 1× Sedia da ufficio ergonomica nera (Korel); 1× Orologio digitale da scrivania, nero; 3× Classificatori neri",
+      "importo": 647.05,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no",
+      "fasi": [
+        {
+          "data": "04.12.2026",
+          "evento": "ordinato"
+        }
+      ],
+      "invio": "2026-12-04 17:54"
+    },
+    {
+      "id": "PPI-04-91",
+      "da": "Garage Valmara SA",
+      "a": "StreetWear SA",
+      "data": "04.12.2026",
+      "cosa": "1× Giubbotto invernale con cappuccio e pelliccia (S-2XL; nero, bianco, blu, grigio, rosso) – nero, taglia L; 1× Giubbotto invernale con cappuccio e pelliccia (S-2XL; nero, bianco, blu, grigio, rosso) – nero, taglia XL",
+      "importo": 699.9,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no",
+      "fasi": [
+        {
+          "data": "04.12.2026",
+          "evento": "ordinato"
+        }
+      ],
+      "invio": "2026-12-04 17:52"
+    },
+    {
+      "id": "PPI-04-90",
+      "da": "Studio Fiduciario Rezzonico & Partner Sagl",
+      "a": "Sapori di casa",
+      "data": "04.12.2026",
+      "cosa": "12× Vino bianco Chardonnay (Borgogna); 15× Poke pronto; 10× Cannoli siciliani; 20× Tiramisù; 24× Acqua frizzante San Benedetto 0.5 L; 15× Panuozzo bresaola, mozzarella e rucola",
+      "importo": 633.2,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no",
+      "fasi": [
+        {
+          "data": "04.12.2026",
+          "evento": "ordinato"
+        }
+      ],
+      "invio": "2026-12-04 17:49"
+    },
+    {
+      "id": "PPI-04-89",
+      "da": "Hotel Riva Verbano Sagl",
+      "a": "Royal Parfums SA",
+      "data": "04.12.2026",
+      "cosa": "4× Dolce & Gabbana Devotion Intense, profumo donna; 3× Paco Rabanne Invictus, profumo uomo; 3× Lancôme La Nuit Trésor, profumo donna",
+      "importo": 648.6,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no",
+      "fasi": [
+        {
+          "data": "04.12.2026",
+          "evento": "ordinato"
+        }
+      ],
+      "invio": "2026-12-04 17:47"
+    },
+    {
+      "id": "PPI-04-88",
+      "da": "Agenzia Viaggi Verbano Tours SA",
+      "a": "Sportime",
+      "data": "04.12.2026",
+      "cosa": "6× Occhialini da nuoto; 6× Cuffia nuoto Speedo nera; 6× Palette nuoto multicolore; 2× Orologio fitness smart resistente all'acqua",
+      "importo": 612.34,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no",
+      "fasi": [
+        {
+          "data": "04.12.2026",
+          "evento": "ordinato"
+        }
+      ],
+      "invio": "2026-12-04 17:46"
+    },
+    {
+      "id": "PPI-04-87",
+      "da": "Ristorante Al Ponte Sagl",
+      "a": "SpaceOffice",
+      "data": "04.12.2026",
+      "cosa": "1× Tavolo da ufficio grigio scuro 170x70 cm; 2× Sedia da ufficio ergonomica nera (Korel); 1× Stampante HP",
+      "importo": 652.15,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no",
+      "fasi": [
+        {
+          "data": "04.12.2026",
+          "evento": "ordinato"
+        }
+      ],
+      "invio": "2026-12-04 17:44"
+    },
+    {
+      "id": "PPI-04-86",
+      "da": "Ferramenta Bernasconi SA",
+      "a": "StreetWear SA",
+      "data": "04.12.2026",
+      "cosa": "1× Giubbotto invernale con cappuccio e pelliccia (S-2XL; nero, bianco, blu, grigio, rosso) – nero, taglia L; 3× Hoodie Hellstar (S-XXXL; nero, rosa, rosso, blu) – nero, taglia L; 4× Beanie Syna World (blu, rosso, giallo) – rosso",
+      "importo": 639.6,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no",
+      "fasi": [
+        {
+          "data": "04.12.2026",
+          "evento": "ordinato"
+        }
+      ],
+      "invio": "2026-12-04 17:43"
+    },
     {
       "id": "PPI-01-85",
       "da": "Libreria Cartoleria Vanoni Sagl",
