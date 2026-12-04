@@ -1,5 +1,38 @@
 # City Lab — piano delle modifiche
 
+## 04.12.2026 notte — Consegna: distanze, foschia, ombre e gesto a due dita (compito 125)
+
+Zip con solo `index.html` (nessun file di note o PLAN). `assets/voci` non era nello zip e non è stato toccato. `dati.json`, `aziende.json` e i loghi non sono stati toccati. I 10 ordini PPI-04-86–95 e i contatori restano quelli già registrati.
+
+Compito 125: ritocchi di prestazione e di disegno a distanza (LOD, foschia, ombre) e correzione del gesto a due dita. Non introduce edifici o itinerari nuovi. Comprende anche i ritocchi Safari/prestazioni del compito 124.
+
+Cosa cambia, in breve:
+
+1. **Distanze e prestazioni**: oltre una certa distanza si disegna di meno (folla, persone, pedali, moti decorativi, riflessi sul lago); gli oggetti fermi della città sono raggruppati per zona e si aggiornano solo quando serve; le auto lontane spostano una sola matrice sulla scheda, senza ricalcolare i vertici.
+2. **Foschia e cielo**: la foschia copre prima lo sfondo; attenua anche i fari dello stadio; la stazione resta luminosa con un alone più contenuto; il cielo resta visibile anche con il campo visivo ridotto; di giorno non c’è il passaggio della luna.
+3. **Ombre e luci**: le ombre delle persone restano entro 130 m (anche dall’alto); il parcheggio del cinema è illuminato su tutti i lati; i tagli valgono solo al disegno (anche in qualità Leggera).
+4. **Due dita**: il secondo dito non conta mai come un clic; alzando un dito dopo un gesto a due dita, quello rimasto riparte da dov’è ora.
+
+Mac, iPhone e iPad: come prima. Pannello ⚙, `?q=`, `?leggera`, `?moodle`, `?fps`/F, `?diag` e `?unione=0` invariati.
+
+`eventoFaseAcquisto` resta quello già in uso: le fasi «bonifico autorizzato…» e «contestazione…» non alzano il contatore `pag`.
+
+Contatori invariati: laboratorio **93/56/22/0**, tutte **186/112/44/0**. Acquisti: **93**. `aggiornato` 04.12.2026.
+
+Backup per tornare alla versione 04.12 audit (compito 124, con i 10 ordini), senza force push: tag git `backup-pre-04-12-notte` (commit `3bf295e5701b2bfabc12ef87378fcf9c673e4d85`) e copia in `/workspace/citta-backup-2026-12-04-notte`.
+
+```
+cd /workspace/citta/site
+git checkout backup-pre-04-12-notte -- index.html PLAN.md
+cp /workspace/citta-backup-2026-12-04-notte/src/index.html /workspace/citta/src/index.html
+git add index.html PLAN.md
+git commit -m "Ripristino versione 04.12 audit (tag backup-pre-04-12-notte)"
+git push origin main
+```
+
+In alternativa, se questo commit è ancora l'ultimo su main: `git revert --no-edit <questo-commit>` e poi lo stesso `cp` del sorgente e `git push origin main`. Non ripristinare `dati.json` da quella copia se nel frattempo sono stati registrati nuovi documenti.
+
+
 ## 04.12.2026 — Aggiornamenti dopo audit (compito 124)
 
 Zip con solo `index.html` (nessun file di note o PLAN). `assets/voci` non era nello zip e non è stato toccato. `dati.json`, `aziende.json` e i loghi non sono stati toccati. I 10 ordini PPI-04-86–95 restano quelli già registrati.
