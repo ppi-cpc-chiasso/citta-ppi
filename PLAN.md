@@ -1,5 +1,37 @@
 # City Lab — piano delle modifiche
 
+## 04.12.2026 — Documenti del 3.12 registrati (2 conferme, 1 conferma corretta e 9 fatture)
+
+Letti i PDF in `/workspace/ppi/ricevute-2026-12-04/`. Solo `dati.json` e `PLAN.md`. `index.html`, `aziende.json`, i loghi e `assets/voci` non sono stati toccati. Nessun rebuild del sorgente. Nessuna e-mail di contestazione inviata (serve l'ok di Alessio). La casella di Bellavista non è stata controllata: il codice di verifica va a un indirizzo Outlook (`bo*****@outlook.com`) che non possiamo leggere.
+
+Conferme:
+
+- PPI-27-56 Leventina→SpaceOffice: conferma V-SPA-2026-082 del 3.12.2026 alle 11:42. Stato «confermato». Consegna sett. 51 corretta (due settimane dopo la conferma del 3.12, come le conferme SpaceOffice di Riva Verbano e Valmara dello stesso giorno). Totale CHF 392.95 IVA inclusa, uguale all'ordine (somma delle righe).
+- PPI-17-09 Lavizzari→Royal Parfums: conferma V-54 del 3.12.2026 alle 09:16. Errori: consegna sett. 49 invece della 51; destinatario «Lavazzari»; senza totale.
+- PPI-24-38 Lavizzari→SpaceOffice: corretta la fase della conferma V-SPA-2026-068 del 26.11.2026 alle 10:32 (prima: «PDF non scaricato, da controllare»). Righe ok; totale CHF 302.57 con IVA doppia (ordine CHF 279.90 già IVA inclusa); consegna sett. 49 invece della 50. Lo stato passa da «ordinato» a «fatturato» con la fattura sotto.
+
+Fatture (tutte del 3.12.2026, scadenza 2.1.2027, 30 giorni netto):
+
+- PPI-23-31 Bernasconi←Sapori di casa: V-SAP-2026-058 alle 11:58. Imponibile 321.96, IVA 10.78, totale con IVA 332.74. Errori: la cella «Totale IVA incl.» riporta 321.96 (manca l'IVA) e il logo mostra #VALUE!.
+- PPI-16-18 Bernasconi←Sportime: V-SPO-2026-053 alle 11:44. Le righe sommano 346.50; la fattura indica 320.54 + IVA 25.96 = 346.50, ma il totale corretto sarebbe 374.57. Bollettino allegato intestato a Sportime, codici diversi, data d'ordine 19.11.
+- PPI-16-24 Bernasconi←StreetWear: V-058 alle 10:40, CHF 313.11. Errori: intestatario «Falegnameria Bernasconi»; quantità scambiate (3 hoodie e 4 beanie invece di 4 e 3).
+- PPI-17-03 Gottardo←SpaceOffice: SPA-066 alle 11:58, CHF 342.35. Errori: IVA 26.00 invece di 25.63; il totale corretto sarebbe 341.99.
+- PPI-24-37 Brenni←Royal Parfums: FV/2026/V-053 alle 09:34, CHF 588.93, corretta (544.80 + IVA 8.1% 44.13).
+- PPI-17-25 Valmara←StreetWear: V-052 alle 09:06, CHF 356.41 (329.70 + IVA 8.1% 26.71, calcoli corretti; ordine CHF 329.70 già IVA inclusa). Errori: mancano i colori; bollettino con ordine del 26.11 invece del 23.11.
+- PPI-24-38 Lavizzari←SpaceOffice: SPA-068 alle 11:20, CHF 279.60. Errori: IVA 21.00 invece di 20.95; prezzi diversi dalla conferma (48.10, 92.50, 15.00, 24.90).
+- PPI-17-09 Lavizzari←Royal Parfums: FV/2026/V-054 alle 09:19, CHF 349.14 (uguale all'ordine). Errori: prima versione con prezzi delle righe in €; seconda versione alle 10:57 con prezzi in CHF, resta il nome «Lavazzari».
+- PPI-16-23 Lavizzari←StreetWear: V-057 alle 10:56, CHF 180.31. Errori: 1 pezzo per articolo invece di 2 (totale atteso CHF 333.60 senza IVA aggiunta); intestatario «Botique».
+
+Registrate anche come interazioni (fasi del 03.12.2026 con ora; la conferma V-SPA-2026-068 ha data 26.11.2026 e ora 10:32).
+
+Contatori (somma `ord/proc/fatt/pag`):
+
+- laboratorio (5 aziende esterne): **83/53/13/0 → 83/56/22/0**
+- tutte le 23 aziende: **166/106/26/0 → 166/112/44/0**
+- acquisti: 83 (invariato); `aggiornato` 4.12.2026
+
+Il `proc` sale di 3 per lato (laboratorio e città) perché PPI-27-56, PPI-24-38 e PPI-17-09 passano da «ordinato» a «confermato» o «fatturato». Il `fatt` sale di 9 per lato (le nove fatture).
+
 ## 03.12.2026 — Consegna: Interazioni, stazione, treno e ultraleggero, città più grande
 
 Sostituisce `CityLab-consegna-01-12-scuola.zip` e include anche gli aggiornamenti del 30.11 e dell'01.12. Nello zip c'erano solo `index.html` e `assets/voci`: `assets/voci` era già identico e non è stato toccato. `dati.json`, `aziende.json` e i loghi non sono stati toccati.
