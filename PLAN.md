@@ -1,5 +1,38 @@
 # City Lab — piano delle modifiche
 
+## 07.12.2026 — Consegna: bordi lisci, stadio, cornette del bus, accessi e filari (compiti 126–130)
+
+Zip con solo `index.html` (nessun file di note o PLAN). `assets/voci` non era nello zip e non è stato toccato. `dati.json`, `aziende.json` e i loghi non sono stati toccati. I 10 ordini PPI-04-86–95 e i contatori restano quelli già registrati.
+
+Compiti 126 (bordi lisci / FXAA), 127 (divise e parcheggi dello stadio), 128 e 130 (cornette del bus postale e accessi alle case), 129 (filari sulle piste ciclabili). Non introduce un nuovo file di dati. Comprende anche le consegne del 04.12 (compiti 124 e 125).
+
+Cosa cambia, in breve:
+
+1. **Bordi lisci (compito 126)**: i bordi della scena 3D sono più puliti (MSAA su Apple, FXAA dove serve). Nel pannello ⚙ c’è l’opzione «Bordi lisci» (Automatico / Sì / No), salvata in questo browser; `?fxaa=0` o `?fxaa=1` nell’indirizzo ha la precedenza.
+2. **Stadio (compito 127)**: i calciatori hanno le divise e i calzettoni della squadra, anche con le varianti di persone più semplici; nei parcheggi pieni le auto hanno cinque sagome cittadine.
+3. **Bus e accessi (compiti 128 e 130)**: il bus ha le cornette da bus postale (come nella foto); gli accessi privati delle case seguono meglio la strada di casa.
+4. **Filari (compito 129)**: alberi sottili lungo le fasce esterne delle piste ciclabili nei nuovi quartieri.
+
+Mac, iPhone e iPad: come prima, con i bordi lisci del compito 126. Pannello ⚙, `?q=`, `?leggera`, `?moodle`, `?fps`/F, `?diag` e `?unione=0` invariati; si aggiunge `?fxaa=0|1`.
+
+`eventoFaseAcquisto` resta quello già in uso: le fasi «bonifico autorizzato…» e «contestazione…» non alzano il contatore `pag`.
+
+Contatori invariati: laboratorio **93/56/22/0**, tutte **186/112/44/0**. Acquisti: **93**. `aggiornato` 04.12.2026.
+
+Backup per tornare alla versione 04.12 notte (compito 125, con i 10 ordini), senza force push: tag git `backup-pre-07-12` (commit `382b88311274ec1ee78c377404bd7220903e0d88`) e copia in `/workspace/citta-backup-2026-12-07`.
+
+```
+cd /workspace/citta/site
+git checkout backup-pre-07-12 -- index.html PLAN.md
+cp /workspace/citta-backup-2026-12-07/src/index.html /workspace/citta/src/index.html
+git add index.html PLAN.md
+git commit -m "Ripristino versione 04.12 notte (tag backup-pre-07-12)"
+git push origin main
+```
+
+In alternativa, se questo commit è ancora l'ultimo su main: `git revert --no-edit <questo-commit>` e poi lo stesso `cp` del sorgente e `git push origin main`. Non ripristinare `dati.json` da quella copia se nel frattempo sono stati registrati nuovi documenti.
+
+
 ## 04.12.2026 notte — Consegna: distanze, foschia, ombre e gesto a due dita (compito 125)
 
 Zip con solo `index.html` (nessun file di note o PLAN). `assets/voci` non era nello zip e non è stato toccato. `dati.json`, `aziende.json` e i loghi non sono stati toccati. I 10 ordini PPI-04-86–95 e i contatori restano quelli già registrati.
