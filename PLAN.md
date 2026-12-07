@@ -1,5 +1,38 @@
 # City Lab — piano delle modifiche
 
+## 07.12.2026 sera — Consegna: accessi sotterranei, trombetta, alberelli sull’anello e giochi in piazza (compiti 131–134)
+
+Zip con solo `index.html` (nessun file di note o PLAN). `assets/voci` non era nello zip e non è stato toccato. `dati.json`, `aziende.json` e i loghi non sono stati toccati. I 10 ordini PPI-04-86–95 e i contatori restano quelli già registrati.
+
+Compiti 131 (accessi sotterranei all’anello), 132 (trombetta AutoPostale e magazzino), 133 (alberelli sulle fasce dell’anello), 134 (giochi dei bambini in Piazza Grande). Non introduce un nuovo file di dati. Comprende anche la consegna 07.12 del pomeriggio (compiti 126–130).
+
+Cosa cambia, in breve:
+
+1. **Accessi sotterranei (compito 131)**: i quattro innesti a raso dell’anello diventano accessi sotterranei, con rampe e galleria; i pedoni camminano sul piano di sopra e nessuno entra nello scavo.
+2. **Trombetta e magazzino (compito 132)**: la cornetta del bus è ricalcata sull’immagine AutoPostale; da lontano un magazzino aperto non mostra più le saracinesche abbassate.
+3. **Alberelli sull’anello (compito 133)**: alberelli nelle fasce esterne dell’anello, escluso il lungolago; sedi anche nel lastricato perimetrale del centro.
+4. **Giochi in Piazza Grande (compito 134)**: i bambini giocano a rincorrersi, a saltare la corda e alla campana a gesso, in zone libere lontano da mercato e passaggi.
+
+Mac, iPhone e iPad: come prima. Pannello ⚙, `?q=`, `?leggera`, `?moodle`, `?fps`/F, `?diag`, `?unione=0` e `?fxaa=0|1` invariati.
+
+`eventoFaseAcquisto` resta quello già in uso: le fasi «bonifico autorizzato…» e «contestazione…» non alzano il contatore `pag`.
+
+Contatori invariati: laboratorio **93/56/22/0**, tutte **186/112/44/0**. Acquisti: **93**. `aggiornato` 04.12.2026.
+
+Backup per tornare alla versione 07.12 del pomeriggio (compiti 126–130, con i 10 ordini), senza force push: tag git `backup-pre-07-12-sera` (commit `bbef78f57cda95f3a4abaf57dd0a6d87e09be19c`) e copia in `/workspace/citta-backup-2026-12-07-sera`.
+
+```
+cd /workspace/citta/site
+git checkout backup-pre-07-12-sera -- index.html PLAN.md
+cp /workspace/citta-backup-2026-12-07-sera/src/index.html /workspace/citta/src/index.html
+git add index.html PLAN.md
+git commit -m "Ripristino versione 07.12 (tag backup-pre-07-12-sera)"
+git push origin main
+```
+
+In alternativa, se questo commit è ancora l'ultimo su main: `git revert --no-edit <questo-commit>` e poi lo stesso `cp` del sorgente e `git push origin main`. Non ripristinare `dati.json` da quella copia se nel frattempo sono stati registrati nuovi documenti.
+
+
 ## 07.12.2026 — Consegna: bordi lisci, stadio, cornette del bus, accessi e filari (compiti 126–130)
 
 Zip con solo `index.html` (nessun file di note o PLAN). `assets/voci` non era nello zip e non è stato toccato. `dati.json`, `aziende.json` e i loghi non sono stati toccati. I 10 ordini PPI-04-86–95 e i contatori restano quelli già registrati.
