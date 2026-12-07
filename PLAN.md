@@ -1,5 +1,39 @@
 # City Lab — piano delle modifiche
 
+## 07.12.2026 notte — Consegna: sottopassi delle ciclabili, luci notturne della torre, cartelli e lago (compiti 135–136)
+
+Zip con solo `index.html` (nessun file di note o PLAN). `assets/voci` non era nello zip e non è stato toccato. `dati.json`, `aziende.json` e i loghi non sono stati toccati. I 10 ordini PPI-04-86–95 e i contatori restano quelli già registrati.
+
+Compiti 135 e 135c (sottopassi e raccordi delle piste ciclabili) e 136 (luci notturne della torre). Ci sono anche ritocchi senza numero: trombetta del bus, cartelli stradali, riflessi sul lago. Comprende la consegna 07.12 sera (compiti 131–134).
+
+Cosa cambia, in breve:
+
+1. **Sottopassi delle ciclabili (compiti 135 e 135c)**: alle tre curve l’anello ciclabile passa sotto la strada, alla stessa quota sotterranea; il quarto angolo conserva il ponte 110. Raccordi circolari, piccoli scivoli nei cordoli e due linee laterali bianche. I sottopassi sono sette, con gli stessi materiali.
+2. **Luci notturne della torre (compito 136)**: di sera le facciate e il cornicione sono illuminati; i quadranti dell’orologio sono retroilluminati, con numeri e lancette scuri; otto piccoli fari a terra sul primo gradino. Queste luci restano separate dalla fusione a distanza.
+3. **Trombetta del bus**: lo sfondo della decalcomania è trasparente, così sotto la trombetta si vede il giallo della carrozzeria.
+4. **Cartelli stradali**: ogni tabella è larga quanto la scritta e parte dal palo verso la freccia, così il palo non copre il testo; Cinema e Stadio stanno sullo stesso palo, una tabella sopra l’altra; due facce separate, così da dietro la scritta non è a specchio.
+5. **Lago**: di notte i riflessi dei lampioni si spengono sfumando, senza bordo netto; le increspature sono più morbide.
+
+Mac, iPhone e iPad: come prima. Pannello ⚙, `?q=`, `?leggera`, `?moodle`, `?fps`/F, `?diag`, `?unione=0` e `?fxaa=0|1` invariati.
+
+`eventoFaseAcquisto` resta quello già in uso: le fasi «bonifico autorizzato…» e «contestazione…» non alzano il contatore `pag`.
+
+Contatori invariati: laboratorio **93/56/22/0**, tutte **186/112/44/0**. Acquisti: **93**. `aggiornato` 04.12.2026.
+
+Backup per tornare alla versione 07.12 sera (compiti 131–134, con i 10 ordini), senza force push: tag git `backup-pre-07-12-notte` (commit `12fcacc0fdc5b435bcf5867b75449d2e36c15763`) e copia in `/workspace/citta-backup-2026-12-07-notte`.
+
+```
+cd /workspace/citta/site
+git checkout backup-pre-07-12-notte -- index.html PLAN.md
+cp /workspace/citta-backup-2026-12-07-notte/src/index.html /workspace/citta/src/index.html
+git add index.html PLAN.md
+git commit -m "Ripristino versione 07.12 sera (tag backup-pre-07-12-notte)"
+git push origin main
+```
+
+In alternativa, se questo commit è ancora l'ultimo su main: `git revert --no-edit <questo-commit>` e poi lo stesso `cp` del sorgente e `git push origin main`. Non ripristinare `dati.json` da quella copia se nel frattempo sono stati registrati nuovi documenti.
+
+
 ## 07.12.2026 sera — Consegna: accessi sotterranei, trombetta, alberelli sull’anello e giochi in piazza (compiti 131–134)
 
 Zip con solo `index.html` (nessun file di note o PLAN). `assets/voci` non era nello zip e non è stato toccato. `dati.json`, `aziende.json` e i loghi non sono stati toccati. I 10 ordini PPI-04-86–95 e i contatori restano quelli già registrati.
