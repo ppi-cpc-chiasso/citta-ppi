@@ -1,5 +1,39 @@
 # City Lab — piano delle modifiche
 
+## 08.12.2026 — Consegna: orologio della torre, asfalto della periferia, passaggi a livello e pozze di luce
+
+Zip con solo `index.html` (nessun file di note o PLAN). `assets/voci` non era nello zip e non è stato toccato. `dati.json`, `aziende.json` e i loghi non sono stati toccati. I 10 ordini PPI-04-86–95 e i contatori restano quelli già registrati.
+
+I commenti del sorgente sono datati 08.12 ma non indicano un numero di compito. Comprende la consegna 07.12 notte (compiti 135–136).
+
+Cosa cambia, in breve:
+
+1. **Orologio della torre**: la retroilluminazione dei quadranti e il loro alone sono abbassati del 20 %, su richiesta dell’utente.
+2. **Asfalto della periferia**: le strade asfaltate della periferia hanno lo stesso grigio scuro dell’asfalto cittadino.
+3. **Passaggi a livello**: nei passaggi le rotaie restano visibili, a filo dell’asfalto; le gole scure accanto alle rotaie non si vedono più. Le barriere si chiudono 56 s prima che arrivi il treno, così il treno non si ferma mai davanti alle barriere.
+4. **Pozze di luce a terra**: le pozze di lampioni, stazione e panchine stanno alla quota del marciapiede; veicoli, persone e animali sono disegnati dopo le pozze, così non prendono più un taglio netto sulle ruote. Nessun disegno in più.
+5. **Secondo posto delle auto dei residenti**: il posto davanti al garage non cade più nel sedime della ferrovia (±6 m dai binari).
+
+Mac, iPhone e iPad: come prima. Pannello ⚙, `?q=`, `?leggera`, `?moodle`, `?fps`/F, `?diag`, `?unione=0` e `?fxaa=0|1` invariati.
+
+`eventoFaseAcquisto` resta quello già in uso: le fasi «bonifico autorizzato…» e «contestazione…» non alzano il contatore `pag`.
+
+Contatori invariati: laboratorio **93/56/22/0**, tutte **186/112/44/0**. Acquisti: **93**. `aggiornato` 04.12.2026.
+
+Backup per tornare alla versione 07.12 notte (compiti 135–136, con i 10 ordini), senza force push: tag git `backup-pre-08-12` (commit `d5ecaba29fc91f41fd414c823088a7baeb30cd20`) e copia in `/workspace/citta-backup-2026-12-08`.
+
+```
+cd /workspace/citta/site
+git checkout backup-pre-08-12 -- index.html PLAN.md
+cp /workspace/citta-backup-2026-12-08/src/index.html /workspace/citta/src/index.html
+git add index.html PLAN.md
+git commit -m "Ripristino versione 07.12 notte (tag backup-pre-08-12)"
+git push origin main
+```
+
+In alternativa, se questo commit è ancora l'ultimo su main: `git revert --no-edit <questo-commit>` e poi lo stesso `cp` del sorgente e `git push origin main`. Non ripristinare `dati.json` da quella copia se nel frattempo sono stati registrati nuovi documenti.
+
+
 ## 07.12.2026 notte — Consegna: sottopassi delle ciclabili, luci notturne della torre, cartelli e lago (compiti 135–136)
 
 Zip con solo `index.html` (nessun file di note o PLAN). `assets/voci` non era nello zip e non è stato toccato. `dati.json`, `aziende.json` e i loghi non sono stati toccati. I 10 ordini PPI-04-86–95 e i contatori restano quelli già registrati.
