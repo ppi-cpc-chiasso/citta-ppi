@@ -1,3 +1,17 @@
+## 09.12.2026 — Sesto zip di Alessio: dettaglio a distanza più lontano sugli schermi grandi
+
+Sesto zip del 09.12 (ricevuto alle 14:40, contiene solo `index.html` sorgente). Installato solo il codice. `dati.json`, `aziende.json` e i loghi restano quelli del repo. Backup: tag `backup-pre-09-12-zip6` (19b31ed).
+
+Rispetto alla versione pubblicata (19b31ed) cambia solo il dettaglio a distanza (LOD). Nuovo fattore `fattoreLOD()`: le soglie di distanza (45 m, 140 m, 320 m e i confini con isteresi di `livelloStatico125`) vengono moltiplicate per l’altezza della vista in px CSS divisa per 700 (minimo ×1, massimo ×1,8). Su un monitor alto 1200 px il fattore è circa ×1,7. Vale per i palazzi statici, le copie a blocchi di persone, bici, animali e auto, gli arredi delle aule e le etichette/insegne lontane.
+**Intel integrata, `?leggera` e Tesla restano a ×1**: il PC di scuola non disegna di più.
+
+Commento nuovo dello zip:
+> «PATCH 09.12 (schermi grandi): su un monitor alto 1200 px una persona a 45 m è ancora alta ~45 px e la copia a blocchi si notava (Mac mini dell'utente). Le soglie crescono con l'altezza della vista in px CSS (700 px = ×1, massimo ×1,8). Intel integrata, ?leggera e Tesla restano a ×1: il PC di scuola non disegna di più.»
+
+Il compito 137 (unione dopo l’avvio sulle Intel) resta com’era. Il profilo «grafica integrata» del bot resta tolto.
+
+Verifica headless: nessun errore JS, 98 ordini / 56 processati / 22 fatture / 0 pagamenti, aggiornato 09.12.2026, 18 aziende. GPU Intel UHD 630 simulata: unione «dopo», disegni circa 785, triangoli 1,25 M (originali). GPU predefinita: unione «subito», disegni circa 200.
+
 ## 09.12.2026 — Quinto zip di Alessio: compito 137, unione dei palazzi lontani dopo l’avvio sulle Intel
 
 Quinto zip del 09.12 (ricevuto alle 12:03, contiene solo `index.html` sorgente). Installato solo il codice. `dati.json`, `aziende.json` e i loghi restano quelli del repo. Backup: tag `backup-pre-09-12-zip5` (46e2870).
