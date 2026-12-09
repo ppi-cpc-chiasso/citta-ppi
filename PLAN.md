@@ -1,3 +1,15 @@
+## 09.12.2026 — Quarto zip di Alessio: unione dei palazzi lontani accesa anche sulle Intel
+
+Quarto zip del 09.12 (ricevuto alle 11:12, contiene solo `index.html` sorgente). Installato solo il codice. `dati.json`, `aziende.json` e i loghi restano quelli del repo. Backup: tag `backup-pre-09-12-zip4` (235dc86).
+
+Rispetto alla versione pubblicata (235dc86) cambia un solo punto: la scelta automatica dell’unione dei palazzi lontani. Prima, su una GPU Intel, l’unione era spenta in automatico (`!(INTEGRATA || /Intel|Iris|UHD/i.test(...))`); ora è accesa per tutti (`true`). `?unione=1/0` e il pannello ⚙ continuano a poterla forzare. Il commento precedente («NON riaccenderla in automatico su Intel… Provato e tolto») è stato sostituito da questo:
+
+> «PATCH 09.12 (sera): accesa anche sulle Intel. Il problema del 01.12 (buffer riscritti a ogni movimento) non c'è più dal compito 125. Misure Mac con GPU UHD 630 simulata, nostra versione: avvio senza blocchi in più; fermo 721 → 266 disegni, 1,64 → 0,62 M triangoli; in volo render CPU 5,3 → 3,5 ms, GPU 4,4 → 3,6 ms, nessun fotogramma lungo in 40 s. Il blocco di 2,9 s visto col profilo del bot veniva dalle sue altre modifiche, non da qui. Su Apple non cambia nulla (era già accesa). Resta esclusa la risoluzione sotto il 100 % sulle Intel: immagine sgranata (foto dell'utente, 09.12).»
+
+Il resto del profilo «grafica integrata» del bot (scala a 10 gradini con risoluzione 85 %/75 %, anisotropia 2×, `?profilo=igpu|pieno`, scritta «profilo grafica integrata») resta tolto.
+
+Verifica headless (GPU Intel UHD 630 simulata): nessun errore JS, 98 ordini / 56 processati / 22 fatture / 0 pagamenti, aggiornato 09.12.2026, 18 aziende. Vista iniziale: 286 disegni e 0,50 M triangoli con l’unione accesa; 788 disegni e 1,25 M triangoli con `?unione=0`.
+
 ## 09.12.2026 — Terzo zip di Alessio: auto più veloci a calcolare la frenata davanti alle piste
 
 Terzo zip del 09.12 (ricevuto alle 10:52, contiene solo `index.html` sorgente). Installato solo il codice. `dati.json`, `aziende.json` e i loghi restano quelli del repo. Backup: tag `backup-pre-09-12-zip3` (98044b8).
