@@ -1,3 +1,24 @@
+## 09.12.2026 — Quinto zip di Alessio: compito 137, unione dei palazzi lontani dopo l’avvio sulle Intel
+
+Quinto zip del 09.12 (ricevuto alle 12:03, contiene solo `index.html` sorgente). Installato solo il codice. `dati.json`, `aziende.json` e i loghi restano quelli del repo. Backup: tag `backup-pre-09-12-zip5` (46e2870).
+
+Cosa cambia rispetto alla versione pubblicata (46e2870):
+- **Sulle Intel, in Automatico, l’unione dei palazzi lontani non si fa più all’avvio.** Parte 3 s dopo che la città è pronta e va avanti a piccoli passi: al massimo circa 4 ms di lavoro per fotogramma per la costruzione, poi il caricamento sulla GPU a pezzi (una compilazione asincrona alla volta, invii limitati per byte). Finché non è pronta, la città disegna tutti gli originali.
+- **Sugli altri dispositivi** (Mac, Apple, PC non Intel) l’unione si fa subito all’avvio, come prima. Telefoni e tablet restano senza unione, come prima.
+- **Nuovi comandi**: `?unione=dopo` (dopo l’avvio), `?unione=1` (subito), `?unione=0` (spenta). Nel pannello ⚙ la voce «Palazzi lontani uniti» dice «Automatico: dopo l’avvio su Intel».
+- **Avanzamento**: in `?diag` compare «Unione: dopo (in corso N %)», «dopo (pronta)» o «dopo (errore; originali attivi)». Con `?debug` lo stato è in `__dbg.unione137`.
+- **Misure della qualità adattiva**: sospese mentre lavora l’unione dopo l’avvio.
+- Il codice dell’unione è stato riscritto in forma interrompibile (generatori con `yield`), «stesso algoritmo».
+
+Commenti nuovi dello zip (tutti «PATCH 09.12 (compito 137)»): «scarta anche l'intervallo dopo l'ultimo fotogramma di lavoro», «avanzamento disponibile anche senza debug», «fuori dal render misurato e dopo il ripristino degli originali precedente», «stesso algoritmo, interrompibile anche dentro i lotti grandi», «recuperate prima del passaggio», «anche le aule opzionali si preparano prima del caricamento GPU», «l'avvio sincrono resta il predefinito sui dispositivi non Intel», «pause fra sorgenti, celle, LOD, istanze e parti dei mezzi», «fotografia iniziale, senza callback con lavoro pesante», «matrici della stessa posa anche se il mezzo si muove fra due pause», «stesso recupero interrompibile prima del passaggio», «le aggiunte intervenute nella costruzione entrano nei lotti prima della GPU», «finché questa coda non gira, il disegno usa tutti gli originali», «tetti per fotogramma, senza requestIdleCallback», «la scena di servizio condivide luci/foschia, senza cambiarne i genitori», «un prototipo ancora usato dagli originali non deve mai avere buffer incompleti», «(compito 137, revisione): stesso percorso del target FXAA (tone mapping e sRGB per materiale)», «una compilazione asincrona alla volta, poi invii limitati per byte e CPU», «precompila anche la variante lineare del render target», «nessuno stato del renderer resta modificato durante l'attesa asincrona», «Three conserva geometrie, attributi e proprietà dei buffer», «recupera anche le aggiunte avvenute mentre la GPU si preparava», «ripristino anche in caso di errore; le luci restano nella scena cittadina», «la scelta automatica rinvia il lavoro sulle Intel», «stato e misure disponibili soltanto con ?debug».
+Tolti i vecchi commenti sull’unione: «PATCH 09.12 (sera): accesa anche sulle Intel…», «PATCH CLAUDE 01.12: sui PC della scuola (Intel integrata)…» e «PATCH CLAUDE 30.11 (telefoni)…» (il codice dei telefoni non cambia).
+
+Il profilo «grafica integrata» del bot (scala a 10 gradini, anisotropia 2×, `?profilo=igpu|pieno`) resta tolto.
+
+Verifica headless: nessun errore JS, 98 ordini / 56 processati / 22 fatture / 0 pagamenti, aggiornato 09.12.2026, 18 aziende.
+- GPU Intel UHD 630 simulata: modalità «dopo». Circa 80 s dopo l’avvio la costruzione era ancora al 21 % (macchina senza GPU vera, rendering software lento: sul PC di scuola va misurato). Disegni circa 775, triangoli 1,25 M, cioè gli originali.
+- GPU predefinita (non Intel): modalità «subito», unione già fatta all’avvio (disegni circa 198).
+
 ## 09.12.2026 — Quarto zip di Alessio: unione dei palazzi lontani accesa anche sulle Intel
 
 Quarto zip del 09.12 (ricevuto alle 11:12, contiene solo `index.html` sorgente). Installato solo il codice. `dati.json`, `aziende.json` e i loghi restano quelli del repo. Backup: tag `backup-pre-09-12-zip4` (235dc86).
