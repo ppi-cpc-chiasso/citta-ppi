@@ -1,3 +1,23 @@
+## 09.12.2026 — Terzo zip di Alessio: auto più veloci a calcolare la frenata davanti alle piste
+
+Terzo zip del 09.12 (ricevuto alle 10:52, contiene solo `index.html` sorgente). Installato solo il codice. `dati.json`, `aziende.json` e i loghi restano quelli del repo. Backup: tag `backup-pre-09-12-zip3` (98044b8).
+
+Rispetto alla versione pubblicata (98044b8) cambiano solo due punti, nella funzione `limiteAutoPiste` (quanto un'auto deve frenare prima di un varco delle piste ciclabili o di una bici) e in `autoOccupaPista`. Commenti nuovi dello zip:
+
+- «PATCH 09.12: la quota di un varco non cambia: calcolata una volta (quotaPista controlla sottopassi, ponti e rampe).» Nuova funzione `quotaVarcoOk(inc)`, che salva sul varco se la sua quota è tra −1 e 3.
+- «PATCH 09.12: stesso risultato di prima, ma i valori fissi si calcolano una volta per auto e non a ognuno dei 90 passi. Sul PC di scuola (UHD 630) questa funzione da sola costava ~45 ms per fotogramma: quotaPista due volte per varco e per passo. Varchi e bici più lontani di 45 m + ingombri non possono essere toccati (il punto a distanza d dista al più d dall'auto).»
+
+Cosa fa in pratica:
+- la quota dei varchi si calcola una volta sola invece di due volte per varco e per passo;
+- ingombro e larghezza dell'auto si calcolano una volta per auto;
+- varchi e bici troppo lontani vengono scartati subito;
+- posizione e orientamento delle bici candidate sono salvati in una cache (`bd`);
+- il ciclo dei 90 passi si ferma appena non restano candidati.
+
+Il profilo «grafica integrata» Intel, tolto con lo zip precedente, resta tolto (commento «NON riaccenderla in automatico su Intel» ancora presente).
+
+Verifica headless (GPU Intel UHD 630 simulata, `?debug&fps&profilo=igpu`): nessun errore JS, 98 ordini / 56 processati / 22 fatture / 0 pagamenti, aggiornato 09.12.2026, 18 aziende; disegni 788 e triangoli 1,25 M come nella versione precedente.
+
 ## 09.12.2026 — Zip di Alessio (versione di Claude): tolto il profilo «grafica integrata» Intel
 
 Secondo zip del 09.12 (ricevuto alle 09:53, contiene solo `index.html` sorgente). Installato solo il codice. `dati.json`, `aziende.json` e i loghi restano quelli del repo. Backup: tag `backup-pre-09-12-zip2` (84a4c97, con il profilo Intel).
