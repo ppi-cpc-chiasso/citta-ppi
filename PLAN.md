@@ -1,3 +1,35 @@
+## 09.12.2026 — Consegna: prestazioni sul PC di scuola (qualità adattiva, ombre, pozze di luce)
+
+Zip con solo `index.html` (nessun file di note o PLAN). `assets/voci` non era nello zip e non è stato toccato. `dati.json`, `aziende.json` e i loghi non sono stati toccati. I 5 ordini PPI-09-96–100 del 09.12 (commit 41bf207) restano quelli già registrati.
+
+I commenti del sorgente sono datati 09.12 e non indicano un numero di compito. Comprende la consegna 08.12.
+
+Cosa cambia, in breve:
+
+1. **Qualità adattiva più stabile**: se la qualità sale e ricade subito, il divieto di risalire raddoppia a ogni ricaduta (1, 2, 4, 8 min, al massimo 15). Sul PC di scuola salire e ricadere ogni minuto cambiava la risoluzione di continuo e faceva scatti.
+2. **Ombre**: se le ombre si spengono perché il computer è troppo lento, per quella visita non si riaccendono più da sole. Accenderle o spegnerle ricompila tutti i materiali e sui PC con grafica integrata blocca la pagina fino a circa 1 s.
+3. **Pozze di luce**: non c’è più il giro dell’intera scena ogni 4 s (circa 27.750 oggetti, ~5 ms sul PC di scuola). Si controllano pochi figli della scena per fotogramma (persone, ciclisti, animali, auto parcheggiate).
+4. **Velocità della simulazione**: la velocità resta giusta fino a 15 img/s; prima, sotto 20 img/s, tutto rallentava.
+
+Mac, iPhone e iPad: come prima. Pannello ⚙, `?q=`, `?leggera`, `?moodle`, `?fps`/F, `?diag`, `?unione=0` e `?fxaa=0|1` invariati.
+
+`eventoFaseAcquisto` resta quello già in uso: le fasi «bonifico autorizzato…» e «contestazione…» non alzano il contatore `pag`.
+
+Contatori invariati: laboratorio **98/56/22/0**, tutte **196/112/44/0**. Acquisti: **98**. `aggiornato` 09.12.2026.
+
+Backup per tornare alla versione 08.12 con gli ordini 09.12, senza force push: tag git `backup-pre-09-12` (commit `41bf207bea83f0d68bba679dc6f01c420ea43d15`) e copia in `/workspace/citta-backup-2026-12-09`.
+
+```
+cd /workspace/citta/site
+git checkout backup-pre-09-12 -- index.html PLAN.md
+cp /workspace/citta-backup-2026-12-09/src/index.html /workspace/citta/src/index.html
+git add index.html PLAN.md
+git commit -m "Ripristino versione 08.12 + ordini 09.12 (tag backup-pre-09-12)"
+git push origin main
+```
+
+In alternativa, se questo commit è ancora l'ultimo su main: `git revert --no-edit <questo-commit>` e poi lo stesso `cp` del sorgente e `git push origin main`. Non ripristinare `dati.json` da quella copia se nel frattempo sono stati registrati nuovi documenti.
+
 ## 09.12.2026 — Ordini PPI-09-96–100 (3 inviati, 2 programmati) e contatori aggiornati
 
 Aggiunti in `dati.json` i 5 ordini del 09.12.2026, uno per ogni azienda di laboratorio (importi CHF 150–300 decisi da Alessio). Data 09.12.2026, stato «ordinato», conferma no, importo = totale del bollettino, `invio` all'orario di Zurigo (HH:MM) e `ora` nella fase «ordinato». PPI-09-97 è partito da Hotel Riva Verbano invece che da Libreria Vanoni (casella Vanoni bloccata). `index.html`, `aziende.json`, i loghi e `assets/voci` non sono stati toccati. Nessun rebuild del sorgente.
