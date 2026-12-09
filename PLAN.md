@@ -1,3 +1,19 @@
+## 09.12.2026 — Zip di Alessio (versione di Claude): tolto il profilo «grafica integrata» Intel
+
+Secondo zip del 09.12 (ricevuto alle 09:53, contiene solo `index.html` sorgente). Installato solo il codice. `dati.json`, `aziende.json` e i loghi restano quelli del repo. Backup: tag `backup-pre-09-12-zip2` (84a4c97, con il profilo Intel).
+
+Lo zip è la versione 5db31ff del 09.12 (quella prima del profilo Intel) più un solo commento nuovo, vicino alla scelta dell’unione dei palazzi: «NON riaccenderla in automatico su Intel. Il profilo "perf Intel" del bot (09.12) lo faceva: sul Mac un blocco in più di 2,9 s all’avvio, sul PC di scuola il browser chiedeva se attendere. Provato e tolto. Anche la risoluzione sotto il 100 % sulle Intel resta esclusa: immagine sgranata (foto dell’utente, 09.12).»
+
+Quindi il profilo «grafica integrata» del commit 84a4c97 è **tolto di proposito**, non perso per sbaglio, e non è stato rimesso:
+- unione dei palazzi di nuovo spenta su Intel (disegni 788, triangoli 1,25 M, come prima del profilo);
+- scala adattiva di nuovo a 8 gradini, senza i gradini a risoluzione 85 % e 75 %, senza la colonna FXAA e senza la chiave `cityLabLivelloIgpu1:`;
+- anisotropia di nuovo fino a 4×;
+- `?profilo=igpu` e `?profilo=pieno` non esistono più, e la scritta «profilo grafica integrata» non compare più.
+
+Restano le modifiche della consegna 09.12 (5db31ff): qualità adattiva più stabile e ombre che non si riaccendono da sole. Se Alessio vuole di nuovo il profilo Intel, si ripristina dal tag `backup-pre-09-12-zip2`.
+
+Verifica headless: nessun errore JS, 98 ordini / 56 processati / 22 fatture / 0 pagamenti, aggiornato 09.12.2026, 18 aziende.
+
 ## 09.12.2026 — Prestazioni sul PC di scuola: profilo «grafica integrata» (Intel UHD 630)
 
 Richiesta di Alessio: la City Lab va bene sui dispositivi Apple, ma è lenta sul PC di scuola (Intel UHD Graphics 630). Modificato solo `index.html`. `dati.json`, `aziende.json` e i loghi non sono stati toccati. Sorgente annotato con `PATCH 09.12 (perf Intel)`. Backup: tag `backup-pre-perf-intel` (5db31ff).
