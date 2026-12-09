@@ -1,3 +1,15 @@
+## 09.12.2026 — Settimo zip di Alessio: audit, due soglie di distanza allineate agli schermi grandi
+
+Settimo zip del 09.12 (ricevuto alle 16:06, contiene solo `index.html` sorgente). Installato solo il codice. `dati.json`, `aziende.json` e i loghi restano quelli del repo. Backup: tag `backup-pre-09-12-zip7` (070accd).
+
+Rispetto alla versione pubblicata (070accd) cambiano solo due soglie, ora moltiplicate per il fattore degli schermi grandi `fattoreLOD()` dello zip 6:
+1. **Animazione delle persone**: il salto dell’aggiornamento per le persone lontane (manichino rigido) passa da 45 m a 45 m × fattore. Commento: «PATCH 09.12 (audit): stessa soglia dei manichini».
+2. **Dettagli piccoli**: in `disegnaDistanzaCitta` i dettagli vengono nascosti oltre 70 m × fattore invece di 70 m. Commento: «PATCH 09.12 (audit): oltre le soglie di auto/bici, niente buco 70–87 m».
+
+Sulle Intel integrate, con `?leggera` e su Tesla il fattore resta ×1, quindi lì non cambia nulla. Il compito 137 (unione dopo l’avvio sulle Intel) resta com’era.
+
+Verifica headless: nessun errore JS, 98 ordini / 56 processati / 22 fatture / 0 pagamenti, aggiornato 09.12.2026, 18 aziende. GPU Intel UHD 630 simulata: unione «dopo», disegni circa 785, triangoli 1,25 M. GPU predefinita: unione «subito», disegni circa 200.
+
 ## 09.12.2026 — Sesto zip di Alessio: dettaglio a distanza più lontano sugli schermi grandi
 
 Sesto zip del 09.12 (ricevuto alle 14:40, contiene solo `index.html` sorgente). Installato solo il codice. `dati.json`, `aziende.json` e i loghi restano quelli del repo. Backup: tag `backup-pre-09-12-zip6` (19b31ed).
