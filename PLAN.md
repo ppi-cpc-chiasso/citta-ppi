@@ -1,3 +1,22 @@
+## 09.12.2026 — Prestazioni sul PC di scuola: profilo «grafica integrata» (Intel UHD 630)
+
+Richiesta di Alessio: la City Lab va bene sui dispositivi Apple, ma è lenta sul PC di scuola (Intel UHD Graphics 630). Modificato solo `index.html`. `dati.json`, `aziende.json` e i loghi non sono stati toccati. Sorgente annotato con `PATCH 09.12 (perf Intel)`. Backup: tag `backup-pre-perf-intel` (5db31ff).
+
+Il nuovo profilo si attiva solo con GPU Intel/Iris/UHD su PC Windows/Linux. Mai su Mac, iPhone/iPad, Safari o renderer Apple/Metal: sui dispositivi Apple non cambia nulla.
+
+1. **Palazzi lontani uniti anche su Intel**: il sistema di unione (spento su Intel dal 01.12) è di nuovo acceso. Il 01.12 era più lento perché riscriveva i buffer a ogni movimento; dal compito 125 (04.12) i palazzi hanno 3 livelli di dettaglio già pronti. Vista iniziale a 1920×1080: disegni 780 → 280, triangoli 1,25 M → 0,49 M. `?unione=0` o il pannello ⚙ lo rispengono.
+2. **Scala adattiva a 10 gradini** (prima 8). Si parte come prima: risoluzione 100 %, persone 80 %, ombre, bordi lisci (FXAA). Scendendo, l’ordine è:
+   - prima si toglie l’FXAA (nessuna ricompilazione e nessuno scatto);
+   - poi le ombre, la foschia e le persone come prima;
+   - solo se non basta ancora, due ultimi gradini a risoluzione 85 % e 75 % (−28 % e −44 % di pixel).
+   
+   Livello salvato con una chiave nuova, `cityLabLivelloIgpu1:`.
+3. **Filtro anisotropo 2×** (prima 4×): meno letture di texture su strade e facciate inclinate.
+4. **Indicazioni a schermo**: «profilo grafica integrata» compare nell’indicatore `?fps` / tasto F, in `?diag`, in `?perf` e nel pannello ⚙ («Automatico (grafica integrata)»).
+5. **Prove**: `?profilo=igpu` forza il profilo, `?profilo=pieno` lo spegne (comportamento identico alla versione 5db31ff).
+
+Verifica headless: nessun errore, 98/56/22/0, 09.12.2026, 18 aziende. Con `?profilo=pieno` e con GPU Apple simulata le misure sono identiche a prima.
+
 ## 09.12.2026 — Consegna: prestazioni sul PC di scuola (qualità adattiva, ombre, pozze di luce)
 
 Zip con solo `index.html` (nessun file di note o PLAN). `assets/voci` non era nello zip e non è stato toccato. `dati.json`, `aziende.json` e i loghi non sono stati toccati. I 5 ordini PPI-09-96–100 del 09.12 (commit 41bf207) restano quelli già registrati.
