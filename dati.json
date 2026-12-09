@@ -1,5 +1,5 @@
 {
-  "aggiornato": "04.12.2026",
+  "aggiornato": "09.12.2026",
   "aziende": [
     {
       "ord": 6,
@@ -8,7 +8,7 @@
       "pag": 0
     },
     {
-      "ord": 6,
+      "ord": 7,
       "proc": 3,
       "fatt": 1,
       "pag": 0
@@ -20,7 +20,7 @@
       "pag": 0
     },
     {
-      "ord": 6,
+      "ord": 7,
       "proc": 3,
       "fatt": 0,
       "pag": 0
@@ -32,19 +32,19 @@
       "pag": 0
     },
     {
-      "ord": 7,
+      "ord": 8,
       "proc": 4,
       "fatt": 1,
       "pag": 0
     },
     {
-      "ord": 5,
+      "ord": 6,
       "proc": 5,
       "fatt": 2,
       "pag": 0
     },
     {
-      "ord": 6,
+      "ord": 7,
       "proc": 3,
       "fatt": 1,
       "pag": 0
@@ -98,31 +98,31 @@
       "pag": 0
     },
     {
-      "ord": 20,
+      "ord": 21,
       "proc": 13,
       "fatt": 4,
       "pag": 0
     },
     {
-      "ord": 16,
+      "ord": 17,
       "proc": 10,
       "fatt": 6,
       "pag": 0
     },
     {
-      "ord": 20,
+      "ord": 21,
       "proc": 12,
       "fatt": 1,
       "pag": 0
     },
     {
-      "ord": 18,
+      "ord": 19,
       "proc": 11,
       "fatt": 3,
       "pag": 0
     },
     {
-      "ord": 19,
+      "ord": 20,
       "proc": 10,
       "fatt": 8,
       "pag": 0
@@ -141,6 +141,96 @@
     }
   ],
   "acquisti": [
+    {
+      "id": "PPI-09-100",
+      "da": "Panetteria Fontana Sagl",
+      "a": "Sapori di casa",
+      "data": "09.12.2026",
+      "cosa": "10× Panuozzo bresaola, mozzarella e rucola; 20× Ciambella con marshmallow; 24× Succo di frutta Michel 0.25 L; 24× Acqua frizzante San Benedetto 0.5 L; 4× Biscotti vegani al cacao Natruly",
+      "importo": 217.3,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no",
+      "fasi": [
+        {
+          "data": "09.12.2026",
+          "evento": "ordinato",
+          "ora": "08:46"
+        }
+      ],
+      "invio": "2026-12-09 08:46"
+    },
+    {
+      "id": "PPI-09-99",
+      "da": "Elettro Brenni SA",
+      "a": "Royal Parfums SA",
+      "data": "09.12.2026",
+      "cosa": "2× Boss Bottled, profumo uomo; 2× Diesel Only The Brave",
+      "importo": 205.17,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no",
+      "fasi": [
+        {
+          "data": "09.12.2026",
+          "evento": "ordinato",
+          "ora": "09:25"
+        }
+      ],
+      "invio": "2026-12-09 09:25"
+    },
+    {
+      "id": "PPI-09-98",
+      "da": "Tipografia Ceresio SA",
+      "a": "Sportime",
+      "data": "09.12.2026",
+      "cosa": "6× Tappetino stretch/yoga rosso; 6× Set elastici fitness Snowpea",
+      "importo": 226.8,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no",
+      "fasi": [
+        {
+          "data": "09.12.2026",
+          "evento": "ordinato",
+          "ora": "08:47"
+        }
+      ],
+      "invio": "2026-12-09 08:47"
+    },
+    {
+      "id": "PPI-09-97",
+      "da": "Hotel Riva Verbano Sagl",
+      "a": "SpaceOffice",
+      "data": "09.12.2026",
+      "cosa": "1× Stampante HP; 2× Classificatori neri; 1× Set penne a sfera Bic blu",
+      "importo": 290.1,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no",
+      "fasi": [
+        {
+          "data": "09.12.2026",
+          "evento": "ordinato",
+          "ora": "08:55"
+        }
+      ],
+      "invio": "2026-12-09 08:55"
+    },
+    {
+      "id": "PPI-09-96",
+      "da": "Ristorante Al Ponte Sagl",
+      "a": "StreetWear SA",
+      "data": "09.12.2026",
+      "cosa": "1× Hoodie Hellstar (S-XXXL; nero, rosa, rosso, blu) – nero, taglia M; 1× Hoodie Hellstar (S-XXXL; nero, rosa, rosso, blu) – nero, taglia L; 4× Beanie Syna World (blu, rosso, giallo) – blu",
+      "importo": 219.7,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no",
+      "fasi": [
+        {
+          "data": "09.12.2026",
+          "evento": "ordinato",
+          "ora": "08:40"
+        }
+      ],
+      "invio": "2026-12-09 08:40"
+    },
     {
       "id": "PPI-04-95",
       "da": "Farmacia Morbio Sagl",

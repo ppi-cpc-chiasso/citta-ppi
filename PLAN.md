@@ -1,4 +1,14 @@
-# City Lab — piano delle modifiche
+## 09.12.2026 — Ordini PPI-09-96–100 (3 inviati, 2 programmati) e contatori aggiornati
+
+Aggiunti in `dati.json` i 5 ordini del 09.12.2026, uno per ogni azienda di laboratorio (importi CHF 150–300 decisi da Alessio). Data 09.12.2026, stato «ordinato», conferma no, importo = totale del bollettino, `invio` all'orario di Zurigo (HH:MM) e `ora` nella fase «ordinato». PPI-09-97 è partito da Hotel Riva Verbano invece che da Libreria Vanoni (casella Vanoni bloccata). `index.html`, `aziende.json`, i loghi e `assets/voci` non sono stati toccati. Nessun rebuild del sorgente.
+
+Contatori (somma `ord/proc/fatt/pag`):
+
+- laboratorio (5 aziende esterne): **93/56/22/0 → 98/56/22/0**
+- tutte le 23 aziende: **186/112/44/0 → 196/112/44/0**
+- acquisti: **93 → 98**; `aggiornato` 09.12.2026
+
+Orari di Zurigo: 96 Al Ponte→StreetWear 08:40 (inviato); 97 Riva Verbano→SpaceOffice 08:55 (programmato); 98 Ceresio→Sportime 08:47 (inviato); 99 Brenni→Royal Parfums 09:25 (programmato); 100 Fontana→Sapori di casa 08:46 (inviato). I due ordini programmati sono registrati con l'orario programmato, come gli ordini del 04.12.
 
 ## 08.12.2026 — Consegna: orologio della torre, asfalto della periferia, passaggi a livello e pozze di luce
 
