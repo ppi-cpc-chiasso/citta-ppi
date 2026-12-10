@@ -1,3 +1,42 @@
+## 10.12.2026 — Documenti del 9 e 10.12 registrati (7 conferme e 8 fatture)
+
+Letti i PDF in `/home/box/Downloads/` e `/workspace/ppi/controllo-2026-12-10/proton/` (copie di lavoro in `/workspace/citta-documenti-1012/pdf/`; le tre cartelle zip degli allegati email, estratte a parte, contengono le fatture Sportime 054, 056 e 058 con i bollettini) e `RIEPILOGO.md`. Solo `dati.json` e `PLAN.md`; `src/index.html`, `aziende.json`, i loghi e `assets/voci` non sono stati toccati (il rebuild produce un `index.html` nuovo ma dallo stesso sorgente). Nessuna e-mail inviata, nessun bonifico registrato. Backup prima di modificare: tag `backup-pre-10-12-documenti` e copia `/workspace/citta-backup-2026-12-10-documenti` con `ROLLBACK.md`.
+
+Conferme StreetWear del 9.12.2026 (documenti datati 07.12 e 08.12; tutte con consegna settimana 50 invece della 52, due settimane dopo la conferma; nessuna ha un totale complessivo, le somme delle righe sono uguali agli ordini):
+
+- PPI-01-79 Gottardo, V-060 alle 08:01 (da RIEPILOGO, «~08:01»), CHF 359.65; PDF diviso su 2 pagine.
+- PPI-30-75 Rezzonico, V-061 alle 08:00, CHF 353.70; file `Conferma d'ordine V-061 (1).pdf` (quello senza «(1)» è un altro documento, creato il 03.12). Cintura senza colore.
+- PPI-27-70 Monte Brè, V-062 alle 08:00 (RIEPILOGO), CHF 449.50.
+- PPI-27-65 Riva Verbano, V-063 alle 08:01 di Zurigo (Outlook mostra 07:01: la casella è un'ora indietro, come nelle notifiche del 27.11 e 1.12; coerente con le altre quattro del blocco delle 08:00-08:01), CHF 359.60.
+- PPI-27-60 Brenni, V-064 alle 08:00, CHF 569.65. Giubbotto STR-008 in XS invece di XL, refuso «Giubotto».
+- PPI-27-55 Ceresio, V-065 alle 08:00, CHF 539.40. Refuso «Hoddie».
+
+Conferma SpaceOffice del 10.12.2026:
+
+- PPI-27-61 Monte Brè, V-SPA-2026-083 alle 08:50 (RIEPILOGO), PDF datato 03.12.2026, CHF 444.40 uguale all'ordine. Consegna settimana 52 invece della 51; refuso «nostgra»; descrizioni abbreviate.
+
+Fatture del 10.12.2026 (scadenza 09.01.2027, 30 giorni dall'emissione; la V-SPO-2026-056 è datata 03.12, scadenza 02.01.2027):
+
+- PPI-24-39 Ceresio←Sportime V-SPO-2026-054 alle 08:45, CHF 400.50 **invece di 578.00** dell'ordine: manca l'orologio fitness (2 × 104.90 = 209.80), al suo posto 2 set elastici (32.30). Il bollettino allegato elenca invece l'orologio. Data ordine 24/11 giusta nel PDF, l'email dice 16.11.
+- PPI-23-32 Riva Verbano←Sportime V-SPO-2026-056 alle 08:54 di Zurigo (Outlook mostra 07:54; il PDF è stato creato alle 08:52), CHF 626.90, corretta e uguale all'ordine; fattura datata 03.12 ma arrivata il 10.12.
+- PPI-18-30 Monte Brè←Sportime V-SPO-2026-057, CHF 361.15, corretta nel totale. Ora **non rilevata**: 08:57 = creazione del PDF (verso le 08:57). Descrizioni diverse dall'ordine («Orologio fitness nero», «Creatina glutamine zero»); il bollettino allegato è quello della V-SPO-2026-056 (merce di Riva Verbano). Data ordine 23/11 giusta nel PDF, l'email dice 16.11.
+- PPI-18-22 Leventina←Sportime V-SPO-2026-058, CHF 647.80, corretta nel totale. Ora **non rilevata**: 09:03 = creazione del PDF (verso le 09:03; arrivata dopo il controllo Proton delle 09:00, che per Leventina non trovava nulla). Intestata a «Trasporti Valentina SA», data ordine 24/11 invece del 23.11 (l'email dice 16.11), «Guanti da portieri Hockey bianchi» invece di Guantoni Bauer.
+- PPI-30-72 Fontana←Royal Parfums FV/2026/V-061 alle 08:52 di Zurigo (Outlook mostra 07:52; PDF creato alle 08:50), CHF 367.45 corretta; «Vostro ordine del» 03/12/2026 invece del 30.11 (il 03.12 è la conferma); descrizioni «Saint Laurent» doppie.
+- PPI-30-77 Cattaneo←Royal Parfums FV/2026/V-059, CHF 596.71 (552.00 + IVA 44.71), corretta. Ora **non rilevata**: 08:41 = creazione del PDF.
+- PPI-24-50 Verbano Tours←StreetWear V-055 **corretta** alle 08:45: CHF 619.65 uguale all'ordine (IVA 46.43 compresa, netto 573.22). Sostituisce la V-055 da 669.84 contestata il 03.12: la vecchia fase porta ora «superata dalla versione corretta del 10.12.2026». Restano righe senza colore e taglia e il giubbotto in inglese.
+- PPI-18-27 Cattaneo←StreetWear V-051, seconda versione alle 09:03: **ancora errata**. Righe 319.70 uguali all'ordine, ma IVA 23.96 sottratta e «Totale IVA inclusa» CHF 295.74. Resta contestata e non accettata (la contestazione del 03.12 resta in cronologia); nessuna nuova contestazione inviata.
+
+Registrate anche come interazioni (fasi del 09.12 e del 10.12 con ora): sul 09.12 6 conferme, sul 10.12 1 conferma e 8 fatture (replica di `eventiInterazioni`). Negli eventi nessuna delle parole «pagato», «pagamento», «sollecito», «non», «no».
+
+Contatori (somma `ord/proc/fatt/pag`; il `proc` e il `fatt` crescono di 7 e 6 per lato):
+
+- laboratorio (5 aziende esterne): **98/56/22/0 → 98/63/28/0**
+- tutte le 23 aziende: **196/112/44/0 → 196/126/56/0**
+- acquisti: 98 (invariato); `aggiornato` 10.12.2026
+- Verificati con una replica Python di `contatoriDaAcquisti` (stessi numeri del file prima delle modifiche) e poi con la pagina in Chrome.
+
+Da fare quando Alessio dà l'ok: contestare Sportime V-SPO-2026-054 (CHF 400.50 invece di 578.00) e V-SPO-2026-058 (intestatario) e V-SPO-2026-057 (bollettino sbagliato) e StreetWear V-051 (seconda versione ancora errata). Nessuna è stata inviata.
+
 ## 10.12.2026 — Ottavo zip di Alessio: compiti 138 (costruzione più veloce) e 139 (sblocco alle zebre)
 
 Ottavo zip (10.12, ricevuto alle 07:49, contiene solo `index.html` sorgente). Installato solo il codice. `dati.json`, `aziende.json` e i loghi restano quelli del repo. Backup: tag `backup-pre-09-12-zip8` (9a0b0af).

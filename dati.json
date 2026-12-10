@@ -1,5 +1,5 @@
 {
-  "aggiornato": "09.12.2026",
+  "aggiornato": "10.12.2026",
   "aziende": [
     {
       "ord": 6,
@@ -9,13 +9,13 @@
     },
     {
       "ord": 7,
-      "proc": 3,
-      "fatt": 1,
+      "proc": 4,
+      "fatt": 2,
       "pag": 0
     },
     {
       "ord": 6,
-      "proc": 3,
+      "proc": 4,
       "fatt": 1,
       "pag": 0
     },
@@ -33,19 +33,19 @@
     },
     {
       "ord": 8,
-      "proc": 4,
-      "fatt": 1,
+      "proc": 5,
+      "fatt": 2,
       "pag": 0
     },
     {
       "ord": 6,
       "proc": 5,
-      "fatt": 2,
+      "fatt": 3,
       "pag": 0
     },
     {
       "ord": 7,
-      "proc": 3,
+      "proc": 4,
       "fatt": 1,
       "pag": 0
     },
@@ -58,7 +58,7 @@
     {
       "ord": 5,
       "proc": 4,
-      "fatt": 1,
+      "fatt": 2,
       "pag": 0
     },
     {
@@ -69,7 +69,7 @@
     },
     {
       "ord": 6,
-      "proc": 4,
+      "proc": 5,
       "fatt": 2,
       "pag": 0
     },
@@ -82,13 +82,13 @@
     {
       "ord": 6,
       "proc": 4,
-      "fatt": 1,
+      "fatt": 2,
       "pag": 0
     },
     {
       "ord": 5,
-      "proc": 3,
-      "fatt": 0,
+      "proc": 5,
+      "fatt": 1,
       "pag": 0
     },
     {
@@ -99,14 +99,14 @@
     },
     {
       "ord": 21,
-      "proc": 13,
+      "proc": 14,
       "fatt": 4,
       "pag": 0
     },
     {
       "ord": 17,
       "proc": 10,
-      "fatt": 6,
+      "fatt": 8,
       "pag": 0
     },
     {
@@ -118,12 +118,12 @@
     {
       "ord": 19,
       "proc": 11,
-      "fatt": 3,
+      "fatt": 7,
       "pag": 0
     },
     {
       "ord": 20,
-      "proc": 10,
+      "proc": 16,
       "fatt": 8,
       "pag": 0
     },
@@ -520,12 +520,17 @@
       "data": "01.12.2026",
       "cosa": "1× Sneaker Croce (36-44; rosso, viola, bianco) – rosso, taglia 42; 1× Sneaker Croce (36-44; rosso, viola, bianco) – rosso, taglia 43; 3× Polo Chief Keef bianca (XS-XXL) – bianca, taglia M; 2× Beanie Syna World (blu, rosso, giallo) – blu",
       "importo": 359.65,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no",
+      "stato": "confermato",
+      "nota": "Conferma d'ordine: sì, 09.12.2026 (V-060). Conferma datata 07.12.2026, «Vostro ordine del 01.12.2026» corretto; email delle 08:01 circa. Errori: termine di consegna settimana 50 invece della 52 (due settimane dopo la conferma del 07.12); PDF diviso su 2 pagine (la colonna «Prezzo totale» e la fine della firma finiscono sulla seconda); nessun totale complessivo (la somma delle righe, 99.95 + 99.95 + 119.85 + 39.90 = CHF 359.65, è uguale all'ordine). Codici, quantità e prezzi unitari coincidono con l'ordine del 01.12.",
       "fasi": [
         {
           "data": "01.12.2026",
           "evento": "ordinato"
+        },
+        {
+          "data": "09.12.2026",
+          "evento": "conferma d'ordine V-060 ricevuta da StreetWear alle 08:01 (consegna sett. 50 invece della 52, PDF su 2 pagine, senza totale)",
+          "ora": "08:01"
         }
       ],
       "invio": "2026-12-01 08:19"
@@ -554,8 +559,8 @@
       "data": "30.11.2026",
       "cosa": "4× Jean Paul Gaultier Le Male Le Parfum; 3× Paco Rabanne Invictus, profumo uomo; 2× Valentino Born in Roma, profumo donna",
       "importo": 596.71,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 03.12.2026 (V-059). Errori: i totali di riga ripetono il prezzo unitario invece di quantità × prezzo (CHF 58.00 invece di 232.00, 70.00 invece di 210.00, 55.00 invece di 110.00); descrizioni abbreviate (ROY010 «Jean Paul Gaultier» senza Le Male Le Parfum 75ml; ROY007 «Paco Rabanne» senza Invictus 50ml; ROY003 «Valentino» senza Born in Roma 30ml); consegna settimana 16 invece della 51 (14-18.12, due settimane dopo la conferma del 3.12). Quantità, codici e prezzi unitari coincidono con l'ordine del 30.11.",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 03.12.2026 (V-059). Errori: i totali di riga ripetono il prezzo unitario invece di quantità × prezzo (CHF 58.00 invece di 232.00, 70.00 invece di 210.00, 55.00 invece di 110.00); descrizioni abbreviate (ROY010 «Jean Paul Gaultier» senza Le Male Le Parfum 75ml; ROY007 «Paco Rabanne» senza Invictus 50ml; ROY003 «Valentino» senza Born in Roma 30ml); consegna settimana 16 invece della 51 (14-18.12, due settimane dopo la conferma del 3.12). Quantità, codici e prezzi unitari coincidono con l'ordine del 30.11. Fattura: FV/2026/V-059, 10.12.2026, CHF 596.71, scadenza 09.01.2027 (30 giorni netto). Corretta: 232.00 + 210.00 + 110.00 = 552.00 + IVA 8.1% 44.71 = 596.71, uguale all'ordine; «Vostro ordine del» 30/11/2026 giusto. Descrizioni abbreviate come nella conferma (Jean Paul Gaultier, Paco Rabanne, Valentino). Ora dell'email non rilevata: 08:41 è la creazione del PDF.",
       "fasi": [
         {
           "data": "30.11.2026",
@@ -565,6 +570,11 @@
           "data": "03.12.2026",
           "evento": "conferma d'ordine V-059 ricevuta da Royal Parfums alle 10:30 (totali di riga errati, descrizioni abbreviate, consegna sett. 16)",
           "ora": "10:30"
+        },
+        {
+          "data": "10.12.2026",
+          "evento": "fattura FV/2026/V-059 ricevuta da Royal Parfums verso le 08:41 (CHF 596.71 corretta)",
+          "ora": "08:41"
         }
       ],
       "invio": "2026-11-30 13:59"
@@ -593,12 +603,17 @@
       "data": "30.11.2026",
       "cosa": "1× Purple Zip Hoodie 4TUNE, viola (XS-XL) – viola, taglia M; 1× Purple Zip Hoodie 4TUNE, viola (XS-XL) – viola, taglia L; 2× Jeans Grunge (XS-XL; blu, viola, grigio) – blu, taglia M; 2× Diamant Belt bianca (105 cm, 115 cm) – 105 cm",
       "importo": 353.7,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no",
+      "stato": "confermato",
+      "nota": "Conferma d'ordine: sì, 09.12.2026 (V-061). Conferma datata 07.12.2026, «Vostro ordine del 30.11.2026» corretto; email delle 08:00. Errori: termine di consegna settimana 50 invece della 52 (due settimane dopo la conferma del 07.12); nessun totale complessivo (la somma delle righe, 64.95 + 64.95 + 139.90 + 83.90 = CHF 353.70, è uguale all'ordine); cintura «Diamant belt/105 cm» senza il colore (bianca). Codici, quantità e prezzi unitari coincidono con l'ordine del 30.11.",
       "fasi": [
         {
           "data": "30.11.2026",
           "evento": "ordinato"
+        },
+        {
+          "data": "09.12.2026",
+          "evento": "conferma d'ordine V-061 ricevuta da StreetWear alle 08:00 (consegna sett. 50 invece della 52, senza totale)",
+          "ora": "08:00"
         }
       ],
       "invio": "2026-11-30 15:27"
@@ -644,8 +659,8 @@
       "data": "30.11.2026",
       "cosa": "3× Yves Saint Laurent Opio Nero, profumo donna; 3× Yves Saint Laurent Myself, profumo uomo; 2× Victoria's Secret Bare Vanilla",
       "importo": 367.45,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 03.12.2026 (V-061). Errori: consegna settimana 16 invece della 51 (14-18.12, due settimane dopo la conferma del 3.12); totali di riga uguali al prezzo unitario invece di quantità × prezzo (CHF 49.99 invece di 149.97 per YSL Opio Nero e Myself, CHF 19.99 invece di 39.98 per Victoria's Secret); totale complessivo assente (non è errore sulla conferma). Quantità, codici e prezzi unitari coincidono con l'ordine del 30.11 (totale ordine CHF 367.45 = 339.92 + IVA 8.1%).",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 03.12.2026 (V-061). Errori: consegna settimana 16 invece della 51 (14-18.12, due settimane dopo la conferma del 3.12); totali di riga uguali al prezzo unitario invece di quantità × prezzo (CHF 49.99 invece di 149.97 per YSL Opio Nero e Myself, CHF 19.99 invece di 39.98 per Victoria's Secret); totale complessivo assente (non è errore sulla conferma). Quantità, codici e prezzi unitari coincidono con l'ordine del 30.11 (totale ordine CHF 367.45 = 339.92 + IVA 8.1%). Fattura: FV/2026/V-061, 10.12.2026, CHF 367.45, scadenza 09.01.2027 (30 giorni netto). Corretta nel totale: 39.98 + 149.97 + 149.97 = 339.92 + IVA 8.1% 27.53 = 367.45, uguale all'ordine. Errori: «Vostro ordine del» 03/12/2026 invece del 30.11.2026 (il 03.12 è la data della conferma); descrizioni abbreviate: ROY-004 e ROY-008 entrambe «Saint Laurent» (Opio Nero e Myself non distinguibili), ROY-006 «Victoria's Secret» senza Bare Vanilla. Quantità, codici e prezzi unitari coincidono con l'ordine. Email delle 08:52 di Zurigo (la casella Outlook mostra 07:52, un'ora indietro; il PDF è stato creato alle 08:50).",
       "fasi": [
         {
           "data": "30.11.2026",
@@ -655,6 +670,11 @@
           "data": "03.12.2026",
           "evento": "conferma d'ordine V-061 ricevuta da Royal Parfums alle 10:26 (consegna sett. 16, totali di riga errati)",
           "ora": "10:26"
+        },
+        {
+          "data": "10.12.2026",
+          "evento": "fattura FV/2026/V-061 ricevuta da Royal Parfums alle 08:52 (CHF 367.45 corretta; data ordine 03.12 invece del 30.11; Outlook mostra 07:52)",
+          "ora": "08:52"
         }
       ],
       "invio": "2026-11-30 14:41"
@@ -683,12 +703,17 @@
       "data": "27.11.2026",
       "cosa": "2× Hoodie Hellstar (S-XXXL; nero, rosa, rosso, blu) – rosso, taglia S; 3× Hoodie Hellstar (S-XXXL; nero, rosa, rosso, blu) – rosso, taglia M; 5× Beanie Syna World (blu, rosso, giallo) – rosso",
       "importo": 449.5,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no",
+      "stato": "confermato",
+      "nota": "Conferma d'ordine: sì, 09.12.2026 (V-062). Conferma datata 07.12.2026, «Vostro ordine del 27.11.2026» corretto; email delle 08:00. Errori: termine di consegna settimana 50 invece della 52 (due settimane dopo la conferma del 07.12); nessun totale complessivo (la somma delle righe, 139.90 + 209.85 + 99.75 = CHF 449.50, è uguale all'ordine); destinatario solo l'azienda, senza persona. Colori, taglie, quantità e prezzi unitari coincidono con l'ordine del 27.11.",
       "fasi": [
         {
           "data": "27.11.2026",
           "evento": "ordinato"
+        },
+        {
+          "data": "09.12.2026",
+          "evento": "conferma d'ordine V-062 ricevuta da StreetWear alle 08:00 (consegna sett. 50 invece della 52, senza totale)",
+          "ora": "08:00"
         }
       ],
       "invio": "2026-11-27 10:29"
@@ -768,12 +793,17 @@
       "data": "27.11.2026",
       "cosa": "2× Hoodie Hellstar (S-XXXL; nero, rosa, rosso, blu) – blu, taglia M; 2× Hoodie Hellstar (S-XXXL; nero, rosa, rosso, blu) – blu, taglia L; 4× Beanie Syna World (blu, rosso, giallo) – blu",
       "importo": 359.6,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no",
+      "stato": "confermato",
+      "nota": "Conferma d'ordine: sì, 09.12.2026 (V-063). Conferma datata 07.12.2026, «Vostro ordine del 27.11.2026» corretto; email delle 08:01 di Zurigo (la casella Outlook mostra 07:01, un'ora indietro). Errori: termine di consegna settimana 50 invece della 52 (due settimane dopo la conferma del 07.12); nessun totale complessivo (la somma delle righe, 139.90 + 139.90 + 79.80 = CHF 359.60, è uguale all'ordine). Colori, taglie, quantità e prezzi unitari coincidono con l'ordine del 27.11.",
       "fasi": [
         {
           "data": "27.11.2026",
           "evento": "ordinato"
+        },
+        {
+          "data": "09.12.2026",
+          "evento": "conferma d'ordine V-063 ricevuta da StreetWear alle 08:01 (consegna sett. 50 invece della 52, senza totale)",
+          "ora": "08:01"
         }
       ],
       "invio": "2026-11-27 10:01"
@@ -836,12 +866,17 @@
       "data": "27.11.2026",
       "cosa": "1× Tavolo da ufficio grigio scuro 170x70 cm; 1× Sedia da ufficio ergonomica nera (Korel); 1× Orologio digitale da scrivania, nero; 1× Scaffale bianco 150x100 cm (Kayar)",
       "importo": 444.4,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no",
+      "stato": "confermato",
+      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-SPA-2026-083). Conferma datata 03.12.2026 ma inviata il 10.12 alle 08:50 (oggetto «Re: Postazione nuova per la reception»); «Vostro ordine del 27.11.2026» corretto. Errori: termine di consegna settimana 52 invece della 51 (due settimane dopo la conferma del 03.12); refuso «nostgra» nel ringraziamento; descrizioni abbreviate: SPA-006 «Tavolo da ufficio» senza «grigio scuro 170x70 cm», SPA-005 «Sedia da ufficio» senza «ergonomica nera (Korel)», SPA-002 «Orologio digitale» senza «da scrivania, nero», SPA-007 «Scaffale bianco» senza «150x100 cm (Kayar)»; nessuna condizione di pagamento. Righe (270.25 + 75.70 + 46.45 + 52.00), quantità e totale CHF 444.40 IVA 8.1% inclusa coincidono con l'ordine del 27.11. Cliente e indirizzo corretti (Mattia Righetti, Via alla Valle 2, 6900 Lugano-Cassarate).",
       "fasi": [
         {
           "data": "27.11.2026",
           "evento": "ordinato"
+        },
+        {
+          "data": "10.12.2026",
+          "evento": "conferma d'ordine V-SPA-2026-083 ricevuta da SpaceOffice alle 08:50 (datata 03.12, consegna sett. 52 invece della 51, refuso nostgra, descrizioni abbreviate)",
+          "ora": "08:50"
         }
       ],
       "invio": "2026-11-27 09:27"
@@ -853,12 +888,17 @@
       "data": "27.11.2026",
       "cosa": "1× Giubbotto invernale con cappuccio e pelliccia (S-2XL; nero, bianco, blu, grigio, rosso) – nero, taglia XL; 2× Hoodie Hellstar (S-XXXL; nero, rosa, rosso, blu) – nero, taglia L; 4× Beanie Syna World (blu, rosso, giallo) – giallo",
       "importo": 569.65,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no",
+      "stato": "confermato",
+      "nota": "Conferma d'ordine: sì, 09.12.2026 (V-064). Conferma datata 08.12.2026, «Vostro ordine del 27.11.2026» corretto; email delle 08:00. Errori: giubbotto STR-008 in taglia XS («xs») invece della XL ordinata, con il refuso «Giubotto» (prezzo 349.95 uguale); termine di consegna settimana 50 invece della 52 (due settimane dopo la conferma del 08.12); nessun totale complessivo (la somma delle righe, 349.95 + 139.90 + 79.80 = CHF 569.65, è uguale all'ordine). Hoodie Hellstar nero L ×2 e beanie giallo ×4 coincidono con l'ordine del 27.11.",
       "fasi": [
         {
           "data": "27.11.2026",
           "evento": "ordinato"
+        },
+        {
+          "data": "09.12.2026",
+          "evento": "conferma d'ordine V-064 ricevuta da StreetWear alle 08:00 (giubbotto XS invece di XL, consegna sett. 50 invece della 52, senza totale)",
+          "ora": "08:00"
         }
       ],
       "invio": "2026-11-27 09:21"
@@ -953,12 +993,17 @@
       "data": "27.11.2026",
       "cosa": "3× Hoodie Hellstar (S-XXXL; nero, rosa, rosso, blu) – nero, taglia M; 3× Hoodie Hellstar (S-XXXL; nero, rosa, rosso, blu) – nero, taglia L; 6× Beanie Syna World (blu, rosso, giallo) – blu",
       "importo": 539.4,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no",
+      "stato": "confermato",
+      "nota": "Conferma d'ordine: sì, 09.12.2026 (V-065). Conferma datata 08.12.2026, «Vostro ordine del 27.11.2026» corretto; email delle 08:00. Errori: refuso «Hoddie» sulle due righe hoodie; termine di consegna settimana 50 invece della 52 (due settimane dopo la conferma del 08.12); nessun totale complessivo (la somma delle righe, 209.85 + 209.85 + 119.70 = CHF 539.40, è uguale all'ordine). Colori, taglie, quantità e prezzi unitari coincidono con l'ordine del 27.11.",
       "fasi": [
         {
           "data": "27.11.2026",
           "evento": "ordinato"
+        },
+        {
+          "data": "09.12.2026",
+          "evento": "conferma d'ordine V-065 ricevuta da StreetWear alle 08:00 (refuso Hoddie, consegna sett. 50 invece della 52, senza totale)",
+          "ora": "08:00"
         }
       ],
       "invio": "2026-11-27 08:38"
@@ -1153,7 +1198,7 @@
       "cosa": "1× Giubbotto invernale con cappuccio e pelliccia – blu, taglia L; 2× Hoodie Hellstar – nero, taglia M; 1× Hoodie Hellstar – nero, taglia L; 3× Beanie Syna World (blu, rosso, giallo) – blu",
       "importo": 619.65,
       "stato": "fatturato",
-      "nota": "Conferma d'ordine: no. Fattura: V-055, 03.12.2026, CHF 669.84, scadenza 02.01.2027 (30 giorni netto). Errori: totale CHF 669.84 con IVA 8.1% aggiunta (ordine CHF 619.65 già IVA inclusa); le due righe hoodie (nero, taglia M×2 e nero, taglia L×1) sono fuse in una sola riga da 3 pezzi, senza colore né taglia; mancano colore e taglia anche sul beanie (blu) e sul giubbotto (blu, taglia L); giubbotto descritto in inglese «JACKET WITH HOOD AND FUR». Allegato «merce»: bollettino di consegna SuisGros n. 86138 del 28.11.2026 intestato a StreetWear SA, non a Verbano Tours; V/ordine V-055 del 26.11.2026 (l'ordine è del 24.11). Il 03.12.2026 alle 16:50 inviata contestazione a StreetWear: IVA aggiunta due volte; il bonifico partirà alla ricezione del documento corretto.",
+      "nota": "Conferma d'ordine: no. Fattura: V-055, 03.12.2026, CHF 669.84, scadenza 02.01.2027 (30 giorni netto). Errori: totale CHF 669.84 con IVA 8.1% aggiunta (ordine CHF 619.65 già IVA inclusa); le due righe hoodie (nero, taglia M×2 e nero, taglia L×1) sono fuse in una sola riga da 3 pezzi, senza colore né taglia; mancano colore e taglia anche sul beanie (blu) e sul giubbotto (blu, taglia L); giubbotto descritto in inglese «JACKET WITH HOOD AND FUR». Allegato «merce»: bollettino di consegna SuisGros n. 86138 del 28.11.2026 intestato a StreetWear SA, non a Verbano Tours; V/ordine V-055 del 26.11.2026 (l'ordine è del 24.11). Il 03.12.2026 alle 16:50 inviata contestazione a StreetWear: IVA aggiunta due volte; il bonifico partirà alla ricezione del documento corretto. Il 10.12.2026 alle 08:45 ricevuta la fattura V-055 corretta, che sostituisce la V-055 da CHF 669.84 (superata): data 03.12.2026, «Vostro ordine del» 24.11.2026 (ora giusto), righe 209.85 + 59.85 + 349.95 = CHF 619.65, uguale all'ordine; IVA 8.1% CHF 46.43 compresa e «Totale IVA esclusa» CHF 573.22: la scomposizione del lordo è corretta, niente più IVA doppia. Scadenza invariata 02.01.2027 (30 giorni netto). Errori residui: le due righe hoodie restano fuse in una sola da 3 pezzi, senza colore né taglia; mancano colore e taglia anche sul beanie e sul giubbotto («JACKET WITH HOOD AND FUR» in inglese).",
       "fasi": [
         {
           "data": "24.11.2026",
@@ -1161,13 +1206,18 @@
         },
         {
           "data": "03.12.2026",
-          "evento": "fattura V-055 ricevuta da StreetWear alle 09:15 (IVA doppia, senza colore e taglia)",
+          "evento": "fattura V-055 ricevuta da StreetWear alle 09:15 (IVA doppia, senza colore e taglia; superata dalla versione corretta del 10.12.2026)",
           "ora": "09:15"
         },
         {
           "data": "03.12.2026",
           "evento": "contestazione V-055: IVA doppia, bonifico alla ricezione del documento corretto",
           "ora": "16:50"
+        },
+        {
+          "data": "10.12.2026",
+          "evento": "fattura V-055 corretta ricevuta da StreetWear alle 08:45 (CHF 619.65 uguale all'ordine, sostituisce quella da 669.84; righe ancora senza colore e taglia)",
+          "ora": "08:45"
         }
       ]
     },
@@ -1280,8 +1330,8 @@
       "data": "24.11.2026",
       "cosa": "4× Pallone Champions League Adidas; 6× Parastinchi Nike Mercurial; 2× Orologio fitness smart resistente all'acqua",
       "importo": 578.0,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-SPO-2026-054). Errore: termine di consegna settimana 40 già passata (deve essere sett. 50). Righe, prezzi e quantità corretti, ordine del 24.11 giusto.",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-SPO-2026-054). Errore: termine di consegna settimana 40 già passata (deve essere sett. 50). Righe, prezzi e quantità corretti, ordine del 24.11 giusto. Fattura: V-SPO-2026-054, 10.12.2026, CHF 400.50, scadenza 09.01.2027 (30 giorni dall'emissione). Errori: totale CHF 400.50 invece di CHF 578.00 dell'ordine (-177.50): la riga SPO-024 «Set elastici» 2 × 16.15 = 32.30 prende il posto dell'«Orologio fitness smart resistente all'acqua» 2 × 104.90 = 209.80 ordinato; palloni 4 × 43.30 = 173.20 e parastinchi 6 × 32.50 = 195.00 coincidono con l'ordine. Le righe sono già IVA 8.1% inclusa (173.20 + 195.00 + 32.30 = 400.50), scomposte in 370.49 + IVA 30.01: la scomposizione del lordo è corretta. «Vostro ordine del» 24/11/2026 giusto nel PDF; l'email indica invece il 16.11. Descrizioni abbreviate («Pallone calcio \"champions league\"» senza Adidas e misura; parastinchi «nike mercurial lite»). Allegato bollettino di consegna SuisGros n. 86143 del 28.11.2026 (4 pagine) intestato a Sportime, V/ordine del 26.11.2026 (l'ordine è del 24.11), codici fornitore diversi: elenca pallone ×4, parastinchi ×6 e orologio fitness ×2, quindi la merce comprende l'orologio che la fattura non addebita.",
       "fasi": [
         {
           "data": "24.11.2026",
@@ -1290,6 +1340,11 @@
         {
           "data": "26.11.2026",
           "evento": "conferma d'ordine V-SPO-2026-054 ricevuta da Sportime (consegna sett. 40 già passata)"
+        },
+        {
+          "data": "10.12.2026",
+          "evento": "fattura V-SPO-2026-054 ricevuta da Sportime alle 08:45 (CHF 400.50 invece di 578.00: manca l'orologio fitness, al suo posto 2 set elastici; email con data ordine 16.11)",
+          "ora": "08:45"
         }
       ]
     },
@@ -1443,8 +1498,8 @@
       "data": "23.11.2026",
       "cosa": "10× Tappetino stretch/yoga rosso; 10× Set elastici fitness Snowpea; 6× Cuffia nuoto Speedo nera; 4× Occhialini da nuoto",
       "importo": 626.9,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-SPO-2026-056). Errore: termine di consegna settimana 40 già passata (deve essere sett. 50). Righe, prezzi e quantità corretti, ordine del 23.11 giusto.",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-SPO-2026-056). Errore: termine di consegna settimana 40 già passata (deve essere sett. 50). Righe, prezzi e quantità corretti, ordine del 23.11 giusto. Fattura: V-SPO-2026-056, 03.12.2026, CHF 626.90, scadenza 02.01.2027 (30 giorni dall'emissione). Corretta nel totale: 10 × 21.65 + 10 × 16.15 + 6 × 16.25 + 4 × 37.85 = 626.90 (IVA 8.1% inclusa), scomposti in 579.93 + IVA 46.97, uguale all'ordine. «Vostro ordine del» 23/11/2026 giusto. Fattura datata 03.12.2026 ma arrivata il 10.12.2026 alle 08:54 di Zurigo (la casella Outlook mostra 07:54, un'ora indietro; il PDF è stato creato alle 08:52). Descrizioni abbreviate («Tappetino fitness rosso» invece di «stretch/yoga rosso», «Set elastici» senza Snowpea, «Cuffia da nuoto nera» senza Speedo). Allegato bollettino di consegna SuisGros n. 86148 del 28.11.2026 (5 pagine) intestato a Sportime, V/ordine del 26.11.2026 (l'ordine è del 23.11), codici fornitore diversi, quantità 6/10/10/4 coerenti.",
       "fasi": [
         {
           "data": "23.11.2026",
@@ -1453,6 +1508,11 @@
         {
           "data": "26.11.2026",
           "evento": "conferma d'ordine V-SPO-2026-056 ricevuta da Sportime (consegna sett. 40 già passata)"
+        },
+        {
+          "data": "10.12.2026",
+          "evento": "fattura V-SPO-2026-056 ricevuta da Sportime alle 08:54 (CHF 626.90 corretta, datata 03.12; Outlook mostra 07:54)",
+          "ora": "08:54"
         }
       ]
     },
@@ -1657,8 +1717,8 @@
       "data": "23.11.2026",
       "cosa": "2× Orologio fitness smart resistente all'acqua; 2× Proteine Sponser vaniglia; 1× Creatina Biotech",
       "importo": 361.15,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-SPO-2026-057). Errori: data conferma «26.22.2026» (non valida); consegna settimana 40 già passata. Righe, prezzi, quantità e totale CHF 361.15 corretti, ordine del 23.11 giusto.",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-SPO-2026-057). Errori: data conferma «26.22.2026» (non valida); consegna settimana 40 già passata. Righe, prezzi, quantità e totale CHF 361.15 corretti, ordine del 23.11 giusto. Fattura: V-SPO-2026-057, 10.12.2026, CHF 361.15, scadenza 09.01.2027 (30 giorni dall'emissione). Totale corretto: 209.80 + 119.00 + 32.35 = 361.15 (IVA 8.1% inclusa), scomposti in 334.09 + IVA 27.06, uguale all'ordine. «Vostro ordine del» 23/11/2026 giusto nel PDF; l'email indica invece il 16.11. Errori: descrizioni diverse dall'ordine («Orologio fitness nero» invece di «Orologio fitness smart resistente all'acqua», «Creatina glutamine zero» invece di «Creatina Biotech»). Allegato bollettino di consegna SuisGros n. 86148 del 28.11.2026 (5 pagine) uguale a quello della V-SPO-2026-056 di Riva Verbano: cuffie, set elastici, tappetini e occhialini, non la merce ordinata da Monte Brè (orologi, proteine, creatina). Ora dell'email non rilevata: 08:57 è la creazione del PDF, l'email è arrivata subito dopo (e dopo il controllo della casella delle 08:58).",
       "fasi": [
         {
           "data": "23.11.2026",
@@ -1667,6 +1727,11 @@
         {
           "data": "26.11.2026",
           "evento": "conferma d'ordine V-SPO-2026-057 ricevuta da Sportime (data 26.22.2026 non valida, consegna sett. 40 già passata)"
+        },
+        {
+          "data": "10.12.2026",
+          "evento": "fattura V-SPO-2026-057 ricevuta da Sportime verso le 08:57 (CHF 361.15 corretta; bollettino della V-SPO-2026-056, email con data ordine 16.11)",
+          "ora": "08:57"
         }
       ]
     },
@@ -1677,8 +1742,8 @@
       "data": "23.11.2026",
       "cosa": "1× Mazza/bastone hockey (Reebok 6k); 1× Casco hockey CCM nero; 1× Guantoni hockey Bauer; 20× Disco da hockey",
       "importo": 647.8,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-SPO-2026-058). Errore: termine di consegna settimana 40 già passata. Righe, prezzi, quantità e totale CHF 647.80 corretti, ordine del 23.11 giusto.",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-SPO-2026-058). Errore: termine di consegna settimana 40 già passata. Righe, prezzi, quantità e totale CHF 647.80 corretti, ordine del 23.11 giusto. Fattura: V-SPO-2026-058, 10.12.2026, CHF 647.80, scadenza 09.01.2027 (30 giorni dall'emissione). Totale corretto: 214.50 + 162.15 + 162.15 + 109.00 = 647.80 (IVA 8.1% inclusa), scomposti in 599.26 + IVA 48.54, uguale all'ordine. Errori: intestata a «Trasporti Valentina SA» invece di Trasporti Leventina SA (Fabio Gianella, Via Cantonale 18, 6760 Faido giusti); «Vostro ordine del» 24/11/2026 invece del 23.11 (l'email indica il 16.11); SPO-016 «Guanti da portieri Hockey bianchi» invece di «Guantoni hockey Bauer». Allegato bollettino di consegna SuisGros n. 86152 del 28.11.2026 (5 pagine) intestato a Sportime, V/ordine del 26.11.2026 (l'ordine è del 23.11), codici fornitore diversi, refusi «Guani portiere da hockey» e «Hockey CCM» (il casco), quantità coerenti. Email in arrivo nella conversazione «Materiale per la squadra aziendale di hockey» dopo il controllo della casella delle 09:00: ora non rilevata, 09:03 è la creazione del PDF.",
       "fasi": [
         {
           "data": "23.11.2026",
@@ -1687,6 +1752,11 @@
         {
           "data": "26.11.2026",
           "evento": "conferma d'ordine V-SPO-2026-058 ricevuta da Sportime (consegna sett. 40 già passata)"
+        },
+        {
+          "data": "10.12.2026",
+          "evento": "fattura V-SPO-2026-058 ricevuta da Sportime verso le 09:03 (CHF 647.80 corretta nel totale; intestata a Trasporti Valentina SA, data ordine 24.11 invece del 23.11)",
+          "ora": "09:03"
         }
       ]
     },
@@ -1698,7 +1768,7 @@
       "cosa": "2× Hoodie Hellstar – nero, taglia M; 2× Hoodie Hellstar – nero, taglia L; 2× Beanie Syna World (blu, rosso, giallo) – giallo",
       "importo": 319.7,
       "stato": "fatturato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-051). Errori: hoodie Hellstar blu (M e L) invece di nero come ordinato; berretti Syna World senza colore (ordinati gialli); termine di consegna settimana 42 già passata. Prezzi e quantità corretti. Fattura: V-051, 03.12.2026, CHF 345.60, scadenza 02.01.2027 (30 giorni netto). Errori: totale CHF 345.60 con IVA 8.1% aggiunta (ordine CHF 319.70 già IVA inclusa); le due righe hoodie (nero, taglia M×2 e nero, taglia L×2) sono fuse in una sola riga da 4 pezzi, senza colore né taglia; mancano colore e taglia anche sul beanie (giallo). Nessun documento «merce» allegato. Il 03.12.2026 alle 16:50 inviata contestazione a StreetWear: IVA aggiunta due volte; il bonifico partirà alla ricezione del documento corretto.",
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-051). Errori: hoodie Hellstar blu (M e L) invece di nero come ordinato; berretti Syna World senza colore (ordinati gialli); termine di consegna settimana 42 già passata. Prezzi e quantità corretti. Fattura: V-051, 03.12.2026, CHF 345.60, scadenza 02.01.2027 (30 giorni netto). Errori: totale CHF 345.60 con IVA 8.1% aggiunta (ordine CHF 319.70 già IVA inclusa); le due righe hoodie (nero, taglia M×2 e nero, taglia L×2) sono fuse in una sola riga da 4 pezzi, senza colore né taglia; mancano colore e taglia anche sul beanie (giallo). Nessun documento «merce» allegato. Il 03.12.2026 alle 16:50 inviata contestazione a StreetWear: IVA aggiunta due volte; il bonifico partirà alla ricezione del documento corretto. Il 10.12.2026 alle 09:03 ricevuta una seconda versione della V-051 (data 03.12.2026, «Vostro ordine del» 23.11.2026 giusto): righe 4 × 69.95 = 279.80 e 2 × 19.95 = 39.90, totale righe CHF 319.70 uguale all'ordine, ma sotto compaiono IVA 8.1% CHF 23.96 e «Totale IVA inclusa» CHF 295.74 (= 319.70 - 23.96): l'IVA viene sottratta invece di essere già compresa e il totale indicato è sbagliato (319.70 era già IVA inclusa). Ancora errata, resta contestata e non accettata. Restano le due righe hoodie fuse in una sola da 4 pezzi, senza colore né taglia, e il beanie senza colore (giallo).",
       "fasi": [
         {
           "data": "23.11.2026",
@@ -1717,6 +1787,11 @@
           "data": "03.12.2026",
           "evento": "contestazione V-051: IVA doppia, bonifico alla ricezione del documento corretto",
           "ora": "16:50"
+        },
+        {
+          "data": "10.12.2026",
+          "evento": "fattura V-051 seconda versione ricevuta da StreetWear alle 09:03 (ancora errata: Totale IVA inclusa CHF 295.74 invece di 319.70, righe senza colore e taglia)",
+          "ora": "09:03"
         }
       ]
     },
