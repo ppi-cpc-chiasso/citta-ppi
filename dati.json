@@ -81,7 +81,7 @@
     },
     {
       "ord": 6,
-      "proc": 4,
+      "proc": 5,
       "fatt": 2,
       "pag": 0
     },
@@ -105,7 +105,7 @@
     },
     {
       "ord": 17,
-      "proc": 10,
+      "proc": 11,
       "fatt": 8,
       "pag": 0
     },
@@ -481,12 +481,17 @@
       "data": "01.12.2026",
       "cosa": "2× Jean Paul Gaultier Le Male Le Parfum; 2× Yves Saint Laurent Opio Nero, profumo donna; 2× Yves Saint Laurent Myself, profumo uomo",
       "importo": 341.55,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no",
+      "stato": "confermato",
+      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-067). Conferma datata 10.12.2026, ricevuta alle 09:52 nella casella Proton di Leventina; file .docx (non PDF). Consegna settimana 52 corretta (due settimane dopo la conferma del 10.12). Cliente e indirizzo corretti (Trasporti Leventina SA, Fabio Gianella, Via Cantonale 18, 6760 Faido). Errori: «Vostro ordine del» 27.11.2026 invece del 01.12.2026 (ordine PPI-01-81 inviato il 01.12.2026 alle 08:52, bollettino datato Faido, 1.12.2026). Righe rispetto all'ordine e al bollettino: ROY010 Jean Paul Gaultier quantità 3 invece di 2 (ordine 2 × 58.00 = 116.00), ma il totale di riga è CHF 116.00, cioè quello di 2 pezzi (con 3 pezzi sarebbe 174.00): la quantità e il totale di riga non sono coerenti. ROY004 (Yves Saint Laurent Opio Nero) e ROY008 (Yves Saint Laurent Myself) quantità 2 corrette, ma prezzo unitario CHF 49.90 invece di 49.99; i totali di riga CHF 99.98 sono quelli giusti (2 × 49.99 = 99.98), mentre 2 × 49.90 = 99.80. Descrizioni abbreviate: ROY010 «Jean Paul Gaultier» senza Le Male Le Parfum 75ml; ROY004 e ROY008 entrambe «Yves Saint Laurent» (Opio Nero 30ml e Myself 40ml non distinguibili). Somma dei totali di riga 116.00 + 99.98 + 99.98 = CHF 315.96, uguale al subtotale IVA esclusa del bollettino (totale ordine CHF 341.55 IVA 8.1% inclusa). Nessun totale complessivo, IVA o condizioni di pagamento sulla conferma (non è un errore).",
       "fasi": [
         {
           "data": "01.12.2026",
           "evento": "ordinato"
+        },
+        {
+          "data": "10.12.2026",
+          "evento": "conferma d'ordine V-067 ricevuta da Royal Parfums alle 09:52 (ordine del 27.11 invece del 01.12; ROY010 quantità 3 invece di 2 ma totale di riga 116.00; ROY004 e ROY008 a 49.90 invece di 49.99; consegna sett. 52 corretta)",
+          "ora": "09:52"
         }
       ],
       "invio": "2026-12-01 08:52"

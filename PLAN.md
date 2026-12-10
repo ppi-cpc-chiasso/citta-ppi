@@ -1,3 +1,23 @@
+## 10.12.2026 — Conferma Royal Parfums V-067 (Leventina) registrata
+
+Letto il file `/home/box/Downloads/conferma d'ordine V-067.docx` (è un .docx, non un PDF; copia di lavoro e conversione in PDF in `/workspace/citta-royal067-1012/`), confrontato con l'ordine PPI-01-81 in `dati.json` e con il suo bollettino `/workspace/ppi/inviati/2026-11-30-pronti/11_PPI-01-81_Leventina_RoyalParfums/Bollettino_RoyalParfums_Leventina.pdf`. Solo `dati.json` e `PLAN.md`. Nessuna e-mail inviata. Backup prima di modificare: tag `backup-pre-10-12-royal067` (su 8cf930c, pubblicato) e copia `/workspace/citta-backup-2026-12-10-royal067` con `ROLLBACK.md`.
+
+- PPI-01-81 Trasporti Leventina→Royal Parfums: conferma **V-067** datata 10.12.2026, email delle 09:52, persona di riferimento Royal Parfums Flavia Petrarca. Stato «ordinato» → «confermato». Consegna settimana 52 corretta. Cliente e indirizzo corretti.
+- Data d'ordine: la conferma dice «Vostro ordine del 27.11.2026», ma l'unico ordine di Leventina a Royal Parfums è **PPI-01-81 del 01.12.2026** (inviato alle 08:52; bollettino datato Faido, 1.12.2026). Il 27.11 Leventina ha ordinato solo a SpaceOffice (PPI-27-56). Errore di data.
+- Righe rispetto all'ordine/bollettino (ROY010 2 × 58.00 = 116.00; ROY004 2 × 49.99 = 99.98; ROY008 2 × 49.99 = 99.98; subtotale IVA esclusa 315.96; totale 341.55 IVA inclusa):
+  - ROY010 «Jean Paul Gaultier»: quantità **3 invece di 2**, prezzo unitario 58.00 giusto, totale di riga **116.00** = quello di 2 pezzi (con 3 pezzi sarebbe 174.00). Quantità e totale di riga non coerenti.
+  - ROY004 «Yves Saint Laurent» (Opio Nero) e ROY008 «Yves Saint Laurent» (Myself): quantità 2 giuste, prezzo unitario **49.90 invece di 49.99**, totali di riga **99.98 giusti** (2 × 49.99); 2 × 49.90 = 99.80.
+  - Descrizioni abbreviate (ROY010 senza Le Male Le Parfum; ROY004 e ROY008 uguali, non distinguibili).
+  - Somma dei totali di riga 315.96 = subtotale IVA esclusa del bollettino. Nessun totale complessivo, IVA o condizioni di pagamento (non è un errore).
+
+Registrata anche come interazione (fase del 10.12.2026 con ora 09:52). Nell'evento nessuna delle parole «pagato», «pagamento», «sollecito», «non», «no».
+
+Contatori (somma `ord/proc/fatt/pag`):
+
+- laboratorio (5 aziende esterne): **98/64/28/0 → 98/65/28/0**
+- tutte le 23 aziende: **196/128/56/0 → 196/130/56/0**
+- Il `proc` sale di 1 per lato (PPI-01-81 da «ordinato» a «confermato»). Acquisti 98 (invariato); `aggiornato` 10.12.2026.
+
 ## 10.12.2026 — Documenti Morbio del 10.12 registrati (1 conferma SpaceOffice e 1 fattura StreetWear)
 
 Letti i due PDF in `/home/box/Downloads/` (`Conferma d'ordine V-SPA-085.pdf`, `Fattura V-053 (1).pdf`; copie di lavoro in `/workspace/citta-morbio-1012/`). Nelle cartelle del controllo Proton (`/workspace/ppi/controllo-2026-12-10/proton/morbio/`) c'è solo il flyer NightWhisper del 07.12. Solo `dati.json` e `PLAN.md`. Nessuna e-mail inviata, nessun bonifico, nessuna contestazione. Backup prima di modificare: tag `backup-pre-10-12-morbio` (su f9ce7b6, pubblicato) e copia `/workspace/citta-backup-2026-12-10-morbio` con `ROLLBACK.md`.
