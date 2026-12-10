@@ -1,3 +1,18 @@
+## 10.12.2026 — Documenti della casella Outlook di Garage Valmara SA, conferma Sportime V-SPO-2026-072 e correzione IBAN Ceresio
+
+Letti i file in `/home/box/Downloads/` (copie in `/workspace/citta-valmara-1012/pdf/`): documenti letti il 10.12 dalla casella Outlook di Valmara (Daniele Crivelli). Solo `dati.json` e `PLAN.md`. Backup: tag `backup-pre-10-12-valmara` (953cafd) e copia `/workspace/citta-backup-2026-12-10-valmara/`.
+
+- PPI-27-63 Valmara→Royal Parfums (27.11, CHF 539.92): conferma V-065 del 10.12.2026, email 09:00, contatto Royal Alexia Mollekopf, firmata. Stato «ordinato» → «confermato». Righe ROY012 5 × 39.90 = 199.50, ROY009 4 × 55.00 = 220.00, ROY005 4 × 19.99 = 79.96; prezzi Royal IVA esclusa (499.46 + 8.1% = 539.92), corretti; la conferma non ha un totale. Errore: «Termine di consegna settimana n.16» invece della 52. Descrizioni abbreviate. Il numero V-065 è usato anche da StreetWear (Ceresio, PPI-27-55): documento diverso.
+- PPI-24-41 Valmara→SpaceOffice (24.11, CHF 369.15): fattura SPA-080 del 10.12.2026, scadenza 09.01.2027, email 09:31. Stato «confermato» → «fatturato». Righe 42.96 + 280.00 + 18.40 = 341.36 + IVA 28.00 = CHF 369.35. Errori: prezzi dell'ordine (46.45 / 75.70 / 9.95, IVA inclusa) resi netti; IVA 28.00 invece di 27.65; 341.36 + 28.00 = 369.36, non 369.35; totale 369.35 invece di 369.15 (+0.20); contatto «Daniele Cattaneo» invece di Daniele Crivelli; numero fuori dal formato V-SPA-2026-xxx. Da contestare (ok di Alessio in sospeso), non pagata.
+- PPI-16-13 Valmara→Sapori di casa (16.11, CHF 339.70): fattura/bollettino di consegna V-SAP-2026-061 del 10.12.2026, email «Ordine snack distributore» 10:51 (stesso numero della conferma del 27.11, non duplicata). Stato «confermato» → «fatturato». Righe 250.00 + 44.80 + 36.00 = CHF 330.80, IVA «-». Errori: prezzi abbassati rispetto all'ordine e alla conferma (256.50 / 11.50 / 1.55, IVA 2.6% inclusa), apparentemente resi netti senza aggiungere l'IVA; totale 330.80 invece di 339.70 (-8.90); «Via cantonale» minuscolo. IBAN CH93 6830 6508 6507 2433 1 corretto. Da contestare (ok in sospeso), non pagata.
+- PPI-27-62 Ceresio→Sapori di casa, correzione: l'IBAN della fattura V-SAP-2026-068, CH93 6830 6508 6507 2443 1, è sbagliato; quello corretto di Sapori di casa (catalogo) è CH93 6830 6508 6507 2433 1. Aggiunto l'errore nella nota. Fattura non pagata: si può pagare solo con l'IBAN corretto o dopo chiarimenti.
+- PPI-27-69 Valmara→Sportime (27.11, CHF 345.95): conferma V-SPO-2026-072 del 10.12.2026, «Vostro ordine del» 27.11.2026 corretto nel PDF, contatto Sportime Marco La Barbera, email 10:08 (finita nella posta indesiderata di Valmara, poi spostata in arrivo). Stato «ordinato» → «confermato». Righe SPO-010 1 × 216.20 e SPO-006 3 × 43.25 = 129.75; totale CHF 345.95 IVA 8.1% inclusa, corretto; settimana 52 corretta. Errori: refuso «Termina di consegna»; l'email dice «ordine del 23.11.2026» invece del 27.11 (dato riferito); descrizioni abbreviate (senza «3.05 m» e «misura 6 e 7»).
+
+Contatori (somma `ord/proc/fatt/pag`):
+
+- laboratorio (5 aziende esterne): **98/69/33/0 → 98/71/35/0**
+- tutte le 23 aziende: **196/138/66/0 → 196/142/70/0**
+
 ## 10.12.2026 — Contestazione di Ceresio a Sportime (PPI-24-39) delle 12:28 registrata
 
 Solo `dati.json` e `PLAN.md`. Backup: tag `backup-pre-10-12-contest-ceresio` (569b45c) e copia `/workspace/citta-backup-2026-12-10-contest-ceresio/`.

@@ -27,8 +27,8 @@
     },
     {
       "ord": 6,
-      "proc": 3,
-      "fatt": 1,
+      "proc": 5,
+      "fatt": 3,
       "pag": 0
     },
     {
@@ -100,24 +100,24 @@
     {
       "ord": 21,
       "proc": 16,
-      "fatt": 8,
+      "fatt": 9,
       "pag": 0
     },
     {
       "ord": 17,
-      "proc": 11,
+      "proc": 12,
       "fatt": 8,
       "pag": 0
     },
     {
       "ord": 21,
       "proc": 13,
-      "fatt": 2,
+      "fatt": 3,
       "pag": 0
     },
     {
       "ord": 19,
-      "proc": 13,
+      "proc": 14,
       "fatt": 7,
       "pag": 0
     },
@@ -745,12 +745,17 @@
       "data": "27.11.2026",
       "cosa": "1× Canestro basket Tarmak 3.05 m; 3× Palla basket NBA Wilson (misura 6 e 7)",
       "importo": 345.95,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no",
+      "stato": "confermato",
+      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-SPO-2026-072). Conferma datata 10.12.2026, «Vostro ordine del» 27.11.2026 corretto nel PDF; persona di riferimento Sportime Marco La Barbera; email delle 10:08, finita nella posta indesiderata (Junk Email) di Valmara e poi spostata nella posta in arrivo. Righe: SPO-010 Canestro basket Tarmak 1 × 216.20 = 216.20; SPO-006 Palla Basket NBA Wilson 3 × 43.25 = 129.75; totale CHF 345.95 IVA 8.1% inclusa, uguale all'ordine del 27.11. Consegna settimana 52 corretta. Errori: refuso «Termina di consegna»; l'email di accompagnamento dice «ordine del 23.11.2026» invece del 27.11.2026 (dato riferito, email non vista); descrizioni abbreviate: SPO-010 senza «3.05 m», SPO-006 senza «misura 6 e 7». Cliente e indirizzo corretti (Garage Valmara SA, Daniele Crivelli, Via Cantonale 40, 6830 Chiasso).",
       "fasi": [
         {
           "data": "27.11.2026",
           "evento": "ordinato"
+        },
+        {
+          "data": "10.12.2026",
+          "evento": "conferma d'ordine V-SPO-2026-072 ricevuta da Sportime alle 10:08 (nella posta indesiderata, poi spostata in arrivo; totale CHF 345.95 corretto, consegna sett. 52 corretta; refuso Termina, email con ordine del 23.11 invece del 27.11, descrizioni abbreviate)",
+          "ora": "10:08"
         }
       ],
       "invio": "2026-11-27 10:24"
@@ -857,12 +862,17 @@
       "data": "27.11.2026",
       "cosa": "5× Diesel Only The Brave; 4× Boss Bottled, profumo uomo; 4× Victoria's Secret Coconut Passion Shimmer",
       "importo": 539.92,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no",
+      "stato": "confermato",
+      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-065). Conferma Royal Parfums datata 10.12.2026, «Vostro ordine del» 27.11.2026 corretto; email delle 09:00 nella casella Outlook di Valmara; persona di riferimento Royal Alexia Mollekopf; firmata. Righe: ROY012 Diesel 5 × 39.90 = 199.50; ROY009 Boss Bottled 4 × 55.00 = 220.00; ROY005 Victoria's Secret 4 × 19.99 = 79.96. Quantità e prezzi corretti: i prezzi Royal sono IVA esclusa (somma 499.46 + IVA 8.1% = CHF 539.92, uguale all'ordine); la conferma non riporta un totale complessivo. Errore: «Termine di consegna settimana n.16» invece della settimana 52 (due settimane dopo la conferma del 10.12). Descrizioni abbreviate: «Diesel» senza «Only The Brave», «Victoria's Secret» senza «Coconut Passion Shimmer», «Boss Bottled» senza «profumo uomo». Cliente e indirizzo corretti (Garage Valmara SA, Via Cantonale 40, 6830 Chiasso). Il numero V-065 è usato anche da StreetWear per la conferma a Ceresio (PPI-27-55): documento diverso.",
       "fasi": [
         {
           "data": "27.11.2026",
           "evento": "ordinato"
+        },
+        {
+          "data": "10.12.2026",
+          "evento": "conferma d'ordine V-065 ricevuta da Royal Parfums alle 09:00 (quantità e prezzi corretti; consegna sett. 16 invece della 52; descrizioni abbreviate)",
+          "ora": "09:00"
         }
       ],
       "invio": "2026-11-27 09:44"
@@ -875,7 +885,7 @@
       "cosa": "20× Pizza Margherita pronta Regina; 15× Panuozzo bresaola, mozzarella e rucola; 6× Coca-Cola Original; 20× Tiramisù; 6× Vino rosso Barolo (Piemonte); 12× Acqua frizzante San Benedetto 0.5 L",
       "importo": 431.45,
       "stato": "fatturato",
-      "nota": "Conferma d'ordine: no (nell'email Sapori di casa si scusa per la conferma mancante). Fattura: V-SAP-2026-068 (fattura/bollettino di consegna), 10.12.2026, CHF 431.45, pagamento 30 giorni (scadenza calcolata 09.01.2027). Ricevuta alle 11:17, «Vostra data del» 27.11.2026 corretto. Righe: SAP-017 Pizza Margherita Regina 20 × 6.20 = 124.00; SAP-014 Panuozzo 15 × 5.15 = 77.25; SAP-003 Original Coca-Cola 6 × 11.50 = 69.00; SAP-018 Tiramisù 20 × 5.15 = 103.00; SAP-008 Vino rosso Barolo 6 × 6.60 = 39.60; SAP-002 acqua frizzante San Benedetto 12 × 1.55 = 18.60. Somma 431.45 = Totale (IVA incl.), uguale all'ordine; IVA CHF 10.93 indicata a parte (compresa nel totale). Pagamento 30 giorni (scadenza 09.01.2027), IBAN CH93 6830 6508 6507 2443 1. Righe, quantità, prezzi e totale corretti; intestatario corretto (Tipografia Ceresio SA, Laura Galli, Via Monte Ceneri 8, 6815 Melide). Errore: manca la conferma d'ordine. Descrizioni abbreviate rispetto al bollettino (es. «Pizza margherita REGIN», «Original COCA-COLA»). Fattura ricevuta, da pagare, non pagata.",
+      "nota": "Conferma d'ordine: no (nell'email Sapori di casa si scusa per la conferma mancante). Fattura: V-SAP-2026-068 (fattura/bollettino di consegna), 10.12.2026, CHF 431.45, pagamento 30 giorni (scadenza calcolata 09.01.2027). Ricevuta alle 11:17, «Vostra data del» 27.11.2026 corretto. Righe: SAP-017 Pizza Margherita Regina 20 × 6.20 = 124.00; SAP-014 Panuozzo 15 × 5.15 = 77.25; SAP-003 Original Coca-Cola 6 × 11.50 = 69.00; SAP-018 Tiramisù 20 × 5.15 = 103.00; SAP-008 Vino rosso Barolo 6 × 6.60 = 39.60; SAP-002 acqua frizzante San Benedetto 12 × 1.55 = 18.60. Somma 431.45 = Totale (IVA incl.), uguale all'ordine; IVA CHF 10.93 indicata a parte (compresa nel totale). Pagamento 30 giorni (scadenza 09.01.2027), IBAN CH93 6830 6508 6507 2443 1. Righe, quantità, prezzi e totale corretti; intestatario corretto (Tipografia Ceresio SA, Laura Galli, Via Monte Ceneri 8, 6815 Melide). Errori: manca la conferma d'ordine; IBAN sbagliato CH93 6830 6508 6507 2443 1: quello corretto di Sapori di casa (catalogo) è CH93 6830 6508 6507 2433 1. Descrizioni abbreviate rispetto al bollettino (es. «Pizza margherita REGIN», «Original COCA-COLA»). Fattura ricevuta, non pagata: si può pagare solo con l'IBAN corretto di Sapori di casa o dopo aver chiesto chiarimenti.",
       "fasi": [
         {
           "data": "27.11.2026",
@@ -1368,8 +1378,8 @@
       "data": "24.11.2026",
       "cosa": "4× Sedia da ufficio ergonomica nera (Korel); 1× Orologio digitale da scrivania, nero; 2× Cestino (Cestus) 6 L",
       "importo": 369.15,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 03.12.2026 (V-SPA-2026-080). Righe, quantità, prezzi e totale CHF 369.15 coincidono con l'ordine del 24.11. Consegna sett. 51 corretta. Descrizioni abbreviate: SPA-005 «Sedia da ufficio» invece di «Sedia da ufficio ergonomica nera (Korel)»; SPA-002 «Orologio digitale» senza «da scrivania, nero»; SPA-003 «Cestino» senza «Cestus 6 L». Refuso «nostgra» nel ringraziamento. Cliente e indirizzo corretti (Via Cantonale 40, 6830 Chiasso).",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 03.12.2026 (V-SPA-2026-080). Righe, quantità, prezzi e totale CHF 369.15 coincidono con l'ordine del 24.11. Consegna sett. 51 corretta. Descrizioni abbreviate: SPA-005 «Sedia da ufficio» invece di «Sedia da ufficio ergonomica nera (Korel)»; SPA-002 «Orologio digitale» senza «da scrivania, nero»; SPA-003 «Cestino» senza «Cestus 6 L». Refuso «nostgra» nel ringraziamento. Cliente e indirizzo corretti (Via Cantonale 40, 6830 Chiasso). Fattura: SPA-080, 10.12.2026, ricevuta alle 09:31, scadenza 09.01.2027, 30 giorni netto. Righe: SPA-002 Orologio digitale 1 × 42.96 = 42.96 (ordine 46.45); SPA-005 Sedia Korel 4 × 70.00 = 280.00 (ordine 75.70, riga 302.80); SPA-003 Cestino cestus 2 × 9.20 = 18.40 (ordine 9.95, riga 19.90). Totale 341.36 + IVA 28.00 = Totale (IVA incl.) CHF 369.35; ordine CHF 369.15 IVA inclusa (+0.20). Errori: i prezzi dell'ordine (46.45 / 75.70 / 9.95) sono IVA inclusa e la fattura li ha trasformati in prezzi netti (46.45/1.081 = 42.97, 75.70/1.081 = 70.03, 9.95/1.081 = 9.20); IVA 28.00 sbagliata (l'8.1% di 341.36 è 27.65); 341.36 + 28.00 = 369.36, non 369.35; totale 369.35 invece di 369.15 (+0.20); persona di contatto «Daniele Cattaneo» invece di Daniele Crivelli; numero «SPA-080» fuori dal formato V-SPA-2026-xxx (la conferma era V-SPA-2026-080). Quantità corrette. IBAN CH93 6830 6504 6503 2432 7. Fattura ricevuta con errori, da contestare (ok di Alessio in sospeso), non pagata.",
       "fasi": [
         {
           "data": "24.11.2026",
@@ -1379,6 +1389,11 @@
           "data": "03.12.2026",
           "evento": "conferma d'ordine V-SPA-2026-080 ricevuta da SpaceOffice alle 10:08 (descrizioni abbreviate, refuso nostgra, consegna sett. 51)",
           "ora": "10:08"
+        },
+        {
+          "data": "10.12.2026",
+          "evento": "fattura SPA-080 ricevuta da SpaceOffice alle 09:31 (CHF 369.35 invece di 369.15: prezzi netti al posto di quelli IVA inclusa, IVA 28.00 invece di 27.65, somma 369.36; contatto «Daniele Cattaneo»; numero fuori formato V-SPA-2026-xxx; da contestare con l'ok di Alessio)",
+          "ora": "09:31"
         }
       ],
       "invio": "2026-11-24 16:40"
@@ -2213,8 +2228,8 @@
       "data": "16.11.2026",
       "cosa": "Pacchetto patatine per distributori, Coca-Cola e acqua frizzante San Benedetto",
       "importo": 339.7,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 27.11.2026 (V-SAP-2026-061). Corretta, consegna sett. 50 (righe, prezzi, quantità e totale CHF 339.70 coincidono con l'ordine del 16.11). Descrizioni abbreviate: SAP-013 «Pacchetto snack» invece di «Pacchetto patatine per distributori (Doritos, Pringles...)»; Coca-Cola senza «confezione 6 x 1.5 L»; San Benedetto senza «0.5 L».",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 27.11.2026 (V-SAP-2026-061). Corretta, consegna sett. 50 (righe, prezzi, quantità e totale CHF 339.70 coincidono con l'ordine del 16.11). Descrizioni abbreviate: SAP-013 «Pacchetto snack» invece di «Pacchetto patatine per distributori (Doritos, Pringles...)»; Coca-Cola senza «confezione 6 x 1.5 L»; San Benedetto senza «0.5 L». Fattura: V-SAP-2026-061 (fattura/bollettino di consegna, stesso numero della conferma), 10.12.2026, «Vostra data del» 16.11.2026 corretto, persona di riferimento Sapori Gabriele Colombini; email «Ordine snack distributore» delle 10:51, conversazione di 2 messaggi (il primo porta la conferma 061.pdf, registrata il 27.11). Righe: SAP-013 Pacchetto snack 1 × 250.00 = 250.00 (ordine e conferma 256.50); SAP-003 Original Coca-Cola 4 × 11.20 = 44.80 (ordine 11.50); SAP-002 Acqua frizzante San Benedetto 24 × 1.50 = 36.00 (ordine 1.55). IVA «-»; Totale (IVA Incl.) CHF 330.80; ordine e conferma CHF 339.70 IVA 2.6% inclusa (-8.90). Errori: prezzi unitari abbassati rispetto all'ordine e alla conferma (256.50 / 11.50 / 1.55, già IVA 2.6% inclusa), resi apparentemente netti senza aggiungere l'IVA (256.50/1.026 = 250.00; 11.50/1.026 = 11.21; 1.55/1.026 = 1.51); totale 330.80 invece di 339.70 (-8.90); «Via cantonale» minuscolo nell'indirizzo. Quantità corrette. 30 giorni, IBAN CH93 6830 6508 6507 2433 1 (corretto secondo il catalogo di Sapori di casa). Fattura ricevuta con errori, da contestare (ok di Alessio in sospeso), non pagata.",
       "fasi": [
         {
           "data": "16.11.2026",
@@ -2223,6 +2238,11 @@
         {
           "data": "27.11.2026",
           "evento": "conferma d'ordine V-SAP-2026-061 ricevuta da Sapori di casa"
+        },
+        {
+          "data": "10.12.2026",
+          "evento": "fattura/bollettino di consegna V-SAP-2026-061 ricevuta da Sapori di casa alle 10:51 (CHF 330.80 invece di 339.70: prezzi abbassati senza IVA, IVA «-»; «Via cantonale» minuscolo; da contestare con l'ok di Alessio)",
+          "ora": "10:51"
         }
       ]
     },
