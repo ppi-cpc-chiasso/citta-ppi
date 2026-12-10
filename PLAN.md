@@ -1,3 +1,10 @@
+## 10.12.2026 — Contestazione V-SPO-2026-062 (Cattaneo→Sportime, PPI-27-54) registrata
+
+Solo `dati.json`. Backup prima di modificare: tag `backup-pre-10-12-contest062` (su 7e735f8, pubblicato) e copia `/workspace/citta-backup-2026-12-10-contest062` con `ROLLBACK.md`.
+
+- PPI-27-54 Falegnameria Cattaneo→Sportime: aggiunta la fase del 10.12.2026 alle 11:32 «contestazione V-SPO-2026-062 inviata da Falegnameria Cattaneo a Sportime alle 11:32 (urgente, toni decisi: prezzi unitari errati, totale 2'469.70 invece di 389.90, consegna sett. 49 invece della 51, specifiche mancanti, nessuna risposta sull'acconto; richiesta conferma corretta entro l'11.12)» e la stessa informazione in una frase in fondo alla nota. Stato invariato («confermato»).
+- Contatori invariati: laboratorio **98/65/30/0**, tutte le 23 aziende **196/130/60/0**.
+
 ## 10.12.2026 — Cinque fatture delle 11:00 registrate
 
 Letti i PDF in `/home/box/Downloads/` (copie in `/workspace/citta-fatture11-1012/pdf/`): `Fattura V-051 (2).pdf` (Royal Parfums, Morbio), `Fattura V-051 (2) (1).pdf` (StreetWear, Cattaneo, quarta versione), `Fattura Falegnameria Cattaneo SA.pdf` (SpaceOffice SPA-073), `Fattura Vivaio Morcote Sagl.pdf` (SpaceOffice SPA-074), `Fattura cliente - V-SPO-2026-058 Trasporti Leventina SA.pdf`. Confrontati con gli ordini in `dati.json` e con i bollettini in `/workspace/ppi/inviati/`. Solo `dati.json` e `PLAN.md`. Nessuna e-mail inviata, nessun bonifico. Backup prima di modificare: tag `backup-pre-10-12-fatture-11` (su abf7733, pubblicato) e copia `/workspace/citta-backup-2026-12-10-fatture-11` con `ROLLBACK.md`.

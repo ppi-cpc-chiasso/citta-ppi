@@ -1026,7 +1026,7 @@
       "cosa": "3× Pallone Champions League Adidas (misura 4 e 5); 8× Parastinchi Nike Mercurial (taglia unica)",
       "importo": 389.9,
       "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 03.12.2026 (V-SPO-2026-062). Errori: prezzi unitari e totali di riga tutti errati (hanno usato i totali di riga dell'ordine come prezzo unitario: pallone SPO-002 CHF 129.90 invece di 43.30, riga CHF 389.70 invece di 129.90; parastinchi SPO-004 CHF 260.00 invece di 32.50, riga CHF 2'080.00 invece di 260.00); totale CHF 2'469.70 invece di 389.90 già IVA inclusa; descrizioni senza «Adidas, misura 5» e senza «taglia unica»; consegna settimana 49 invece della 51 (14-18.12); refuso «Termina di consegna». Quantità e codici coincidono con l'ordine del 27.11. Cliente e indirizzo corretti.",
+      "nota": "Conferma d'ordine: sì, 03.12.2026 (V-SPO-2026-062). Errori: prezzi unitari e totali di riga tutti errati (hanno usato i totali di riga dell'ordine come prezzo unitario: pallone SPO-002 CHF 129.90 invece di 43.30, riga CHF 389.70 invece di 129.90; parastinchi SPO-004 CHF 260.00 invece di 32.50, riga CHF 2'080.00 invece di 260.00); totale CHF 2'469.70 invece di 389.90 già IVA inclusa; descrizioni senza «Adidas, misura 5» e senza «taglia unica»; consegna settimana 49 invece della 51 (14-18.12); refuso «Termina di consegna». Quantità e codici coincidono con l'ordine del 27.11. Cliente e indirizzo corretti. Il 10.12.2026 alle 11:32 Falegnameria Cattaneo ha inviato a Sportime una contestazione urgente, con toni decisi, della conferma V-SPO-2026-062: prezzi unitari errati, totale CHF 2'469.70 invece di 389.90, consegna settimana 49 invece della 51, specifiche mancanti e nessuna risposta sull'acconto; ha chiesto una conferma corretta entro l'11.12.",
       "fasi": [
         {
           "data": "27.11.2026",
@@ -1036,6 +1036,11 @@
           "data": "03.12.2026",
           "evento": "conferma d'ordine V-SPO-2026-062 ricevuta da Sportime alle 11:03 (prezzi e totale CHF 2'469.70 invece di 389.90, consegna sett. 49)",
           "ora": "11:03"
+        },
+        {
+          "data": "10.12.2026",
+          "evento": "contestazione V-SPO-2026-062 inviata da Falegnameria Cattaneo a Sportime alle 11:32 (urgente, toni decisi: prezzi unitari errati, totale 2'469.70 invece di 389.90, consegna sett. 49 invece della 51, specifiche mancanti, nessuna risposta sull'acconto; richiesta conferma corretta entro l'11.12)",
+          "ora": "11:32"
         }
       ],
       "invio": "2026-11-27 08:29"
