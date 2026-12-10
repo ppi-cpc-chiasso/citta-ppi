@@ -962,3 +962,17 @@ Fatture: PPI-18-05 Fontana←SpaceOffice SPA-067 (312.25 invece di 312.90, IVA 2
 PPI-24-41 Valmara→SpaceOffice (ordine del 24.11, CHF 369.15, inviato alle 16:40, conferma V-SPA-2026-080 alle 10:08) mancava in dati.json ed è stato aggiunto con la conferma: descrizioni abbreviate, refuso «nostgra», consegna sett. 51 e totale CHF 369.15 corretti. Contatori tutte 164/104/26/0 → 166/106/26/0.
 
 Contatori (tutte le 23 aziende): 164/94/16 → 164/104/26. Registrate anche come interazioni (fasi del 03.12.2026 con ora). Da controllare: fatture SpaceOffice (immagini scansionate, verifica riga per riga).
+
+## 10.12.2026 (sera) — documenti di 8 caselle Outlook registrati
+
+Letti tutti i documenti scaricati la sera dalle caselle Outlook di Fontana, Al Ponte, Rezzonico, Lavizzari, Bernasconi, Brenni, Vanoni e Bellavista (cartella /workspace/ppi/controllo-2026-12-10-sera/outlook). Nessuna risposta, nessun pagamento, nessuna contestazione.
+
+Orari: le caselle Outlook di Fontana, Al Ponte e Vanoni mostrano l'ora un'ora indietro (UTC), verificato con l'ora di creazione dei PDF; registrata l'ora di Zurigo. Anche gli orari del 03.12 già registrati per queste tre caselle sono probabilmente un'ora indietro (non modificati).
+
+Conferme nuove: PPI-30-73 Al Ponte←Sportime V-SPO-2026-071 (ok); PPI-04-87 Al Ponte←SpaceOffice V-SPA-2026-089 (ok); PPI-27-53 Al Ponte←Royal V-064 (consegna sett. 16); PPI-04-90 Rezzonico←Sapori V-SAP-2026-073 (sett. 43, «Partner SA»); PPI-27-64 Rezzonico←Sportime V-SPO-2026-073 (ok); PPI-30-78 Lavizzari←Sportime V-SPO-2026-070 (ok); PPI-04-92 Lavizzari←SpaceOffice V-SPA-2026-090 (ok); PPI-01-83 Brenni←SpaceOffice V-SPA-2026-088 (ordine del 30.11 invece del 01.12); PPI-30-71 Bernasconi←SpaceOffice V-SPA-2026-086 (ok); PPI-27-68 Bernasconi←Royal V-066 (riga Paco Rabanne 70.00 invece di 210.00, file .docx); PPI-01-85 Vanoni←StreetWear V-059 del 09.12 (sett. 50).
+
+Fatture nuove: PPI-27-59 Fontana←Sportime V-SPO-2026-064 (335.70 ok); PPI-16-12 Al Ponte←Sapori V-SAP-2026-062 (336.30 ok); PPI-17-04 Al Ponte←SpaceOffice SPA-076 (318.20 invece di 318.70); PPI-16-01 Rezzonico←SpaceOffice SPA-071 (314.50 invece di 315.60, SPA-013 «Orologio digitale»); PPI-27-67 Brenni←Sapori V-SAP-2026-067 (569.40 ok, senza conferma); PPI-18-06 Brenni←SpaceOffice SPA-072 (593.20 invece di 593.90, descrizioni errate); PPI-18-21 Brenni←Sportime V-SPO-2026-059 (345.70 ok); PPI-25-44 Bellavista←Sportime V-SPO-2026-055 (in posta indesiderata, allegato non scaricabile, da verificare).
+
+Correzioni e completamenti: PPI-24-40 Fontana←StreetWear fattura corretta V-056 (199.75, IVA doppia tolta); PPI-09-100 Fontana←Sapori: email con allegato sbagliato (vecchia conferma V-SAP-2026-063), conferma del 09.12 non ricevuta; IBAN sbagliato CH9368306505650424328 aggiunto alle fatture SpaceOffice del 03.12 SPA-067 (PPI-18-05), SPA-068 (PPI-24-38) e SPA-070 (PPI-24-47).
+
+Contatori aggiornati secondo gli stati (ord = ordini, proc = confermati + fatturati, fatt = fatturati). Backup: tag backup-pre-10-12-sera-outlook e /workspace/citta-backup-2026-12-10-sera-outlook.
