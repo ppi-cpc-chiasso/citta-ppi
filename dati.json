@@ -69,7 +69,7 @@
     },
     {
       "ord": 6,
-      "proc": 5,
+      "proc": 6,
       "fatt": 2,
       "pag": 0
     },
@@ -82,7 +82,7 @@
     {
       "ord": 6,
       "proc": 5,
-      "fatt": 2,
+      "fatt": 3,
       "pag": 0
     },
     {
@@ -100,7 +100,7 @@
     {
       "ord": 21,
       "proc": 15,
-      "fatt": 6,
+      "fatt": 7,
       "pag": 0
     },
     {
@@ -117,7 +117,7 @@
     },
     {
       "ord": 19,
-      "proc": 11,
+      "proc": 12,
       "fatt": 7,
       "pag": 0
     },
@@ -272,12 +272,17 @@
       "data": "04.12.2026",
       "cosa": "4× Orologio fitness smart resistente all'acqua; 6× Tappetino stretch/yoga rosso; 5× Set elastici fitness Snowpea",
       "importo": 630.25,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no",
+      "stato": "confermato",
+      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-SPO-2026-068). Conferma datata 10.12.2026, «Vostro ordine del» 04.12.2026 corretto; email delle 11:22. Righe: SPO-023 Orologio fitness nero 4 × 104.90 = 419.60, SPO-025 Tappetino fitness rosso 6 × 21.65 = 129.90, SPO-024 Set elastici 5 × 16.15 = 80.75; totale CHF 630.25 IVA 8.1% inclusa, uguale all'ordine. Consegna settimana 52 corretta. Nessun errore di prezzi, quantità, totale o consegna. Descrizioni abbreviate rispetto all'ordine: «Orologio fitness nero» invece di «Orologio fitness smart resistente all'acqua», «Tappetino fitness rosso» invece di «Tappetino stretch/yoga rosso», «Set elastici» senza «fitness Snowpea». Refuso «Termina di consegna» (come nelle altre conferme Sportime). Cliente e indirizzo corretti (Agenzia Viaggi Gottardo SA, Fabio Tognola, Via San Gottardo 12, 6780 Airolo).",
       "fasi": [
         {
           "data": "04.12.2026",
           "evento": "ordinato"
+        },
+        {
+          "data": "10.12.2026",
+          "evento": "conferma d'ordine V-SPO-2026-068 ricevuta da Sportime alle 11:22 (totale CHF 630.25 IVA inclusa, consegna sett. 52 corretta)",
+          "ora": "11:22"
         }
       ],
       "invio": "2026-12-04 17:56"
@@ -981,8 +986,8 @@
       "data": "27.11.2026",
       "cosa": "1× Armadio da ufficio in metallo 180x100 cm; 5× Classificatori neri; 1× Orologio digitale da scrivania, nero; 1× Set penne a sfera Bic blu",
       "importo": 392.95,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 03.12.2026 (V-SPA-2026-082). Consegna sett. 51 corretta (due settimane dopo la conferma del 03.12). Totale CHF 392.95 IVA inclusa, uguale all'ordine (somma delle righe).",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 03.12.2026 (V-SPA-2026-082). Consegna sett. 51 corretta (due settimane dopo la conferma del 03.12). Totale CHF 392.95 IVA inclusa, uguale all'ordine (somma delle righe). Fattura: SPA-082, 10.12.2026, ricevuta alle 11:09, scadenza 09.01.2027. Righe: SPA-008 «Armadio bianco» 1 × 220.00 = 220.00 (ordine: Armadio da ufficio in metallo 180x100 cm, 238.00); SPA-013 Classificatori neri pacco da 3pz 5 × 15.00 = 75.00 (ordine 16.30, riga 81.50); SPA-002 Orologio digitale 1 × 42.96 = 42.96 (ordine 46.45); SPA-014 Set penne a sfera Bic blu 1 × 24.90 = 24.90 (ordine 27.00). Somma righe 362.86 + IVA 29.00 = 391.86, ma la fattura indica Totale (IVA incl.) CHF 391.85 (1 centesimo in meno); ordine CHF 392.95 IVA inclusa (-1.10). I prezzi dell'ordine sono IVA inclusa; i prezzi unitari della fattura sono circa quelli IVA esclusa (238.00/1.081 = 220.17, 16.30/1.081 = 15.08, 46.45/1.081 = 42.97, 27.00/1.081 = 24.98). L'IVA 29.00 non è l'8.1% di 362.86 (29.39). Errori: prezzi unitari più bassi dell'ordine; IVA arrotondata; somma finale errata di 1 centesimo; totale 391.85 invece di 392.95; intestatario «Trasposti Leventina» (refuso, senza SA); SPA-008 «Armadio bianco» invece di «in metallo». Quantità e codici corretti. 30 giorni netto, IBAN CH93 6830 6504 6503 2432 7.",
       "fasi": [
         {
           "data": "27.11.2026",
@@ -992,6 +997,11 @@
           "data": "03.12.2026",
           "evento": "conferma d'ordine V-SPA-2026-082 ricevuta da SpaceOffice alle 11:42 (consegna sett. 51 corretta, totale CHF 392.95 IVA inclusa)",
           "ora": "11:42"
+        },
+        {
+          "data": "10.12.2026",
+          "evento": "fattura SPA-082 ricevuta da SpaceOffice alle 11:09 (CHF 391.85 invece di 392.95: prezzi unitari più bassi, IVA 29.00 invece di 29.39, somma 391.86; intestatario «Trasposti Leventina»)",
+          "ora": "11:09"
         }
       ],
       "invio": "2026-11-27 08:46"
@@ -1026,7 +1036,7 @@
       "cosa": "3× Pallone Champions League Adidas (misura 4 e 5); 8× Parastinchi Nike Mercurial (taglia unica)",
       "importo": 389.9,
       "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 03.12.2026 (V-SPO-2026-062). Errori: prezzi unitari e totali di riga tutti errati (hanno usato i totali di riga dell'ordine come prezzo unitario: pallone SPO-002 CHF 129.90 invece di 43.30, riga CHF 389.70 invece di 129.90; parastinchi SPO-004 CHF 260.00 invece di 32.50, riga CHF 2'080.00 invece di 260.00); totale CHF 2'469.70 invece di 389.90 già IVA inclusa; descrizioni senza «Adidas, misura 5» e senza «taglia unica»; consegna settimana 49 invece della 51 (14-18.12); refuso «Termina di consegna». Quantità e codici coincidono con l'ordine del 27.11. Cliente e indirizzo corretti. Il 10.12.2026 alle 11:32 Falegnameria Cattaneo ha inviato a Sportime una contestazione urgente, con toni decisi, della conferma V-SPO-2026-062: prezzi unitari errati, totale CHF 2'469.70 invece di 389.90, consegna settimana 49 invece della 51, specifiche mancanti e nessuna risposta sull'acconto; ha chiesto una conferma corretta entro l'11.12.",
+      "nota": "Conferma d'ordine: sì, 03.12.2026 (V-SPO-2026-062). Errori: prezzi unitari e totali di riga tutti errati (hanno usato i totali di riga dell'ordine come prezzo unitario: pallone SPO-002 CHF 129.90 invece di 43.30, riga CHF 389.70 invece di 129.90; parastinchi SPO-004 CHF 260.00 invece di 32.50, riga CHF 2'080.00 invece di 260.00); totale CHF 2'469.70 invece di 389.90 già IVA inclusa; descrizioni senza «Adidas, misura 5» e senza «taglia unica»; consegna settimana 49 invece della 51 (14-18.12); refuso «Termina di consegna». Quantità e codici coincidono con l'ordine del 27.11. Cliente e indirizzo corretti. Il 10.12.2026 alle 11:32 Falegnameria Cattaneo ha inviato a Sportime una contestazione urgente, con toni decisi, della conferma V-SPO-2026-062: prezzi unitari errati, totale CHF 2'469.70 invece di 389.90, consegna settimana 49 invece della 51, specifiche mancanti e nessuna risposta sull'acconto; ha chiesto una conferma corretta entro l'11.12. Il 10.12.2026 alle 11:28 Sportime ha inviato una nuova versione della conferma V-SPO-2026-062 (documento ancora datato 03.12.2026, «Vostro ordine del» 27.11.2026): SPO-002 Pallone Champions League 3 × 43.30 = 129.90 e SPO-004 Parastinchi Nike Mercurial 8 × 32.50 = 260.00, totale CHF 389.90 IVA 8.1% inclusa, corretto e uguale all'ordine. Resta l'errore della consegna in settimana 49 invece della 51; resta anche il refuso «Termina di consegna». La contestazione delle 11:32 è partita dopo questa nuova versione, che non era ancora stata vista. Alle 11:37 Falegnameria Cattaneo ha inviato una seconda contestazione della V-SPO-2026-062 (stesso testo, «Champions League» al posto di «Adidas»).",
       "fasi": [
         {
           "data": "27.11.2026",
@@ -1039,8 +1049,18 @@
         },
         {
           "data": "10.12.2026",
-          "evento": "contestazione V-SPO-2026-062 inviata da Falegnameria Cattaneo a Sportime alle 11:32 (urgente, toni decisi: prezzi unitari errati, totale 2'469.70 invece di 389.90, consegna sett. 49 invece della 51, specifiche mancanti, nessuna risposta sull'acconto; richiesta conferma corretta entro l'11.12)",
+          "evento": "conferma d'ordine V-SPO-2026-062 nuova versione ricevuta da Sportime alle 11:28 (documento datato 03.12; prezzi corretti, totale CHF 389.90 IVA inclusa; consegna sett. 49 invece della 51)",
+          "ora": "11:28"
+        },
+        {
+          "data": "10.12.2026",
+          "evento": "contestazione V-SPO-2026-062 inviata da Falegnameria Cattaneo a Sportime alle 11:32 (urgente, toni decisi: prezzi unitari errati, totale 2'469.70 invece di 389.90, consegna sett. 49 invece della 51, specifiche mancanti, nessuna risposta sull'acconto; richiesta conferma corretta entro l'11.12; partita dopo la nuova versione delle 11:28, che non era ancora stata vista)",
           "ora": "11:32"
+        },
+        {
+          "data": "10.12.2026",
+          "evento": "seconda contestazione V-SPO-2026-062 inviata da Falegnameria Cattaneo a Sportime (stesso testo, «Champions League» al posto di «Adidas»)",
+          "ora": "11:37"
         }
       ],
       "invio": "2026-11-27 08:29"

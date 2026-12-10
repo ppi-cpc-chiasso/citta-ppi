@@ -1,3 +1,17 @@
+## 10.12.2026 — Documenti delle 11:09–11:37 registrati (Cattaneo 062, Gottardo 068, Leventina SPA-082)
+
+Letti i PDF in `/home/box/Downloads/` e `/workspace/ppi/controllo-2026-12-10/proton/cattaneo/` (copie in `/workspace/citta-docs11h-1012/pdf/`): nuova versione della conferma V-SPO-2026-062 (`Conferma d'ordine-V-SPO-062.pdf`, creata 11:27), conferma V-SPO-2026-068 (`Conferma d'ordine-V-SPO-068.pdf`), fattura SPA-082 (`Fattura Trasposti Leventina.pdf`), e la schermata `inviati-contestazione-062.png` (Posta inviata di Cattaneo: due «URGENTE – Conferma d'ordine V-SPO-2026-062 errata» alle 11:32 e 11:37). Solo `dati.json` e `PLAN.md`. Nessuna e-mail inviata. Backup prima di modificare: tag `backup-pre-10-12-docs-11h` (su 754a6cc, pubblicato) e copia `/workspace/citta-backup-2026-12-10-docs-11h` con `ROLLBACK.md`.
+
+- PPI-27-54 Cattaneo→Sportime: fase 10.12.2026 11:28 nuova versione della conferma V-SPO-2026-062 (documento datato 03.12, ordine 27.11): 3 × 43.30 = 129.90 e 8 × 32.50 = 260.00, totale CHF 389.90 IVA inclusa, corretto. Resta la consegna settimana 49 invece della 51 e il refuso «Termina di consegna». La fase della contestazione delle 11:32 ora dice che è partita dopo la nuova versione delle 11:28, che non era ancora stata vista. Aggiunta la fase 11:37 della seconda contestazione (stesso testo, «Champions League» al posto di «Adidas»). Nota aggiornata. Stato invariato («confermato»).
+- PPI-04-93 Gottardo→Sportime: conferma V-SPO-2026-068 del 10.12.2026, email 11:22. Stato «ordinato» → «confermato». Righe 419.60 + 129.90 + 80.75 = CHF 630.25 IVA inclusa, uguale all'ordine; consegna settimana 52 corretta. Differenze minori, non errori di importo: descrizioni abbreviate («Orologio fitness nero», «Tappetino fitness rosso», «Set elastici») e refuso «Termina di consegna».
+- PPI-27-56 Leventina→SpaceOffice (unico ordine Leventina→SpaceOffice in dati.json): fattura SPA-082 del 10.12.2026, email 11:09, scadenza 09.01.2027. Stato «confermato» → «fatturato». Righe 220.00 + 75.00 + 42.96 + 24.90 = 362.86 + IVA 29.00 = 391.86, ma totale stampato 391.85; ordine CHF 392.95 IVA inclusa (-1.10). Prezzi unitari più bassi dell'ordine (220.00 / 15.00 / 42.96 / 24.90 invece di 238.00 / 16.30 / 46.45 / 27.00, circa i prezzi IVA esclusa); IVA 29.00 invece di 29.39 (8.1%); intestatario «Trasposti Leventina» (refuso, senza SA); SPA-008 «Armadio bianco» invece di «in metallo».
+
+Contatori (somma `ord/proc/fatt/pag`):
+
+- laboratorio (5 aziende esterne): **98/65/30/0 → 98/66/31/0**
+- tutte le 23 aziende: **196/130/60/0 → 196/132/62/0**
+- Gottardo passa a «confermato» (+1 proc per lato); Leventina passa a «fatturato» (+1 fatt per lato).
+
 ## 10.12.2026 — Contestazione V-SPO-2026-062 (Cattaneo→Sportime, PPI-27-54) registrata
 
 Solo `dati.json`. Backup prima di modificare: tag `backup-pre-10-12-contest062` (su 7e735f8, pubblicato) e copia `/workspace/citta-backup-2026-12-10-contest062` con `ROLLBACK.md`.
