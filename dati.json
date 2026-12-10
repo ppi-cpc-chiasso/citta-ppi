@@ -9,8 +9,8 @@
     },
     {
       "ord": 7,
-      "proc": 4,
-      "fatt": 2,
+      "proc": 7,
+      "fatt": 4,
       "pag": 0
     },
     {
@@ -99,8 +99,8 @@
     },
     {
       "ord": 21,
-      "proc": 15,
-      "fatt": 7,
+      "proc": 16,
+      "fatt": 8,
       "pag": 0
     },
     {
@@ -111,13 +111,13 @@
     },
     {
       "ord": 21,
-      "proc": 12,
-      "fatt": 1,
+      "proc": 13,
+      "fatt": 2,
       "pag": 0
     },
     {
       "ord": 19,
-      "proc": 12,
+      "proc": 13,
       "fatt": 7,
       "pag": 0
     },
@@ -184,13 +184,18 @@
       "data": "09.12.2026",
       "cosa": "6× Tappetino stretch/yoga rosso; 6× Set elastici fitness Snowpea",
       "importo": 226.8,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no",
+      "stato": "confermato",
+      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-SPO-2026-067). Conferma datata 10.12.2026, «Vostro ordine del» 09.12.2026 corretto nel PDF; email delle 11:33 nella casella Outlook di Ceresio. Righe: SPO-025 Tappetino fitness rosso 6 × 21.65 = 129.90, SPO-024 Set elastici 6 × 16.15 = 96.90; totale CHF 226.80 IVA 8.1% inclusa, uguale all'ordine del 09.12. Consegna settimana 52 corretta (due settimane dopo la conferma del 10.12). Errori: refuso «Termina di consegna»; l'email di accompagnamento dice «ordine del 04.11.2026» invece del 09.12.2026 (dato riferito, email non vista); descrizione «Tappetino fitness rosso» invece di «Tappetino stretch/yoga rosso» e «Set elastici» senza «fitness Snowpea». Cliente e indirizzo corretti (Tipografia Ceresio SA, Laura Galli, via Monte Ceneri 8, 6815 Melide).",
       "fasi": [
         {
           "data": "09.12.2026",
           "evento": "ordinato",
           "ora": "08:47"
+        },
+        {
+          "data": "10.12.2026",
+          "evento": "conferma d'ordine V-SPO-2026-067 ricevuta da Sportime alle 11:33 (totale CHF 226.80 corretto, consegna sett. 52 corretta; refuso Termina, email con ordine del 04.11 invece del 09.12)",
+          "ora": "11:33"
         }
       ],
       "invio": "2026-12-09 08:47"
@@ -596,12 +601,17 @@
       "data": "30.11.2026",
       "cosa": "1× Cassettiera bianca (Kayar mobile bianco), 100x80x40 cm; 2× Scaffale bianco 150x100 cm (Kayar); 5× Classificatori neri; 1× Set penne a sfera Bic blu; 2× Cestino (Cestus) 6 L",
       "importo": 332.4,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no",
+      "stato": "confermato",
+      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-SPA-2026-087). Conferma datata 10.12.2026, «Vostro ordine del» 30.11.2026 corretto; email delle 10:14, persona di riferimento SpaceOffice Kaniwar (Yousif). Righe: SPA-001 Cassettiera 1 × 100.00 = 100.00, SPA-007 Scaffale bianco 2 × 52.00 = 104.00, SPA-013 Classificatori neri 5 × 16.30 = 81.50, SPA-014 Set penne 1 × 27.00 = 27.00, SPA-003 Cestino Cestus 2 × 9.95 = 19.90; totale CHF 332.40 IVA 8.1% inclusa, uguale all'ordine. Consegna settimana 52 corretta. Descrizioni abbreviate: SPA-001 «Cassettiera» senza «bianca (Kayar mobile bianco), 100x80x40 cm»; SPA-007 «Scaffale bianco» senza «150x100 cm (Kayar)»; SPA-014 «Set penne» senza «a sfera Bic blu»; SPA-003 «Cestino Cestus» senza «6 L». Refuso «nostgra» nel ringraziamento. Cliente e indirizzo corretti.",
       "fasi": [
         {
           "data": "30.11.2026",
           "evento": "ordinato"
+        },
+        {
+          "data": "10.12.2026",
+          "evento": "conferma d'ordine V-SPA-2026-087 ricevuta da SpaceOffice alle 10:14 (totale CHF 332.40 corretto, consegna sett. 52 corretta; descrizioni abbreviate, refuso nostgra)",
+          "ora": "10:14"
         }
       ],
       "invio": "2026-11-30 15:49"
@@ -864,12 +874,17 @@
       "data": "27.11.2026",
       "cosa": "20× Pizza Margherita pronta Regina; 15× Panuozzo bresaola, mozzarella e rucola; 6× Coca-Cola Original; 20× Tiramisù; 6× Vino rosso Barolo (Piemonte); 12× Acqua frizzante San Benedetto 0.5 L",
       "importo": 431.45,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: no (nell'email Sapori di casa si scusa per la conferma mancante). Fattura: V-SAP-2026-068 (fattura/bollettino di consegna), 10.12.2026, CHF 431.45, pagamento 30 giorni (scadenza calcolata 09.01.2027). Ricevuta alle 11:17, «Vostra data del» 27.11.2026 corretto. Righe: SAP-017 Pizza Margherita Regina 20 × 6.20 = 124.00; SAP-014 Panuozzo 15 × 5.15 = 77.25; SAP-003 Original Coca-Cola 6 × 11.50 = 69.00; SAP-018 Tiramisù 20 × 5.15 = 103.00; SAP-008 Vino rosso Barolo 6 × 6.60 = 39.60; SAP-002 acqua frizzante San Benedetto 12 × 1.55 = 18.60. Somma 431.45 = Totale (IVA incl.), uguale all'ordine; IVA CHF 10.93 indicata a parte (compresa nel totale). Pagamento 30 giorni (scadenza 09.01.2027), IBAN CH93 6830 6508 6507 2443 1. Righe, quantità, prezzi e totale corretti; intestatario corretto (Tipografia Ceresio SA, Laura Galli, Via Monte Ceneri 8, 6815 Melide). Errore: manca la conferma d'ordine. Descrizioni abbreviate rispetto al bollettino (es. «Pizza margherita REGIN», «Original COCA-COLA»). Fattura ricevuta, da pagare, non pagata.",
       "fasi": [
         {
           "data": "27.11.2026",
           "evento": "ordinato"
+        },
+        {
+          "data": "10.12.2026",
+          "evento": "fattura/bollettino di consegna V-SAP-2026-068 ricevuta da Sapori di casa alle 11:17 (CHF 431.45 corretto; conferma d'ordine mancante)",
+          "ora": "11:17"
         }
       ],
       "invio": "2026-11-27 09:36"
@@ -1376,7 +1391,7 @@
       "cosa": "4× Pallone Champions League Adidas; 6× Parastinchi Nike Mercurial; 2× Orologio fitness smart resistente all'acqua",
       "importo": 578.0,
       "stato": "fatturato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-SPO-2026-054). Errore: termine di consegna settimana 40 già passata (deve essere sett. 50). Righe, prezzi e quantità corretti, ordine del 24.11 giusto. Fattura: V-SPO-2026-054, 10.12.2026, CHF 400.50, scadenza 09.01.2027 (30 giorni dall'emissione). Errori: totale CHF 400.50 invece di CHF 578.00 dell'ordine (-177.50): la riga SPO-024 «Set elastici» 2 × 16.15 = 32.30 prende il posto dell'«Orologio fitness smart resistente all'acqua» 2 × 104.90 = 209.80 ordinato; palloni 4 × 43.30 = 173.20 e parastinchi 6 × 32.50 = 195.00 coincidono con l'ordine. Le righe sono già IVA 8.1% inclusa (173.20 + 195.00 + 32.30 = 400.50), scomposte in 370.49 + IVA 30.01: la scomposizione del lordo è corretta. «Vostro ordine del» 24/11/2026 giusto nel PDF; l'email indica invece il 16.11. Descrizioni abbreviate («Pallone calcio \"champions league\"» senza Adidas e misura; parastinchi «nike mercurial lite»). Allegato bollettino di consegna SuisGros n. 86143 del 28.11.2026 (4 pagine) intestato a Sportime, V/ordine del 26.11.2026 (l'ordine è del 24.11), codici fornitore diversi: elenca pallone ×4, parastinchi ×6 e orologio fitness ×2, quindi la merce comprende l'orologio che la fattura non addebita.",
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-SPO-2026-054). Errore: termine di consegna settimana 40 già passata (deve essere sett. 50). Righe, prezzi e quantità corretti, ordine del 24.11 giusto. Fattura: V-SPO-2026-054, 10.12.2026, CHF 400.50, scadenza 09.01.2027 (30 giorni dall'emissione). Errori: totale CHF 400.50 invece di CHF 578.00 dell'ordine (-177.50): la riga SPO-024 «Set elastici» 2 × 16.15 = 32.30 prende il posto dell'«Orologio fitness smart resistente all'acqua» 2 × 104.90 = 209.80 ordinato; palloni 4 × 43.30 = 173.20 e parastinchi 6 × 32.50 = 195.00 coincidono con l'ordine. Le righe sono già IVA 8.1% inclusa (173.20 + 195.00 + 32.30 = 400.50), scomposte in 370.49 + IVA 30.01: la scomposizione del lordo è corretta. «Vostro ordine del» 24/11/2026 giusto nel PDF; l'email indica invece il 16.11. Descrizioni abbreviate («Pallone calcio \"champions league\"» senza Adidas e misura; parastinchi «nike mercurial lite»). Allegato bollettino di consegna SuisGros n. 86143 del 28.11.2026 (4 pagine) intestato a Sportime, V/ordine del 26.11.2026 (l'ordine è del 24.11), codici fornitore diversi: elenca pallone ×4, parastinchi ×6 e orologio fitness ×2, quindi la merce comprende l'orologio che la fattura non addebita. Alle 11:53 del 10.12.2026 Sportime ha risposto con un'email che spiega soltanto una «confusione delle mail»: l'importo non è corretto (resta CHF 400.50 invece di 578.00). Contestazione di Ceresio non ancora registrata (in attesa dell'orario di invio).",
       "fasi": [
         {
           "data": "24.11.2026",
@@ -1390,6 +1405,11 @@
           "data": "10.12.2026",
           "evento": "fattura V-SPO-2026-054 ricevuta da Sportime alle 08:45 (CHF 400.50 invece di 578.00: manca l'orologio fitness, al suo posto 2 set elastici; email con data ordine 16.11)",
           "ora": "08:45"
+        },
+        {
+          "data": "10.12.2026",
+          "evento": "risposta di Sportime alle 11:53: solo spiegazione «confusione delle mail», importo della V-SPO-2026-054 non corretto (CHF 400.50 invece di 578.00)",
+          "ora": "11:53"
         }
       ]
     },
@@ -2300,8 +2320,8 @@
       "data": "16.11.2026",
       "cosa": "Proiettore PicoPix, classificatori neri e chiavette USB",
       "importo": 359.4,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 27.11.2026 (V-SPA-2026-075). Righe, quantità, prezzi e totale CHF 359.40 coincidono con l'ordine del 16.11 (anche l'email cita CHF 359.40 IVA incl.). Descrizioni abbreviate: «Proiettore» invece di «Proiettore PicoPix»; «Classificatore» e «Chiavetta USB» al singolare, senza «pacco da 3/10 pz». Refuso «nostgra» nel ringraziamento. Consegna sett. 50 corretta.",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 27.11.2026 (V-SPA-2026-075). Righe, quantità, prezzi e totale CHF 359.40 coincidono con l'ordine del 16.11 (anche l'email cita CHF 359.40 IVA incl.). Descrizioni abbreviate: «Proiettore» invece di «Proiettore PicoPix»; «Classificatore» e «Chiavetta USB» al singolare, senza «pacco da 3/10 pz». Refuso «nostgra» nel ringraziamento. Consegna sett. 50 corretta. Fattura: SPA-075, 10.12.2026, ricevuta alle 09:33, scadenza 09.01.2027. Righe: SPA-011 Proiettore PicoPix 1 × 238.00 = 238.00 (ordine 257.30); SPA-013 Classificatori neri pacco da 3pz 4 × 15.00 = 60.00 (ordine 16.30, riga 65.20); SPA-012 Chiavetta USB pacco da 10pz 3 × 11.30 = 33.90 (ordine 12.30, riga 36.90). Totale 331.90 + IVA 27.00 = CHF 358.90; ordine CHF 359.40 IVA inclusa (-0.50). I prezzi dell'ordine sono IVA inclusa; la fattura li ha trasformati in prezzi netti con arrotondamenti sbagliati (257.30/1.081 = 238.02, 16.30/1.081 = 15.08, 12.30/1.081 = 11.38); l'8.1% di 331.90 sarebbe 26.88, non 27.00. Errori: prezzi unitari più bassi dell'ordine, IVA arrotondata, totale 358.90 invece di 359.40; numero fattura «SPA-075» non nel formato V-SPA-2026-xxx delle conferme (la conferma era V-SPA-2026-075). Quantità e intestatario corretti (Tipografia Ceresio SA, Laura Galli, Via Monte Ceneri 8, 6815 Melide). 30 giorni netto, IBAN CH93 6830 6504 6503 2432 7. Fattura ricevuta con errore, da contestare (ok di Alessio in sospeso), non pagata.",
       "fasi": [
         {
           "data": "16.11.2026",
@@ -2310,6 +2330,11 @@
         {
           "data": "27.11.2026",
           "evento": "conferma d'ordine V-SPA-2026-075 ricevuta da SpaceOffice (descrizioni abbreviate, refuso nostgra)"
+        },
+        {
+          "data": "10.12.2026",
+          "evento": "fattura SPA-075 ricevuta da SpaceOffice alle 09:33 (CHF 358.90 invece di 359.40: prezzi netti arrotondati, IVA 27.00 invece di 26.88; numero non nel formato V-SPA-2026-xxx; da contestare con l'ok di Alessio)",
+          "ora": "09:33"
         }
       ]
     },

@@ -1,3 +1,19 @@
+## 10.12.2026 — Documenti della casella Outlook di Tipografia Ceresio SA registrati
+
+Letti i file in `/home/box/Downloads/` (copie in `/workspace/citta-ceresio-1012/pdf/`): documenti letti il 10.12 dalla casella Outlook di Ceresio, finora inaccessibile. Solo `dati.json` e `PLAN.md`. Backup: tag `backup-pre-10-12-ceresio` (2b62e38) e copia `/workspace/citta-backup-2026-12-10-ceresio/`.
+
+- PPI-09-98 Ceresio→Sportime (ordine del 09.12, CHF 226.80): conferma V-SPO-2026-067 del 10.12.2026, email 11:33. Stato «ordinato» → «confermato». Righe SPO-025 6 × 21.65 = 129.90 e SPO-024 6 × 16.15 = 96.90, totale CHF 226.80 IVA inclusa, corretto; consegna settimana 52 corretta. Errori: refuso «Termina di consegna»; l'email dice «ordine del 04.11.2026» invece del 09.12 (dato riferito, email non vista; nel PDF la data è giusta); «Tappetino fitness rosso» invece di «Tappetino stretch/yoga rosso».
+- PPI-24-39 Ceresio→Sportime (CHF 578.00): fattura V-SPO-2026-054 delle 08:45 già registrata con i suoi errori (set elastici al posto dei 2 orologi fitness, CHF 400.50 invece di 578.00, email con data ordine 16.11); PDF identico a quello già registrato, nessuna duplicazione. Aggiunta la fase 10.12.2026 11:53: risposta di Sportime che spiega solo una «confusione delle mail», senza correggere l'importo. La contestazione di Ceresio non è registrata (in attesa dell'orario di invio).
+- PPI-27-62 Ceresio→Sapori di casa (ordine del 27.11, pranzo di Natale del 18.12, CHF 431.45): fattura/bollettino di consegna V-SAP-2026-068 del 10.12.2026, email 11:17. Stato «ordinato» → «fatturato». Righe e totale CHF 431.45 corretti (IVA 10.93 compresa), 30 giorni, IBAN corretto. Nessuna conferma d'ordine inviata (Sapori di casa si scusa nell'email): resta «Conferma d'ordine: no». Fattura ricevuta, da pagare, non pagata.
+- PPI-30-76 Ceresio→SpaceOffice (30.11, CHF 332.40): conferma V-SPA-2026-087 del 10.12.2026, email 10:14 (Kaniwar Yousif). Stato «ordinato» → «confermato». Righe, quantità, prezzi e totale 332.40 corretti, consegna settimana 52 corretta. Descrizioni abbreviate (Cassettiera, Scaffale bianco senza misura/Kayar ecc.), refuso «nostgra».
+- PPI-16-02 Ceresio→SpaceOffice (16.11, CHF 359.40): fattura SPA-075 del 10.12.2026, scadenza 09.01.2027, email 09:33. Stato «confermato» → «fatturato». Righe 1 × 238.00, 4 × 15.00 = 60.00, 3 × 11.30 = 33.90; 331.90 + IVA 27.00 = CHF 358.90. Errori: i prezzi dell'ordine (257.30 / 16.30 / 12.30, verificati sul bollettino del 16.11) sono IVA inclusa e la fattura li ha resi netti con arrotondamenti sbagliati; IVA 27.00 invece di 26.88; totale 358.90 invece di 359.40 (-0.50); numero «SPA-075» non nel formato V-SPA-2026-xxx. Fattura con errore, da contestare (ok di Alessio in sospeso), non pagata.
+- PPI-27-55 Ceresio→StreetWear: conferma V-065 già registrata il 09.12 alle 08:00 (il file «Conferma d'ordine V-065 (2).pdf» è identico), nessuna modifica.
+
+Contatori (somma `ord/proc/fatt/pag`):
+
+- laboratorio (5 aziende esterne): **98/66/31/0 → 98/69/33/0**
+- tutte le 23 aziende: **196/132/62/0 → 196/138/66/0**
+
 ## 10.12.2026 — Nuova versione della V-053 (Morbio←StreetWear, PPI-23-34) registrata
 
 Letto `/home/box/Downloads/Fattura V-053 (2).pdf` (la `(3)` è identica, stesso md5; copie in `/workspace/citta-v053b-1012/`). Intestata a Farmacia Morbio Sagl, Piazza Grande 1, 6834 Morbio Inferiore: è per Morbio. Solo `dati.json` e `PLAN.md`. Nessuna e-mail inviata, nessun bonifico. Backup prima di modificare: tag `backup-pre-10-12-v053b` (su ee282b0, pubblicato) e copia `/workspace/citta-backup-2026-12-10-v053b` con `ROLLBACK.md`.
