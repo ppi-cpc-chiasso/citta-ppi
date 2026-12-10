@@ -1,3 +1,22 @@
+## 10.12.2026 — Terza versione della V-051 (Cattaneo) e contestazioni urgenti delle 09:51–09:53
+
+Il PDF della terza versione (`Fattura V-051 (2).pdf`) **non è salvato** in `/home/box/Downloads/` né in `/workspace/ppi/`: l'ho letto da due schermate del visualizzatore PDF delle 10:38 (copie in `/workspace/citta-v051c-1012/img/`), dove il titolo è «Fattura V-051 (2).pdf». Solo `dati.json` e `PLAN.md`. Nessuna e-mail inviata, nessun bonifico. Backup prima di modificare: tag `backup-pre-10-12-v051c` (su 574a812, pubblicato) e copia `/workspace/citta-backup-2026-12-10-v051c` con `ROLLBACK.md`.
+
+- PPI-18-27 Cattaneo←StreetWear:
+  - Alle 09:52 Cattaneo ha inviato da Proton la contestazione urgente della seconda versione della V-051 (IVA sottratta, 295.74 invece di 319.70; descrizioni senza colore né taglia). Aggiunta come fase «contestazione …» del 10.12.2026 alle 09:52, come le contestazioni del 03.12.
+  - Alle 10:33 StreetWear ha risposto (oggetto «Re: Felpe e berretti per apprendisti e posatori – URGENTE», testo vuoto) con la **terza versione della V-051**: data 03.12.2026, «Vostro ordine» 23.11.2026; STR-002 HOODIE HELLSTAR 4 × 69.95 = 279.80, STR-011 BEANIE SYNA WORLD 2 × 19.95 = 39.90, **Totale CHF 319.70**, uguale all'ordine, **nessuna riga IVA**; intestatario Falegnameria Cattaneo SA, Via dei Pini 33, 6710 Biasca (corretto); 30 giorni netto, IBAN CH93 6830 6632 6631 2445 5 c/o SuisBank Bellinzona, senza beneficiario né scadenza esplicita (30 giorni dal 03.12 = 02.01.2027).
+  - **Descrizioni non complete:** ancora in inglese e senza colore né taglia; le due righe hoodie (2 in M e 2 in L, nere) restano unite in una sola da 4 pezzi e il beanie non dice giallo.
+  - Registrata come la versione corretta che sostituisce le precedenti: le fasi della prima versione (03.12, CHF 345.60) e della seconda (10.12 09:03, CHF 295.74) portano ora «superata dalla terza versione del 10.12.2026». Stato «fatturato» (da pagare, non pagata); nessun bonifico registrato.
+- PPI-18-22 Leventina→Sportime V-SPO-2026-058: fase «contestazione … inviata da Trasporti Leventina a Sportime alle 09:51» (urgente: intestatario «Trasporti Valentina SA», data ordine 24.11 invece del 23.11).
+- PPI-23-34 Morbio←StreetWear V-053: fase «contestazione … inviata da Farmacia Morbio a StreetWear alle 09:53» (urgente: Totale IVA esclusa 406.89 invece di 439.85, beneficiario mancante, descrizioni senza colore e taglia).
+
+Le contestazioni non sono un tipo del pannello Interazioni e non contengono le parole «pagato», «pagamento», «sollecito», «non», «no»: i contatori non cambiano.
+
+Contatori (somma `ord/proc/fatt/pag`):
+
+- laboratorio (5 aziende esterne): **98/65/28/0 → 98/65/28/0** (invariati)
+- tutte le 23 aziende: **196/130/56/0 → 196/130/56/0** (invariati)
+
 ## 10.12.2026 — Conferma Royal Parfums V-067 (Leventina) registrata
 
 Letto il file `/home/box/Downloads/conferma d'ordine V-067.docx` (è un .docx, non un PDF; copia di lavoro e conversione in PDF in `/workspace/citta-royal067-1012/`), confrontato con l'ordine PPI-01-81 in `dati.json` e con il suo bollettino `/workspace/ppi/inviati/2026-11-30-pronti/11_PPI-01-81_Leventina_RoyalParfums/Bollettino_RoyalParfums_Leventina.pdf`. Solo `dati.json` e `PLAN.md`. Nessuna e-mail inviata. Backup prima di modificare: tag `backup-pre-10-12-royal067` (su 8cf930c, pubblicato) e copia `/workspace/citta-backup-2026-12-10-royal067` con `ROLLBACK.md`.

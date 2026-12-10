@@ -1458,7 +1458,7 @@
       "cosa": "1× Giubbotto invernale con cappuccio e pelliccia – grigio, taglia M; 1× Hoodie Hellstar – blu, taglia L; 1× Beanie Syna World (blu, rosso, giallo) – rosso",
       "importo": 439.85,
       "stato": "fatturato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-053). Errore: termine di consegna (settimana) mancante. Righe, colori, taglie, prezzi e quantità corretti. Fattura: V-054, 03.12.2026, CHF 475.48, scadenza 02.01.2027 (30 giorni netto). Errori: numero fattura V-054 invece di V-053; indirizzo «Pontile del Lungolago, 6900 Lugano» invece di Piazza Grande 1, 6834 Morbio Inferiore (è l'indirizzo di Al Ponte); totale CHF 475.48 con IVA 8.1% aggiunta (ordine CHF 439.85 già IVA inclusa); mancano colore e taglia (giubbotto grigio, taglia M; hoodie Hellstar blu, taglia L; beanie Syna World rosso); giubbotto descritto in inglese «JACKET WITH HOOD AND FUR». Allegato «merce»: bollettino di consegna SuisGros n. 86136 del 28.11.2026 intestato a StreetWear SA, non alla farmacia; V/ordine V-053 del 26.11.2026 (l'ordine è del 23.11). Il 03.12.2026 alle 16:50 inviata contestazione a StreetWear: IVA aggiunta due volte e indirizzo errato; il bonifico partirà alla ricezione del documento corretto. Il 10.12.2026 alle 09:21 ricevuta la fattura V-053 (data 03.12.2026, «Vostro ordine» 23.11.2026 giusto; intestatario Farmacia Morbio Sagl, Piazza Grande 1, 6834 Morbio Inferiore corretto), che sostituisce la V-054 da CHF 475.48 contestata il 03.12.2026: righe STR-002 hoodie 1 × 69.95, STR-011 beanie 1 × 19.95, STR-008 giubbotto 1 × 349.95, totale righe CHF 439.85 uguale all'ordine e alla conferma V-053, numero ora V-053. Errori: sotto compaiono IVA 8.1% CHF 32.96 e «Totale IVA esclusa» CHF 406.89 (= 439.85 - 32.96): l'IVA viene sottratta invece di essere già compresa, stesso errore della seconda versione della V-051 di Cattaneo. Ancora errata, da contestare con l'ok di Alessio; non accettata né pagata. Restano le descrizioni in inglese («HOODIE HELLSTAR», «BEANIE SYNA WORLD», «JACKET WITH HOOD AND FUR») senza colore né taglia (ordinati: giubbotto grigio M, hoodie blu L, beanie rosso). Condizioni: 30 giorni netto, IBAN CH93 6830 6632 6631 2445 5 c/o SuisBank Bellinzona, senza beneficiario esplicito.",
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-053). Errore: termine di consegna (settimana) mancante. Righe, colori, taglie, prezzi e quantità corretti. Fattura: V-054, 03.12.2026, CHF 475.48, scadenza 02.01.2027 (30 giorni netto). Errori: numero fattura V-054 invece di V-053; indirizzo «Pontile del Lungolago, 6900 Lugano» invece di Piazza Grande 1, 6834 Morbio Inferiore (è l'indirizzo di Al Ponte); totale CHF 475.48 con IVA 8.1% aggiunta (ordine CHF 439.85 già IVA inclusa); mancano colore e taglia (giubbotto grigio, taglia M; hoodie Hellstar blu, taglia L; beanie Syna World rosso); giubbotto descritto in inglese «JACKET WITH HOOD AND FUR». Allegato «merce»: bollettino di consegna SuisGros n. 86136 del 28.11.2026 intestato a StreetWear SA, non alla farmacia; V/ordine V-053 del 26.11.2026 (l'ordine è del 23.11). Il 03.12.2026 alle 16:50 inviata contestazione a StreetWear: IVA aggiunta due volte e indirizzo errato; il bonifico partirà alla ricezione del documento corretto. Il 10.12.2026 alle 09:21 ricevuta la fattura V-053 (data 03.12.2026, «Vostro ordine» 23.11.2026 giusto; intestatario Farmacia Morbio Sagl, Piazza Grande 1, 6834 Morbio Inferiore corretto), che sostituisce la V-054 da CHF 475.48 contestata il 03.12.2026: righe STR-002 hoodie 1 × 69.95, STR-011 beanie 1 × 19.95, STR-008 giubbotto 1 × 349.95, totale righe CHF 439.85 uguale all'ordine e alla conferma V-053, numero ora V-053. Errori: sotto compaiono IVA 8.1% CHF 32.96 e «Totale IVA esclusa» CHF 406.89 (= 439.85 - 32.96): l'IVA viene sottratta invece di essere già compresa, stesso errore della seconda versione della V-051 di Cattaneo. Ancora errata, da contestare con l'ok di Alessio; non accettata né pagata. Restano le descrizioni in inglese («HOODIE HELLSTAR», «BEANIE SYNA WORLD», «JACKET WITH HOOD AND FUR») senza colore né taglia (ordinati: giubbotto grigio M, hoodie blu L, beanie rosso). Condizioni: 30 giorni netto, IBAN CH93 6830 6632 6631 2445 5 c/o SuisBank Bellinzona, senza beneficiario esplicito. Il 10.12.2026 alle 09:53 Farmacia Morbio ha inviato da Proton una contestazione urgente a StreetWear per la V-053: IVA sottratta (Totale IVA esclusa 406.89 invece di 439.85), beneficiario del conto mancante, descrizioni in inglese senza colore né taglia.",
       "fasi": [
         {
           "data": "23.11.2026",
@@ -1482,6 +1482,11 @@
           "data": "10.12.2026",
           "evento": "fattura V-053 ricevuta da StreetWear alle 09:21 (ancora errata: Totale IVA esclusa CHF 406.89 invece di 439.85, IVA sottratta; sostituisce la V-054 contestata, da contestare con l'ok di Alessio)",
           "ora": "09:21"
+        },
+        {
+          "data": "10.12.2026",
+          "evento": "contestazione V-053 inviata da Farmacia Morbio a StreetWear alle 09:53 (urgente: Totale IVA esclusa 406.89 invece di 439.85, IVA sottratta; beneficiario mancante, descrizioni senza colore e taglia)",
+          "ora": "09:53"
         }
       ]
     },
@@ -1758,7 +1763,7 @@
       "cosa": "1× Mazza/bastone hockey (Reebok 6k); 1× Casco hockey CCM nero; 1× Guantoni hockey Bauer; 20× Disco da hockey",
       "importo": 647.8,
       "stato": "fatturato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-SPO-2026-058). Errore: termine di consegna settimana 40 già passata. Righe, prezzi, quantità e totale CHF 647.80 corretti, ordine del 23.11 giusto. Fattura: V-SPO-2026-058, 10.12.2026, CHF 647.80, scadenza 09.01.2027 (30 giorni dall'emissione). Totale corretto: 214.50 + 162.15 + 162.15 + 109.00 = 647.80 (IVA 8.1% inclusa), scomposti in 599.26 + IVA 48.54, uguale all'ordine. Errori: intestata a «Trasporti Valentina SA» invece di Trasporti Leventina SA (Fabio Gianella, Via Cantonale 18, 6760 Faido giusti); «Vostro ordine del» 24/11/2026 invece del 23.11 (l'email indica il 16.11); SPO-016 «Guanti da portieri Hockey bianchi» invece di «Guantoni hockey Bauer». Allegato bollettino di consegna SuisGros n. 86152 del 28.11.2026 (5 pagine) intestato a Sportime, V/ordine del 26.11.2026 (l'ordine è del 23.11), codici fornitore diversi, refusi «Guani portiere da hockey» e «Hockey CCM» (il casco), quantità coerenti. Email in arrivo nella conversazione «Materiale per la squadra aziendale di hockey» dopo il controllo della casella delle 09:00: ora non rilevata, 09:03 è la creazione del PDF.",
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-SPO-2026-058). Errore: termine di consegna settimana 40 già passata. Righe, prezzi, quantità e totale CHF 647.80 corretti, ordine del 23.11 giusto. Fattura: V-SPO-2026-058, 10.12.2026, CHF 647.80, scadenza 09.01.2027 (30 giorni dall'emissione). Totale corretto: 214.50 + 162.15 + 162.15 + 109.00 = 647.80 (IVA 8.1% inclusa), scomposti in 599.26 + IVA 48.54, uguale all'ordine. Errori: intestata a «Trasporti Valentina SA» invece di Trasporti Leventina SA (Fabio Gianella, Via Cantonale 18, 6760 Faido giusti); «Vostro ordine del» 24/11/2026 invece del 23.11 (l'email indica il 16.11); SPO-016 «Guanti da portieri Hockey bianchi» invece di «Guantoni hockey Bauer». Allegato bollettino di consegna SuisGros n. 86152 del 28.11.2026 (5 pagine) intestato a Sportime, V/ordine del 26.11.2026 (l'ordine è del 23.11), codici fornitore diversi, refusi «Guani portiere da hockey» e «Hockey CCM» (il casco), quantità coerenti. Email in arrivo nella conversazione «Materiale per la squadra aziendale di hockey» dopo il controllo della casella delle 09:00: ora non rilevata, 09:03 è la creazione del PDF. Il 10.12.2026 alle 09:51 Trasporti Leventina ha inviato da Proton una contestazione urgente a Sportime: intestatario «Trasporti Valentina SA» e data ordine 24.11 invece del 23.11; totale CHF 647.80 corretto.",
       "fasi": [
         {
           "data": "23.11.2026",
@@ -1772,6 +1777,11 @@
           "data": "10.12.2026",
           "evento": "fattura V-SPO-2026-058 ricevuta da Sportime verso le 09:03 (CHF 647.80 corretta nel totale; intestata a Trasporti Valentina SA, data ordine 24.11 invece del 23.11)",
           "ora": "09:03"
+        },
+        {
+          "data": "10.12.2026",
+          "evento": "contestazione V-SPO-2026-058 inviata da Trasporti Leventina a Sportime alle 09:51 (urgente: intestatario «Trasporti Valentina SA», data ordine 24.11 invece del 23.11)",
+          "ora": "09:51"
         }
       ]
     },
@@ -1783,7 +1793,7 @@
       "cosa": "2× Hoodie Hellstar – nero, taglia M; 2× Hoodie Hellstar – nero, taglia L; 2× Beanie Syna World (blu, rosso, giallo) – giallo",
       "importo": 319.7,
       "stato": "fatturato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-051). Errori: hoodie Hellstar blu (M e L) invece di nero come ordinato; berretti Syna World senza colore (ordinati gialli); termine di consegna settimana 42 già passata. Prezzi e quantità corretti. Fattura: V-051, 03.12.2026, CHF 345.60, scadenza 02.01.2027 (30 giorni netto). Errori: totale CHF 345.60 con IVA 8.1% aggiunta (ordine CHF 319.70 già IVA inclusa); le due righe hoodie (nero, taglia M×2 e nero, taglia L×2) sono fuse in una sola riga da 4 pezzi, senza colore né taglia; mancano colore e taglia anche sul beanie (giallo). Nessun documento «merce» allegato. Il 03.12.2026 alle 16:50 inviata contestazione a StreetWear: IVA aggiunta due volte; il bonifico partirà alla ricezione del documento corretto. Il 10.12.2026 alle 09:03 ricevuta una seconda versione della V-051 (data 03.12.2026, «Vostro ordine del» 23.11.2026 giusto): righe 4 × 69.95 = 279.80 e 2 × 19.95 = 39.90, totale righe CHF 319.70 uguale all'ordine, ma sotto compaiono IVA 8.1% CHF 23.96 e «Totale IVA inclusa» CHF 295.74 (= 319.70 - 23.96): l'IVA viene sottratta invece di essere già compresa e il totale indicato è sbagliato (319.70 era già IVA inclusa). Ancora errata, resta contestata e non accettata. Restano le due righe hoodie fuse in una sola da 4 pezzi, senza colore né taglia, e il beanie senza colore (giallo).",
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-051). Errori: hoodie Hellstar blu (M e L) invece di nero come ordinato; berretti Syna World senza colore (ordinati gialli); termine di consegna settimana 42 già passata. Prezzi e quantità corretti. Fattura: V-051, 03.12.2026, CHF 345.60, scadenza 02.01.2027 (30 giorni netto). Errori: totale CHF 345.60 con IVA 8.1% aggiunta (ordine CHF 319.70 già IVA inclusa); le due righe hoodie (nero, taglia M×2 e nero, taglia L×2) sono fuse in una sola riga da 4 pezzi, senza colore né taglia; mancano colore e taglia anche sul beanie (giallo). Nessun documento «merce» allegato. Il 03.12.2026 alle 16:50 inviata contestazione a StreetWear: IVA aggiunta due volte; il bonifico partirà alla ricezione del documento corretto. Il 10.12.2026 alle 09:03 ricevuta una seconda versione della V-051 (data 03.12.2026, «Vostro ordine del» 23.11.2026 giusto): righe 4 × 69.95 = 279.80 e 2 × 19.95 = 39.90, totale righe CHF 319.70 uguale all'ordine, ma sotto compaiono IVA 8.1% CHF 23.96 e «Totale IVA inclusa» CHF 295.74 (= 319.70 - 23.96): l'IVA viene sottratta invece di essere già compresa e il totale indicato è sbagliato (319.70 era già IVA inclusa). Ancora errata, resta contestata e non accettata. Restano le due righe hoodie fuse in una sola da 4 pezzi, senza colore né taglia, e il beanie senza colore (giallo). Il 10.12.2026 alle 09:52 Falegnameria Cattaneo ha inviato da Proton una contestazione urgente della seconda versione della V-051 (IVA sottratta, totale 295.74 invece di 319.70; descrizioni senza colore né taglia: 2 hoodie M e 2 hoodie L nere, beanie giallo). Alle 10:33 StreetWear ha risposto (oggetto «Re: Felpe e berretti per apprendisti e posatori – URGENTE», testo vuoto) con una terza versione della V-051 (data 03.12.2026, «Vostro ordine» 23.11.2026 giusto), che sostituisce la prima versione (CHF 345.60) e la seconda (CHF 295.74): STR-002 HOODIE HELLSTAR 4 × 69.95 = 279.80 e STR-011 BEANIE SYNA WORLD 2 × 19.95 = 39.90, Totale CHF 319.70, uguale all'ordine; nessuna riga IVA. Intestatario corretto: Falegnameria Cattaneo SA, Via dei Pini 33, 6710 Biasca. Condizioni: 30 giorni netto, IBAN CH93 6830 6632 6631 2445 5 c/o SuisBank Bellinzona, senza beneficiario esplicito e senza data di scadenza esplicita (30 giorni dal 03.12.2026 = 02.01.2027). Resta un difetto: le descrizioni sono ancora in inglese e senza colore né taglia (le due righe hoodie, 2 in M e 2 in L nere, sono unite in una sola da 4 pezzi; il beanie non dice giallo). Registrata come la versione corretta che sostituisce le precedenti: da pagare, non pagata.",
       "fasi": [
         {
           "data": "23.11.2026",
@@ -1795,7 +1805,7 @@
         },
         {
           "data": "03.12.2026",
-          "evento": "fattura V-051 ricevuta da StreetWear alle 10:22 (IVA doppia, senza colore e taglia)",
+          "evento": "fattura V-051 ricevuta da StreetWear alle 10:22 (IVA doppia, senza colore e taglia; superata dalla terza versione del 10.12.2026)",
           "ora": "10:22"
         },
         {
@@ -1805,8 +1815,18 @@
         },
         {
           "data": "10.12.2026",
-          "evento": "fattura V-051 seconda versione ricevuta da StreetWear alle 09:03 (ancora errata: Totale IVA inclusa CHF 295.74 invece di 319.70, righe senza colore e taglia)",
+          "evento": "fattura V-051 seconda versione ricevuta da StreetWear alle 09:03 (ancora errata: Totale IVA inclusa CHF 295.74 invece di 319.70, righe senza colore e taglia; superata dalla terza versione del 10.12.2026)",
           "ora": "09:03"
+        },
+        {
+          "data": "10.12.2026",
+          "evento": "contestazione V-051 seconda versione inviata da Falegnameria Cattaneo a StreetWear alle 09:52 (urgente: Totale IVA inclusa 295.74 invece di 319.70, descrizioni senza colore e taglia)",
+          "ora": "09:52"
+        },
+        {
+          "data": "10.12.2026",
+          "evento": "fattura V-051 terza versione ricevuta da StreetWear alle 10:33 (CHF 319.70 corretta, senza riga IVA; descrizioni ancora in inglese senza colore e taglia; sostituisce le versioni precedenti)",
+          "ora": "10:33"
         }
       ]
     },
