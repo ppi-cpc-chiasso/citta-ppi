@@ -1,3 +1,24 @@
+## 10.12.2026 — Ottavo zip di Alessio: compiti 138 (costruzione più veloce) e 139 (sblocco alle zebre)
+
+Ottavo zip (10.12, ricevuto alle 07:49, contiene solo `index.html` sorgente). Installato solo il codice. `dati.json`, `aziende.json` e i loghi restano quelli del repo. Backup: tag `backup-pre-09-12-zip8` (9a0b0af).
+
+**Compito 138 — costruzione più veloce all’avvio** (piste ciclabili, cordoli, strisce bianche, filari di alberi, sedute nei marciapiedi). Il risultato dovrebbe restare lo stesso: si evitano calcoli e array ripetuti.
+- Quote delle piste calcolate una volta per punto e riusate («quote pure riusate sui punti condivisi, solo durante questa costruzione»); i cordoli condividono le quote dei capi fra piano e facce verticali.
+- Triangoli lontani dai tagli copiati senza costruire gli attributi per vertice; niente spread nei cicli.
+- Indice a celle di 8 m per le sedute, così ogni triangolo del marciapiede controlla solo le sedute vicine.
+- Liste di ostacoli e zebre per i filari preparate una sola volta.
+- Tolta una variabile inutilizzata (`const rete=…`).
+
+**Compito 139 — sblocco di pedoni e auto fermi alle zebre** (cambia il comportamento del traffico):
+- Un pedone che attraversa da più di 12 s (bloccato da arredi o altri corpi) viene portato sul marciapiede d’arrivo. Commento: «sblocco di sicurezza. Se l'attraversamento dura troppo (pedone bloccato da arredi o da altri corpi, che oscilla di pochi cm e non fa mai scattare l'immobilità), lo si porta sul marciapiede d'arrivo…».
+- Un’auto ferma al cordolo da più di 12 s, se nessuno sta attraversando quella zebra, riparte anche se ci sono pedoni in attesa sul cordolo. Commento: «la rinuncia dopo 12 s riguarda solo il cordolo; chi attraversa conserva sempre la precedenza».
+- Un’auto già ferma per cedere il passo non viene più considerata come se stesse per accelerare sul pedone («un mezzo che cede già il passo non proietta una futura accelerazione sul pedone»).
+- I pedoni usano lo stesso centro delle strisce delle auto («stesso centro delle strisce usato dalle precedenze delle auto»).
+
+Nessuna modifica specifica per le Intel: il compito 138 può accorciare l’avvio anche sul PC di scuola, il 139 vale per tutti.
+
+Verifica headless: nessun errore JS, 98 ordini / 56 processati / 22 fatture / 0 pagamenti, aggiornato 09.12.2026, 18 aziende. GPU Intel UHD 630 simulata: unione «dopo», disegni circa 791, triangoli 1,25 M. GPU predefinita: unione «subito», disegni circa 199.
+
 ## 09.12.2026 — Settimo zip di Alessio: audit, due soglie di distanza allineate agli schermi grandi
 
 Settimo zip del 09.12 (ricevuto alle 16:06, contiene solo `index.html` sorgente). Installato solo il codice. `dati.json`, `aziende.json` e i loghi restano quelli del repo. Backup: tag `backup-pre-09-12-zip7` (070accd).
