@@ -1,3 +1,20 @@
+## 10.12.2026 — Documenti Morbio del 10.12 registrati (1 conferma SpaceOffice e 1 fattura StreetWear)
+
+Letti i due PDF in `/home/box/Downloads/` (`Conferma d'ordine V-SPA-085.pdf`, `Fattura V-053 (1).pdf`; copie di lavoro in `/workspace/citta-morbio-1012/`). Nelle cartelle del controllo Proton (`/workspace/ppi/controllo-2026-12-10/proton/morbio/`) c'è solo il flyer NightWhisper del 07.12. Solo `dati.json` e `PLAN.md`. Nessuna e-mail inviata, nessun bonifico, nessuna contestazione. Backup prima di modificare: tag `backup-pre-10-12-morbio` (su f9ce7b6, pubblicato) e copia `/workspace/citta-backup-2026-12-10-morbio` con `ROLLBACK.md`.
+
+- PPI-27-66 Farmacia Morbio→SpaceOffice: conferma **V-SPA-2026-085** datata 10.12.2026, email delle 09:22, «Vostro ordine del 27.11.2026». Stato «ordinato» → «confermato». Righe SPA-001 casettiera 2 × 100.00 = 200.00, SPA-007 scaffale bianco 2 × 52.00 = 104.00, SPA-008 armadio da ufficio 1 × 238.00 = 238.00, SPA-013 classificatori neri 4 × 16.30 = 65.20; totale CHF 607.20 IVA 8.1% inclusa, uguale all'ordine. Consegna settimana 52 corretta. Errori minori: indirizzo «Via Piazza Grande 1» (come la fattura Royal FV/2026/V-051 di Morbio), refuso «nostgra», descrizioni abbreviate.
+- PPI-23-34 Farmacia Morbio←StreetWear: fattura **V-053** datata 03.12.2026, email delle 09:21, ordine del 23.11.2026. Intestatario e indirizzo corretti (Piazza Grande 1, 6834 Morbio Inferiore); numero V-053 (la contestata del 03.12 era la V-054 da CHF 475.48). Righe 69.95 + 19.95 + 349.95 = CHF 439.85, uguale all'ordine e alla conferma V-053, ma sotto IVA 8.1% CHF 32.96 e «Totale IVA esclusa» CHF 406.89 (439.85 − 32.96): IVA sottratta, stesso errore della seconda versione della V-051 di Cattaneo. Descrizioni in inglese senza colore né taglia. 30 giorni netto, IBAN CH93 6830 6632 6631 2445 5 c/o SuisBank Bellinzona, senza beneficiario esplicito. Registrata come **ancora errata, da contestare con l'ok di Alessio**; non accettata né pagata; stato resta «fatturato». La vecchia fase della V-054 non è stata marcata «superata», perché la nuova versione è ancora sbagliata.
+
+Registrate anche come interazioni (fasi del 10.12.2026 con ora). Negli eventi nessuna delle parole «pagato», «pagamento», «sollecito», «non», «no».
+
+Contatori (somma `ord/proc/fatt/pag`):
+
+- laboratorio (5 aziende esterne): **98/63/28/0 → 98/64/28/0**
+- tutte le 23 aziende: **196/126/56/0 → 196/128/56/0**
+- Il `proc` sale di 1 per lato: PPI-27-66 passa da «ordinato» a «confermato». Il `fatt` non cambia (PPI-23-34 era già fatturato). Acquisti 98 (invariato); `aggiornato` 10.12.2026.
+
+Da fare quando Alessio dà l'ok: contestare StreetWear V-053 Morbio (IVA sottratta, 406.89 invece di 439.85), oltre alle contestazioni già elencate sopra.
+
 ## 10.12.2026 — Documenti del 9 e 10.12 registrati (7 conferme e 8 fatture)
 
 Letti i PDF in `/home/box/Downloads/` e `/workspace/ppi/controllo-2026-12-10/proton/` (copie di lavoro in `/workspace/citta-documenti-1012/pdf/`; le tre cartelle zip degli allegati email, estratte a parte, contengono le fatture Sportime 054, 056 e 058 con i bollettini) e `RIEPILOGO.md`. Solo `dati.json` e `PLAN.md`; `src/index.html`, `aziende.json`, i loghi e `assets/voci` non sono stati toccati (il rebuild produce un `index.html` nuovo ma dallo stesso sorgente). Nessuna e-mail inviata, nessun bonifico registrato. Backup prima di modificare: tag `backup-pre-10-12-documenti` e copia `/workspace/citta-backup-2026-12-10-documenti` con `ROLLBACK.md`.

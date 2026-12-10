@@ -63,7 +63,7 @@
     },
     {
       "ord": 6,
-      "proc": 3,
+      "proc": 4,
       "fatt": 3,
       "pag": 0
     },
@@ -99,7 +99,7 @@
     },
     {
       "ord": 21,
-      "proc": 14,
+      "proc": 15,
       "fatt": 4,
       "pag": 0
     },
@@ -776,12 +776,17 @@
       "data": "27.11.2026",
       "cosa": "2× Cassettiera bianca (Kayar mobile bianco), 100x80x40 cm; 2× Scaffale bianco 150x100 cm (Kayar); 1× Armadio da ufficio in metallo 180x100 cm; 4× Classificatori neri",
       "importo": 607.2,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no",
+      "stato": "confermato",
+      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-SPA-2026-085). Conferma datata 10.12.2026, «Vostro ordine del 27.11.2026» corretto; email delle 09:22. Righe, quantità e prezzi: SPA-001 Casettiera 2 × 100.00 = 200.00, SPA-007 Scaffale bianco 2 × 52.00 = 104.00, SPA-008 Armadio da ufficio 1 × 238.00 = 238.00, SPA-013 Classificatori neri 4 × 16.30 = 65.20; totale CHF 607.20 IVA 8.1% inclusa, uguale all'ordine del 27.11. Consegna settimana 52 corretta (due settimane dopo la conferma del 10.12). Errori: indirizzo «Via Piazza Grande 1» invece di Piazza Grande 1, 6834 Morbio Inferiore (stesso difetto della fattura Royal FV/2026/V-051 di Morbio); refuso «nostgra» nel ringraziamento; descrizioni abbreviate: SPA-001 «Casettiera» senza «bianca (Kayar mobile bianco), 100x80x40 cm», SPA-007 «Scaffale bianco» senza «150x100 cm (Kayar)», SPA-008 «Armadio da ufficio» senza «in metallo 180x100 cm». Cliente e referente corretti (Elena Soldati).",
       "fasi": [
         {
           "data": "27.11.2026",
           "evento": "ordinato"
+        },
+        {
+          "data": "10.12.2026",
+          "evento": "conferma d'ordine V-SPA-2026-085 ricevuta da SpaceOffice alle 09:22 (consegna sett. 52 corretta, totale CHF 607.20; indirizzo «Via Piazza Grande 1», refuso nostgra)",
+          "ora": "09:22"
         }
       ],
       "invio": "2026-11-27 10:08"
@@ -1448,7 +1453,7 @@
       "cosa": "1× Giubbotto invernale con cappuccio e pelliccia – grigio, taglia M; 1× Hoodie Hellstar – blu, taglia L; 1× Beanie Syna World (blu, rosso, giallo) – rosso",
       "importo": 439.85,
       "stato": "fatturato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-053). Errore: termine di consegna (settimana) mancante. Righe, colori, taglie, prezzi e quantità corretti. Fattura: V-054, 03.12.2026, CHF 475.48, scadenza 02.01.2027 (30 giorni netto). Errori: numero fattura V-054 invece di V-053; indirizzo «Pontile del Lungolago, 6900 Lugano» invece di Piazza Grande 1, 6834 Morbio Inferiore (è l'indirizzo di Al Ponte); totale CHF 475.48 con IVA 8.1% aggiunta (ordine CHF 439.85 già IVA inclusa); mancano colore e taglia (giubbotto grigio, taglia M; hoodie Hellstar blu, taglia L; beanie Syna World rosso); giubbotto descritto in inglese «JACKET WITH HOOD AND FUR». Allegato «merce»: bollettino di consegna SuisGros n. 86136 del 28.11.2026 intestato a StreetWear SA, non alla farmacia; V/ordine V-053 del 26.11.2026 (l'ordine è del 23.11). Il 03.12.2026 alle 16:50 inviata contestazione a StreetWear: IVA aggiunta due volte e indirizzo errato; il bonifico partirà alla ricezione del documento corretto.",
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-053). Errore: termine di consegna (settimana) mancante. Righe, colori, taglie, prezzi e quantità corretti. Fattura: V-054, 03.12.2026, CHF 475.48, scadenza 02.01.2027 (30 giorni netto). Errori: numero fattura V-054 invece di V-053; indirizzo «Pontile del Lungolago, 6900 Lugano» invece di Piazza Grande 1, 6834 Morbio Inferiore (è l'indirizzo di Al Ponte); totale CHF 475.48 con IVA 8.1% aggiunta (ordine CHF 439.85 già IVA inclusa); mancano colore e taglia (giubbotto grigio, taglia M; hoodie Hellstar blu, taglia L; beanie Syna World rosso); giubbotto descritto in inglese «JACKET WITH HOOD AND FUR». Allegato «merce»: bollettino di consegna SuisGros n. 86136 del 28.11.2026 intestato a StreetWear SA, non alla farmacia; V/ordine V-053 del 26.11.2026 (l'ordine è del 23.11). Il 03.12.2026 alle 16:50 inviata contestazione a StreetWear: IVA aggiunta due volte e indirizzo errato; il bonifico partirà alla ricezione del documento corretto. Il 10.12.2026 alle 09:21 ricevuta la fattura V-053 (data 03.12.2026, «Vostro ordine» 23.11.2026 giusto; intestatario Farmacia Morbio Sagl, Piazza Grande 1, 6834 Morbio Inferiore corretto), che sostituisce la V-054 da CHF 475.48 contestata il 03.12.2026: righe STR-002 hoodie 1 × 69.95, STR-011 beanie 1 × 19.95, STR-008 giubbotto 1 × 349.95, totale righe CHF 439.85 uguale all'ordine e alla conferma V-053, numero ora V-053. Errori: sotto compaiono IVA 8.1% CHF 32.96 e «Totale IVA esclusa» CHF 406.89 (= 439.85 - 32.96): l'IVA viene sottratta invece di essere già compresa, stesso errore della seconda versione della V-051 di Cattaneo. Ancora errata, da contestare con l'ok di Alessio; non accettata né pagata. Restano le descrizioni in inglese («HOODIE HELLSTAR», «BEANIE SYNA WORLD», «JACKET WITH HOOD AND FUR») senza colore né taglia (ordinati: giubbotto grigio M, hoodie blu L, beanie rosso). Condizioni: 30 giorni netto, IBAN CH93 6830 6632 6631 2445 5 c/o SuisBank Bellinzona, senza beneficiario esplicito.",
       "fasi": [
         {
           "data": "23.11.2026",
@@ -1467,6 +1472,11 @@
           "data": "03.12.2026",
           "evento": "contestazione V-054: IVA doppia e indirizzo errato, bonifico alla ricezione del documento corretto",
           "ora": "16:50"
+        },
+        {
+          "data": "10.12.2026",
+          "evento": "fattura V-053 ricevuta da StreetWear alle 09:21 (ancora errata: Totale IVA esclusa CHF 406.89 invece di 439.85, IVA sottratta; sostituisce la V-054 contestata, da contestare con l'ok di Alessio)",
+          "ora": "09:21"
         }
       ]
     },
