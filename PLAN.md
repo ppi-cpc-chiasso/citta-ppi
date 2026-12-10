@@ -1,3 +1,19 @@
+## 10.12.2026 — Cinque fatture delle 11:00 registrate
+
+Letti i PDF in `/home/box/Downloads/` (copie in `/workspace/citta-fatture11-1012/pdf/`): `Fattura V-051 (2).pdf` (Royal Parfums, Morbio), `Fattura V-051 (2) (1).pdf` (StreetWear, Cattaneo, quarta versione), `Fattura Falegnameria Cattaneo SA.pdf` (SpaceOffice SPA-073), `Fattura Vivaio Morcote Sagl.pdf` (SpaceOffice SPA-074), `Fattura cliente - V-SPO-2026-058 Trasporti Leventina SA.pdf`. Confrontati con gli ordini in `dati.json` e con i bollettini in `/workspace/ppi/inviati/`. Solo `dati.json` e `PLAN.md`. Nessuna e-mail inviata, nessun bonifico. Backup prima di modificare: tag `backup-pre-10-12-fatture-11` (su abf7733, pubblicato) e copia `/workspace/citta-backup-2026-12-10-fatture-11` con `ROLLBACK.md`.
+
+- PPI-16-08 Morbio←Royal Parfums, FV/2026/V-051 datata 10.12.2026, email 10:54: seconda versione della fattura del 03.12, stesse righe e totali (329.90 + IVA 26.72 = 356.62). **Corretta nel totale.** I prezzi dell'ordine sono IVA esclusa (email d'ordine: «CHF 329.90 più IVA, quindi CHF 356.62»): l'IVA è aggiunta correttamente. Indirizzo ora senza «Via». Errore: «Vostro ordine del» 26/11/2026 invece del 16.11.2026. Già fatturato; il bonifico autorizzato del 03.12 non è stato toccato.
+- PPI-18-27 Cattaneo←StreetWear, quarta versione della V-051, email 11:02: righe separate 2 + 2 hoodie (139.90 + 139.90) e 2 beanie (39.90), Totale CHF 319.70, nessuna riga IVA, uguale all'ordine (bollettino «Prezzo IVA compresa»). **Colori e taglie ora indicati, ma scritti a mano** con penna blu: «nero/L», «nero/M», «giallo». Diventa la versione valida; la terza delle 10:33 è marcata «superata». Da pagare, non pagata.
+- PPI-25-43 Cattaneo←SpaceOffice, SPA-073 del 10.12.2026, email 10:44, scadenza 09.01.2027. Stato «confermato» → «fatturato». **Errata:** prezzi unitari 213.00 / 15.00 / 5.00 / 11.30 invece di 230.50 / 16.30 / 5.50 / 12.30 (sono circa i prezzi IVA esclusa, arrotondati, mentre l'ordine è IVA inclusa); righe 304.30 + IVA 25.00 (8.1% = 24.65) = 329.30 invece di 330.00 (-0.70).
+- PPI-25-46 Morcote←SpaceOffice, SPA-074 del 10.12.2026, email 10:52, scadenza 09.01.2027. Stato «confermato» → «fatturato». **Errata:** SPA-006 descritto «Stampante HP» invece di «Tavolo da ufficio grigio scuro 170x70 cm»; prezzi unitari 250.00 / 70.00 / 48.10 / 42.96 invece di 270.25 / 75.70 / 52.00 / 46.45 (circa IVA esclusa); righe 529.16 + IVA 43.00 (8.1% = 42.86) = 572.16, ma il totale stampato è 572.15 (1 centesimo); ordine 572.10 (+0.05).
+- PPI-18-22 Leventina←Sportime, versione corretta della V-SPO-2026-058, risposta «URGENTE» delle 10:47: intestata a Trasporti Leventina SA, ordine 23/11/2026, entrambi ora giusti. 599.26 + IVA 48.54 = 647.80: **scomposizione corretta** del totale IVA inclusa (599.26 × 1.081 = 647.80), uguale all'ordine. Resta SPO-016 «Guanti da portieri Hockey bianchi» invece di «Guantoni hockey Bauer». La versione delle 09:03 è marcata «superata».
+
+Contatori (somma `ord/proc/fatt/pag`):
+
+- laboratorio (5 aziende esterne): **98/65/28/0 → 98/65/30/0**
+- tutte le 23 aziende: **196/130/56/0 → 196/130/60/0**
+- Il `fatt` sale di 2 per lato: SPA-073 e SPA-074 (PPI-25-43 e PPI-25-46 da «confermato» a «fatturato»). Le altre tre erano già fatturate. Acquisti 98; `aggiornato` 10.12.2026.
+
 ## 10.12.2026 — Terza versione della V-051 (Cattaneo) e contestazioni urgenti delle 09:51–09:53
 
 Il PDF della terza versione (`Fattura V-051 (2).pdf`) **non è salvato** in `/home/box/Downloads/` né in `/workspace/ppi/`: l'ho letto da due schermate del visualizzatore PDF delle 10:38 (copie in `/workspace/citta-v051c-1012/img/`), dove il titolo è «Fattura V-051 (2).pdf». Solo `dati.json` e `PLAN.md`. Nessuna e-mail inviata, nessun bonifico. Backup prima di modificare: tag `backup-pre-10-12-v051c` (su 574a812, pubblicato) e copia `/workspace/citta-backup-2026-12-10-v051c` con `ROLLBACK.md`.

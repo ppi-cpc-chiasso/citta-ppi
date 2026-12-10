@@ -58,7 +58,7 @@
     {
       "ord": 5,
       "proc": 4,
-      "fatt": 2,
+      "fatt": 3,
       "pag": 0
     },
     {
@@ -76,7 +76,7 @@
     {
       "ord": 5,
       "proc": 5,
-      "fatt": 0,
+      "fatt": 1,
       "pag": 0
     },
     {
@@ -100,7 +100,7 @@
     {
       "ord": 21,
       "proc": 15,
-      "fatt": 4,
+      "fatt": 6,
       "pag": 0
     },
     {
@@ -1108,8 +1108,8 @@
       "data": "25.11.2026",
       "cosa": "1× Tavolo da ufficio grigio scuro 170x70 cm; 2× Sedia da ufficio ergonomica nera (Korel); 2× Scaffale bianco 150x100 cm (Kayar); 1× Orologio digitale da scrivania, nero",
       "importo": 572.1,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 27.11.2026 (V-SPA-2026-074). Errori: SPA-006 descritto «Tavolo black» invece di «Tavolo da ufficio grigio scuro 170x70 cm»; descrizioni abbreviate (sedia Korel senza «ergonomica nera»; scaffale Kayar senza 150x100 cm; orologio digitale senza «da scrivania, nero»); refuso «nostgra» nel ringraziamento. Quantità, prezzi e totale CHF 572.10 coincidono con l'ordine del 25.11. Consegna sett. 50 corretta.",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 27.11.2026 (V-SPA-2026-074). Errori: SPA-006 descritto «Tavolo black» invece di «Tavolo da ufficio grigio scuro 170x70 cm»; descrizioni abbreviate (sedia Korel senza «ergonomica nera»; scaffale Kayar senza 150x100 cm; orologio digitale senza «da scrivania, nero»); refuso «nostgra» nel ringraziamento. Quantità, prezzi e totale CHF 572.10 coincidono con l'ordine del 25.11. Consegna sett. 50 corretta. Fattura: SPA-074, 10.12.2026, ricevuta alle 10:52, scadenza 09.01.2027. Righe: SPA-006 descritto «Stampante HP» 1 × 250.00 = 250.00 (ordine: Tavolo da ufficio grigio scuro 170x70 cm, 270.25); SPA-005 Sedia Korel 2 × 70.00 = 140.00 (ordine 75.70, riga 151.40); SPA-007 Kayar scaffale bianco 2 × 48.10 = 96.20 (ordine 52.00, riga 104.00); SPA-002 Orologio digitale 1 × 42.96 = 42.96 (ordine 46.45). Totale righe 529.16 + IVA 43.00 = 572.16, ma la fattura indica Totale (IVA incl.) CHF 572.15 (1 centesimo in meno); ordine CHF 572.10 IVA inclusa (+0.05). I prezzi dell'ordine sono IVA inclusa; i prezzi unitari della fattura sono circa quelli IVA esclusa (270.25/1.081 = 250.00, 75.70/1.081 = 70.03, 52.00/1.081 = 48.10, 46.45/1.081 = 42.97). L'IVA 43.00 non è l'8.1% di 529.16 (42.86). Errori: SPA-006 «Stampante HP» invece del tavolo; IVA arrotondata; somma finale errata di 1 centesimo; totale 572.15 invece di 572.10. Quantità e intestatario (Vivaio Morcote Sagl, Elena Morosoli, Via dei Giardini 7, 6922 Morcote) corretti. 30 giorni netto, IBAN CH93 6830 6504 6503 2432 7.",
       "fasi": [
         {
           "data": "25.11.2026",
@@ -1118,6 +1118,11 @@
         {
           "data": "27.11.2026",
           "evento": "conferma d'ordine V-SPA-2026-074 ricevuta da SpaceOffice (tavolo black, descrizioni abbreviate, refuso nostgra)"
+        },
+        {
+          "data": "10.12.2026",
+          "evento": "fattura SPA-074 ricevuta da SpaceOffice alle 10:52 (CHF 572.15 invece di 572.10; SPA-006 «Stampante HP» invece del tavolo; somma 529.16 + 43.00 = 572.16)",
+          "ora": "10:52"
         }
       ],
       "invio": "2026-11-25 15:05"
@@ -1167,8 +1172,8 @@
       "data": "25.11.2026",
       "cosa": "1× Stampante HP; 4× Classificatori neri; 4× Set matite; 1× Chiavette USB",
       "importo": 330.0,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 27.11.2026 (V-SPA-2026-073). Errori: prezzi unitari e totali di riga tutti errati (SPA-010 stampante CHF 213.00 invece di 230.50; SPA-013 classificatori CHF 15.00 invece di 16.30, riga 60.00 invece di 65.20; SPA-015 set matite CHF 12.30 invece di 5.50, riga 49.20 invece di 22.00; SPA-012 chiavette USB CHF 5.00 invece di 12.30); totale CHF 353.70 con IVA doppia sul subtotale errato CHF 327.20 (ordine CHF 330.00 già IVA inclusa); refuso «nostgra» nel ringraziamento. Codici e quantità coincidono con l'ordine del 25.11. Consegna sett. 50 corretta. In email: nessun acconto da versare.",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 27.11.2026 (V-SPA-2026-073). Errori: prezzi unitari e totali di riga tutti errati (SPA-010 stampante CHF 213.00 invece di 230.50; SPA-013 classificatori CHF 15.00 invece di 16.30, riga 60.00 invece di 65.20; SPA-015 set matite CHF 12.30 invece di 5.50, riga 49.20 invece di 22.00; SPA-012 chiavette USB CHF 5.00 invece di 12.30); totale CHF 353.70 con IVA doppia sul subtotale errato CHF 327.20 (ordine CHF 330.00 già IVA inclusa); refuso «nostgra» nel ringraziamento. Codici e quantità coincidono con l'ordine del 25.11. Consegna sett. 50 corretta. In email: nessun acconto da versare. Fattura: SPA-073, 10.12.2026, ricevuta alle 10:44, scadenza 09.01.2027. Righe: SPA-010 Stampante HP 1 × 213.00 = 213.00 (ordine 230.50); SPA-013 Classificatori neri pacco da 3pz 4 × 15.00 = 60.00 (ordine 16.30, riga 65.20); SPA-015 Set matite 4 × 5.00 = 20.00 (ordine 5.50, riga 22.00); SPA-012 Chiavetta USB pacco da 10pz 1 × 11.30 = 11.30 (ordine 12.30). Totale righe 304.30 + IVA 25.00 = 329.30 (ordine CHF 330.00, -0.70). I prezzi dell'ordine sono IVA inclusa; i prezzi unitari della fattura sono circa quelli IVA esclusa, arrotondati (230.50/1.081 = 213.23, 16.30/1.081 = 15.08, 5.50/1.081 = 5.09, 12.30/1.081 = 11.38). L'IVA 25.00 non è l'8.1% di 304.30 (24.65). Errori: prezzi unitari tutti più bassi dell'ordine e IVA arrotondata; totale 329.30 invece di 330.00. Codici, quantità e intestatario (Falegnameria Cattaneo SA, Roberto Cattaneo, Via dei Pini 33, 6710 Biasca) corretti. 30 giorni netto, IBAN CH93 6830 6504 6503 2432 7.",
       "fasi": [
         {
           "data": "25.11.2026",
@@ -1177,6 +1182,11 @@
         {
           "data": "27.11.2026",
           "evento": "conferma d'ordine V-SPA-2026-073 ricevuta da SpaceOffice (prezzi errati, IVA doppia, refuso nostgra)"
+        },
+        {
+          "data": "10.12.2026",
+          "evento": "fattura SPA-073 ricevuta da SpaceOffice alle 10:44 (CHF 329.30 invece di 330.00: prezzi unitari più bassi, IVA 25.00 invece di 24.65)",
+          "ora": "10:44"
         }
       ]
     },
@@ -1763,7 +1773,7 @@
       "cosa": "1× Mazza/bastone hockey (Reebok 6k); 1× Casco hockey CCM nero; 1× Guantoni hockey Bauer; 20× Disco da hockey",
       "importo": 647.8,
       "stato": "fatturato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-SPO-2026-058). Errore: termine di consegna settimana 40 già passata. Righe, prezzi, quantità e totale CHF 647.80 corretti, ordine del 23.11 giusto. Fattura: V-SPO-2026-058, 10.12.2026, CHF 647.80, scadenza 09.01.2027 (30 giorni dall'emissione). Totale corretto: 214.50 + 162.15 + 162.15 + 109.00 = 647.80 (IVA 8.1% inclusa), scomposti in 599.26 + IVA 48.54, uguale all'ordine. Errori: intestata a «Trasporti Valentina SA» invece di Trasporti Leventina SA (Fabio Gianella, Via Cantonale 18, 6760 Faido giusti); «Vostro ordine del» 24/11/2026 invece del 23.11 (l'email indica il 16.11); SPO-016 «Guanti da portieri Hockey bianchi» invece di «Guantoni hockey Bauer». Allegato bollettino di consegna SuisGros n. 86152 del 28.11.2026 (5 pagine) intestato a Sportime, V/ordine del 26.11.2026 (l'ordine è del 23.11), codici fornitore diversi, refusi «Guani portiere da hockey» e «Hockey CCM» (il casco), quantità coerenti. Email in arrivo nella conversazione «Materiale per la squadra aziendale di hockey» dopo il controllo della casella delle 09:00: ora non rilevata, 09:03 è la creazione del PDF. Il 10.12.2026 alle 09:51 Trasporti Leventina ha inviato da Proton una contestazione urgente a Sportime: intestatario «Trasporti Valentina SA» e data ordine 24.11 invece del 23.11; totale CHF 647.80 corretto.",
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-SPO-2026-058). Errore: termine di consegna settimana 40 già passata. Righe, prezzi, quantità e totale CHF 647.80 corretti, ordine del 23.11 giusto. Fattura: V-SPO-2026-058, 10.12.2026, CHF 647.80, scadenza 09.01.2027 (30 giorni dall'emissione). Totale corretto: 214.50 + 162.15 + 162.15 + 109.00 = 647.80 (IVA 8.1% inclusa), scomposti in 599.26 + IVA 48.54, uguale all'ordine. Errori: intestata a «Trasporti Valentina SA» invece di Trasporti Leventina SA (Fabio Gianella, Via Cantonale 18, 6760 Faido giusti); «Vostro ordine del» 24/11/2026 invece del 23.11 (l'email indica il 16.11); SPO-016 «Guanti da portieri Hockey bianchi» invece di «Guantoni hockey Bauer». Allegato bollettino di consegna SuisGros n. 86152 del 28.11.2026 (5 pagine) intestato a Sportime, V/ordine del 26.11.2026 (l'ordine è del 23.11), codici fornitore diversi, refusi «Guani portiere da hockey» e «Hockey CCM» (il casco), quantità coerenti. Email in arrivo nella conversazione «Materiale per la squadra aziendale di hockey» dopo il controllo della casella delle 09:00: ora non rilevata, 09:03 è la creazione del PDF. Il 10.12.2026 alle 09:51 Trasporti Leventina ha inviato da Proton una contestazione urgente a Sportime: intestatario «Trasporti Valentina SA» e data ordine 24.11 invece del 23.11; totale CHF 647.80 corretto. Alle 10:47 del 10.12.2026 Sportime ha risposto alla contestazione urgente («URGENTE») con una versione corretta della V-SPO-2026-058 (data fattura 10/12/2026): intestata a Trasporti Leventina SA (Fabio Gianella, Via Cantonale 18, 6760 Faido), «Vostro ordine del» 23/11/2026, entrambi ora giusti. Stesse righe: 214.50 + 162.15 + 162.15 + 109.00 = 647.80, scomposti in TOTALE (IVA esclusa) 599.26 + IVA 8.1% 48.54 = TOTALE (IVA inclusa) 647.80: è la scomposizione corretta del totale IVA inclusa (599.26 × 1.081 = 647.80), non un'IVA aggiunta; uguale all'ordine. Resta SPO-016 «Guanti da portieri Hockey bianchi» invece di «Guantoni hockey Bauer». Da pagare, non pagata.",
       "fasi": [
         {
           "data": "23.11.2026",
@@ -1775,13 +1785,18 @@
         },
         {
           "data": "10.12.2026",
-          "evento": "fattura V-SPO-2026-058 ricevuta da Sportime verso le 09:03 (CHF 647.80 corretta nel totale; intestata a Trasporti Valentina SA, data ordine 24.11 invece del 23.11)",
+          "evento": "fattura V-SPO-2026-058 ricevuta da Sportime verso le 09:03 (CHF 647.80 corretta nel totale; intestata a Trasporti Valentina SA, data ordine 24.11 invece del 23.11; superata dalla versione corretta delle 10:47 del 10.12.2026)",
           "ora": "09:03"
         },
         {
           "data": "10.12.2026",
           "evento": "contestazione V-SPO-2026-058 inviata da Trasporti Leventina a Sportime alle 09:51 (urgente: intestatario «Trasporti Valentina SA», data ordine 24.11 invece del 23.11)",
           "ora": "09:51"
+        },
+        {
+          "data": "10.12.2026",
+          "evento": "fattura V-SPO-2026-058 versione corretta ricevuta da Sportime alle 10:47 (intestata a Trasporti Leventina SA, ordine 23.11; CHF 647.80 = 599.26 + IVA 48.54, scomposizione del totale IVA inclusa; sostituisce la versione delle 09:03)",
+          "ora": "10:47"
         }
       ]
     },
@@ -1793,7 +1808,7 @@
       "cosa": "2× Hoodie Hellstar – nero, taglia M; 2× Hoodie Hellstar – nero, taglia L; 2× Beanie Syna World (blu, rosso, giallo) – giallo",
       "importo": 319.7,
       "stato": "fatturato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-051). Errori: hoodie Hellstar blu (M e L) invece di nero come ordinato; berretti Syna World senza colore (ordinati gialli); termine di consegna settimana 42 già passata. Prezzi e quantità corretti. Fattura: V-051, 03.12.2026, CHF 345.60, scadenza 02.01.2027 (30 giorni netto). Errori: totale CHF 345.60 con IVA 8.1% aggiunta (ordine CHF 319.70 già IVA inclusa); le due righe hoodie (nero, taglia M×2 e nero, taglia L×2) sono fuse in una sola riga da 4 pezzi, senza colore né taglia; mancano colore e taglia anche sul beanie (giallo). Nessun documento «merce» allegato. Il 03.12.2026 alle 16:50 inviata contestazione a StreetWear: IVA aggiunta due volte; il bonifico partirà alla ricezione del documento corretto. Il 10.12.2026 alle 09:03 ricevuta una seconda versione della V-051 (data 03.12.2026, «Vostro ordine del» 23.11.2026 giusto): righe 4 × 69.95 = 279.80 e 2 × 19.95 = 39.90, totale righe CHF 319.70 uguale all'ordine, ma sotto compaiono IVA 8.1% CHF 23.96 e «Totale IVA inclusa» CHF 295.74 (= 319.70 - 23.96): l'IVA viene sottratta invece di essere già compresa e il totale indicato è sbagliato (319.70 era già IVA inclusa). Ancora errata, resta contestata e non accettata. Restano le due righe hoodie fuse in una sola da 4 pezzi, senza colore né taglia, e il beanie senza colore (giallo). Il 10.12.2026 alle 09:52 Falegnameria Cattaneo ha inviato da Proton una contestazione urgente della seconda versione della V-051 (IVA sottratta, totale 295.74 invece di 319.70; descrizioni senza colore né taglia: 2 hoodie M e 2 hoodie L nere, beanie giallo). Alle 10:33 StreetWear ha risposto (oggetto «Re: Felpe e berretti per apprendisti e posatori – URGENTE», testo vuoto) con una terza versione della V-051 (data 03.12.2026, «Vostro ordine» 23.11.2026 giusto), che sostituisce la prima versione (CHF 345.60) e la seconda (CHF 295.74): STR-002 HOODIE HELLSTAR 4 × 69.95 = 279.80 e STR-011 BEANIE SYNA WORLD 2 × 19.95 = 39.90, Totale CHF 319.70, uguale all'ordine; nessuna riga IVA. Intestatario corretto: Falegnameria Cattaneo SA, Via dei Pini 33, 6710 Biasca. Condizioni: 30 giorni netto, IBAN CH93 6830 6632 6631 2445 5 c/o SuisBank Bellinzona, senza beneficiario esplicito e senza data di scadenza esplicita (30 giorni dal 03.12.2026 = 02.01.2027). Resta un difetto: le descrizioni sono ancora in inglese e senza colore né taglia (le due righe hoodie, 2 in M e 2 in L nere, sono unite in una sola da 4 pezzi; il beanie non dice giallo). Registrata come la versione corretta che sostituisce le precedenti: da pagare, non pagata.",
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-051). Errori: hoodie Hellstar blu (M e L) invece di nero come ordinato; berretti Syna World senza colore (ordinati gialli); termine di consegna settimana 42 già passata. Prezzi e quantità corretti. Fattura: V-051, 03.12.2026, CHF 345.60, scadenza 02.01.2027 (30 giorni netto). Errori: totale CHF 345.60 con IVA 8.1% aggiunta (ordine CHF 319.70 già IVA inclusa); le due righe hoodie (nero, taglia M×2 e nero, taglia L×2) sono fuse in una sola riga da 4 pezzi, senza colore né taglia; mancano colore e taglia anche sul beanie (giallo). Nessun documento «merce» allegato. Il 03.12.2026 alle 16:50 inviata contestazione a StreetWear: IVA aggiunta due volte; il bonifico partirà alla ricezione del documento corretto. Il 10.12.2026 alle 09:03 ricevuta una seconda versione della V-051 (data 03.12.2026, «Vostro ordine del» 23.11.2026 giusto): righe 4 × 69.95 = 279.80 e 2 × 19.95 = 39.90, totale righe CHF 319.70 uguale all'ordine, ma sotto compaiono IVA 8.1% CHF 23.96 e «Totale IVA inclusa» CHF 295.74 (= 319.70 - 23.96): l'IVA viene sottratta invece di essere già compresa e il totale indicato è sbagliato (319.70 era già IVA inclusa). Ancora errata, resta contestata e non accettata. Restano le due righe hoodie fuse in una sola da 4 pezzi, senza colore né taglia, e il beanie senza colore (giallo). Il 10.12.2026 alle 09:52 Falegnameria Cattaneo ha inviato da Proton una contestazione urgente della seconda versione della V-051 (IVA sottratta, totale 295.74 invece di 319.70; descrizioni senza colore né taglia: 2 hoodie M e 2 hoodie L nere, beanie giallo). Alle 10:33 StreetWear ha risposto (oggetto «Re: Felpe e berretti per apprendisti e posatori – URGENTE», testo vuoto) con una terza versione della V-051 (data 03.12.2026, «Vostro ordine» 23.11.2026 giusto), che sostituisce la prima versione (CHF 345.60) e la seconda (CHF 295.74): STR-002 HOODIE HELLSTAR 4 × 69.95 = 279.80 e STR-011 BEANIE SYNA WORLD 2 × 19.95 = 39.90, Totale CHF 319.70, uguale all'ordine; nessuna riga IVA. Intestatario corretto: Falegnameria Cattaneo SA, Via dei Pini 33, 6710 Biasca. Condizioni: 30 giorni netto, IBAN CH93 6830 6632 6631 2445 5 c/o SuisBank Bellinzona, senza beneficiario esplicito e senza data di scadenza esplicita (30 giorni dal 03.12.2026 = 02.01.2027). Resta un difetto: le descrizioni sono ancora in inglese e senza colore né taglia (le due righe hoodie, 2 in M e 2 in L nere, sono unite in una sola da 4 pezzi; il beanie non dice giallo). Registrata allora come la versione corretta che sostituisce le precedenti: da pagare, non pagata; superata poi dalla quarta versione delle 11:02. Alle 11:02 del 10.12.2026 ricevuta una quarta versione della V-051 (data 03.12.2026, «Vostro ordine» 23.11.2026 giusto), che diventa la versione valida e sostituisce la terza delle 10:33: righe separate STR-002 HOODIE HELLSTAR 2 × 69.95 = 139.90, STR-002 HOODIE HELLSTAR 2 × 69.95 = 139.90 e STR-011 BEANIE SYNA WORLD 2 × 19.95 = 39.90, Totale CHF 319.70, uguale all'ordine (bollettino «Prezzo IVA compresa»), nessuna riga IVA. Colori e taglie ora indicati, ma scritti a mano con penna blu accanto alle descrizioni stampate in inglese: «nero/L» sulla prima riga hoodie, «nero/M» sulla seconda, «giallo» sul beanie; coincidono con il bollettino (2 hoodie nere L, 2 hoodie nere M, 2 beanie gialli). Intestatario corretto (Falegnameria Cattaneo SA, Via dei Pini 33, 6710 Biasca). 30 giorni netto, IBAN CH93 6830 6632 6631 2445 5 c/o SuisBank Bellinzona, senza beneficiario esplicito. Da pagare, non pagata.",
       "fasi": [
         {
           "data": "23.11.2026",
@@ -1825,8 +1840,13 @@
         },
         {
           "data": "10.12.2026",
-          "evento": "fattura V-051 terza versione ricevuta da StreetWear alle 10:33 (CHF 319.70 corretta, senza riga IVA; descrizioni ancora in inglese senza colore e taglia; sostituisce le versioni precedenti)",
+          "evento": "fattura V-051 terza versione ricevuta da StreetWear alle 10:33 (CHF 319.70 corretta, senza riga IVA; descrizioni ancora in inglese senza colore e taglia; sostituisce le versioni precedenti; superata dalla quarta versione delle 11:02 del 10.12.2026)",
           "ora": "10:33"
+        },
+        {
+          "data": "10.12.2026",
+          "evento": "fattura V-051 quarta versione ricevuta da StreetWear alle 11:02 (CHF 319.70 corretta, senza riga IVA; colori e taglie scritti a mano; versione valida, sostituisce la terza delle 10:33)",
+          "ora": "11:02"
         }
       ]
     },
@@ -2179,7 +2199,7 @@
       "cosa": "Profumi Dolce & Gabbana Devotion Intense, Lancôme La Nuit Trésor, Paco Rabanne Invictus e Diesel Only The Brave",
       "importo": 356.62,
       "stato": "fatturato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-51). Corretta, consegna sett. 49 (CHF 329.90 IVA esclusa, coincide con l'ordine). Risposta di Farmacia Morbio alle 9:11. Fattura: FV/2026/V-051, 03.12.2026, CHF 356.62, scadenza 02.01.2027 (30 giorni netto). Totale uguale all'ordine (CHF 329.90 IVA esclusa + IVA 8.1% CHF 26.72): i prezzi del bollettino sono netti, l'IVA è aggiunta correttamente. Data ordine 16.11 e referente Elena Soldati corretti. Errori: indirizzo «Via Piazza Grande 1» invece di Piazza Grande 1, 6834 Morbio Inferiore; descrizioni abbreviate (Dolce e Gabbana senza Devotion Intense 50ml; «Lancome» senza La Nuit Trésor 50ml; Paco Rabanne senza Invictus 50ml; Diesel senza Only The Brave 50ml); codici ROY-001, ROY-002, ROY-007 e ROY-012 con trattino (sul bollettino ROY001, ROY002, ROY007, ROY012); e-mail nel piè di pagina royalparfums@gmail.com invece di royal.parfums2026@gmail.com. Bonifico autorizzato in SuisBank il 03.12.2026 alle 16:45: CHF 356.62, esecuzione 10.12.2026 (non ancora eseguito).",
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-51). Corretta, consegna sett. 49 (CHF 329.90 IVA esclusa, coincide con l'ordine). Risposta di Farmacia Morbio alle 9:11. Fattura: FV/2026/V-051, 03.12.2026, CHF 356.62, scadenza 02.01.2027 (30 giorni netto). Totale uguale all'ordine (CHF 329.90 IVA esclusa + IVA 8.1% CHF 26.72): i prezzi del bollettino sono netti, l'IVA è aggiunta correttamente. Data ordine 16.11 e referente Elena Soldati corretti. Errori: indirizzo «Via Piazza Grande 1» invece di Piazza Grande 1, 6834 Morbio Inferiore; descrizioni abbreviate (Dolce e Gabbana senza Devotion Intense 50ml; «Lancome» senza La Nuit Trésor 50ml; Paco Rabanne senza Invictus 50ml; Diesel senza Only The Brave 50ml); codici ROY-001, ROY-002, ROY-007 e ROY-012 con trattino (sul bollettino ROY001, ROY002, ROY007, ROY012); e-mail nel piè di pagina royalparfums@gmail.com invece di royal.parfums2026@gmail.com. Bonifico autorizzato in SuisBank il 03.12.2026 alle 16:45: CHF 356.62, esecuzione 10.12.2026 (non ancora eseguito). Il 10.12.2026 alle 10:54 ricevuta da Royal Parfums una seconda versione della FV/2026/V-051, datata 10/12/2026: stesse righe e stessi totali della prima (120.00 + 100.00 + 70.00 + 39.90 = 329.90 + IVA 8.1% 26.72 = 356.62), totale uguale all'ordine. I prezzi dell'ordine sono IVA esclusa (email d'ordine: «CHF 329.90 più IVA, quindi CHF 356.62»): l'IVA è aggiunta correttamente. Indirizzo ora «Piazza Grande 1, 6834 Morbio inferiore» (niente più «Via»; «inferiore» minuscolo). Errore: «Vostro ordine del» 26/11/2026 invece del 16.11.2026 (il 26.11 è la data della conferma). Restano le descrizioni abbreviate (Dolce e Gabbana, Lancome, Paco Rabanne, Diesel) e l'e-mail royalparfums@gmail.com nel piè di pagina. Persona di riferimento Royal Parfums: Alexia Mollekopf (nella prima versione Flavia Petrarca). 30 giorni netto, IBAN CH93 6830 6630 6629 2445 3.",
       "fasi": [
         {
           "data": "16.11.2026",
@@ -2206,6 +2226,11 @@
           "data": "03.12.2026",
           "evento": "bonifico autorizzato SuisBank CHF 356.62, esecuzione 10.12.2026",
           "ora": "16:45"
+        },
+        {
+          "data": "10.12.2026",
+          "evento": "fattura FV/2026/V-051 seconda versione ricevuta da Royal Parfums alle 10:54 (totale CHF 356.62 corretto; data ordine 26.11 invece del 16.11; indirizzo ora corretto)",
+          "ora": "10:54"
         }
       ]
     },
