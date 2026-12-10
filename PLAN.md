@@ -1,3 +1,12 @@
+## 10.12.2026 — Contestazione di Ceresio a Sportime (PPI-24-39) delle 12:28 registrata
+
+Solo `dati.json` e `PLAN.md`. Backup: tag `backup-pre-10-12-contest-ceresio` (569b45c) e copia `/workspace/citta-backup-2026-12-10-contest-ceresio/`.
+
+- PPI-24-39 Ceresio→Sportime (ordine del 24.11, CHF 578.00): nuova fase 10.12.2026 12:28, contestazione della fattura V-SPO-2026-054 inviata da Tipografia Ceresio (Laura Galli) a Sportime (sportime26@gmail.com), in risposta nella conversazione «Tappetini ed elastici per le pause attive», oggetto «Re: Tappetini ed elastici per le pause attive – URGENTE», con ricevuta di recapito. Chiede una fattura corretta con i 2 orologi fitness e il totale di CHF 578.00; pagamento sospeso fino ad allora.
+- Nella nota: la fattura era stata inviata da Sportime dentro la conversazione del nuovo ordine del 09.12 (PPI-09-98), come verificato in Outlook. Tolta la frase «contestazione non ancora registrata». Stato «fatturato» invariato: fattura contestata, non pagata.
+
+Contatori invariati: laboratorio **98/69/33/0**, tutte le 23 aziende **196/138/66/0**.
+
 ## 10.12.2026 — Documenti della casella Outlook di Tipografia Ceresio SA registrati
 
 Letti i file in `/home/box/Downloads/` (copie in `/workspace/citta-ceresio-1012/pdf/`): documenti letti il 10.12 dalla casella Outlook di Ceresio, finora inaccessibile. Solo `dati.json` e `PLAN.md`. Backup: tag `backup-pre-10-12-ceresio` (2b62e38) e copia `/workspace/citta-backup-2026-12-10-ceresio/`.
