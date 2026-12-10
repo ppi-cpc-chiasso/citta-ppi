@@ -1,3 +1,15 @@
+## 10.12.2026 — Nuova versione della V-053 (Morbio←StreetWear, PPI-23-34) registrata
+
+Letto `/home/box/Downloads/Fattura V-053 (2).pdf` (la `(3)` è identica, stesso md5; copie in `/workspace/citta-v053b-1012/`). Intestata a Farmacia Morbio Sagl, Piazza Grande 1, 6834 Morbio Inferiore: è per Morbio. Solo `dati.json` e `PLAN.md`. Nessuna e-mail inviata, nessun bonifico. Backup prima di modificare: tag `backup-pre-10-12-v053b` (su ee282b0, pubblicato) e copia `/workspace/citta-backup-2026-12-10-v053b` con `ROLLBACK.md`.
+
+- PPI-23-34: nuova versione della V-053 (data 03.12.2026, ordine 23.11.2026), risposta alla contestazione delle 09:53. Ora di ricezione: 11:41, **ora del download** del file (PDF creato alle 11:17; ora esatta dell'email non trovata).
+- Righe: hoodie 69.95 + giubbotto 349.95 + beanie 19.95 = **Totale CHF 439.85**, uguale all'ordine; nessuna riga IVA (la versione delle 09:21 sottraeva l'IVA e indicava 406.89).
+- Colori scritti a mano con penna blu: «blu/L» sulla hoodie, «rosso» sul beanie, sul giubbotto «Grigi…» (grigio); taglia M del giubbotto non indicata. Descrizioni stampate ancora in inglese.
+- Beneficiario del conto ancora non indicato (IBAN CH93 6830 6632 6631 2445 5 c/o SuisBank Bellinzona, 30 giorni netto).
+- La fase della versione delle 09:21 è marcata «superata dalla nuova versione scaricata alle 11:41». Stato «fatturato» (da pagare, non pagata).
+
+Contatori invariati: laboratorio **98/66/31/0**, tutte le 23 aziende **196/132/62/0**.
+
 ## 10.12.2026 — Documenti delle 11:09–11:37 registrati (Cattaneo 062, Gottardo 068, Leventina SPA-082)
 
 Letti i PDF in `/home/box/Downloads/` e `/workspace/ppi/controllo-2026-12-10/proton/cattaneo/` (copie in `/workspace/citta-docs11h-1012/pdf/`): nuova versione della conferma V-SPO-2026-062 (`Conferma d'ordine-V-SPO-062.pdf`, creata 11:27), conferma V-SPO-2026-068 (`Conferma d'ordine-V-SPO-068.pdf`), fattura SPA-082 (`Fattura Trasposti Leventina.pdf`), e la schermata `inviati-contestazione-062.png` (Posta inviata di Cattaneo: due «URGENTE – Conferma d'ordine V-SPO-2026-062 errata» alle 11:32 e 11:37). Solo `dati.json` e `PLAN.md`. Nessuna e-mail inviata. Backup prima di modificare: tag `backup-pre-10-12-docs-11h` (su 754a6cc, pubblicato) e copia `/workspace/citta-backup-2026-12-10-docs-11h` con `ROLLBACK.md`.
