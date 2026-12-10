@@ -1,3 +1,23 @@
+## 10.12.2026 — Icone di avviso per ordine (contestazione, richiamo, sollecito) e popup, dal codice di Claude
+
+Backup prima di modificare: tag `backup-pre-10-12-icone` (a4de908, pubblicato) e copia `/workspace/citta-backup-2026-12-10-icone/` con `ROLLBACK.md` (include il sorgente `src/index.html` precedente). Modificati: il template (`src/index.html`, solo le modifiche di codice dello zip di Claude, diff in `/workspace/citta/patch-2026-12-10-icone.diff`, backup `src/index.html.2026-12-10-pre-icone.bak`), `dati.json` e `PLAN.md`. Dallo zip non sono stati presi né `dati.json`, né `aziende.json`, né i loghi (lo zip contiene solo `index.html`).
+
+**Codice (nuova tabella «Acquisti tra aziende»):** colonna «Avvisi» dopo «Cosa» (📦). Per ogni ordine mostra un'icona per ogni campo compilato: `contestazione` ⚠️, `richiamo` 🔔, `sollecito` ✉️. Al passaggio del mouse, al fuoco o al clic si apre il popup con titolo (Contestazione / Richiamo / Sollecito), data e testo. Senza campi la cella mostra «—». Su telefono le righe hanno una riga in più.
+
+**Formato dei campi (livello ordine in `acquisti[]`, accanto a `nota` e `fasi`):**
+
+    "contestazione": { "data": "10.12.2026 12:28", "testo": "motivo breve" }
+    "richiamo":      { "data": "...", "testo": "..." }
+    "sollecito":     { "data": "...", "testo": "..." }
+
+Il codice accetta anche una stringa semplice (solo testo, senza data) e, al posto di `testo`, la chiave `motivo`. Un array non è previsto: un solo avviso per tipo e ordine. Il campo vuoto o assente non mostra nessuna icona. La data è un testo libero: qui «GG.MM.AAAA hh:mm» (data e ora dell'invio). Il campo `sollecito` è indipendente dalla colonna «Sollecito» (sì/no), che continua a leggere stato e fasi.
+
+**Compilati (solo contestazioni realmente inviate, 7 ordini):** PPI-24-40 (03.12 16:50), PPI-24-50 (03.12 16:50), PPI-23-34 (10.12 09:53), PPI-18-27 (10.12 09:52), PPI-18-22 (10.12 09:51), PPI-24-39 (10.12 12:28), PPI-27-54 (10.12 11:32). Quando un ordine ha più contestazioni, il popup mostra la più recente e cita la precedente nel testo. **Nessun richiamo e nessun sollecito** è registrato negli eventi o nelle note: campi non creati. Le contestazioni in attesa dell'ok di Alessio (SPA-075, SPA-080, V-SAP-061, V-SAP-068, SPA-082, SPA-073, SPA-074, Royal V-051, Monte Brè 057, Sportime 057) non sono state inserite.
+
+Regola da oggi: quando Alessio dà l'ok e la contestazione/richiamo/sollecito parte, si registra anche nei campi `contestazione`/`richiamo`/`sollecito` dell'ordine (oltre alla fase con ora).
+
+Contatori invariati: laboratorio **98/71/35/0**, tutte le 23 aziende **196/142/70/0**. Verifica headless (Chrome + SwiftShader, dati.json attuale): nessun errore in console, 7 icone ⚠️, popup che si apre con titolo, data e testo. Screenshot: `/workspace/citta/screens-2026-12-10-icone/`.
+
 ## 10.12.2026 — Documenti della casella Outlook di Garage Valmara SA, conferma Sportime V-SPO-2026-072 e correzione IBAN Ceresio
 
 Letti i file in `/home/box/Downloads/` (copie in `/workspace/citta-valmara-1012/pdf/`): documenti letti il 10.12 dalla casella Outlook di Valmara (Daniele Crivelli). Solo `dati.json` e `PLAN.md`. Backup: tag `backup-pre-10-12-valmara` (953cafd) e copia `/workspace/citta-backup-2026-12-10-valmara/`.
