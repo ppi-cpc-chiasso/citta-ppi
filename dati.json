@@ -1,56 +1,56 @@
 {
-  "aggiornato": "11.12.2026 10:55",
+  "aggiornato": "13.12.2026 11:40",
   "aziende": [
     {
-      "ord": 6,
+      "ord": 7,
       "proc": 5,
       "fatt": 3,
       "pag": 0
     },
     {
-      "ord": 7,
+      "ord": 9,
       "proc": 7,
       "fatt": 4,
       "pag": 0
     },
     {
-      "ord": 6,
-      "proc": 6,
-      "fatt": 2,
-      "pag": 0
-    },
-    {
       "ord": 7,
       "proc": 6,
+      "fatt": 3,
+      "pag": 0
+    },
+    {
+      "ord": 8,
+      "proc": 6,
       "fatt": 2,
       "pag": 0
     },
     {
-      "ord": 6,
+      "ord": 8,
       "proc": 5,
       "fatt": 3,
       "pag": 0
     },
     {
       "ord": 8,
-      "proc": 5,
+      "proc": 6,
       "fatt": 2,
       "pag": 0
     },
     {
-      "ord": 6,
+      "ord": 8,
       "proc": 5,
       "fatt": 4,
       "pag": 0
     },
     {
-      "ord": 7,
+      "ord": 8,
       "proc": 6,
       "fatt": 4,
       "pag": 0
     },
     {
-      "ord": 6,
+      "ord": 8,
       "proc": 5,
       "fatt": 3,
       "pag": 0
@@ -63,7 +63,7 @@
     },
     {
       "ord": 6,
-      "proc": 4,
+      "proc": 5,
       "fatt": 3,
       "pag": 0
     },
@@ -92,43 +92,43 @@
       "pag": 0
     },
     {
-      "ord": 1,
+      "ord": 3,
       "proc": 1,
       "fatt": 1,
       "pag": 0
     },
     {
-      "ord": 21,
+      "ord": 24,
       "proc": 20,
       "fatt": 12,
       "pag": 0
     },
     {
-      "ord": 17,
-      "proc": 14,
+      "ord": 21,
+      "proc": 16,
       "fatt": 8,
       "pag": 0
     },
     {
-      "ord": 21,
+      "ord": 24,
       "proc": 15,
-      "fatt": 5,
+      "fatt": 6,
       "pag": 0
     },
     {
-      "ord": 19,
+      "ord": 22,
       "proc": 18,
       "fatt": 10,
       "pag": 0
     },
     {
-      "ord": 20,
+      "ord": 23,
       "proc": 17,
       "fatt": 8,
       "pag": 0
     },
     {
-      "ord": 3,
+      "ord": 5,
       "proc": 3,
       "fatt": 1,
       "pag": 0
@@ -141,6 +141,294 @@
     }
   ],
   "acquisti": [
+    {
+      "id": "PPI-11-116",
+      "da": "Boutique Lavizzari Sagl",
+      "a": "StreetWear SA",
+      "data": "11.12.2026",
+      "cosa": "2× Jeans Grunge (XS-XL; blu, viola, grigio) – blu, taglia S; 1× Jeans Grunge (XS-XL; blu, viola, grigio) – viola, taglia M; 1× Varsity Jacket Light Blue (M-2XL) – taglia M; 1× Varsity Jacket Light Blue (M-2XL) – taglia L; 1× Diamant Belt bianca (105 cm, 115 cm) – bianca, 115 cm",
+      "importo": 395.7,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no. N. ordine BL-0113/26, n. cliente 1009.",
+      "fasi": [
+        {
+          "data": "11.12.2026",
+          "evento": "ordinato",
+          "ora": "11:29"
+        }
+      ],
+      "invio": "2026-12-11 11:29"
+    },
+    {
+      "id": "PPI-11-115",
+      "da": "Panetteria Fontana Sagl",
+      "a": "StreetWear SA",
+      "data": "11.12.2026",
+      "cosa": "2× Hoodie Hellstar (S-XXXL; nero, rosa, rosso, blu) – rosa, taglia S; 2× Hoodie Hellstar (S-XXXL; nero, rosa, rosso, blu) – rosa, taglia M; 4× Beanie Syna World (blu, rosso, giallo) – rosso",
+      "importo": 359.6,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no. N. ordine PF-2026/0039, n. cliente 1007.",
+      "fasi": [
+        {
+          "data": "11.12.2026",
+          "evento": "ordinato",
+          "ora": "11:26"
+        }
+      ],
+      "invio": "2026-12-11 11:26"
+    },
+    {
+      "id": "PPI-11-114",
+      "da": "Tipografia Ceresio SA",
+      "a": "Royal Parfums SA",
+      "data": "11.12.2026",
+      "cosa": "3× Boss Bottled, profumo uomo; 3× Lancôme La Nuit Trésor, profumo donna",
+      "importo": 340.52,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no. N. ordine TC-2026/0148, n. cliente 1002.",
+      "fasi": [
+        {
+          "data": "11.12.2026",
+          "evento": "ordinato",
+          "ora": "11:20"
+        }
+      ],
+      "invio": "2026-12-11 11:20"
+    },
+    {
+      "id": "PPI-11-113",
+      "da": "Garage Valmara SA",
+      "a": "Sapori di casa",
+      "data": "11.12.2026",
+      "cosa": "6× Coca-Cola Original; 24× Patatine Takis Blue Heat 250 g; 24× Patatine al formaggio Fonzies 250 g; 24× Toffifee (Storck) caramello e cioccolato; 24× Caramelle Trolli vermi alla frutta; 40× Acqua frizzante San Benedetto 0.5 L",
+      "importo": 313.4,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no. N. ordine GV/O-0093, n. cliente 1005.",
+      "fasi": [
+        {
+          "data": "11.12.2026",
+          "evento": "ordinato",
+          "ora": "11:15"
+        }
+      ],
+      "invio": "2026-12-11 11:15"
+    },
+    {
+      "id": "PPI-11-112",
+      "da": "Centro Estetico Bellavista Sagl",
+      "a": "SpaceOffice",
+      "data": "11.12.2026",
+      "cosa": "2× Sedia da ufficio ergonomica nera (Korel); 1× Scaffale bianco 150x100 cm (Kayar); 1× Orologio digitale da scrivania, nero; 2× Classificatori neri; 2× Cestino (Cestus) 6 L",
+      "importo": 302.35,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no. N. ordine CEB-0086, n. cliente 1016.",
+      "fasi": [
+        {
+          "data": "11.12.2026",
+          "evento": "ordinato",
+          "ora": "11:09"
+        }
+      ],
+      "invio": "2026-12-11 11:09"
+    },
+    {
+      "id": "PPI-11-111",
+      "da": "Elettro Brenni SA",
+      "a": "Sportime",
+      "data": "11.12.2026",
+      "cosa": "3× Orologio fitness smart resistente all'acqua; 2× Set elastici fitness Snowpea",
+      "importo": 347,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no. N. ordine EB/0472, n. cliente 1008.",
+      "fasi": [
+        {
+          "data": "11.12.2026",
+          "evento": "ordinato",
+          "ora": "11:04"
+        }
+      ],
+      "invio": "2026-12-11 11:04"
+    },
+    {
+      "id": "PPI-11-110",
+      "da": "Libreria Cartoleria Vanoni Sagl",
+      "a": "Sportime",
+      "data": "11.12.2026",
+      "cosa": "4× Pallone Champions League Adidas (misura 4 e 5); 2× Palla basket NBA Wilson, misura 7; 3× Occhialini da nuoto",
+      "importo": 373.25,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no. N. ordine LV 26-206, n. cliente 1017.",
+      "fasi": [
+        {
+          "data": "11.12.2026",
+          "evento": "ordinato",
+          "ora": "10:57"
+        }
+      ],
+      "invio": "2026-12-11 10:57"
+    },
+    {
+      "id": "PPI-11-109",
+      "da": "Ristorante Al Ponte Sagl",
+      "a": "Sapori di casa",
+      "data": "11.12.2026",
+      "cosa": "12× Vino bianco Chardonnay (Borgogna); 12× Vino rosso Barolo (Piemonte); 6× Cannoli siciliani; 36× Acqua frizzante San Benedetto 0.5 L",
+      "importo": 325.5,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no. N. ordine RAP/O-0124, n. cliente 1004.",
+      "fasi": [
+        {
+          "data": "11.12.2026",
+          "evento": "ordinato",
+          "ora": "10:51"
+        }
+      ],
+      "invio": "2026-12-11 10:51"
+    },
+    {
+      "id": "PPI-11-108",
+      "da": "Boutique Lavizzari Sagl",
+      "a": "Royal Parfums SA",
+      "data": "11.12.2026",
+      "cosa": "3× Valentino Born in Roma, profumo donna; 3× Dolce & Gabbana Devotion Intense, profumo donna; 2× Paco Rabanne Invictus, profumo uomo; 3× Victoria's Secret Coconut Passion Shimmer",
+      "importo": 589.11,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no. N. ordine BL-0112/26, n. cliente 1009.",
+      "fasi": [
+        {
+          "data": "11.12.2026",
+          "evento": "ordinato",
+          "ora": "10:46"
+        }
+      ],
+      "invio": "2026-12-11 10:46"
+    },
+    {
+      "id": "PPI-11-107",
+      "da": "Ferramenta Bernasconi SA",
+      "a": "Sportime",
+      "data": "11.12.2026",
+      "cosa": "4× Pantaloncini Napoli blu, taglia M; 3× Parastinchi Nike Mercurial (taglia unica); 1× Pallone Champions League Adidas (misura 4 e 5)",
+      "importo": 321.6,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no. N. ordine FB 26-318, n. cliente 1001.",
+      "fasi": [
+        {
+          "data": "11.12.2026",
+          "evento": "ordinato",
+          "ora": "10:38"
+        }
+      ],
+      "invio": "2026-12-11 10:38"
+    },
+    {
+      "id": "PPI-11-106",
+      "da": "Panetteria Fontana Sagl",
+      "a": "SpaceOffice",
+      "data": "11.12.2026",
+      "cosa": "1× Stampante HP; 2× Classificatori neri; 1× Set penne a sfera Bic blu; 2× Set matite; 1× Cestino (Cestus) 6 L",
+      "importo": 311.05,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no. N. ordine PF-2026/0038, n. cliente 1007.",
+      "fasi": [
+        {
+          "data": "11.12.2026",
+          "evento": "ordinato",
+          "ora": "10:34"
+        }
+      ],
+      "invio": "2026-12-11 10:34"
+    },
+    {
+      "id": "PPI-11-105",
+      "da": "Tipografia Ceresio SA",
+      "a": "StreetWear SA",
+      "data": "11.12.2026",
+      "cosa": "1× Giubbotto invernale con cappuccio e pelliccia (S-2XL; nero, bianco, blu, grigio, rosso) – grigio, taglia L; 2× Hoodie Hellstar (S-XXXL; nero, rosa, rosso, blu) – blu, taglia L; 3× Beanie Syna World (blu, rosso, giallo) – blu",
+      "importo": 549.7,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no. N. ordine TC-2026/0147, n. cliente 1002.",
+      "fasi": [
+        {
+          "data": "11.12.2026",
+          "evento": "ordinato",
+          "ora": "10:27"
+        }
+      ],
+      "invio": "2026-12-11 10:27"
+    },
+    {
+      "id": "PPI-11-104",
+      "da": "Studio Fiduciario Rezzonico & Partner Sagl",
+      "a": "Royal Parfums SA",
+      "data": "11.12.2026",
+      "cosa": "2× Dolce & Gabbana Devotion Intense, profumo donna; 2× Yves Saint Laurent Opio Nero, profumo donna; 2× Jean Paul Gaultier Le Male Le Parfum",
+      "importo": 363.19,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no. N. ordine SFR-02617, n. cliente 1003.",
+      "fasi": [
+        {
+          "data": "11.12.2026",
+          "evento": "ordinato",
+          "ora": "10:21"
+        }
+      ],
+      "invio": "2026-12-11 10:21"
+    },
+    {
+      "id": "PPI-11-103",
+      "da": "Centro Estetico Bellavista Sagl",
+      "a": "Sapori di casa",
+      "data": "11.12.2026",
+      "cosa": "6× Vino bianco Chardonnay (Borgogna); 48× Acqua naturale Evian 0.5 L; 24× Succo di frutta Michel 0.25 L; 12× Tiramisù; 6× Cannoli siciliani; 4× Biscotti vegani al cacao Natruly",
+      "importo": 331,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no. N. ordine CEB-0085, n. cliente 1016.",
+      "fasi": [
+        {
+          "data": "11.12.2026",
+          "evento": "ordinato",
+          "ora": "10:16"
+        }
+      ],
+      "invio": "2026-12-11 10:16"
+    },
+    {
+      "id": "PPI-11-102",
+      "da": "Garage Valmara SA",
+      "a": "SpaceOffice",
+      "data": "11.12.2026",
+      "cosa": "1× Tavolo da ufficio grigio scuro 170x70 cm; 1× Armadio da ufficio in metallo 180x100 cm; 3× Classificatori neri",
+      "importo": 557.15,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no. N. ordine GV/O-0092, n. cliente 1005.",
+      "fasi": [
+        {
+          "data": "11.12.2026",
+          "evento": "ordinato",
+          "ora": "10:08"
+        }
+      ],
+      "invio": "2026-12-11 10:08"
+    },
+    {
+      "id": "PPI-11-101",
+      "da": "Libreria Cartoleria Vanoni Sagl",
+      "a": "Royal Parfums SA",
+      "data": "11.12.2026",
+      "cosa": "2× Valentino Born in Roma, profumo donna; 2× Lancôme La Nuit Trésor, profumo donna; 2× Giorgio Armani Acqua di Giò",
+      "importo": 334.89,
+      "stato": "ordinato",
+      "nota": "Conferma d'ordine: no. N. ordine LV 26-205, n. cliente 1017.",
+      "fasi": [
+        {
+          "data": "11.12.2026",
+          "evento": "ordinato",
+          "ora": "10:03"
+        }
+      ],
+      "invio": "2026-12-11 10:03"
+    },
     {
       "id": "PPI-09-100",
       "da": "Panetteria Fontana Sagl",
@@ -253,12 +541,17 @@
       "data": "04.12.2026",
       "cosa": "4× Valentino Born in Roma, profumo donna; 4× Yves Saint Laurent Opio Nero, profumo donna; 4× Giorgio Armani Acqua di Giò",
       "importo": 669.74,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no",
+      "stato": "confermato",
+      "nota": "Conferma d'ordine: sì, 11.12.2026 (V-069). Conferma ricevuta l'11.12.2026 alle 11:09 nella casella Proton di Farmacia Morbio (email standard di Royal Parfums, firmata Alexia Mollekopf; allegato PDF). Righe, codici, quantità e prezzi coincidono con l'ordine del 04.12: ROY003 Valentino 4 × 55.00 = 220.00; ROY004 Yves Saint Laurent 4 × 49.99 = 199.96; ROY011 Giorgio Armani 4 × 49.90 = 199.60; somma righe CHF 619.56 IVA esclusa (+ IVA 8.1% = CHF 669.74, uguale all'ordine). Errori: data del documento 04.12.2026 (è la data dell'ordine, la conferma è arrivata l'11.12) e «Vostro ordine del» 11.12.2026 invece del 04.12.2026 (date scambiate, la data dell'ordine indicata è posteriore a quella del documento); termine di consegna settimana 16 invece della settimana 52 (due settimane dopo la conferma dell'11.12 = 25.12, Natale: al più settimana 52 o rientro dopo le vacanze, non aprile); descrizioni abbreviate (senza Born in Roma, Opio Nero, Acqua di Giò). Totale, IVA e condizioni di pagamento assenti: non è un errore sulla conferma.",
       "fasi": [
         {
           "data": "04.12.2026",
           "evento": "ordinato"
+        },
+        {
+          "data": "11.12.2026",
+          "evento": "conferma d'ordine V-069 ricevuta da Royal Parfums alle 11:09 (righe e prezzi corretti, somma CHF 619.56 IVA esclusa; data documento 04.12 e «Vostro ordine del» 11.12 scambiate; consegna sett. 16 invece della 52)",
+          "ora": "11:09"
         }
       ],
       "invio": "2026-12-04 18:01"
@@ -370,12 +663,16 @@
       "data": "04.12.2026",
       "cosa": "4× Dolce & Gabbana Devotion Intense, profumo donna; 3× Paco Rabanne Invictus, profumo uomo; 3× Lancôme La Nuit Trésor, profumo donna",
       "importo": 648.6,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no",
+      "stato": "confermato",
+      "nota": "Conferma d'ordine: sì, 11.12.2026 (V-066). Conferma datata 11.12.2026, ricevuta l'11.12.2026 nella casella Outlook di Hotel Riva Verbano (ora non rilevata); «Vostro ordine del» 04.12.2026 corretto; referente Alexia Mollekopf; Hotel Riva Verbano Sagl, Lungolago 5, 6600 Locarno corretto. Righe: ROY001 Dolce & Gabbana 4 × 60.00 = 240.00; ROY002 Lancôme 3 × 50.00 = 150.00; ROY007 Paco Rabanne 3 × 70.00 = 210.00; somma CHF 600.00 IVA esclusa (+ IVA 8.1% = CHF 648.60, uguale all'ordine); codici, quantità e prezzi coincidono con l'ordine del 04.12. Errori: termine di consegna settimana 16 invece della settimana 52 (due settimane dopo la conferma dell'11.12 = 25.12, Natale: al più settimana 52 o rientro dopo le vacanze); numero V-066 duplicato (già usato il 10.12.2026 per la conferma di Ferramenta Bernasconi, PPI-27-68); descrizioni abbreviate (senza Devotion Intense, La Nuit Trésor, Invictus). Totale, IVA e condizioni di pagamento assenti: non è un errore sulla conferma.",
       "fasi": [
         {
           "data": "04.12.2026",
           "evento": "ordinato"
+        },
+        {
+          "data": "11.12.2026",
+          "evento": "conferma d'ordine V-066 ricevuta da Royal Parfums (righe e prezzi corretti, CHF 600.00 IVA esclusa; consegna sett. 16 invece della 52; numero V-066 duplicato con Ferramenta Bernasconi)"
         }
       ],
       "invio": "2026-12-04 17:47"
@@ -843,7 +1140,7 @@
       "cosa": "3× Paco Rabanne Invictus, profumo uomo; 3× Giorgio Armani Acqua di Giò; 2× Dolce & Gabbana Devotion Intense, profumo donna",
       "importo": 518.56,
       "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-066). Conferma datata 10.12.2026, «Vostro ordine del» 27.11.2026 corretto; email delle 09:51, firmata Flavia Petrarca; allegato in Word (.docx) anche se l'email parla di PDF. Sotto la firma dell'email compaiono le righe «Ordine confermato. Pagamento effettuato. Confermo.» (probabilmente risposte rapide suggerite da Outlook, non parte del messaggio). Righe: ROY007 Paco Rabanne 3 × 70.00, ROY011 Giorgio Armani 3 × 49.90 = 149.70, ROY001 Dolce & Gabbana 2 × 60.00 = 120.00; codici, quantità e prezzi unitari coincidono con l'ordine (479.70 + IVA 8.1% = 518.56). Consegna settimana 52 corretta. Errori: totale di riga Paco Rabanne CHF 70.00 invece di 210.00 (3 × 70.00). Descrizioni abbreviate (senza Invictus, Acqua di Giò, Devotion Intense); totale assente (non è errore sulla conferma).",
+      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-066). Conferma datata 10.12.2026, «Vostro ordine del» 27.11.2026 corretto; email delle 09:51, firmata Flavia Petrarca; allegato in Word (.docx) anche se l'email parla di PDF. Sotto la firma dell'email compaiono le righe «Ordine confermato. Pagamento effettuato. Confermo.» (probabilmente risposte rapide suggerite da Outlook, non parte del messaggio). Righe: ROY007 Paco Rabanne 3 × 70.00, ROY011 Giorgio Armani 3 × 49.90 = 149.70, ROY001 Dolce & Gabbana 2 × 60.00 = 120.00; codici, quantità e prezzi unitari coincidono con l'ordine (479.70 + IVA 8.1% = 518.56). Consegna settimana 52 corretta. Errori: totale di riga Paco Rabanne CHF 70.00 invece di 210.00 (3 × 70.00). Descrizioni abbreviate (senza Invictus, Acqua di Giò, Devotion Intense); totale assente (non è errore sulla conferma). Il numero V-066 è stato usato di nuovo l'11.12.2026 da Royal Parfums per la conferma di Hotel Riva Verbano (PPI-04-89): numero duplicato.",
       "fasi": [
         {
           "data": "27.11.2026",
@@ -1156,7 +1453,7 @@
       "cosa": "3× Pallone Champions League Adidas (misura 4 e 5); 8× Parastinchi Nike Mercurial (taglia unica)",
       "importo": 389.9,
       "stato": "fatturato",
-      "nota": "Conferma d'ordine: sì, 03.12.2026 (V-SPO-2026-062). Errori: prezzi unitari e totali di riga tutti errati (hanno usato i totali di riga dell'ordine come prezzo unitario: pallone SPO-002 CHF 129.90 invece di 43.30, riga CHF 389.70 invece di 129.90; parastinchi SPO-004 CHF 260.00 invece di 32.50, riga CHF 2'080.00 invece di 260.00); totale CHF 2'469.70 invece di 389.90 già IVA inclusa; descrizioni senza «Adidas, misura 5» e senza «taglia unica»; consegna settimana 49 invece della 51 (14-18.12); refuso «Termina di consegna». Quantità e codici coincidono con l'ordine del 27.11. Cliente e indirizzo corretti. Il 10.12.2026 alle 11:32 Falegnameria Cattaneo ha inviato a Sportime una contestazione urgente, con toni decisi, della conferma V-SPO-2026-062: prezzi unitari errati, totale CHF 2'469.70 invece di 389.90, consegna settimana 49 invece della 51, specifiche mancanti e nessuna risposta sull'acconto; ha chiesto una conferma corretta entro l'11.12. Il 10.12.2026 alle 11:28 Sportime ha inviato una nuova versione della conferma V-SPO-2026-062 (documento ancora datato 03.12.2026, «Vostro ordine del» 27.11.2026): SPO-002 Pallone Champions League 3 × 43.30 = 129.90 e SPO-004 Parastinchi Nike Mercurial 8 × 32.50 = 260.00, totale CHF 389.90 IVA 8.1% inclusa, corretto e uguale all'ordine. Resta l'errore della consegna in settimana 49 invece della 51; resta anche il refuso «Termina di consegna». La contestazione delle 11:32 è partita dopo questa nuova versione, che non era ancora stata vista. Alle 11:37 Falegnameria Cattaneo ha inviato una seconda contestazione della V-SPO-2026-062 (stesso testo, «Champions League» al posto di «Adidas»). Fattura: V-SPO-2026-062, 10.12.2026, pagamento entro 30 giorni dall'emissione (scadenza calcolata 09.01.2027), IBAN CH93 6830 6506 6505 2432 9; email di Sportime delle 11:43 con bollettino di consegna. «Vostro ordine del» 27.11.2026 corretto. Righe: SPO-002 Pallone calcio «champions league» 3 × 43.30 = 129.90, SPO-004 Parastinchi da calcio «nike mercurial lite» 8 × 32.50 = 260.00; 360.68 + IVA 8.1% 29.22 = CHF 389.90, uguale all'ordine. Errori minori: palloni senza marca Adidas e senza misura 4/5; descrizioni abbreviate. Allegato bollettino di consegna SuisGros n. 86287 del 05.12.2026 intestato a Sportime: «V/ordine del 03.12.2026» invece del 27.11; 3 palloni e 8 parastinchi coerenti; parastinchi con peso 0.00 kg.",
+      "nota": "Conferma d'ordine: sì, 03.12.2026 (V-SPO-2026-062). Errori: prezzi unitari e totali di riga tutti errati (hanno usato i totali di riga dell'ordine come prezzo unitario: pallone SPO-002 CHF 129.90 invece di 43.30, riga CHF 389.70 invece di 129.90; parastinchi SPO-004 CHF 260.00 invece di 32.50, riga CHF 2'080.00 invece di 260.00); totale CHF 2'469.70 invece di 389.90 già IVA inclusa; descrizioni senza «Adidas, misura 5» e senza «taglia unica»; consegna settimana 49 invece della 51 (14-18.12); refuso «Termina di consegna». Quantità e codici coincidono con l'ordine del 27.11. Cliente e indirizzo corretti. Il 10.12.2026 alle 11:32 Falegnameria Cattaneo ha inviato a Sportime una contestazione urgente, con toni decisi, della conferma V-SPO-2026-062: prezzi unitari errati, totale CHF 2'469.70 invece di 389.90, consegna settimana 49 invece della 51, specifiche mancanti e nessuna risposta sull'acconto; ha chiesto una conferma corretta entro l'11.12. Il 10.12.2026 alle 11:28 Sportime ha inviato una nuova versione della conferma V-SPO-2026-062 (documento ancora datato 03.12.2026, «Vostro ordine del» 27.11.2026): SPO-002 Pallone Champions League 3 × 43.30 = 129.90 e SPO-004 Parastinchi Nike Mercurial 8 × 32.50 = 260.00, totale CHF 389.90 IVA 8.1% inclusa, corretto e uguale all'ordine. Resta l'errore della consegna in settimana 49 invece della 51; resta anche il refuso «Termina di consegna». La contestazione delle 11:32 è partita dopo questa nuova versione, che non era ancora stata vista. Alle 11:37 Falegnameria Cattaneo ha inviato una seconda contestazione della V-SPO-2026-062 (stesso testo, «Champions League» al posto di «Adidas»). Fattura: V-SPO-2026-062, 10.12.2026, pagamento entro 30 giorni dall'emissione (scadenza calcolata 09.01.2027), IBAN CH93 6830 6506 6505 2432 9; email di Sportime delle 11:43 con bollettino di consegna. «Vostro ordine del» 27.11.2026 corretto. Righe: SPO-002 Pallone calcio «champions league» 3 × 43.30 = 129.90, SPO-004 Parastinchi da calcio «nike mercurial lite» 8 × 32.50 = 260.00; 360.68 + IVA 8.1% 29.22 = CHF 389.90, uguale all'ordine. Errori minori: palloni senza marca Adidas e senza misura 4/5; descrizioni abbreviate. Allegato bollettino di consegna SuisGros n. 86287 del 05.12.2026 intestato a Sportime: «V/ordine del 03.12.2026» invece del 27.11; 3 palloni e 8 parastinchi coerenti; parastinchi con peso 0.00 kg. L'11.12.2026 alle 10:20 Sportime ha risposto alla seconda contestazione del 10.12 (email «URGENTE – Conferma d'ordine V-SPO-2026-062 errata»): dichiara di aver corretto il documento, che la conferma allegata è la versione definitiva e che ritiene superflue ulteriori discussioni. Allegato «Conferma d'ordine V-SPO-2026-062 Falegnameria Cattaneo SA (2).pdf»: V-SPO-2026-062, data 03/12/2026, «Vostro ordine del» 27/11/2026, referente Lina Sedrati, Roberto Cattaneo, Via dei Pini 33, 6710 Biasca; SPO-002 Pallone Champions League (misura 5) 3 × 43.30 = 129.90, SPO-004 Parastinchi Nike Mercurial (taglia unica) 8 × 32.50 = 260.00; totale CHF 389.90 IVA 8.1% inclusa, uguale all'ordine. Ora corretta anche la consegna: settimana 51 (due settimane dopo il 03.12). Restano errori minori: documento ancora datato 03.12 (ricevuto l'11.12), refuso «Termina di consegna», pallone senza «Adidas» e con solo misura 5 (ordine: misure 4 e 5), nessuna risposta sull'acconto.",
       "contestazione": {
         "data": "10.12.2026 11:32",
         "testo": "Conferma Sportime V-SPO-2026-062 (urgente): prezzi unitari errati, totale CHF 2'469.70 invece di 389.90, consegna settimana 49 invece della 51, specifiche mancanti. Chiesta una conferma corretta entro l'11.12. Seconda contestazione con lo stesso testo alle 11:37. Partita dopo la nuova versione delle 11:28, non ancora vista."
@@ -1190,6 +1487,11 @@
           "data": "10.12.2026",
           "evento": "fattura V-SPO-2026-062 e bollettino 86287 ricevuti da Sportime alle 11:43 (CHF 389.90 corretta; bollettino con ordine del 03.12 invece del 27.11)",
           "ora": "11:43"
+        },
+        {
+          "data": "11.12.2026",
+          "evento": "conferma d'ordine V-SPO-2026-062 versione definitiva ricevuta da Sportime alle 10:20 (email «URGENTE – Conferma d'ordine V-SPO-2026-062 errata»: totale CHF 389.90 corretto, consegna ora settimana 51 corretta; Sportime ritiene superflue ulteriori discussioni)",
+          "ora": "10:20"
         }
       ],
       "invio": "2026-11-27 08:29"
@@ -1632,8 +1934,8 @@
       "data": "24.11.2026",
       "cosa": "6× Vino bianco Chardonnay (Borgogna); 6× Vino rosso Barolo (Piemonte); 15× Panuozzo bresaola, mozzarella e rucola; 4× Cannoli siciliani; 24× Acqua naturale Evian 0.5 L; 10× Toffifee (Storck) caramello e cioccolato",
       "importo": 276.65,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-SAP-2026-056). Corretta, consegna sett. 50 (righe, prezzi e quantità coincidono con l'ordine del 24.11). Refuso «nociola» nella descrizione dei Toffifee.",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-SAP-2026-056). Corretta, consegna sett. 50 (righe, prezzi e quantità coincidono con l'ordine del 24.11). Refuso «nociola» nella descrizione dei Toffifee. Fattura: V-SAP-2026-056 (fattura/bollettino di consegna, stesso numero della conferma), 11.12.2026, ricevuta l'11.12.2026 nella casella Outlook di Studio Fiduciario Rezzonico (ora non rilevata); «Vostra data del» 24.11.2026 corretta; persona di rif. Vanesa Qakolli; pagamento 30 giorni (scadenza calcolata 10.01.2027); IBAN CH9368306508650724331 corretto (SuisBank Bellinzona). Righe: SAP-007 Chardonnay 6 × 11.25 = 67.50; SAP-008 Barolo 6 × 6.60 = 39.60; SAP-014 Panuozzo 15 × 5.15 = 77.25; SAP-020 Cannoli 4 × 9.25 = 37.00; SAP-001 Evian 24 × 1.45 = 34.80; SAP-011 Toffifee 10 × 2.05 = 20.50; somma 276.65 = Totale (IVA incl.), uguale all'ordine; quantità e prezzi coincidono con ordine e conferma. Errori: IVA indicata CHF 7.01 = 2.6% applicato a tutto il totale (276.65 × 2.6/102.6), ma i vini (Chardonnay e Barolo, CHF 107.10) vanno al 8.1% (CHF 8.03) e solo alimentari, acqua e cioccolatini (CHF 169.55) al 2.6% (CHF 4.30): IVA corretta circa CHF 12.32, cioè circa 5.31 in più di quella indicata (il totale resta giusto). Refuso «nociola» (anche nella conferma); descrizioni abbreviate (senza Borgogna/Piemonte, Panuozzo senza bresaola, mozzarella e rucola); impaginazione del PDF sbagliata: foglio Excel spezzato su due pagine (cliente, importi, IVA e totale sulla seconda). Fattura ricevuta con errore sull'IVA, da contestare (ok di Alessio in sospeso), non pagata.",
       "fasi": [
         {
           "data": "24.11.2026",
@@ -1642,6 +1944,10 @@
         {
           "data": "26.11.2026",
           "evento": "conferma d'ordine V-SAP-2026-056 ricevuta da Sapori di casa"
+        },
+        {
+          "data": "11.12.2026",
+          "evento": "fattura V-SAP-2026-056 ricevuta da Sapori di casa (CHF 276.65 corretta; IVA indicata 7.01 invece di circa 12.32: vini al 8.1% e non al 2.6%; PDF spezzato su due pagine; da contestare con l'ok di Alessio)"
         }
       ]
     },
