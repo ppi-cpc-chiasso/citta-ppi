@@ -768,7 +768,7 @@
       "cosa": "12× Vino rosso Barolo (Piemonte); 25× Pizza Margherita pronta Regina; 12× Poke pronto; 15× Panuozzo bresaola, mozzarella e rucola; 6× Coca-Cola Original; 24× Acqua frizzante San Benedetto 0.5 L",
       "importo": 568.25,
       "stato": "fatturato",
-      "nota": "Conferma d'ordine: no, non ricevuta. Fattura/bollettino di consegna: V-SAP-2026-070, 10.12.2026, pagamento 30 giorni (scadenza calcolata 09.01.2027), IBAN CH9368306508650724331 corretto; email di Sapori di casa verso le 11:38 (Outlook 10:38), inviata di nuovo verso le 11:42 (Outlook 10:42). «Vostra data del» 1.12.2026 corretta. Righe: SAP-008 Barolo 12 × 6.60 = 79.20, SAP-017 Pizza margherita 25 × 6.20 = 155.00, SAP-016 Poke 12 × 12.55 = 150.60, SAP-014 Panuozzo 15 × 5.15 = 77.25, SAP-003 Coca-Cola 6 × 11.50 = 69.00, SAP-002 San Benedetto 24 × 1.55 = 37.20; totale CHF 568.25 IVA inclusa, uguale all'ordine. IVA CHF 14.40 = 2.6% inclusa (alimentari), corretta. Errori: nessuna conferma d'ordine ricevuta per l'ordine del 01.12; fattura inviata due volte. Errori minori: intestatario «Hotel Riva Verbano» senza «Sagl»; indirizzo «Lungolango 5» invece di Lungolago; descrizioni abbreviate.",
+      "nota": "Conferma d'ordine: no, non ricevuta. Fattura/bollettino di consegna: V-SAP-2026-070, 10.12.2026, pagamento 30 giorni (scadenza calcolata 09.01.2027), IBAN CH9368306508650724331 corretto; email di Sapori di casa verso le 11:38 (Outlook 10:38), inviata di nuovo verso le 11:42 (Outlook 10:42). «Vostra data del» 1.12.2026 corretta. Righe: SAP-008 Barolo 12 × 6.60 = 79.20, SAP-017 Pizza margherita 25 × 6.20 = 155.00, SAP-016 Poke 12 × 12.55 = 150.60, SAP-014 Panuozzo 15 × 5.15 = 77.25, SAP-003 Coca-Cola 6 × 11.50 = 69.00, SAP-002 San Benedetto 24 × 1.55 = 37.20; totale CHF 568.25 IVA inclusa, uguale all'ordine. IVA CHF 14.40 = 2.6% inclusa calcolata sull'intero importo. Errore IVA: il Barolo è un alcolico e va all'8.1% (catalogo Sapori: prezzi IVA inclusa, 2.6% alimentari, 8.1% alcolici). Barolo CHF 79.20 all'8.1% = 5.93 + resto CHF 489.05 al 2.6% = 12.39 → IVA corretta CHF 18.33 (+3.93); totale CHF 568.25 invariato. Errori: nessuna conferma d'ordine ricevuta per l'ordine del 01.12; fattura inviata due volte. Errori minori: intestatario «Hotel Riva Verbano» senza «Sagl»; indirizzo «Lungolango 5» invece di Lungolago; descrizioni abbreviate.",
       "fasi": [
         {
           "data": "01.12.2026",
@@ -776,7 +776,7 @@
         },
         {
           "data": "10.12.2026",
-          "evento": "fattura V-SAP-2026-070 ricevuta da Sapori di casa verso le 11:38, senza conferma d'ordine (CHF 568.25 corretta, IVA 2.6% 14.40; intestatario senza Sagl, «Lungolango»)",
+          "evento": "fattura V-SAP-2026-070 ricevuta da Sapori di casa verso le 11:38, senza conferma d'ordine (CHF 568.25, totale corretto; errore IVA: vini 8.1% invece di 2.6%, IVA 14.40 invece di 18.33; intestatario senza Sagl, «Lungolango»)",
           "ora": "11:38"
         },
         {
@@ -1162,7 +1162,7 @@
       "cosa": "12× Vino bianco Chardonnay (Borgogna); 30× Panuozzo bresaola, mozzarella e rucola; 8× Cannoli siciliani; 10× Poke pronto; 24× Acqua frizzante San Benedetto 0.5 L; 24× Succo di frutta Michel 0.25 L",
       "importo": 569.4,
       "stato": "fatturato",
-      "nota": "Conferma d'ordine: no (Sapori di casa nell'email del 10.12 si scusa per non averla mandata e invia direttamente la fattura). Fattura: V-SAP-2026-067 (fattura/bollettino di consegna), 10.12.2026, CHF 569.40, pagamento 30 giorni (scadenza calcolata 09.01.2027), IBAN CH9368306508650724331 corretto; email delle 11:23. «Vostra data del» 27.11.2026 corretto. Righe: SAP-007 Chardonnay 12 × 11.25 = 135.00, SAP-014 Panuozzo 30 × 5.15 = 154.50, SAP-020 Cannoli 8 × 9.25 = 74.00, SAP-016 Poke 10 × 12.55 = 125.50, SAP-002 San Benedetto 24 × 1.55 = 37.20, SAP-004 Succo Michel 24 × 1.80 = 43.20; totale CHF 569.40 IVA inclusa (IVA 2.6% CHF 14.43 indicata a parte), uguale all'ordine. Corretta nei prezzi, quantità, totale e IBAN; manca solo la conferma d'ordine.",
+      "nota": "Conferma d'ordine: no (Sapori di casa nell'email del 10.12 si scusa per non averla mandata e invia direttamente la fattura). Fattura: V-SAP-2026-067 (fattura/bollettino di consegna), 10.12.2026, CHF 569.40, pagamento 30 giorni (scadenza calcolata 09.01.2027), IBAN CH9368306508650724331 corretto; email delle 11:23. «Vostra data del» 27.11.2026 corretto. Righe: SAP-007 Chardonnay 12 × 11.25 = 135.00, SAP-014 Panuozzo 30 × 5.15 = 154.50, SAP-020 Cannoli 8 × 9.25 = 74.00, SAP-016 Poke 10 × 12.55 = 125.50, SAP-002 San Benedetto 24 × 1.55 = 37.20, SAP-004 Succo Michel 24 × 1.80 = 43.20; totale CHF 569.40 IVA inclusa (IVA 2.6% CHF 14.43 indicata a parte), uguale all'ordine. Corretta nei prezzi, quantità, totale e IBAN; manca solo la conferma d'ordine. Errore IVA: lo Chardonnay è un alcolico e va all'8.1% (catalogo Sapori: prezzi IVA inclusa, 2.6% alimentari, 8.1% alcolici). Chardonnay CHF 135.00 all'8.1% = 10.12 + resto CHF 434.40 al 2.6% = 11.01 → IVA corretta CHF 21.12 (+6.69); totale CHF 569.40 invariato.",
       "fasi": [
         {
           "data": "27.11.2026",
@@ -1170,7 +1170,7 @@
         },
         {
           "data": "10.12.2026",
-          "evento": "fattura V-SAP-2026-067 ricevuta da Sapori di casa alle 11:23 senza conferma d'ordine (CHF 569.40 corretta, IBAN corretto)",
+          "evento": "fattura V-SAP-2026-067 ricevuta da Sapori di casa alle 11:23 senza conferma d'ordine (CHF 569.40, totale e IBAN corretti; errore IVA: vini 8.1% invece di 2.6%, IVA 14.43 invece di 21.12)",
           "ora": "11:23"
         }
       ],
@@ -2557,7 +2557,7 @@
       "cosa": "Acqua Evian e San Benedetto, succhi Michel, Toffifee e vino Chardonnay",
       "importo": 347.1,
       "stato": "fatturato",
-      "nota": "Conferma d'ordine: sì, 27.11.2026 (V-SAP-2026-60). Errori: descrizioni tagliate nella colonna (SAP-002 «SAN BENEDETTO» con la O finale tagliata; SAP-004 visibile «hel Max Havelaar SUCCO DI FRU» invece di «Succo di frutta Michel 0.25 L»; SAP-011 «TOFFIFEE» con l'ultima E tagliata); refuso «nociola» nella descrizione dei Toffifee; mancano i formati 0.5 L / 0.25 L e «Borgogna». Righe, prezzi, quantità e totale CHF 347.10 coincidono con l'ordine del 17.11. Consegna sett. 50 corretta. Fattura/bollettino di consegna: V-SAP-2026-060, 10.12.2026, pagamento 30 giorni (scadenza calcolata 09.01.2027), IBAN CH9368306508650724331 corretto; email di Sapori di casa verso le 11:54 (Outlook 10:54). «Vostra data del» 17.11.2026 corretta. Righe: SAP-001 Evian 48 × 1.45 = 69.60, SAP-002 San Benedetto 48 × 1.55 = 74.40, SAP-004 succo Michel 48 × 1.80 = 86.40, SAP-011 Toffifee 24 × 2.05 = 49.20, SAP-007 Chardonnay 6 × 11.25 = 67.50; totale CHF 347.10 IVA inclusa, uguale all'ordine. IVA CHF 8.80 = 2.6% inclusa (alimentari), corretta. Errori minori: persona di riferimento Kevin Caixinha (nella conferma Vanesa Qakolli); descrizioni abbreviate o tagliate («SAN BENEDETTO48»), refuso «nociola»; manca la riga con la data di scadenza.",
+      "nota": "Conferma d'ordine: sì, 27.11.2026 (V-SAP-2026-60). Errori: descrizioni tagliate nella colonna (SAP-002 «SAN BENEDETTO» con la O finale tagliata; SAP-004 visibile «hel Max Havelaar SUCCO DI FRU» invece di «Succo di frutta Michel 0.25 L»; SAP-011 «TOFFIFEE» con l'ultima E tagliata); refuso «nociola» nella descrizione dei Toffifee; mancano i formati 0.5 L / 0.25 L e «Borgogna». Righe, prezzi, quantità e totale CHF 347.10 coincidono con l'ordine del 17.11. Consegna sett. 50 corretta. Fattura/bollettino di consegna: V-SAP-2026-060, 10.12.2026, pagamento 30 giorni (scadenza calcolata 09.01.2027), IBAN CH9368306508650724331 corretto; email di Sapori di casa verso le 11:54 (Outlook 10:54). «Vostra data del» 17.11.2026 corretta. Righe: SAP-001 Evian 48 × 1.45 = 69.60, SAP-002 San Benedetto 48 × 1.55 = 74.40, SAP-004 succo Michel 48 × 1.80 = 86.40, SAP-011 Toffifee 24 × 2.05 = 49.20, SAP-007 Chardonnay 6 × 11.25 = 67.50; totale CHF 347.10 IVA inclusa, uguale all'ordine. IVA CHF 8.80 = 2.6% inclusa calcolata sull'intero importo. Errore IVA: lo Chardonnay è un alcolico e va all'8.1% (catalogo Sapori: prezzi IVA inclusa, 2.6% alimentari, 8.1% alcolici). Chardonnay CHF 67.50 all'8.1% = 5.06 + resto CHF 279.60 al 2.6% = 7.09 → IVA corretta CHF 12.15 (+3.35); totale CHF 347.10 invariato. Errori minori: persona di riferimento Kevin Caixinha (nella conferma Vanesa Qakolli); descrizioni abbreviate o tagliate («SAN BENEDETTO48»), refuso «nociola»; manca la riga con la data di scadenza.",
       "fasi": [
         {
           "data": "17.11.2026",
@@ -2569,7 +2569,7 @@
         },
         {
           "data": "10.12.2026",
-          "evento": "fattura V-SAP-2026-060 ricevuta da Sapori di casa verso le 11:54 (CHF 347.10 corretta, IVA 2.6% 8.80)",
+          "evento": "fattura V-SAP-2026-060 ricevuta da Sapori di casa verso le 11:54 (CHF 347.10, totale corretto; errore IVA: vini 8.1% invece di 2.6%, IVA 8.80 invece di 12.15)",
           "ora": "11:54"
         }
       ]
