@@ -1,5 +1,5 @@
 {
-  "aggiornato": "13.12.2026 11:40",
+  "aggiornato": "14.12.2026 11:18",
   "aziende": [
     {
       "ord": 7,
@@ -542,7 +542,11 @@
       "cosa": "4× Valentino Born in Roma, profumo donna; 4× Yves Saint Laurent Opio Nero, profumo donna; 4× Giorgio Armani Acqua di Giò",
       "importo": 669.74,
       "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 11.12.2026 (V-069). Conferma ricevuta l'11.12.2026 alle 11:09 nella casella Proton di Farmacia Morbio (email standard di Royal Parfums, firmata Alexia Mollekopf; allegato PDF). Righe, codici, quantità e prezzi coincidono con l'ordine del 04.12: ROY003 Valentino 4 × 55.00 = 220.00; ROY004 Yves Saint Laurent 4 × 49.99 = 199.96; ROY011 Giorgio Armani 4 × 49.90 = 199.60; somma righe CHF 619.56 IVA esclusa (+ IVA 8.1% = CHF 669.74, uguale all'ordine). Errori: data del documento 04.12.2026 (è la data dell'ordine, la conferma è arrivata l'11.12) e «Vostro ordine del» 11.12.2026 invece del 04.12.2026 (date scambiate, la data dell'ordine indicata è posteriore a quella del documento); termine di consegna settimana 16 invece della settimana 52 (due settimane dopo la conferma dell'11.12 = 25.12, Natale: al più settimana 52 o rientro dopo le vacanze, non aprile); descrizioni abbreviate (senza Born in Roma, Opio Nero, Acqua di Giò). Totale, IVA e condizioni di pagamento assenti: non è un errore sulla conferma.",
+      "contestazione": {
+        "data": "14.12.2026 10:58",
+        "testo": "Conferma Royal Parfums V-069: date del documento (04.12.2026) e «Vostro ordine del» (11.12.2026) invertite; consegna settimana 16 invece della 52. Chiesta una conferma corretta con le date giuste e la consegna nella settimana 52. Contestazione inviata, in attesa di risposta."
+      },
+      "nota": "Conferma d'ordine: sì, 11.12.2026 (V-069). Conferma ricevuta l'11.12.2026 alle 11:09 nella casella Proton di Farmacia Morbio (email standard di Royal Parfums, firmata Alexia Mollekopf; allegato PDF). Righe, codici, quantità e prezzi coincidono con l'ordine del 04.12: ROY003 Valentino 4 × 55.00 = 220.00; ROY004 Yves Saint Laurent 4 × 49.99 = 199.96; ROY011 Giorgio Armani 4 × 49.90 = 199.60; somma righe CHF 619.56 IVA esclusa (+ IVA 8.1% = CHF 669.74, uguale all'ordine). Errori: data del documento 04.12.2026 (è la data dell'ordine, la conferma è arrivata l'11.12) e «Vostro ordine del» 11.12.2026 invece del 04.12.2026 (date scambiate, la data dell'ordine indicata è posteriore a quella del documento); termine di consegna settimana 16 invece della settimana 52 (due settimane dopo la conferma dell'11.12 = 25.12, Natale: al più settimana 52 o rientro dopo le vacanze, non aprile); descrizioni abbreviate (senza Born in Roma, Opio Nero, Acqua di Giò). Totale, IVA e condizioni di pagamento assenti: non è un errore sulla conferma. Il 14.12.2026 alle 10:58 Farmacia Morbio (Elena Soldati) ha inviato da Proton a Royal Parfums la contestazione della conferma V-069: date invertite (documento 04.12.2026, «Vostro ordine del» 11.12.2026) e consegna settimana 16 invece della 52; chiesta una conferma corretta. Contestazione inviata, in attesa di risposta.",
       "fasi": [
         {
           "data": "04.12.2026",
@@ -552,6 +556,11 @@
           "data": "11.12.2026",
           "evento": "conferma d'ordine V-069 ricevuta da Royal Parfums alle 11:09 (righe e prezzi corretti, somma CHF 619.56 IVA esclusa; data documento 04.12 e «Vostro ordine del» 11.12 scambiate; consegna sett. 16 invece della 52)",
           "ora": "11:09"
+        },
+        {
+          "data": "14.12.2026",
+          "evento": "contestazione conferma V-069 inviata da Farmacia Morbio a Royal Parfums alle 10:58 da Proton (date invertite, consegna sett. 16 invece della 52); in attesa di risposta",
+          "ora": "10:58"
         }
       ],
       "invio": "2026-12-04 18:01"
@@ -664,7 +673,11 @@
       "cosa": "4× Dolce & Gabbana Devotion Intense, profumo donna; 3× Paco Rabanne Invictus, profumo uomo; 3× Lancôme La Nuit Trésor, profumo donna",
       "importo": 648.6,
       "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 11.12.2026 (V-066). Conferma datata 11.12.2026, ricevuta l'11.12.2026 nella casella Outlook di Hotel Riva Verbano (ora non rilevata); «Vostro ordine del» 04.12.2026 corretto; referente Alexia Mollekopf; Hotel Riva Verbano Sagl, Lungolago 5, 6600 Locarno corretto. Righe: ROY001 Dolce & Gabbana 4 × 60.00 = 240.00; ROY002 Lancôme 3 × 50.00 = 150.00; ROY007 Paco Rabanne 3 × 70.00 = 210.00; somma CHF 600.00 IVA esclusa (+ IVA 8.1% = CHF 648.60, uguale all'ordine); codici, quantità e prezzi coincidono con l'ordine del 04.12. Errori: termine di consegna settimana 16 invece della settimana 52 (due settimane dopo la conferma dell'11.12 = 25.12, Natale: al più settimana 52 o rientro dopo le vacanze); numero V-066 duplicato (già usato il 10.12.2026 per la conferma di Ferramenta Bernasconi, PPI-27-68); descrizioni abbreviate (senza Devotion Intense, La Nuit Trésor, Invictus). Totale, IVA e condizioni di pagamento assenti: non è un errore sulla conferma.",
+      "contestazione": {
+        "data": "14.12.2026 11:09",
+        "testo": "Conferma Royal Parfums V-066: consegna settimana 16 invece della 52. Chiesta una conferma aggiornata con la consegna nella settimana 52. Contestazione inviata, in attesa di risposta."
+      },
+      "nota": "Conferma d'ordine: sì, 11.12.2026 (V-066). Conferma datata 11.12.2026, ricevuta l'11.12.2026 nella casella Outlook di Hotel Riva Verbano (ora non rilevata); «Vostro ordine del» 04.12.2026 corretto; referente Alexia Mollekopf; Hotel Riva Verbano Sagl, Lungolago 5, 6600 Locarno corretto. Righe: ROY001 Dolce & Gabbana 4 × 60.00 = 240.00; ROY002 Lancôme 3 × 50.00 = 150.00; ROY007 Paco Rabanne 3 × 70.00 = 210.00; somma CHF 600.00 IVA esclusa (+ IVA 8.1% = CHF 648.60, uguale all'ordine); codici, quantità e prezzi coincidono con l'ordine del 04.12. Errori: termine di consegna settimana 16 invece della settimana 52 (due settimane dopo la conferma dell'11.12 = 25.12, Natale: al più settimana 52 o rientro dopo le vacanze); numero V-066 duplicato (già usato il 10.12.2026 per la conferma di Ferramenta Bernasconi, PPI-27-68); descrizioni abbreviate (senza Devotion Intense, La Nuit Trésor, Invictus). Totale, IVA e condizioni di pagamento assenti: non è un errore sulla conferma. Il 14.12.2026 verso le 11:09 Hotel Riva Verbano (Sara Pedrazzi) ha inviato da Outlook a Royal Parfums la contestazione della conferma V-066 per il termine di consegna settimana 16 invece della 52; chiesta una conferma aggiornata con la consegna nella settimana 52. Contestazione inviata, in attesa di risposta.",
       "fasi": [
         {
           "data": "04.12.2026",
@@ -673,6 +686,11 @@
         {
           "data": "11.12.2026",
           "evento": "conferma d'ordine V-066 ricevuta da Royal Parfums (righe e prezzi corretti, CHF 600.00 IVA esclusa; consegna sett. 16 invece della 52; numero V-066 duplicato con Ferramenta Bernasconi)"
+        },
+        {
+          "data": "14.12.2026",
+          "evento": "contestazione conferma V-066 inviata da Hotel Riva Verbano a Royal Parfums verso le 11:09 (consegna sett. 16 invece della 52); in attesa di risposta",
+          "ora": "11:09"
         }
       ],
       "invio": "2026-12-04 17:47"
@@ -768,7 +786,11 @@
       "cosa": "12× Vino rosso Barolo (Piemonte); 25× Pizza Margherita pronta Regina; 12× Poke pronto; 15× Panuozzo bresaola, mozzarella e rucola; 6× Coca-Cola Original; 24× Acqua frizzante San Benedetto 0.5 L",
       "importo": 568.25,
       "stato": "fatturato",
-      "nota": "Conferma d'ordine: no, non ricevuta. Fattura/bollettino di consegna: V-SAP-2026-070, 10.12.2026, pagamento 30 giorni (scadenza calcolata 09.01.2027), IBAN CH9368306508650724331 corretto; email di Sapori di casa verso le 11:38 (Outlook 10:38), inviata di nuovo verso le 11:42 (Outlook 10:42). «Vostra data del» 1.12.2026 corretta. Righe: SAP-008 Barolo 12 × 6.60 = 79.20, SAP-017 Pizza margherita 25 × 6.20 = 155.00, SAP-016 Poke 12 × 12.55 = 150.60, SAP-014 Panuozzo 15 × 5.15 = 77.25, SAP-003 Coca-Cola 6 × 11.50 = 69.00, SAP-002 San Benedetto 24 × 1.55 = 37.20; totale CHF 568.25 IVA inclusa, uguale all'ordine. IVA CHF 14.40 = 2.6% inclusa calcolata sull'intero importo. Errore IVA: il Barolo è un alcolico e va all'8.1% (catalogo Sapori: prezzi IVA inclusa, 2.6% alimentari, 8.1% alcolici). Barolo CHF 79.20 all'8.1% = 5.93 + resto CHF 489.05 al 2.6% = 12.39 → IVA corretta CHF 18.33 (+3.93); totale CHF 568.25 invariato. Errori: nessuna conferma d'ordine ricevuta per l'ordine del 01.12; fattura inviata due volte. Errori minori: intestatario «Hotel Riva Verbano» senza «Sagl»; indirizzo «Lungolango 5» invece di Lungolago; descrizioni abbreviate.",
+      "contestazione": {
+        "data": "14.12.2026 11:12",
+        "testo": "Fatture Sapori di casa V-SAP-2026-070 e V-SAP-2026-060: IVA al 2.6% anche sui vini, che vanno all'8.1%. V-SAP-2026-070: IVA indicata CHF 14.40, corretta 18.33. V-SAP-2026-060 (PPI-17-14): IVA indicata CHF 8.80, corretta 12.15. Chieste le due fatture corrette con l'IVA distinta per aliquota; importi da pagare invariati. Contestazione inviata, in attesa di risposta."
+      },
+      "nota": "Conferma d'ordine: no, non ricevuta. Fattura/bollettino di consegna: V-SAP-2026-070, 10.12.2026, pagamento 30 giorni (scadenza calcolata 09.01.2027), IBAN CH9368306508650724331 corretto; email di Sapori di casa verso le 11:38 (Outlook 10:38), inviata di nuovo verso le 11:42 (Outlook 10:42). «Vostra data del» 1.12.2026 corretta. Righe: SAP-008 Barolo 12 × 6.60 = 79.20, SAP-017 Pizza margherita 25 × 6.20 = 155.00, SAP-016 Poke 12 × 12.55 = 150.60, SAP-014 Panuozzo 15 × 5.15 = 77.25, SAP-003 Coca-Cola 6 × 11.50 = 69.00, SAP-002 San Benedetto 24 × 1.55 = 37.20; totale CHF 568.25 IVA inclusa, uguale all'ordine. IVA CHF 14.40 = 2.6% inclusa calcolata sull'intero importo. Errore IVA: il Barolo è un alcolico e va all'8.1% (catalogo Sapori: prezzi IVA inclusa, 2.6% alimentari, 8.1% alcolici). Barolo CHF 79.20 all'8.1% = 5.93 + resto CHF 489.05 al 2.6% = 12.39 → IVA corretta CHF 18.33 (+3.93); totale CHF 568.25 invariato. Errori: nessuna conferma d'ordine ricevuta per l'ordine del 01.12; fattura inviata due volte. Errori minori: intestatario «Hotel Riva Verbano» senza «Sagl»; indirizzo «Lungolango 5» invece di Lungolago; descrizioni abbreviate. Il 14.12.2026 verso le 11:12 Hotel Riva Verbano (Sara Pedrazzi) ha inviato da Outlook a Sapori di casa la contestazione IVA delle fatture V-SAP-2026-070 e V-SAP-2026-060 (PPI-17-14), come risposta nella conversazione «Buffet per la cena di Natale dell'hotel»: chieste le due fatture corrette con l'IVA distinta per aliquota. Contestazione inviata, in attesa di risposta.",
       "fasi": [
         {
           "data": "01.12.2026",
@@ -783,6 +805,11 @@
           "data": "10.12.2026",
           "evento": "fattura V-SAP-2026-070 inviata di nuovo da Sapori di casa verso le 11:42 (duplicato)",
           "ora": "11:42"
+        },
+        {
+          "data": "14.12.2026",
+          "evento": "contestazione IVA delle fatture V-SAP-2026-070 e V-SAP-2026-060 inviata da Hotel Riva Verbano a Sapori di casa verso le 11:12 (IVA 14.40 invece di 18.33 e 8.80 invece di 12.15); in attesa di risposta",
+          "ora": "11:12"
         }
       ],
       "invio": "2026-12-01 09:47"
@@ -1622,7 +1649,7 @@
       "cosa": "6× Tappetino stretch/yoga rosso; 6× Set elastici fitness Snowpea; 1× Orologio fitness smart resistente all'acqua",
       "importo": 331.7,
       "stato": "fatturato",
-      "nota": "Conferma d'ordine: no. Il thread dell'email del 10.12 cita una conferma d'ordine di Sportime del 26.11.2026 alle 10:50 («conferma del vostro ordine del 25.11.2026»), non scaricata e non verificata. Fattura: V-SPO-2026-055 con bollettino di consegna V-SPO-2026-055, email «Re: Tappetini ed elastici per il nuovo corso di stretching» del 10.12.2026 alle 08:51 (ora mostrata da Outlook), finita in posta indesiderata: «In allegato vi inoltriamo la fattura e il bollettino di consegna del vostro ordine del 25.11.2026» (data ordine corretta). Allegati «Fattura V-spo-2026-055.pdf» (67 KB) e «bollettino di consegna V-SPO-2026-055.pdf» (23 KB): allegato non scaricabile (in posta indesiderata), da verificare. Importo, righe e IBAN non ancora controllati.",
+      "nota": "Conferma d'ordine: no. Il thread dell'email del 10.12 cita una conferma d'ordine di Sportime del 26.11.2026 alle 10:50 («conferma del vostro ordine del 25.11.2026»), non scaricata e non verificata. Fattura: V-SPO-2026-055 con bollettino di consegna V-SPO-2026-055, email «Re: Tappetini ed elastici per il nuovo corso di stretching» del 10.12.2026 alle 08:51 (ora mostrata da Outlook), finita in posta indesiderata: «In allegato vi inoltriamo la fattura e il bollettino di consegna del vostro ordine del 25.11.2026» (data ordine corretta). Allegati «Fattura V-spo-2026-055.pdf» (67 KB) e «bollettino di consegna V-SPO-2026-055.pdf» (23 KB): allegato non scaricabile (in posta indesiderata), da verificare. Importo, righe e IBAN non ancora controllati. La contestazione del bollettino SuisGros allegato per errore è in attesa della decisione del docente.",
       "fasi": [
         {
           "data": "25.11.2026",
@@ -1935,7 +1962,11 @@
       "cosa": "6× Vino bianco Chardonnay (Borgogna); 6× Vino rosso Barolo (Piemonte); 15× Panuozzo bresaola, mozzarella e rucola; 4× Cannoli siciliani; 24× Acqua naturale Evian 0.5 L; 10× Toffifee (Storck) caramello e cioccolato",
       "importo": 276.65,
       "stato": "fatturato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-SAP-2026-056). Corretta, consegna sett. 50 (righe, prezzi e quantità coincidono con l'ordine del 24.11). Refuso «nociola» nella descrizione dei Toffifee. Fattura: V-SAP-2026-056 (fattura/bollettino di consegna, stesso numero della conferma), 11.12.2026, ricevuta l'11.12.2026 nella casella Outlook di Studio Fiduciario Rezzonico (ora non rilevata); «Vostra data del» 24.11.2026 corretta; persona di rif. Vanesa Qakolli; pagamento 30 giorni (scadenza calcolata 10.01.2027); IBAN CH9368306508650724331 corretto (SuisBank Bellinzona). Righe: SAP-007 Chardonnay 6 × 11.25 = 67.50; SAP-008 Barolo 6 × 6.60 = 39.60; SAP-014 Panuozzo 15 × 5.15 = 77.25; SAP-020 Cannoli 4 × 9.25 = 37.00; SAP-001 Evian 24 × 1.45 = 34.80; SAP-011 Toffifee 10 × 2.05 = 20.50; somma 276.65 = Totale (IVA incl.), uguale all'ordine; quantità e prezzi coincidono con ordine e conferma. Errori: IVA indicata CHF 7.01 = 2.6% applicato a tutto il totale (276.65 × 2.6/102.6), ma i vini (Chardonnay e Barolo, CHF 107.10) vanno al 8.1% (CHF 8.03) e solo alimentari, acqua e cioccolatini (CHF 169.55) al 2.6% (CHF 4.30): IVA corretta circa CHF 12.32, cioè circa 5.31 in più di quella indicata (il totale resta giusto). Refuso «nociola» (anche nella conferma); descrizioni abbreviate (senza Borgogna/Piemonte, Panuozzo senza bresaola, mozzarella e rucola); impaginazione del PDF sbagliata: foglio Excel spezzato su due pagine (cliente, importi, IVA e totale sulla seconda). Fattura ricevuta con errore sull'IVA, da contestare (ok di Alessio in sospeso), non pagata.",
+      "contestazione": {
+        "data": "14.12.2026 11:17",
+        "testo": "Fattura Sapori di casa V-SAP-2026-056: IVA indicata CHF 7.01, corretta 12.32 (vini all'8.1% invece del 2.6%); PDF spezzato su due pagine. Chiesta una fattura corretta con l'IVA distinta per aliquota, su una pagina sola; pagamento alla ricezione del documento corretto. Contestazione inviata, in attesa di risposta."
+      },
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-SAP-2026-056). Corretta, consegna sett. 50 (righe, prezzi e quantità coincidono con l'ordine del 24.11). Refuso «nociola» nella descrizione dei Toffifee. Fattura: V-SAP-2026-056 (fattura/bollettino di consegna, stesso numero della conferma), 11.12.2026, ricevuta l'11.12.2026 nella casella Outlook di Studio Fiduciario Rezzonico (ora non rilevata); «Vostra data del» 24.11.2026 corretta; persona di rif. Vanesa Qakolli; pagamento 30 giorni (scadenza calcolata 10.01.2027); IBAN CH9368306508650724331 corretto (SuisBank Bellinzona). Righe: SAP-007 Chardonnay 6 × 11.25 = 67.50; SAP-008 Barolo 6 × 6.60 = 39.60; SAP-014 Panuozzo 15 × 5.15 = 77.25; SAP-020 Cannoli 4 × 9.25 = 37.00; SAP-001 Evian 24 × 1.45 = 34.80; SAP-011 Toffifee 10 × 2.05 = 20.50; somma 276.65 = Totale (IVA incl.), uguale all'ordine; quantità e prezzi coincidono con ordine e conferma. Errori: IVA indicata CHF 7.01 = 2.6% applicato a tutto il totale (276.65 × 2.6/102.6), ma i vini (Chardonnay e Barolo, CHF 107.10) vanno al 8.1% (CHF 8.03) e solo alimentari, acqua e cioccolatini (CHF 169.55) al 2.6% (CHF 4.30): IVA corretta circa CHF 12.32, cioè circa 5.31 in più di quella indicata (il totale resta giusto). Refuso «nociola» (anche nella conferma); descrizioni abbreviate (senza Borgogna/Piemonte, Panuozzo senza bresaola, mozzarella e rucola); impaginazione del PDF sbagliata: foglio Excel spezzato su due pagine (cliente, importi, IVA e totale sulla seconda). Il 14.12.2026 alle 11:17 Studio Fiduciario Rezzonico (Paolo Rezzonico) ha inviato da Outlook a Sapori di casa la contestazione IVA della fattura V-SAP-2026-056, segnalando anche il PDF spezzato su due pagine; pagamento alla ricezione del documento corretto per e-mail. Contestazione inviata, in attesa di risposta. Non pagata.",
       "fasi": [
         {
           "data": "24.11.2026",
@@ -1947,7 +1978,12 @@
         },
         {
           "data": "11.12.2026",
-          "evento": "fattura V-SAP-2026-056 ricevuta da Sapori di casa (CHF 276.65 corretta; IVA indicata 7.01 invece di circa 12.32: vini al 8.1% e non al 2.6%; PDF spezzato su due pagine; da contestare con l'ok di Alessio)"
+          "evento": "fattura V-SAP-2026-056 ricevuta da Sapori di casa (CHF 276.65 corretta; IVA indicata 7.01 invece di circa 12.32: vini al 8.1% e non al 2.6%; PDF spezzato su due pagine)"
+        },
+        {
+          "data": "14.12.2026",
+          "evento": "contestazione IVA della fattura V-SAP-2026-056 inviata da Studio Fiduciario Rezzonico a Sapori di casa alle 11:17 (IVA 7.01 invece di 12.32; PDF su due pagine); in attesa di risposta",
+          "ora": "11:17"
         }
       ]
     },
@@ -2557,7 +2593,11 @@
       "cosa": "Acqua Evian e San Benedetto, succhi Michel, Toffifee e vino Chardonnay",
       "importo": 347.1,
       "stato": "fatturato",
-      "nota": "Conferma d'ordine: sì, 27.11.2026 (V-SAP-2026-60). Errori: descrizioni tagliate nella colonna (SAP-002 «SAN BENEDETTO» con la O finale tagliata; SAP-004 visibile «hel Max Havelaar SUCCO DI FRU» invece di «Succo di frutta Michel 0.25 L»; SAP-011 «TOFFIFEE» con l'ultima E tagliata); refuso «nociola» nella descrizione dei Toffifee; mancano i formati 0.5 L / 0.25 L e «Borgogna». Righe, prezzi, quantità e totale CHF 347.10 coincidono con l'ordine del 17.11. Consegna sett. 50 corretta. Fattura/bollettino di consegna: V-SAP-2026-060, 10.12.2026, pagamento 30 giorni (scadenza calcolata 09.01.2027), IBAN CH9368306508650724331 corretto; email di Sapori di casa verso le 11:54 (Outlook 10:54). «Vostra data del» 17.11.2026 corretta. Righe: SAP-001 Evian 48 × 1.45 = 69.60, SAP-002 San Benedetto 48 × 1.55 = 74.40, SAP-004 succo Michel 48 × 1.80 = 86.40, SAP-011 Toffifee 24 × 2.05 = 49.20, SAP-007 Chardonnay 6 × 11.25 = 67.50; totale CHF 347.10 IVA inclusa, uguale all'ordine. IVA CHF 8.80 = 2.6% inclusa calcolata sull'intero importo. Errore IVA: lo Chardonnay è un alcolico e va all'8.1% (catalogo Sapori: prezzi IVA inclusa, 2.6% alimentari, 8.1% alcolici). Chardonnay CHF 67.50 all'8.1% = 5.06 + resto CHF 279.60 al 2.6% = 7.09 → IVA corretta CHF 12.15 (+3.35); totale CHF 347.10 invariato. Errori minori: persona di riferimento Kevin Caixinha (nella conferma Vanesa Qakolli); descrizioni abbreviate o tagliate («SAN BENEDETTO48»), refuso «nociola»; manca la riga con la data di scadenza.",
+      "contestazione": {
+        "data": "14.12.2026 11:12",
+        "testo": "Fattura Sapori di casa V-SAP-2026-060: IVA indicata CHF 8.80, corretta 12.15 (Chardonnay all'8.1% invece del 2.6%). Contestata insieme alla V-SAP-2026-070 (PPI-01-84); chieste le due fatture corrette. Contestazione inviata, in attesa di risposta."
+      },
+      "nota": "Conferma d'ordine: sì, 27.11.2026 (V-SAP-2026-60). Errori: descrizioni tagliate nella colonna (SAP-002 «SAN BENEDETTO» con la O finale tagliata; SAP-004 visibile «hel Max Havelaar SUCCO DI FRU» invece di «Succo di frutta Michel 0.25 L»; SAP-011 «TOFFIFEE» con l'ultima E tagliata); refuso «nociola» nella descrizione dei Toffifee; mancano i formati 0.5 L / 0.25 L e «Borgogna». Righe, prezzi, quantità e totale CHF 347.10 coincidono con l'ordine del 17.11. Consegna sett. 50 corretta. Fattura/bollettino di consegna: V-SAP-2026-060, 10.12.2026, pagamento 30 giorni (scadenza calcolata 09.01.2027), IBAN CH9368306508650724331 corretto; email di Sapori di casa verso le 11:54 (Outlook 10:54). «Vostra data del» 17.11.2026 corretta. Righe: SAP-001 Evian 48 × 1.45 = 69.60, SAP-002 San Benedetto 48 × 1.55 = 74.40, SAP-004 succo Michel 48 × 1.80 = 86.40, SAP-011 Toffifee 24 × 2.05 = 49.20, SAP-007 Chardonnay 6 × 11.25 = 67.50; totale CHF 347.10 IVA inclusa, uguale all'ordine. IVA CHF 8.80 = 2.6% inclusa calcolata sull'intero importo. Errore IVA: lo Chardonnay è un alcolico e va all'8.1% (catalogo Sapori: prezzi IVA inclusa, 2.6% alimentari, 8.1% alcolici). Chardonnay CHF 67.50 all'8.1% = 5.06 + resto CHF 279.60 al 2.6% = 7.09 → IVA corretta CHF 12.15 (+3.35); totale CHF 347.10 invariato. Errori minori: persona di riferimento Kevin Caixinha (nella conferma Vanesa Qakolli); descrizioni abbreviate o tagliate («SAN BENEDETTO48»), refuso «nociola»; manca la riga con la data di scadenza. Il 14.12.2026 verso le 11:12 Hotel Riva Verbano (Sara Pedrazzi) ha inviato da Outlook a Sapori di casa la contestazione IVA della fattura V-SAP-2026-060, insieme alla V-SAP-2026-070 (PPI-01-84). Contestazione inviata, in attesa di risposta.",
       "fasi": [
         {
           "data": "17.11.2026",
@@ -2571,6 +2611,11 @@
           "data": "10.12.2026",
           "evento": "fattura V-SAP-2026-060 ricevuta da Sapori di casa verso le 11:54 (CHF 347.10, totale corretto; errore IVA: vini 8.1% invece di 2.6%, IVA 8.80 invece di 12.15)",
           "ora": "11:54"
+        },
+        {
+          "data": "14.12.2026",
+          "evento": "contestazione IVA della fattura V-SAP-2026-060 inviata da Hotel Riva Verbano a Sapori di casa verso le 11:12, insieme alla V-SAP-2026-070 (IVA 8.80 invece di 12.15); in attesa di risposta",
+          "ora": "11:12"
         }
       ]
     },
