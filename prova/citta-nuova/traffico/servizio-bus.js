@@ -26,6 +26,34 @@ export function creaLineaBus(rete, postoLibero = () => true) {
     { id: 'centro-cpc', nome: 'Centro · CPC Chiasso', t: corsie[0], ideale: 100 },
     { id: 'lungolago', nome: 'Lungolago · Capolinea', t: corsie[3], ideale: 99 }
   ];
+// --- citta-nuova-33 fermate-linea inizio ---
+  if (rete.viabilita32) {
+    // 3 fermate sull'anello esteso (~1058 m): intervallo 250–400 m, distanza >= 20 m da incroci, rotonde e zebre.
+    candidati[0].ideale = 104;
+    candidati[1].ideale = 116;
+    candidati.push({ id: 'viale-nord', nome: 'Parco Nord · Viale', t: corsie[8], ideale: 34 });
+  }
+  const distMinNodo33 = (x, z) => {
+    let best = Infinity;
+    for (const nd of rete.nodi || []) {
+      if (nd.tipo !== 'incrocio' && nd.tipo !== 'rotonda') continue;
+      const d = Math.hypot(x - nd.x, z - nd.z) - (nd.raggio || 0);
+      if (d < best) best = d;
+    }
+    return best;
+  };
+  const distMinZebra33 = (x, z) => {
+    let best = Infinity;
+    for (const zb of rete.zebre33 || []) {
+      const rx = x - zb.cx, rz = z - zb.cz;
+      const along = Math.max(0, Math.abs(rx * zb.dx + rz * zb.dz) - (zb.hl || 2));
+      const across = Math.max(0, Math.abs(rx * (-zb.dz) + rz * zb.dx) - (zb.hw || 3));
+      const d = Math.hypot(along, across);
+      if (d < best) best = d;
+    }
+    return best;
+  };
+// --- citta-nuova-33 fermate-linea fine ---
   for (const f of candidati) {
     let trovata = null;
     for (let d = 0; d <= 24 && !trovata; d += 2) for (const verso of [1, -1]) {
@@ -48,6 +76,13 @@ export function creaLineaBus(rete, postoLibero = () => true) {
       for (const u of [-3.3, 0, 3.3]) for (const v of [-0.7, 0, 0.7]) {
         if (!postoLibero(x + camp[2] * u - camp[3] * v, z + camp[3] * u + camp[2] * v, 0.18)) libero = false;
       }
+// --- citta-nuova-33 vincoli-fermata inizio ---
+      if (rete.viabilita32 && libero) {
+        const dNodo = Math.min(distMinNodo33(x, z), distMinNodo33(camp[0], camp[1]));
+        const dZeb = Math.min(distMinZebra33(x, z), distMinZebra33(camp[0], camp[1]));
+        if (dNodo < 20 || dZeb < 20) libero = false;
+      }
+// --- citta-nuova-33 vincoli-fermata fine ---
       if (!libero) continue;
       const progressiva = progressive[percorso.indexOf(f.t.id)] + s;
       if (fermate.length) {
@@ -61,6 +96,12 @@ export function creaLineaBus(rete, postoLibero = () => true) {
 // --- citta-nuova-32 distanza-fermate-chiudi-0 fine ---
       }
       trovata = { id: f.id, nome: f.nome, trattoId: f.t.id, s, x, z, fx: camp[2], fz: camp[3], bx: camp[0], bz: camp[1], progressiva: progressive[percorso.indexOf(f.t.id)] + s, ricarica: fermate.length === 1 };
+// --- citta-nuova-33 meta-fermata inizio ---
+      if (rete.viabilita32) {
+        trovata.distIncrocio = Math.min(distMinNodo33(x, z), distMinNodo33(camp[0], camp[1]));
+        trovata.distZebra = Math.min(distMinZebra33(x, z), distMinZebra33(camp[0], camp[1]));
+      }
+// --- citta-nuova-33 meta-fermata fine ---
     }
     if (!trovata) throw new Error('Linea 1: nessun posto libero per ' + f.nome);
     fermate.push(trovata);
@@ -87,6 +128,9 @@ export function creaLineaBus(rete, postoLibero = () => true) {
 
 export function collegaBus(rete, bus, linea) {
   const st = { linea, prossima: 0, fase: 'marcia', tempo: 0, porte: 0, giri: 0, soste: [0, 0], ricariche: 0, inRicarica: false, scambi: 0 };
+// --- citta-nuova-33 soste-dinamiche inizio ---
+  if (st.soste.length !== linea.fermate.length) st.soste = linea.fermate.map(() => 0);
+// --- citta-nuova-33 soste-dinamiche fine ---
   bus.servizioBus = st;
   bus.ripianificaBus = () => {
     let indice = linea.percorso.indexOf(bus.tratto.id);

@@ -85,6 +85,25 @@ export function disegnaSegnaletica(C, merge, piano, linea, parent) {
     const back = p(0, 0.6); box(back.x, 1.65, back.z, 5.3, 1.8, 0.06, '#b7d9e0', ry, vetri);
     const sedile = p(-0.7, 0.4); box(sedile.x, 0.65, sedile.z, 2.6, 0.12, 0.45, '#b18b60', ry);
     const palo = p(3, 0); tubo(palo.x, 1.6, palo.z, 2.9); targa(voci[tile], tile++, palo.x, 2.65, palo.z, Math.atan2(f.fz, -f.fx), 1.3, 0.7);
+// --- citta-nuova-33 segnaletica-bus-terra inizio ---
+    // Segnaletica a terra "BUS" gialla e delimitazione stallo sulla corsia del bus (0 draw call extra: unita in terra).
+    const bp = (u, v) => ({ x: f.bx + f.fx * u - f.fz * v, z: f.bz + f.fz * u + f.fx * v });
+    const giallo = '#f4c430';
+    for (let u = -6.0; u < 6.0; u += 1.6) {
+      tratto(bp(u, -1.35), bp(Math.min(6.0, u + 0.95), -1.35), 0.14, giallo, terra, 0.193);
+      tratto(bp(u, 1.35), bp(Math.min(6.0, u + 0.95), 1.35), 0.14, giallo, terra, 0.193);
+    }
+    tratto(bp(-6.0, -1.35), bp(-6.0, 1.35), 0.14, giallo, terra, 0.193);
+    tratto(bp(6.0, -1.35), bp(6.0, 1.35), 0.14, giallo, terra, 0.193);
+    // Lettere "BUS" (alte 1,4 m, larghe ~0,9 m ciascuna, leggibili lungo la corsia)
+    const segB = [
+      [[-2.2, -0.65], [-2.2, 0.65]], [[-2.2, -0.65], [-1.45, -0.65]], [[-2.2, 0], [-1.5, 0]], [[-2.2, 0.65], [-1.45, 0.65]],
+      [[-1.45, -0.65], [-1.45, -0.05]], [[-1.45, 0.05], [-1.45, 0.65]],
+      [[-0.45, -0.65], [-0.45, 0.65]], [[0.45, -0.65], [0.45, 0.65]], [[-0.45, 0.65], [0.45, 0.65]],
+      [[2.2, -0.65], [1.45, -0.65]], [[1.45, -0.65], [1.45, 0]], [[1.45, 0], [2.2, 0]], [[2.2, 0], [2.2, 0.65]], [[2.2, 0.65], [1.45, 0.65]]
+    ];
+    for (const [aL, bL] of segB) tratto(bp(aL[0], aL[1]), bp(bL[0], bL[1]), 0.18, giallo, terra, 0.194);
+// --- citta-nuova-33 segnaletica-bus-terra fine ---
     if (f.ricarica) {
       // Colonna e armadio sul marciapiede; soltanto la traversa alta arriva sopra la corsia del bus.
       const a = p(-2.4, 0.5); tubo(a.x, 2.9, a.z, 5.5, 0.14);

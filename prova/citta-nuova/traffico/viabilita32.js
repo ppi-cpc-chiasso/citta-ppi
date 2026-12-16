@@ -82,6 +82,17 @@ export function compilaViabilita32(m) {
     }
     corsie.set(tr.id,polys);
   }
+// --- citta-nuova-33 carreggiata-continua inizio ---
+  // Include nella verifica contiene() anche la fascia centrale continua tra le due corsie dello stesso senso sui viali da 15 m (solo su puntiAccorciati fuori da rotonde/isole; disegna=false: 0 triangoli extra).
+  for(const sComp of rete.strade){
+    const pts=sComp.puntiAccorciati||[],hw=sComp.larghezza/2;
+    for(let i=1;i<pts.length;i++){
+      const a=pts[i-1],b=pts[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<1e-3)continue;
+      const tx=(b[0]-a[0])/l,tz=(b[1]-a[1])/l;
+      aggiungi(sezione32([(a[0]+b[0])/2,(a[1]+b[1])/2,tx,tz],l/2,hw),'carreggiata33',-1,false);
+    }
+  }
+// --- citta-nuova-33 carreggiata-continua fine ---
   for(const n of m.nodi){
     if(n.tipo==='fine'){
       const p=cerchio32(n.x,n.z,n.piazzola32);piazzole.push({id:n.id,x:n.x,z:n.z,r:n.piazzola32,punti:p});aggiungi(p,'piazzola');marciapiedi.push(cerchio32(n.x,n.z,n.piazzola32+1.8));

@@ -3,6 +3,9 @@
 
 const RAGGIO_LUT_METRI = 2.0;
 const ACCELERAZIONE_LATERALE_MAX = 3.2; // m/s^2 per limite velocità in curva
+// --- citta-nuova-33 flag-rete-decl inizio ---
+let _usa33Rete = false;
+// --- citta-nuova-33 flag-rete-decl fine ---
 
 function distanza2D(x1, z1, x2, z2) {
   return Math.hypot(x2 - x1, z2 - z1);
@@ -149,6 +152,9 @@ function costruisciGeometriaTratto(punti2D, vLimite, passoBase = 2.0) {
     }
     const kappaLocal = Math.max(curvVertice[segIdx], curvVertice[segIdx + 1]);
     let passo = clampa(passoBase / (1.0 + kappaLocal * 28.0), 1.25, 3.0);
+// --- citta-nuova-33 passo-curva-strada inizio ---
+    if (_usa33Rete && kappaLocal > 1e-3) passo = clampa(passoBase / (1.0 + kappaLocal * 28.0), 0.5, 0.95);
+// --- citta-nuova-33 passo-curva-strada fine ---
     if (lunghezzaTot - (sCorr + passo) < 0.25) {
       passo = lunghezzaTot - sCorr;
     }
@@ -363,6 +369,9 @@ function velocitaLimitePerTipo(tipo) {
  * Compila la rete stradale a partire da mappa.json.
  */
 export function compilaReteStradale(mappa) {
+// --- citta-nuova-33 flag-rete inizio ---
+  _usa33Rete = !!mappa.viabilita32;
+// --- citta-nuova-33 flag-rete fine ---
   const nodiRaw = Array.isArray(mappa.nodi) ? mappa.nodi : [];
   const stradeRaw = Array.isArray(mappa.strade) ? mappa.strade : [];
 
@@ -533,6 +542,9 @@ export function compilaReteStradale(mappa) {
 // --- citta-nuova-32 flag inizio ---
     viabilita32:!!mappa.viabilita32,
 // --- citta-nuova-32 flag fine ---
+// --- citta-nuova-33 zebre-rete inizio ---
+    zebre33: Array.isArray(mappa.zebre33) ? mappa.zebre33 : [],
+// --- citta-nuova-33 zebre-rete fine ---
     tratti,
     avvisi
   };
@@ -587,6 +599,16 @@ export function campionaTratto(tratto, s, out) {
   const invLen = 1 / (Math.hypot(dx, dz) || 1);
   dx *= invLen;
   dz *= invLen;
+// --- citta-nuova-33 tangente-angolo-breve inizio ---
+  const a0 = Math.atan2(tzArr[i], txArr[i]);
+  const a1 = Math.atan2(tzArr[i + 1], txArr[i + 1]);
+  let da = a1 - a0;
+  if (da > Math.PI) da -= Math.PI * 2;
+  else if (da < -Math.PI) da += Math.PI * 2;
+  const ang = a0 + da * u;
+  dx = Math.cos(ang);
+  dz = Math.sin(ang);
+// --- citta-nuova-33 tangente-angolo-breve fine ---
 
   const vC = vArr[i] + (vArr[i + 1] - vArr[i]) * u;
 

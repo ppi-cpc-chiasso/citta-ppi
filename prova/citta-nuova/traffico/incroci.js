@@ -1,6 +1,9 @@
 // --- citta-nuova-32 curve-import inizio ---
 import {raccordo32} from "./curve32.js";
 // --- citta-nuova-32 curve-import fine ---
+// --- citta-nuova-33 flag-incroci-decl inizio ---
+let _usa33Incroci = false;
+// --- citta-nuova-33 flag-incroci-decl fine ---
 // Passo 2 - Manovre agli incroci, matrice dei conflitti, precedenze e Dijkstra (moduli ES)
 // Sistema di coordinate: x verso est (+), z verso sud (+), unità = metri.
 
@@ -19,6 +22,81 @@ function gerarchiaStrada(tipoStrada) {
 }
 
 function costruisciCurvaHermite(p0x, p0z, t0x, t0z, p1x, p1z, t1x, t1z, vLimite) {
+// --- citta-nuova-33 hermite-c1 inizio ---
+  if (_usa33Incroci) {
+    const dist = Math.hypot(p1x - p0x, p1z - p0z);
+    let lam0 = clampa(dist * 0.42, 0.8, 16.0), lam1 = lam0;
+    const det = t0x * t1z - t0z * t1x;
+    if (Math.abs(det) > 1e-4) {
+      const rx = p1x - p0x, rz = p1z - p0z;
+      const uRay = (rx * t1z - rz * t1x) / det;
+      const vRay = (rx * t0z - rz * t0x) / det;
+      if (uRay > 0.25 && -vRay > 0.25) {
+        lam0 = Math.min(lam0, uRay * 0.65);
+        lam1 = Math.min(lam1, -vRay * 0.65);
+      }
+    }
+    const c1x = p0x + t0x * lam0, c1z = p0z + t0z * lam0;
+    const c2x = p1x - t1x * lam1, c2z = p1z - t1z * lam1;
+    const passiEval = Math.max(24, Math.min(96, Math.ceil(dist / 0.25)));
+    const rawX = new Float64Array(passiEval + 1), rawZ = new Float64Array(passiEval + 1);
+    const rawTx = new Float64Array(passiEval + 1), rawTz = new Float64Array(passiEval + 1);
+    const rawS = new Float64Array(passiEval + 1);
+    rawX[0] = p0x; rawZ[0] = p0z; rawTx[0] = t0x; rawTz[0] = t0z; rawS[0] = 0;
+    for (let i = 1; i <= passiEval; i++) {
+      const u = i / passiEval, om = 1 - u;
+      const b0 = om * om * om, b1 = 3 * om * om * u, b2 = 3 * om * u * u, b3 = u * u * u;
+      const x = b0 * p0x + b1 * c1x + b2 * c2x + b3 * p1x;
+      const z = b0 * p0z + b1 * c1z + b2 * c2z + b3 * p1z;
+      rawX[i] = x; rawZ[i] = z;
+      const dtx = 3 * om * om * (c1x - p0x) + 6 * om * u * (c2x - c1x) + 3 * u * u * (p1x - c2x);
+      const dtz = 3 * om * om * (c1z - p0z) + 6 * om * u * (c2z - c1z) + 3 * u * u * (p1z - c2z);
+      const dtl = Math.hypot(dtx, dtz) || 1;
+      rawTx[i] = dtx / dtl; rawTz[i] = dtz / dtl;
+      rawS[i] = rawS[i - 1] + Math.hypot(x - rawX[i - 1], z - rawZ[i - 1]);
+    }
+    rawX[passiEval] = p1x; rawZ[passiEval] = p1z; rawTx[passiEval] = t1x; rawTz[passiEval] = t1z;
+    rawS[passiEval] = rawS[passiEval - 1] + Math.hypot(p1x - rawX[passiEval - 1], p1z - rawZ[passiEval - 1]);
+    const lunghezza = rawS[passiEval];
+    const nPunti = Math.max(3, Math.ceil(lunghezza / 0.5) + 1);
+    const sArr = new Float32Array(nPunti), xArr = new Float32Array(nPunti), zArr = new Float32Array(nPunti);
+    const txArr = new Float32Array(nPunti), tzArr = new Float32Array(nPunti), vCurvaArr = new Float32Array(nPunti);
+    let seg = 0;
+    for (let i = 0; i < nPunti; i++) {
+      const sTarget = i === nPunti - 1 ? lunghezza : (i / (nPunti - 1)) * lunghezza;
+      while (seg < passiEval - 1 && rawS[seg + 1] < sTarget) seg++;
+      const ds = rawS[seg + 1] - rawS[seg];
+      const u = ds > 1e-6 ? clampa((sTarget - rawS[seg]) / ds, 0, 1) : 0;
+      sArr[i] = sTarget;
+      xArr[i] = rawX[seg] + (rawX[seg + 1] - rawX[seg]) * u;
+      zArr[i] = rawZ[seg] + (rawZ[seg + 1] - rawZ[seg]) * u;
+      const a0 = Math.atan2(rawTz[seg], rawTx[seg]), a1 = Math.atan2(rawTz[seg + 1], rawTx[seg + 1]);
+      let da = a1 - a0;
+      if (da > Math.PI) da -= Math.PI * 2;
+      else if (da < -Math.PI) da += Math.PI * 2;
+      const ang = a0 + da * u;
+      txArr[i] = Math.cos(ang); tzArr[i] = Math.sin(ang);
+    }
+    txArr[0] = t0x; tzArr[0] = t0z; txArr[nPunti - 1] = t1x; tzArr[nPunti - 1] = t1z;
+    for (let i = 0; i < nPunti; i++) {
+      const i0 = Math.max(0, i - 1), i1 = Math.min(nPunti - 1, i + 1);
+      const ds = Math.max(0.25, sArr[i1] - sArr[i0]);
+      const cross = txArr[i0] * tzArr[i1] - tzArr[i0] * txArr[i1];
+      const dot = txArr[i0] * txArr[i1] + tzArr[i0] * tzArr[i1];
+      const kappa = Math.abs(Math.atan2(cross, dot)) / ds;
+      vCurvaArr[i] = kappa < 1e-4 ? vLimite : Math.min(vLimite, Math.sqrt(3.0 / kappa), 1.8 / kappa);
+    }
+    const lutCount = Math.max(1, Math.floor(lunghezza / RAGGIO_LUT_METRI) + 1);
+    const lutIdx = new Uint16Array(lutCount);
+    let ptr = 0;
+    for (let k = 0; k < lutCount; k++) {
+      const sq = k * RAGGIO_LUT_METRI;
+      while (ptr < nPunti - 2 && sArr[ptr + 1] < sq) ptr++;
+      lutIdx[k] = ptr;
+    }
+    return { nPunti, lunghezza, s: sArr, x: xArr, z: zArr, tx: txArr, tz: tzArr, vCurva: vCurvaArr, lutPasso: RAGGIO_LUT_METRI, lutIdx };
+  }
+// --- citta-nuova-33 hermite-c1 fine ---
   const dist = Math.hypot(p1x - p0x, p1z - p0z);
   const lambda = clampa(dist * 0.42, 2.5, 16.0);
 
@@ -255,6 +333,9 @@ function calcolaIntersezioneManovre(manA, manB) {
  * garantendo l'inversione a U sui vicoli senza uscita.
  */
 export function compilaIncroci(rete) {
+// --- citta-nuova-33 flag-incroci inizio ---
+  _usa33Incroci = !!rete.viabilita32;
+// --- citta-nuova-33 flag-incroci fine ---
   const incroci = [];
   const incrociMap = new Map();
   const manovre = [];
@@ -276,6 +357,9 @@ export function compilaIncroci(rete) {
           return inLn.indiceCorsia === outLn.indiceCorsia;
         }
         if (inLn.corsiePerSenso === 1 && outLn.corsiePerSenso >= 2) {
+// --- citta-nuova-33 accesso-corsia-esterna inizio ---
+          if (rete.viabilita32) return true;
+// --- citta-nuova-33 accesso-corsia-esterna fine ---
           return outLn.indiceCorsia === 0;
         }
         return true;

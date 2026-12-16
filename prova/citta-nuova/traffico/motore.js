@@ -347,6 +347,41 @@ function limiteCurva(mot, tratto, s, v) {
 // --- citta-nuova-32 curva-32 inizio ---
   if(mot.rete.viabilita32)lim*=Math.sqrt(3/3.2);
 // --- citta-nuova-32 curva-32 fine ---
+// --- citta-nuova-33 rallenta-prima-curva inizio ---
+  const veh = mot._veh33;
+  if (mot.rete.viabilita32 && veh) {
+    const aFreno = veh.tipo === 'bus' ? 2.0 : 2.6;
+    const dMax = Math.min(42, (v * v) / (2 * aFreno) + 10);
+    let curT = tratto, curS = s, acc = 0, idxP = veh.iPerc;
+    const p = veh.percorso, camp = mot.camp;
+    for (let guard = 0; guard < 4 && acc < dMax; guard++) {
+      const rem = curT.lunghezza - curS;
+      for (let d = 2; d <= rem && acc + d <= dMax; d += 2) {
+        campionaTratto(curT, curS + d, camp);
+        let vc = camp[4];
+        if (curT.tipo === 0) vc *= Math.sqrt(3 / 3.2);
+        const allow = Math.sqrt(vc * vc + 2 * aFreno * (acc + d));
+        if (allow < lim) lim = allow;
+      }
+      acc += rem;
+      if (acc >= dMax || !p) break;
+      let nxt = null;
+      for (let k = idxP + 1; k < p.length; k++) {
+        const cand = mot.rete.tratti[p[k]];
+        if (!cand) break;
+        if (cand.tipo === 0 && curT.tipo === 0 && cand.stradaId === curT.stradaId && cand.senso === curT.senso) continue;
+        nxt = cand; idxP = k; break;
+      }
+      if (!nxt) break;
+      curT = nxt; curS = 0;
+      campionaTratto(curT, 0, camp);
+      let vc0 = camp[4];
+      if (curT.tipo === 0) vc0 *= Math.sqrt(3 / 3.2);
+      const allow0 = Math.sqrt(vc0 * vc0 + 2 * aFreno * acc);
+      if (allow0 < lim) lim = allow0;
+    }
+  }
+// --- citta-nuova-33 rallenta-prima-curva fine ---
   return lim;
 }
 
@@ -391,6 +426,11 @@ function riallineaPercorso(v) {
   if (!p) return false;
   const id = v.tratto.id;
   if (p[v.iPerc] === id) return true;
+// --- citta-nuova-33 riallinea-avanti inizio ---
+  for (let i = v.iPerc + 1; i < p.length; i++) {
+    if (p[i] === id) { v.iPerc = i; return true; }
+  }
+// --- citta-nuova-33 riallinea-avanti fine ---
   const da = v.iPerc > 2 ? v.iPerc - 2 : 0;
   for (let i = da; i < p.length; i++) {
     if (p[i] === id) {
@@ -806,6 +846,10 @@ function cambioCorsiaSicuro(mot, v, nxt, urgente) {
     }
   }
   togliDaLista(cur.veicoli, v);
+// --- citta-nuova-33 cambio-corsia-morbido inizio ---
+  const oldX33 = v.xVis != null ? v.xVis : v.x;
+  const oldZ33 = v.zVis != null ? v.zVis : v.z;
+// --- citta-nuova-33 cambio-corsia-morbido fine ---
   v.tratto = nxt;
   v.s = clampa(sT, 0, nxt.lunghezza > 0.05 ? nxt.lunghezza - 0.05 : 0);
   v.sAvanti = v.s;
@@ -816,6 +860,15 @@ function cambioCorsiaSicuro(mot, v, nxt, urgente) {
     }
   }
   mettiInLista(nxt.veicoli, v);
+// --- citta-nuova-33 cambio-corsia-blend inizio ---
+  if (mot.rete.viabilita32) {
+    campione(mot, nxt, v.s);
+    const dxL = oldX33 - mot.camp[0], dzL = oldZ33 - mot.camp[1];
+    const latOff = dxL * (-mot.camp[3]) + dzL * mot.camp[2];
+    v._cambio33 = { lat: latOff, t: 0, dur: 1.6 };
+    v._cdCambio33 = 2.5;
+  }
+// --- citta-nuova-33 cambio-corsia-blend fine ---
   return true;
 }
 
@@ -823,6 +876,9 @@ function provaCambioCorsia(mot, v) {
   const p = v.percorso;
   const cur = v.tratto;
   if (!p || cur.tipo !== 0) return false;
+// --- citta-nuova-33 cooldown-cambio inizio ---
+  if (mot.rete.viabilita32 && (v._cdCambio33 || 0) > 0) return false;
+// --- citta-nuova-33 cooldown-cambio fine ---
   let nxt = null;
   for (let i = v.iPerc + 1; i < p.length && i < v.iPerc + 3; i++) {
     const t = mot.rete.tratti[p[i]];
@@ -932,6 +988,9 @@ function transita(mot, v) {
     togliDaLista(cur.veicoli, v);
     if (cur.tipo === 1) togliAttivo(cur._inc, v);
     v.prenotato = false;
+// --- citta-nuova-33 prev-tratto inizio ---
+    v._prevTratto33 = cur;
+// --- citta-nuova-33 prev-tratto fine ---
     v.tratto = next;
     v.s = overflow > 0 ? overflow : 0;
     v.sAvanti = v.s;
@@ -940,6 +999,19 @@ function transita(mot, v) {
       v.percorso = null;
     }
     if (dirottato) {
+// --- citta-nuova-33 dirottato-continuo inizio ---
+      if (mot.rete.viabilita32) {
+        applicaPosa(mot, v);
+        if (infilatoNelTratto(v) || gapMinimo(mot, v) < 0.15) {
+          const fine = next.lunghezza - 0.05;
+          for (let s = v.s + 0.5; s < fine; s += 0.5) {
+            v.s = s; applicaPosa(mot, v);
+            if (!infilatoNelTratto(v) && gapMinimo(mot, v) >= 0.15) break;
+          }
+          v.sAvanti = v.s;
+        }
+      } else {
+// --- citta-nuova-33 dirottato-continuo fine ---
       const fine = next.lunghezza - 0.05;
       let s = v.semiL + 1.5;
       if (s < 1.5) s = 1.5;
@@ -955,6 +1027,9 @@ function transita(mot, v) {
       if (!ok) v.s = fine > 0.4 ? fine : 0;
       v.sAvanti = v.s;
       applicaPosa(mot, v);
+// --- citta-nuova-33 dirottato-continuo-chiudi inizio ---
+      }
+// --- citta-nuova-33 dirottato-continuo-chiudi fine ---
     }
     mettiInLista(next.veicoli, v);
     salti++;
@@ -1534,6 +1609,25 @@ function completaManovra(mot, v) {
 
 function sistemaCoppia(mot, a, b, sep) {
   if (a.fantasma || b.fantasma) return false;
+// --- citta-nuova-33 separa-morbido inizio ---
+  if (mot.rete.viabilita32) {
+    const chi33 = scegliChi(a, b), altro33 = chi33 === a ? b : a;
+    for (const [m, o] of [[chi33, altro33], [altro33, chi33]]) {
+      if (m.tratto.tipo === 2 && o.tratto.tipo !== 2) continue;
+      const s0 = m.s, x0 = m.x, z0 = m.z, fx0 = m.fx, fz0 = m.fz, v0 = m.v;
+      for (const ds of [-0.45, 0.45, -0.9, 0.9, -1.5, 1.5]) {
+        if (ds > 0 && m.fermoPerRosso) continue;
+        if (spostaS(mot, m, s0 + ds) && mossaOk(mot, m, o)) {
+          if (ds < 0 && m.v > 0.3) m.v = 0.3;
+          return true;
+        }
+      }
+      m.s = s0; m.x = x0; m.z = z0; m.fx = fx0; m.fz = fz0; m.v = v0;
+    }
+    if (chi33.tratto.tipo >= 1 && chi33.s <= 0.4 && tornaAllIngresso(mot, chi33, false)) return true;
+    return false;
+  }
+// --- citta-nuova-33 separa-morbido fine ---
   if (a.tratto.tipo === 1 && completaManovra(mot, a)) return true;
   if (b.tratto.tipo === 1 && completaManovra(mot, b)) return true;
   if (a.tratto.tipo === 1 && b.tratto.tipo === 1) {
@@ -1674,6 +1768,10 @@ function aggiornaVeicolo(mot, v) {
   v.fermoPerRosso = false;
   if (v.tratto.tipo === 0 && v.tratto.lunghezza - v.s > 22) v.impegno = 0;
   if (v.bloccoReplan > 0) v.bloccoReplan -= mot.dt;
+// --- citta-nuova-33 tick-cd-cambio inizio ---
+  mot._veh33 = v;
+  if (v._cdCambio33 > 0) v._cdCambio33 = Math.max(0, v._cdCambio33 - mot.dt);
+// --- citta-nuova-33 tick-cd-cambio fine ---
   if (!v.percorso || !riallineaPercorso(v)) {
     if (v.bloccoReplan <= 0) scegliDestinazione(mot, v);
   }
@@ -1782,7 +1880,13 @@ function aggiornaVeicolo(mot, v) {
     v.v -= freno * dt;
     if (v.v < vTarget) v.v = vTarget;
   } else {
+// --- citta-nuova-33 accel-bus-0 inizio ---
+    const vPrima33 = v.v;
+// --- citta-nuova-33 accel-bus-0 fine ---
     v.v += 3.0 * dt;
+// --- citta-nuova-33 accel-bus-1 inizio ---
+    if (mot.rete.viabilita32 && v.tipo === 'bus') v.v = vPrima33 + 1.8 * dt;
+// --- citta-nuova-33 accel-bus-1 fine ---
     if (v.v > vTarget) v.v = vTarget;
   }
   if (v.v < 0) v.v = 0;
@@ -2017,6 +2121,86 @@ function passo(mot, dt) {
     }
   }
   propagaRosso(mot);
+// --- citta-nuova-33 posa-visiva-fluida inizio ---
+  if (mot.rete.viabilita32) {
+    const dtV = mot.dt;
+    const campA = mot.camp;
+    const wrapPi = (a) => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
+    for (let i = 0; i < n; i++) {
+      const v = ve[i];
+      let tx = v.x, tz = v.z, yawTarget = Math.atan2(-v.fz, v.fx);
+      // Bus: asse posteriore sulla traiettoria (il muso allarga in curva, restando in corsia)
+      if (v.tipo === 'bus') {
+        const dRear = 1.35, dFront = 1.35;
+        let rx, rz, fxP, fzP;
+        if (v.s >= dRear) {
+          campionaTratto(v.tratto, v.s - dRear, campA);
+          rx = campA[0]; rz = campA[1];
+        } else if (v._prevTratto33) {
+          const sBack = Math.max(0, v._prevTratto33.lunghezza - (dRear - v.s));
+          campionaTratto(v._prevTratto33, sBack, campA);
+          rx = campA[0]; rz = campA[1];
+        } else {
+          rx = v.x - v.fx * dRear; rz = v.z - v.fz * dRear;
+        }
+        if (v.s + dFront <= v.tratto.lunghezza) {
+          campionaTratto(v.tratto, v.s + dFront, campA);
+          fxP = campA[0]; fzP = campA[1];
+        } else {
+          let nxtT = null;
+          if (v.percorso && v.iPerc + 1 < v.percorso.length) {
+            const cand = mot.rete.tratti[v.percorso[v.iPerc + 1]];
+            if (cand && !(cand.tipo === 0 && v.tratto.tipo === 0 && cand.stradaId === v.tratto.stradaId)) nxtT = cand;
+          }
+          if (nxtT) {
+            campionaTratto(nxtT, Math.min(nxtT.lunghezza, v.s + dFront - v.tratto.lunghezza), campA);
+            fxP = campA[0]; fzP = campA[1];
+          } else {
+            fxP = v.x + v.fx * dFront; fzP = v.z + v.fz * dFront;
+          }
+        }
+        const cdx = fxP - rx, cdz = fzP - rz;
+        if (cdx * cdx + cdz * cdz > 1e-4) yawTarget = Math.atan2(-cdz, cdx);
+        if (v.yawVis == null) v.yawVis = yawTarget;
+        if (dtV > 0) {
+          const err = wrapPi(yawTarget - v.yawVis);
+          const maxStep = 1.2 * dtV;
+          const step = clampa(err * (1 - Math.exp(-14 * dtV)), -maxStep, maxStep);
+          v.yawVis = wrapPi(v.yawVis + step);
+        } else {
+          v.yawVis = yawTarget;
+        }
+        const fvx = Math.cos(v.yawVis), fvz = -Math.sin(v.yawVis);
+        v.fxVis = fvx; v.fzVis = fvz;
+        // Centro del bus calcolato dall'asse posteriore ancorato alla traiettoria
+        tx = rx + fvx * dRear;
+        tz = rz + fvz * dRear;
+      } else {
+        if (v._cambio33) {
+          v._cambio33.t += dtV;
+          const u = Math.min(1, v._cambio33.t / v._cambio33.dur);
+          const w = 1 - u * u * (3 - 2 * u);
+          tx += -v.fz * v._cambio33.lat * w;
+          tz += v.fx * v._cambio33.lat * w;
+          if (u >= 1) v._cambio33 = null;
+        }
+        if (v.yawVis == null) v.yawVis = yawTarget;
+        if (dtV > 0) {
+          const err = wrapPi(yawTarget - v.yawVis);
+          const maxStep = 2.2 * dtV;
+          const step = clampa(err * (1 - Math.exp(-12 * dtV)), -maxStep, maxStep);
+          v.yawVis = wrapPi(v.yawVis + step);
+        } else {
+          v.yawVis = yawTarget;
+        }
+        v.fxVis = Math.cos(v.yawVis);
+        v.fzVis = -Math.sin(v.yawVis);
+      }
+      v.xVis = tx;
+      v.zVis = tz;
+    }
+  }
+// --- citta-nuova-33 posa-visiva-fluida fine ---
   mot.passi++;
 }
 
@@ -2110,6 +2294,16 @@ function aggiungi(mot, spec) {
       impegno: 0,
       pausa: 0,
       bloccoReplan: 0
+// --- citta-nuova-33 init-posa-visiva inizio ---
+      ,xVis: x,
+      zVis: z,
+      fxVis: mot.camp[2],
+      fzVis: mot.camp[3],
+      yawVis: Math.atan2(-mot.camp[3], mot.camp[2]),
+      _prevTratto33: null,
+      _cambio33: null,
+      _cdCambio33: 0
+// --- citta-nuova-33 init-posa-visiva fine ---
     };
     lista.push(v);
     ve.push(v);

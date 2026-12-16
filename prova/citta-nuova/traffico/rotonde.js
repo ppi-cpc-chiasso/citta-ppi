@@ -1,6 +1,9 @@
 // --- citta-nuova-32 curve-import inizio ---
 import {raccordo32} from "./curve32.js";
 // --- citta-nuova-32 curve-import fine ---
+// --- citta-nuova-33 flag-rotonde-decl inizio ---
+let _usa33Rotonde = false;
+// --- citta-nuova-33 flag-rotonde-decl fine ---
 // Passo 3 - Rotonde: anello antiorario, raccordi tangenti ingresso/uscita e precedenza (moduli ES)
 // Sistema di coordinate: x verso est (+), z verso sud (+), unità = metri.
 
@@ -56,7 +59,14 @@ function creaTrattoHermite(p0x, p0z, t0x, t0z, p1x, p1z, t1x, t1z, vLimite, peso
   rawS[passiEval] = rawS[passiEval - 1] + Math.hypot(p1x - rawX[passiEval - 1], p1z - rawZ[passiEval - 1]);
 
   const lunghezza = rawS[passiEval];
+// --- citta-nuova-33 passo-hermite-0 inizio ---
+  if (!_usa33Rotonde) {
+// --- citta-nuova-33 passo-hermite-0 fine ---
   const nPunti = Math.max(2, Math.ceil(lunghezza / 1.4) + 1);
+// --- citta-nuova-33 passo-hermite-1 inizio ---
+  }
+  const nPunti = _usa33Rotonde ? Math.max(3, Math.ceil(lunghezza / 0.5) + 1) : Math.max(2, Math.ceil(lunghezza / 1.4) + 1);
+// --- citta-nuova-33 passo-hermite-1 fine ---
 
   const sArr = new Float32Array(nPunti);
   const xArr = new Float32Array(nPunti);
@@ -117,7 +127,14 @@ function creaArcoAnelloAntiorario(cx, cz, rCorsia, thetaInizio, thetaFine, vLimi
   if (delta < 1e-4) delta = Math.PI * 2;
 
   const lunghezza = delta * rCorsia;
+// --- citta-nuova-33 passo-arco-0 inizio ---
+  if (!_usa33Rotonde) {
+// --- citta-nuova-33 passo-arco-0 fine ---
   const nPunti = Math.max(4, Math.ceil(lunghezza / 1.5) + 1);
+// --- citta-nuova-33 passo-arco-1 inizio ---
+  }
+  const nPunti = _usa33Rotonde ? Math.max(4, Math.ceil(lunghezza / 0.5) + 1) : Math.max(4, Math.ceil(lunghezza / 1.5) + 1);
+// --- citta-nuova-33 passo-arco-1 fine ---
 
   const sArr = new Float32Array(nPunti);
   const xArr = new Float32Array(nPunti);
@@ -167,6 +184,9 @@ function creaArcoAnelloAntiorario(cx, cz, rCorsia, thetaInizio, thetaFine, vLimi
  * Compila tutte le rotonde di `rete`.
  */
 export function compilaRotonde(rete) {
+// --- citta-nuova-33 flag-rotonde inizio ---
+  _usa33Rotonde = !!rete.viabilita32;
+// --- citta-nuova-33 flag-rotonde fine ---
   const rotonde = [];
   const rotondeMap = new Map();
 
