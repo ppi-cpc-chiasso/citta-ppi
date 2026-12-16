@@ -42,6 +42,57 @@ export function preparaPiste(mappa,terreno) {
   return {piste,disegni};
 }
 export function intersezioniPista(rete,pista,zebre) {
+// --- citta-nuova-31 intersezioni-pista-griglia inizio ---
+  const varchi31=[],camp31=new Float64Array(5);
+  const cell31=8,grid31=new Map();
+  let pMinX=Infinity,pMaxX=-Infinity,pMinZ=Infinity,pMaxZ=-Infinity;
+  for(let j=1;j<pista.nPunti;j++){
+    const bx0=pista.x[j-1],bz0=pista.z[j-1],bx1=pista.x[j],bz1=pista.z[j];
+    const x0=bx0<bx1?bx0:bx1,x1=bx0>bx1?bx0:bx1,z0=bz0<bz1?bz0:bz1,z1=bz0>bz1?bz0:bz1;
+    if(x0<pMinX)pMinX=x0;if(x1>pMaxX)pMaxX=x1;if(z0<pMinZ)pMinZ=z0;if(z1>pMaxZ)pMaxZ=z1;
+    for(let cx=Math.floor(x0/cell31);cx<=Math.floor(x1/cell31);cx++)
+      for(let cz=Math.floor(z0/cell31);cz<=Math.floor(z1/cell31);cz++){
+        const k=cx+','+cz;let a=grid31.get(k);if(!a){a=[];grid31.set(k,a);}a.push(j);
+      }
+  }
+  const seen31=new Int32Array(pista.nPunti);let stamp31=0;
+  for(const tr of rete.tratti){
+    let tMinX=Infinity,tMaxX=-Infinity,tMinZ=Infinity,tMaxZ=-Infinity;
+    for(let i=0;i<tr.nPunti;i++){const x=tr.x[i],z=tr.z[i];if(x<tMinX)tMinX=x;if(x>tMaxX)tMaxX=x;if(z<tMinZ)tMinZ=z;if(z>tMaxZ)tMaxZ=z;}
+    if(tMaxX<pMinX||tMinX>pMaxX||tMaxZ<pMinZ||tMinZ>pMaxZ)continue;
+    let precedente=-100;
+    for(let i=1;i<tr.nPunti;i++){
+      const ax=tr.x[i-1],az=tr.z[i-1],tx1=tr.x[i],tz1=tr.z[i];
+      const sx0=ax<tx1?ax:tx1,sx1=ax>tx1?ax:tx1,sz0=az<tz1?az:tz1,sz1=az>tz1?az:tz1;
+      if(sx1<pMinX||sx0>pMaxX||sz1<pMinZ||sz0>pMaxZ)continue;
+      const dx=tx1-ax,dz=tz1-az;
+      stamp31++;
+      const cands=[];
+      for(let cx=Math.floor(sx0/cell31);cx<=Math.floor(sx1/cell31);cx++)
+        for(let cz=Math.floor(sz0/cell31);cz<=Math.floor(sz1/cell31);cz++){
+          const a=grid31.get(cx+','+cz);if(!a)continue;
+          for(let m=0;m<a.length;m++){const j=a[m];if(seen31[j]!==stamp31){seen31[j]=stamp31;cands.push(j);}}
+        }
+      if(!cands.length)continue;
+      if(cands.length>1)cands.sort((a,b)=>a-b);
+      for(let ci=0;ci<cands.length;ci++){
+        const j=cands[ci],bx=pista.x[j-1],bz=pista.z[j-1],ex=pista.x[j]-bx,ez=pista.z[j]-bz,den=dx*ez-dz*ex;
+        if(Math.abs(den)<1e-8)continue;
+        const u=((bx-ax)*ez-(bz-az)*ex)/den,v=((bx-ax)*dz-(bz-az)*dx)/den;if(u<0||u>1||v<0||v>1)continue;
+        const s=tr.s[i-1]+u*(tr.s[i]-tr.s[i-1]),sB=pista.s[j-1]+v*(pista.s[j]-pista.s[j-1]);if(Math.abs(s-precedente)<2)continue;precedente=s;
+        const z={id:'bici-'+pista.id+'-'+varchi31.length,attivi:[],inAttesa:[],corsie:[],sensori:[],riposo:0,hl:2,hw:2,usi:0,cx:ax+u*dx,cz:az+u*dz,pista,sB};
+        const c={tratto:tr,sCentro:s,sStop:s-3.5,zebra:z};tr.zebre.push(c);z.corsie.push(c);varchi31.push(z);pista.varchiAuto.push(z);
+      }
+    }
+  }
+  for(const z of zebre){let d=Infinity,s=0;for(let j=0;j<pista.nPunti;j++){const dd=Math.hypot(pista.x[j]-z.cx,pista.z[j]-z.cz);if(dd<d){d=dd;s=pista.s[j];}}if(d<z.hw+3.5){campionaTratto(pista,s,camp31);pista.zebre.push({zebra:z,sCentro:s,sStop:s-3});}}
+  varchi31.sort((a,b)=>a.sB-b.sB);
+  const gruppi31=[];
+  for(const z of varchi31){let g=gruppi31.at(-1);if(!g||z.sB-g.sOut>10){g={...z,sIn:z.sB,sOut:z.sB,corsie:[]};gruppi31.push(g);}g.sOut=Math.max(g.sOut,z.sB);for(const c of z.corsie){c.zebra=g;g.corsie.push(c);}}
+  for(const g of gruppi31){g.sB=g.sIn;const s=(g.sIn+g.sOut)/2;campionaTratto(pista,s,camp31);g.cx=camp31[0];g.cz=camp31[1];g.dx=-camp31[3];g.dz=camp31[2];g.hw=(g.sOut-g.sIn)/2+2;}
+  pista.varchiAuto=gruppi31;
+  return gruppi31;
+// --- citta-nuova-31 intersezioni-pista-griglia fine ---
   const varchi=[],camp=new Float64Array(5);
   // Intersezioni segmento-segmento, una sola volta; accorpa l'ingresso e l'uscita della stessa sede.
   for(const tr of rete.tratti){let precedente=-100;

@@ -60,6 +60,117 @@ export function bocca32(n,s,r,mar=0) {
   return {nodo:n.id,strada:s.id,R,cx,cy,asse:a,punti:local.map(([x,z])=>[n.x+ux*x-uz*z,n.z+uz*x+ux*z])};
 }
 export function compilaViabilita32(m) {
+// --- citta-nuova-31 compila-viab-veloce inizio ---
+  const rete31=compilaReteStradale(m);compilaIncroci(rete31);compilaRotonde(rete31);costruisciAdiacenzeGrafo(rete31);
+  const asfalto31=[],marciapiedi31=[],bocche31=[],piazzole31=[],corsie31=new Map(),q31=new Float64Array(5);
+  const aggiungi31=(p,tipo,tratto=-1,disegna=true)=>{const v={punti:p,tipo,tratto,disegna};asfalto31.push(v);return v;};
+  const stradeById31=new Map(m.strade.map(s=>[s.id,s]));
+  const bbStr31=new Map();
+  for(const s of m.strade){
+    const pts=s.punti;let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity;
+    for(let i=0;i<pts.length;i++){const px=pts[i][0],pz=pts[i][1];if(px<x0)x0=px;if(px>x1)x1=px;if(pz<z0)z0=pz;if(pz>z1)z1=pz;}
+    bbStr31.set(s.id,{pts,x0,x1,z0,z1});
+  }
+  const dist2Str31=(x,z,pts)=>{
+    let best=Infinity;
+    for(let i=1;i<pts.length;i++){
+      const ax=pts[i-1][0],az=pts[i-1][1],dx=pts[i][0]-ax,dz=pts[i][1]-az,den=dx*dx+dz*dz||1;
+      let u=((x-ax)*dx+(z-az)*dz)/den;if(u<0)u=0;else if(u>1)u=1;
+      const ex=x-ax-dx*u,ez=z-az-dz*u,d2=ex*ex+ez*ez;if(d2<best)best=d2;
+    }
+    return best;
+  };
+  const buf8=new Array(8),aH=[],bH=[];
+  const convesso8=(pA,pB)=>{
+    buf8[0]=pA[0];buf8[1]=pA[1];buf8[2]=pA[2];buf8[3]=pA[3];
+    buf8[4]=pB[0];buf8[5]=pB[1];buf8[6]=pB[2];buf8[7]=pB[3];
+    for(let i=1;i<8;i++){const v=buf8[i];let j=i-1;while(j>=0&&(buf8[j][0]>v[0]||(buf8[j][0]===v[0]&&buf8[j][1]>v[1]))){buf8[j+1]=buf8[j];j--;}buf8[j+1]=v;}
+    aH.length=0;bH.length=0;
+    for(let i=0;i<8;i++){const v=buf8[i];while(aH.length>1){const o=aH[aH.length-2],u=aH[aH.length-1];if((u[0]-o[0])*(v[1]-o[1])-(u[1]-o[1])*(v[0]-o[0])<=0)aH.pop();else break;}aH.push(v);}
+    for(let i=7;i>=0;i--){const v=buf8[i];while(bH.length>1){const o=bH[bH.length-2],u=bH[bH.length-1];if((u[0]-o[0])*(v[1]-o[1])-(u[1]-o[1])*(v[0]-o[0])<=0)bH.pop();else break;}bH.push(v);}
+    const out=new Array(aH.length+bH.length-2);let k=0;
+    for(let i=0;i<aH.length-1;i++)out[k++]=aH[i];
+    for(let i=0;i<bH.length-1;i++)out[k++]=bH[i];
+    return out;
+  };
+  for(const tr of rete31.tratti){
+    const polys=[];let prev=null;const step=tr.tipo===0?.5:.25;
+    const sObj=tr.tipo===0?stradeById31.get(tr.stradaId):null;
+    const hwStr2=sObj?(sObj.larghezza/2-.15)**2:0;
+    const sPts=sObj?sObj.punti:null;
+    const nSteps=Math.ceil(tr.lunghezza/step);
+    for(let k=0;k<=nSteps;k++){
+      campionaTratto(tr,k*step<tr.lunghezza?k*step:tr.lunghezza,q31);
+      const qx=q31[0],qz=q31[1],fx=q31[2],fz=q31[3];
+      const lx=fx*6.25,lz=fz*6.25,wx=fz*1.6,wz=fx*1.6;
+      const sec=[[qx-lx+wx,qz-lz-wz],[qx-lx-wx,qz-lz+wz],[qx+lx-wx,qz+lz+wz],[qx+lx+wx,qz+lz-wz]];
+      if(prev){
+        const p=convesso8(prev,sec);
+        let dis=tr.tipo!==0&&tr.tipo!==2;
+        if(tr.tipo===0&&sPts){for(let pi=0;pi<p.length;pi++)if(dist2Str31(p[pi][0],p[pi][1],sPts)>hwStr2){dis=true;break;}}
+        const rec=aggiungi31(p,'inviluppo',tr.id,dis);polys.push(rec);
+      }
+      prev=sec;
+    }
+    corsie31.set(tr.id,polys);
+  }
+  for(const sComp of rete31.strade){
+    const pts=sComp.puntiAccorciati||[],hw=sComp.larghezza/2;
+    for(let i=1;i<pts.length;i++){
+      const a=pts[i-1],b=pts[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<1e-3)continue;
+      const tx=(b[0]-a[0])/l,tz=(b[1]-a[1])/l;
+      aggiungi31(sezione32([(a[0]+b[0])/2,(a[1]+b[1])/2,tx,tz],l/2,hw),'carreggiata33',-1,false);
+    }
+  }
+  for(const n of m.nodi){
+    if(n.tipo==='fine'){
+      const p=cerchio32(n.x,n.z,n.piazzola32);piazzole31.push({id:n.id,x:n.x,z:n.z,r:n.piazzola32,punti:p});aggiungi31(p,'piazzola');marciapiedi31.push(cerchio32(n.x,n.z,n.piazzola32+1.8));
+    }
+    if(n.tipo==='rotonda'){
+      const r=n.raggio+2;
+      for(const s of m.strade)if(s.da===n.id||s.a===n.id){
+        const b=bocca32(n,s,r);bocche31.push(b);aggiungi31(b.punti,'bocca');marciapiedi31.push(bocca32(n,s,r+2.6,2.6).punti);
+      }
+    }
+  }
+  const osp31=m.ospedale32;
+  for(let i=1;i<osp31.accesso.length;i++){
+    const a=osp31.accesso[i-1],b=osp31.accesso[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]),tx=(b[0]-a[0])/l,tz=(b[1]-a[1])/l;
+    aggiungi31(sezione32([(a[0]+b[0])/2,(a[1]+b[1])/2,tx,tz],l/2+1,3.5),'ospedale');
+  }
+  aggiungi31([[osp31.x-18,31],[osp31.x+18,31],[osp31.x+18,42],[osp31.x-18,42]],'parcheggio');
+  const grid31=new Map(),cell31=8;
+  for(let pi=0;pi<asfalto31.length;pi++){
+    const p=asfalto31[pi],pts=p.punti;
+    let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity;
+    for(let i=0;i<pts.length;i++){const px=pts[i][0],pz=pts[i][1];if(px<x0)x0=px;if(px>x1)x1=px;if(pz<z0)z0=pz;if(pz>z1)z1=pz;}
+    p.x0=x0;p.x1=x1;p.z0=z0;p.z1=z1;
+    const gx0=Math.floor(x0/cell31),gx1=Math.floor(x1/cell31),gz0=Math.floor(z0/cell31),gz1=Math.floor(z1/cell31);
+    for(let gx=gx0;gx<=gx1;gx++)for(let gz=gz0;gz<=gz1;gz++){const key=gx*4096+gz;let arr=grid31.get(key);if(!arr){arr=[];grid31.set(key,arr);}arr.push(p);}
+  }
+  const contiene31=(x,z,pad=0)=>{
+    const lista=grid31.get(Math.floor(x/cell31)*4096+Math.floor(z/cell31));
+    if(!lista)return false;
+    const pad2=pad*pad;
+    for(let li=0;li<lista.length;li++){
+      const p=lista[li];
+      if(x<p.x0-pad||x>p.x1+pad||z<p.z0-pad||z>p.z1+pad)continue;
+      if(dentro32(x,z,p.punti))return true;
+      if(pad>0){
+        const pts=p.punti,n=pts.length;
+        for(let i=0,j=n-1;i<n;j=i++){
+          const a=pts[j],b=pts[i],dx=b[0]-a[0],dz=b[1]-a[1],den=dx*dx+dz*dz||1;
+          let u=((x-a[0])*dx+(z-a[1])*dz)/den;if(u<0)u=0;else if(u>1)u=1;
+          const ex=x-a[0]-dx*u,ez=z-a[1]-dz*u;
+          if(ex*ex+ez*ez<pad2)return true;
+        }
+      }
+    }
+    return false;
+  };
+  m.superfici32=asfalto31;
+  return {rete:rete31,asfalto:asfalto31,marciapiedi:marciapiedi31,bocche:bocche31,piazzole:piazzole31,corsie:corsie31,contiene:contiene31};
+// --- citta-nuova-31 compila-viab-veloce fine ---
   const rete=compilaReteStradale(m);compilaIncroci(rete);compilaRotonde(rete);costruisciAdiacenzeGrafo(rete);
   const asfalto=[],marciapiedi=[],bocche=[],piazzole=[],corsie=new Map(),q=new Float64Array(5),seg=[];
   const aggiungi=(p,tipo,tratto=-1,disegna=true)=>{const v={punti:p,tipo,tratto,disegna};asfalto.push(v);return v;};

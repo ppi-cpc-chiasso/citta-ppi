@@ -14,6 +14,35 @@ export function compilaTerreno(mappa, geo, solidi={box:[],cer:[]}) {
   const indice=(x,z)=>{const i=Math.floor((x-x0)/passo),j=Math.floor((z-z0)/passo);return i>=0&&i<nx&&j>=0&&j<nz?j*nx+i:-1;};
   function rettangolo(ax,az,bx,bz,fn) { const i0=Math.max(0,Math.floor((ax-x0)/passo)),i1=Math.min(nx-1,Math.ceil((bx-x0)/passo)),j0=Math.max(0,Math.floor((az-z0)/passo)),j1=Math.min(nz-1,Math.ceil((bz-z0)/passo));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)fn(x0+(i+.5)*passo,z0+(j+.5)*passo,j*nx+i); }
   function poligono(p,bit) { rettangolo(Math.min(...p.map(q=>q[0])),Math.min(...p.map(q=>q[1])),Math.max(...p.map(q=>q[0])),Math.max(...p.map(q=>q[1])),(x,z,k)=>{if(dentro(x,z,p))dati[k]=(dati[k]&~ACQUA)|bit;}); }
+// --- citta-nuova-31 poligono-veloce inizio ---
+  const xs31 = [];
+  poligono = function(p,bit) {
+    const n=p.length; if(n<3) return;
+    let az=Infinity,bz=-Infinity;
+    for(let i=0;i<n;i++){const z=p[i][1];if(z<az)az=z;if(z>bz)bz=z;}
+    const j0=Math.max(0,Math.floor((az-z0)/passo)),j1=Math.min(nz-1,Math.ceil((bz-z0)/passo));
+    for(let j=j0;j<=j1;j++){
+      const z=z0+(j+.5)*passo;
+      xs31.length=0;
+      for(let i=0,k=n-1;i<n;k=i++){
+        const zi=p[i][1],zk=p[k][1];
+        if((zi>z)!==(zk>z)) xs31.push((p[k][0]-p[i][0])*(z-zi)/(zk-zi)+p[i][0]);
+      }
+      const m=xs31.length; if(m<2) continue;
+      if(m===2){if(xs31[0]>xs31[1]){const t=xs31[0];xs31[0]=xs31[1];xs31[1]=t;}}
+      else{for(let a=1;a<m;a++){const v=xs31[a];let b=a-1;while(b>=0&&xs31[b]>v){xs31[b+1]=xs31[b];b--;}xs31[b+1]=v;}}
+      const row=j*nx;
+      for(let s=0;s+1<m;s+=2){
+        const xL=xs31[s],xR=xs31[s+1];
+        let i0=Math.max(0,Math.floor((xL-x0)/passo-0.5));
+        let i1=Math.min(nx-1,Math.ceil((xR-x0)/passo-0.5));
+        while(i0<=i1&&x0+(i0+.5)*passo<xL)i0++;
+        while(i1>=i0&&x0+(i1+.5)*passo>=xR)i1--;
+        for(let i=i0;i<=i1;i++){const idx=row+i;dati[idx]=(dati[idx]&~ACQUA)|bit;}
+      }
+    }
+  };
+// --- citta-nuova-31 poligono-veloce fine ---
   function nastro(p,r,bit) { for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i];rettangolo(Math.min(a[0],b[0])-r,Math.min(a[1],b[1])-r,Math.max(a[0],b[0])+r,Math.max(a[1],b[1])+r,(x,z,k)=>{if(dist2(x,z,a,b)<=r*r)dati[k]=(dati[k]&~ACQUA)|bit;});} }
   poligono(mappa.costa,0); for(const p of mappa.penisole||[])poligono(p.punti,0);if(mappa.isolotto)poligono(mappa.isolotto,0);
   for(const z of mappa.zone||[])if(z.tipo==='parco'||z.tipo==='piazza')poligono(z.punti,PARCO_PIAZZA);

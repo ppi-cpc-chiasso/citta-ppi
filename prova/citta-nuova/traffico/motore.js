@@ -275,6 +275,65 @@ function sepBox(a, asL, asW, b, bsL, bsW) {
 }
 
 function preparaSosta(mot) {
+// --- citta-nuova-31 prepara-sosta-veloce inizio ---
+  const tratti31 = mot.rete.tratti;
+  const campA31 = new Float64Array(5);
+  const campB31 = new Float64Array(5);
+  const meta31 = new Array(tratti31.length);
+  for (let j = 0; j < tratti31.length; j++) {
+    const altro = tratti31[j];
+    if (altro.lunghezza < 1) { meta31[j] = null; continue; }
+    const passi = altro.tipo === 0 && altro.lunghezza > 36 ? 2 : 1;
+    const pts = [];
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (let pass = 0; pass < passi; pass++) {
+      let s0 = 0, s1 = altro.lunghezza;
+      if (passi === 2) { if (pass === 0) s1 = 30; else s0 = altro.lunghezza - 30; }
+      for (let sb = s0; sb <= s1; sb += 2) {
+        campionaTratto(altro, sb, campB31);
+        const x = campB31[0], z = campB31[1];
+        if (x < minX) minX = x; if (x > maxX) maxX = x;
+        if (z < minZ) minZ = z; if (z > maxZ) maxZ = z;
+        pts.push(x, z, campB31[2], campB31[3]);
+      }
+    }
+    meta31[j] = { pts: new Float64Array(pts), minX: minX - 12.1, maxX: maxX + 12.1, minZ: minZ - 12.1, maxZ: maxZ + 12.1 };
+  }
+  for (let i = 0; i < tratti31.length; i++) {
+    const lane = tratti31[i];
+    lane.sSicuroAuto = lane.lunghezza;
+    lane.sSicuroBus = lane.lunghezza;
+    if (lane.tipo !== 0 || lane.lunghezza < 8) continue;
+    const inizio = lane.lunghezza - 25 > 4 ? lane.lunghezza - 25 : 4;
+    let profAuto = -1, profBus = -1;
+    for (let s = lane.lunghezza - 1; s >= inizio; s -= 1) {
+      campionaTratto(lane, s, campA31);
+      const ax = campA31[0], az = campA31[1];
+      let unsafeAuto = false, unsafeBus = false;
+      for (let j = 0; j < tratti31.length; j++) {
+        const altro = tratti31[j], m31 = meta31[j];
+        if (!m31 || altro === lane) continue;
+        if (altro.tipo === 0 && altro.stradaId === lane.stradaId && altro.senso === lane.senso) continue;
+        if (ax < m31.minX || ax > m31.maxX || az < m31.minZ || az > m31.maxZ) continue;
+        const pts = m31.pts;
+        for (let k = 0; k < pts.length; k += 4) {
+          const dx = ax - pts[k], dz = az - pts[k + 1];
+          if (dx * dx + dz * dz > 144) continue;
+          campB31[0] = pts[k]; campB31[1] = pts[k + 1]; campB31[2] = pts[k + 2]; campB31[3] = pts[k + 3];
+          if (!unsafeAuto && sepBox(campA31, 2.2, 0.9, campB31, 2.2, 0.9) < 0.2) unsafeAuto = true;
+          if (!unsafeBus && sepBox(campA31, 6, 1.1, campB31, 6, 1.1) < 0.2) unsafeBus = true;
+          if (unsafeAuto && unsafeBus) break;
+        }
+        if (unsafeAuto && unsafeBus) break;
+      }
+      if (unsafeAuto) profAuto = s;
+      if (unsafeBus) profBus = s;
+    }
+    if (profAuto >= 0) { const retro = profAuto - 3.2; lane.sSicuroAuto = retro > inizio ? retro : inizio; }
+    if (profBus >= 0) { const retro = profBus - 7.2; lane.sSicuroBus = retro > inizio ? retro : inizio; }
+  }
+  return;
+// --- citta-nuova-31 prepara-sosta-veloce fine ---
   const tratti = mot.rete.tratti;
   const campA = new Float64Array(5);
   const campB = new Float64Array(5);
