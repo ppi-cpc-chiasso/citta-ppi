@@ -1,0 +1,105 @@
+// Compito 09: linea circolare e soste del bus. Coordinate e tempi condivisi fra pagina e prove Node.
+import { campionaTratto } from './rete.js';
+import { percorsoGrafo } from './incroci.js';
+
+export function creaLineaBus(rete, postoLibero = () => true) {
+  // Anello davanti al nuovo CPC (diag-se) → rotonda est → lungolago → spina centrale.
+  const vie = [['diag-se', 1], ['viale-est-2', -1], ['viale-est-1', -1], ['ll-3', -1], ['spina-1', 1], ['spina-2', 1], ['spina-3', 1]];
+  const corsie = vie.map(([via, senso, indice]) => rete.tratti.find(t => t.tipo === 0 && t.stradaId === via && t.senso === senso && t.indiceCorsia === (indice ?? t.corsiePerSenso - 1)));
+  if (corsie.some(t => !t)) throw new Error('Linea 1: manca una strada del circuito');
+  const percorso = [corsie[0].id];
+  for (let i = 0; i < corsie.length; i++) {
+    const pezzo = percorsoGrafo(rete, corsie[i].id, corsie[(i + 1) % corsie.length].id);
+    if (!pezzo) throw new Error('Linea 1: circuito interrotto');
+    percorso.push(...pezzo.slice(1));
+  }
+  percorso.pop(); // Il primo tratto si ripete soltanto nel giro successivo.
+  const progressive = []; let lunghezza = 0;
+  for (const id of percorso) { progressive.push(lunghezza); lunghezza += rete.tratti[id].lunghezza; }
+  const camp = new Float64Array(5);
+  const fermate = [];
+  // Fermata sul marciapiede opposto al campus, a est della zebra CPC: accesso dal passaggio esistente.
+  const candidati = [
+    { id: 'centro-cpc', nome: 'Centro · CPC Chiasso', t: corsie[0], ideale: 100 },
+    { id: 'lungolago', nome: 'Lungolago · Capolinea', t: corsie[3], ideale: 99 }
+  ];
+  for (const f of candidati) {
+    let trovata = null;
+    for (let d = 0; d <= 24 && !trovata; d += 2) for (const verso of [1, -1]) {
+      const s = f.ideale + d * verso;
+      if (s < 18 || s > f.t.lunghezza - 18) continue;
+      campionaTratto(f.t, s, camp);
+      const strada = rete.strade.find(v => v.id === f.t.stradaId);
+      const offCorsia = f.t.corsiePerSenso > 1 ? 5.25 : 2.5;
+      const off = strada.larghezza / 2 - offCorsia + 1.5;
+      const x = camp[0] - camp[3] * off, z = camp[1] + camp[2] * off;
+      // Tutta la pensilina (6 × 1,4 m), non soltanto la palina, deve stare sul marciapiede libero.
+      let libero = true;
+      for (const u of [-3.3, 0, 3.3]) for (const v of [-0.7, 0, 0.7]) {
+        if (!postoLibero(x + camp[2] * u - camp[3] * v, z + camp[3] * u + camp[2] * v, 0.18)) libero = false;
+      }
+      if (!libero) continue;
+      const progressiva = progressive[percorso.indexOf(f.t.id)] + s;
+      if (fermate.length) {
+        const d = progressiva - fermate[0].progressiva;
+        if (d < 250 || d > 400 || lunghezza - d < 250 || lunghezza - d > 400) continue;
+      }
+      trovata = { id: f.id, nome: f.nome, trattoId: f.t.id, s, x, z, fx: camp[2], fz: camp[3], bx: camp[0], bz: camp[1], progressiva: progressive[percorso.indexOf(f.t.id)] + s, ricarica: fermate.length === 1 };
+    }
+    if (!trovata) throw new Error('Linea 1: nessun posto libero per ' + f.nome);
+    fermate.push(trovata);
+  }
+  for (let i = 0; i < fermate.length; i++) {
+    fermate[i].distanzaSuccessiva = (fermate[(i + 1) % fermate.length].progressiva - fermate[i].progressiva + lunghezza) % lunghezza;
+    if (fermate[i].distanzaSuccessiva < 250 || fermate[i].distanzaSuccessiva > 400) throw new Error('Linea 1: distanza fermate fuori 250–400 m');
+  }
+  // Conserva la partenza del 09: cambiare corsia iniziale sposta anche gli spawn casuali
+  // delle altre auto. Il raccordo iniziale al nuovo anello usa ripianificaBus().
+  const avvio = rete.tratti.find(t => t.tipo === 0 && t.stradaId === 'via-trasv-1' && t.senso === 1 && t.indiceCorsia === 0);
+  if (!avvio) throw new Error('Linea 1: manca la corsia di partenza');
+  return { nome: 'Linea 1', percorso, progressive, lunghezza, fermate, partenza: { trattoId: avvio.id, s: 10 } };
+}
+
+export function collegaBus(rete, bus, linea) {
+  const st = { linea, prossima: 0, fase: 'marcia', tempo: 0, porte: 0, giri: 0, soste: [0, 0], ricariche: 0, inRicarica: false, scambi: 0 };
+  bus.servizioBus = st;
+  bus.ripianificaBus = () => {
+    let indice = linea.percorso.indexOf(bus.tratto.id);
+    let p;
+    if (indice < 0) {
+      p = percorsoGrafo(rete, bus.tratto.id, linea.percorso[0]);
+      if (!p) throw new Error('Bus fuori rete');
+      p.pop(); indice = 0;
+    } else p = [];
+    for (let i = 0; i < linea.percorso.length * 2; i++) p.push(linea.percorso[(indice + i) % linea.percorso.length]);
+    bus.percorso = p; bus.iPerc = 0; bus.nodoDest = -1;
+    return true;
+  };
+  bus.ripianificaBus();
+  return {
+    stato: st,
+    aggiorna(dt) {
+      const f = linea.fermate[st.prossima];
+      bus.arrestoBus = bus.tratto.id === f.trattoId ? f.s : Infinity;
+      bus.sostaBus = st.fase === 'sosta';
+      if (st.fase === 'marcia' && bus.tratto.id === f.trattoId && Math.abs(bus.s - f.s) < 0.15 && bus.v < 0.15) {
+        st.fase = 'sosta'; st.tempo = 0; st.soste[st.prossima]++;
+        st.inRicarica = f.ricarica && st.giri % 2 === 0;
+        if (st.inRicarica) st.ricariche++;
+        bus.sostaBus = true;
+      }
+      if (st.fase === 'sosta') {
+        st.tempo += dt;
+        // Ricarica rapida durante la sosta di 14 s; le altre soste durano 10 s.
+        const durata = st.inRicarica ? 14 : 10;
+        st.porte = Math.max(0, Math.min(1, (st.tempo - 0.4) / 0.8, (durata - st.tempo) / 0.9));
+        if (st.tempo >= durata) {
+          st.scambi++; st.fase = 'marcia'; st.porte = 0; st.inRicarica = false;
+          st.prossima = (st.prossima + 1) % linea.fermate.length;
+          if (st.prossima === 0) st.giri++;
+          bus.sostaBus = false; bus.arrestoBus = Infinity;
+        }
+      }
+    }
+  };
+}

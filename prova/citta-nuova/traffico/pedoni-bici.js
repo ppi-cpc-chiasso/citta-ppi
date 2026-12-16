@@ -1,0 +1,188 @@
+// Compito 10: terreno e mobilità dolce della città nuova. Nessuna dipendenza da Three.js.
+import { campionaTratto } from './rete.js';
+import { percorsoGrafo } from './incroci.js';
+import { preparaPiste, intersezioniPista } from './piste-mobilita.js';
+export const CARREGGIATA=1, MARCIAPIEDE=2, PISTA_BICI=4, ZEBRA=8, PARCO_PIAZZA=16, ACQUA=32, LUNGOLAGO=64;
+const PEDONALE=MARCIAPIEDE|PARCO_PIAZZA|LUNGOLAGO;
+function dentro(x,z,p) { let v=false; for(let i=0,j=p.length-1;i<p.length;j=i++) if((p[i][1]>z)!==(p[j][1]>z)&&x<(p[j][0]-p[i][0])*(z-p[i][1])/(p[j][1]-p[i][1])+p[i][0])v=!v; return v; }
+function dist2(x,z,a,b) { const dx=b[0]-a[0],dz=b[1]-a[1],u=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1))); return (x-a[0]-u*dx)**2+(z-a[1]-u*dz)**2; }
+function casuale(seme) { let s=seme>>>0;return ()=>((s=Math.imul(s,1664525)+1013904223>>>0)/4294967296); }
+export function compilaTerreno(mappa, geo, solidi={box:[],cer:[]}) {
+  // Mezzo metro: il grafo usa celle alterne, la classificazione e gli ingombri tutte le celle.
+  const passo=.5, x0=-460,z0=-360,nx=1840,nz=1600, dati=new Uint8Array(nx*nz), bloccato=new Uint8Array(nx*nz);
+  dati.fill(ACQUA);
+  const indice=(x,z)=>{const i=Math.floor((x-x0)/passo),j=Math.floor((z-z0)/passo);return i>=0&&i<nx&&j>=0&&j<nz?j*nx+i:-1;};
+  function rettangolo(ax,az,bx,bz,fn) { const i0=Math.max(0,Math.floor((ax-x0)/passo)),i1=Math.min(nx-1,Math.ceil((bx-x0)/passo)),j0=Math.max(0,Math.floor((az-z0)/passo)),j1=Math.min(nz-1,Math.ceil((bz-z0)/passo));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)fn(x0+(i+.5)*passo,z0+(j+.5)*passo,j*nx+i); }
+  function poligono(p,bit) { rettangolo(Math.min(...p.map(q=>q[0])),Math.min(...p.map(q=>q[1])),Math.max(...p.map(q=>q[0])),Math.max(...p.map(q=>q[1])),(x,z,k)=>{if(dentro(x,z,p))dati[k]=(dati[k]&~ACQUA)|bit;}); }
+  function nastro(p,r,bit) { for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i];rettangolo(Math.min(a[0],b[0])-r,Math.min(a[1],b[1])-r,Math.max(a[0],b[0])+r,Math.max(a[1],b[1])+r,(x,z,k)=>{if(dist2(x,z,a,b)<=r*r)dati[k]=(dati[k]&~ACQUA)|bit;});} }
+  poligono(mappa.costa,0); for(const p of mappa.penisole||[])poligono(p.punti,0);if(mappa.isolotto)poligono(mappa.isolotto,0);
+  for(const z of mappa.zone||[])if(z.tipo==='parco'||z.tipo==='piazza')poligono(z.punti,PARCO_PIAZZA);
+  for(const d of geo.strade){nastro(d.marPts,d.larg/2+d.mar,MARCIAPIEDE);nastro(d.pts,d.larg/2,CARREGGIATA);}
+  for(const [id,r] of geo.isole){const n=mappa.nodi.find(n=>n.id===id);rettangolo(n.x-r.rMarcia,n.z-r.rMarcia,n.x+r.rMarcia,n.z+r.rMarcia,(x,z,k)=>{const d=Math.hypot(x-n.x,z-n.z);if(d<=r.rMarcia&&d>=r.rStrada1)dati[k]|=MARCIAPIEDE;if(d<=r.rStrada1&&d>=r.rStrada0)dati[k]|=CARREGGIATA;});}
+  const ll=mappa.lungolago||{};
+  if(ll.passeggiata)nastro(ll.passeggiata,1.8,LUNGOLAGO);
+  for(const p of ll.passeggiataPenisole||[])nastro(p,1.4,LUNGOLAGO);
+  if(ll.pistaBici)nastro(ll.pistaBici,1.1,PISTA_BICI);
+
+  // --- citta-nuova-12 percorsi inizio ---
+  // Facoltativi: soltanto il montaggio del lago passa queste tracce, prima del grafo.
+  for(const p of ll.percorsiAggiuntivi||[])if(p.length>=2)nastro(p,.8,LUNGOLAGO);
+  // --- citta-nuova-12 percorsi fine ---
+  for(const p of mappa.ponti||[])if(p.tipo==='pedonale')nastro(p.punti,1.2,LUNGOLAGO);
+  for(const b of geo.zebre)rettangolo(b.cx-b.hw-5,b.cz-b.hw-5,b.cx+b.hw+5,b.cz+b.hw+5,(x,z,k)=>{const u=(x-b.cx)*b.dx+(z-b.cz)*b.dz,v=-(x-b.cx)*b.dz+(z-b.cz)*b.dx;if(Math.abs(u)<=b.hl&&Math.abs(v)<=b.hw+3.5)dati[k]|=ZEBRA;});
+  for(const b of solidi.ruotati||[]){const r=Math.hypot(b.w,b.d)/2+1,cs=Math.cos(b.rot),sn=Math.sin(b.rot);rettangolo(b.x-r,b.z-r,b.x+r,b.z+r,(x,z,k)=>{const dx=x-b.x,dz=z-b.z;if(Math.abs(cs*dx-sn*dz)<b.w/2+.5&&Math.abs(sn*dx+cs*dz)<b.d/2+.5)bloccato[k]=1;});}
+  for(const b of solidi.box)rettangolo(b.x0-.5,b.z0-.5,b.x1+.5,b.z1+.5,(_x,_z,k)=>bloccato[k]=1);
+  for(const b of solidi.cer){const r=b.r+.45;rettangolo(b.x-r,b.z-r,b.x+r,b.z+r,(x,z,k)=>{if((x-b.x)**2+(z-b.z)**2<=r*r)bloccato[k]=1;});}
+  const leggi=(x,z)=>dati[indice(x,z)]??ACQUA;
+  const libero=(x,z)=>{const k=indice(x,z),m=dati[k];return k>=0&&!bloccato[k]&&!!(m&PEDONALE)&&!(m&(CARREGGIATA|ACQUA))&&(!(m&PISTA_BICI)||!!(m&ZEBRA));};
+  // Un centro camminabile deve lasciare anche il raggio del corpo dal bordo stradale.
+  const cammina=(x,z)=>libero(x,z)&&libero(x+.28,z)&&libero(x-.28,z)&&libero(x,z+.28)&&libero(x,z-.28);
+  const quota=(x,z)=>leggi(x,z)&LUNGOLAGO?.10:.16;
+// --- citta-nuova-29 terreno-hook inizio ---
+  // Opzione privata del montaggio ?citta=nuova; nessun cambiamento per gli altri chiamanti.
+  if(geo.preparaTerreno29)return geo.preparaTerreno29({passo,x0,z0,nx,nz,dati,bloccato,indice,leggi,cammina,quota,nastro});
+// --- citta-nuova-29 terreno-hook fine ---
+  return {passo,x0,z0,nx,nz,dati,bloccato,indice,leggi,cammina,quota,nastro};
+}
+export function compilaGrafoPedonale(terreno,zebre) {
+  const T=terreno,nodi=[],celle=new Int32Array(T.nx*T.nz);celle.fill(-1);
+  const aggiungi=(x,z)=>{const n={id:nodi.length,x,z,archi:[],componente:-1};nodi.push(n);return n;};
+  const dettaglio=new Uint8Array(T.nx*T.nz);
+  for(let k=T.nx+2;k<dettaglio.length-T.nx-2;k++)if(T.bloccato[k])for(const d of [-2,-1,1,2,-T.nx,T.nx,-2*T.nx,2*T.nx])dettaglio[k+d]=1;
+  for(const z of zebre){const r=z.hw+5;for(let zz=z.cz-r;zz<=z.cz+r;zz+=.5)for(let xx=z.cx-r;xx<=z.cx+r;xx+=.5){const k=T.indice(xx,zz);if(k>=0)dettaglio[k]=1;}}
+  for(let j=1;j<T.nz-1;j++)for(let i=1;i<T.nx-1;i++){if((i%2===0||j%2===0)&&!dettaglio[j*T.nx+i])continue;const x=T.x0+(i+.5)*T.passo,z=T.z0+(j+.5)*T.passo;if(T.cammina(x,z)){const n=aggiungi(x,z);celle[j*T.nx+i]=n.id;}}
+  const collega=(a,b,tipo='marciapiede',zebra=null)=>{if(a===b)return;const l=Math.hypot(b.x-a.x,b.z-a.z);a.archi.push({a,b,l,tipo,zebra});b.archi.push({a:b,b:a,l,tipo,zebra});};
+  const segmento=(a,b)=>{const n=Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.2);for(let i=1;i<n;i++)if(!T.cammina(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n))return false;return true;};
+  for(const n of nodi){const k=T.indice(n.x,n.z);for(const d of [1,T.nx,T.nx+1,T.nx-1]){const b=nodi[celle[k+d]]||nodi[celle[k+2*d]];if(b&&segmento(n,b)){const m=T.leggi(n.x,n.z),tipo=m&LUNGOLAGO?'lungolago':m&PARCO_PIAZZA?'parco':'marciapiede';collega(n,b,tipo);}}}
+  function vicino(x,z,r=8,filtro=null){let best=null,dd=r*r;for(let iz=-Math.ceil(r);iz<=r;iz+=.5)for(let ix=-Math.ceil(r);ix<=r;ix+=.5){const k=T.indice(x+ix,z+iz);if(k<0)continue;const ci=k%T.nx,cj=(k/T.nx)|0;const kk=cj*T.nx+ci,n=nodi[celle[kk]];if(!n)continue;const d=(x-n.x)**2+(z-n.z)**2;if(d<dd&&(!filtro||filtro(n))){best=n;dd=d;}}return best;}
+  const attraversamenti=[];
+  for(let i=0;i<zebre.length;i++){
+    const b=zebre[i],z={...b,id:i,attivi:[],inAttesa:[],corsie:[],usi:0,riposo:0,fineLotto:0};
+    const candidati=segno=>{const xx=b.cx-b.dz*(b.hw+1.05)*segno,zz=b.cz+b.dx*(b.hw+1.05)*segno,es=[];
+      vicino(xx,zz,5,n=>{const u=(n.x-b.cx)*b.dx+(n.z-b.cz)*b.dz,v=(-(n.x-b.cx)*b.dz+(n.z-b.cz)*b.dx)*segno;if(Math.abs(u)<1.75&&v>b.hw-.2&&v<b.hw+3.5&&!es.includes(n))es.push(n);return false;});
+      es.sort((a,c)=>Math.hypot(a.x-xx,a.z-zz)-Math.hypot(c.x-xx,c.z-zz));return es;
+    };
+    const accessiA=candidati(-1),accessiB=candidati(1);
+    const attraversabile=(a,c)=>{const n=Math.ceil(Math.hypot(c.x-a.x,c.z-a.z)/.1);for(let i=0;i<=n;i++){const x=a.x+(c.x-a.x)*i/n,zz=a.z+(c.z-a.z)*i/n,k=T.indice(x,zz),m=T.dati[k];if(k<0||T.bloccato[k]||m&ACQUA||m&CARREGGIATA&&!(m&ZEBRA))return false;}return true;};
+    for(const a of accessiA){for(const c of accessiB)if(attraversabile(a,c)){z.a=a;z.b=c;break;}if(z.a)break;}
+    if(!z.a||!z.b)throw new Error('Zebra senza accesso pedonale: '+i);
+    collega(z.a,z.b,'zebra',z);attraversamenti.push(z);
+  }
+  const componenti=[];
+  for(const n of nodi)if(n.componente<0){const c=[n];n.componente=componenti.length;for(let i=0;i<c.length;i++)for(const a of c[i].archi)if(a.b.componente<0){a.b.componente=n.componente;c.push(a.b);}componenti.push(c);}
+  const coda=new Int32Array(nodi.length),visti=new Uint32Array(nodi.length),padri=new Int32Array(nodi.length);let turno=0;
+  function percorso(da,a){if(da.componente!==a.componente)return [];let testa=0,fine=1;coda[0]=a.id;visti[a.id]=++turno;while(testa<fine&&visti[da.id]!==turno){const n=nodi[coda[testa++]];for(const e of n.archi)if(visti[e.b.id]!==turno){visti[e.b.id]=turno;padri[e.b.id]=n.id;coda[fine++]=e.b.id;}}const via=[];for(let n=da;n!==a;){const b=nodi[padri[n.id]],e=n.archi.find(e=>e.b===b);if(!e)return [];via.push(e);n=b;}return via;}
+  return {nodi,attraversamenti,componenti,vicino,percorso,segmento};
+}
+function proietta(tr,x,z){let best=Infinity,s=0;for(let i=1;i<tr.nPunti;i++){const ax=tr.x[i-1],az=tr.z[i-1],dx=tr.x[i]-ax,dz=tr.z[i]-az,u=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz||1))),d=(x-ax-u*dx)**2+(z-az-u*dz)**2;if(d<best){best=d;s=tr.s[i-1]+u*(tr.s[i]-tr.s[i-1]);}}return {s,d:Math.sqrt(best)};}
+// SAT senza allocazioni: usato anche prima di pubblicare le pose corrette dal risolutore auto.
+export function contattoMobilita(a,b,x=b.x,z=b.z){const dx=x-a.x,dz=z-a.z;if(Math.abs(dx)+Math.abs(dz)>a.semiL+b.semiL+a.semiW+b.semiW+2)return false;
+  for(let i=0;i<4;i++){const ux=i===0?a.fx:i===1?-a.fz:i===2?b.fx:-b.fz,uz=i===0?a.fz:i===1?a.fx:i===2?b.fz:b.fx;
+    const r=a.semiL*Math.abs(a.fx*ux+a.fz*uz)+a.semiW*Math.abs(-a.fz*ux+a.fx*uz)+b.semiL*Math.abs(b.fx*ux+b.fz*uz)+b.semiW*Math.abs(-b.fz*ux+b.fx*uz);
+    if(Math.abs(dx*ux+dz*uz)>=r+.12)return false;}return true;}
+export function creaMobilita(mappa,geo,motore,solidi) {
+  const terreno=compilaTerreno(mappa,geo,solidi),ciclabile=preparaPiste(mappa,terreno),grafo=compilaGrafoPedonale(terreno,geo.zebre),pedoni=[],bici=[],biciPista=[],rng=casuale(10122026),camp=new Float64Array(5);let tempo=0;
+  // --- citta-nuova-12 panchine inizio ---
+  grafo.panchine=(mappa.lungolago?.panchine||[]).map(p=>({...p,nodo:grafo.vicino(p.x,p.z,5)})).filter(p=>p.nodo);
+  // --- citta-nuova-12 panchine fine ---
+  for(const tr of motore.stat.rete.tratti){tr.zebre=[];for(const z of grafo.attraversamenti){if(tr.tipo===0&&z.stradaId&&tr.stradaId!==z.stradaId)continue;const p=proietta(tr,z.cx,z.cz);if(p.d>z.hw+.5)continue;campionaTratto(tr,p.s,camp);if(Math.abs((camp[0]-z.cx)*z.dx+(camp[1]-z.cz)*z.dz)>z.hl+.5)continue;const c={tratto:tr,sCentro:p.s,sStop:p.s-z.hl-1.5,zebra:z};tr.zebre.push(c);z.corsie.push(c);}tr.zebre.sort((a,b)=>a.sCentro-b.sCentro);}
+  const varchi=[];
+  for(const pista of ciclabile.piste){varchi.push(...intersezioniPista(motore.stat.rete,pista,grafo.attraversamenti));for(const c of pista.zebre)c.zebra.corsie.push({...c,tratto:pista});}
+  // Anticipa la zebra anche sui predecessori, senza sommare le corsie affiancate del percorso.
+  const rete=motore.stat.rete,predecessori=rete.tratti.map(()=>[]);
+  for(let i=0;i<rete.adj.length;i++)for(const j of rete.adj[i]){const a=rete.tratti[i],b=rete.tratti[j];if(a.tipo===0&&b.tipo===0)continue;predecessori[j].push(i);}
+  for(const z of [...grafo.attraversamenti,...varchi]){const sensori=z.corsie.slice(),visti=new Set(sensori.map(c=>c.tratto.id));for(let i=0;i<sensori.length;i++){const c=sensori[i];if(c.sCentro>40||c.tratto.tipo===4)continue;for(const id of predecessori[c.tratto.id]){if(visti.has(id))continue;const tr=rete.tratti[id],p={tratto:tr,sCentro:tr.lunghezza+c.sCentro,sStop:tr.lunghezza+c.sStop,zebra:z,virtuale:true};visti.add(id);tr.zebre.push(p);sensori.push(p);}}z.sensori=sensori;}
+  const tutteZebre=[...grafo.attraversamenti,...varchi];
+  const zebrePerComp=grafo.componenti.map((_,ci)=>grafo.attraversamenti.filter(z=>z.a.componente===ci));
+  const zebreAttive=[],pedoniInCross=[];
+  let passoId=0,inAggiornaPedoni=false;
+  function toccaVeicolo(ent,x,z){const ve=motore.veicoli;for(let i=0;i<ve.length;i++){const v=ve[i];if(v.fantasma)continue;if(Math.abs(x-v.x)+Math.abs(z-v.z)>v.semiL+ent.semiL+v.semiW+ent.semiW+2)continue;if(contattoMobilita(v,ent,x,z))return true;}return false;}
+  function distanzaFisica(v,z){const dx=z.cx-v.x,dz=z.cz-v.z,ux=z.dx??1,uz=z.dz??0,fu=v.fx*ux+v.fz*uz,fv=-v.fx*uz+v.fz*ux,pu=dx*ux+dz*uz,pv=-dx*uz+dz*ux,hu=z.hl+v.semiL*Math.abs(fu)+v.semiW*Math.abs(fv)+.4,hv=z.hw+1.5+v.semiL*Math.abs(fv)+v.semiW*Math.abs(fu)+.4;let lo=-Infinity,hi=Infinity;
+    for(let i=0;i<2;i++){const p=i?pv:pu,f=i?fv:fu,h=i?hv:hu;if(Math.abs(f)<1e-5){if(Math.abs(p)>h)return Infinity;}else{const a=(p-h)/f,b=(p+h)/f;lo=Math.max(lo,Math.min(a,b));hi=Math.min(hi,Math.max(a,b));}}return hi<0||lo>hi?Infinity:lo;}
+  function sicura(z){
+    if(inAggiornaPedoni&&!z.pista&&z._sicuraId===passoId)return z._sicuraVal;
+    let ok=true;
+    if(z.pista){for(let ci=0;ci<z.sensori.length&&ok;ci++){const c=z.sensori[ci],ve=c.tratto.veicoli;for(let vi=0;vi<ve.length;vi++){const v=ve[vi];if(v.fantasma)continue;const d=c.sCentro-v.s;if(d<-v.semiL-3)continue;const stop=c.sStop-v.semiL-v.s;if(stop<-.05||v.v>.15&&stop<v.v*v.v/12+v.v*.25+.8){ok=false;break;}}}return ok;}
+    for(let ci=0;ci<z.corsie.length&&ok;ci++){const c=z.corsie[ci];if(c.tratto.tipo!==4)continue;const ve=c.tratto.veicoli,L=c.tratto.lunghezza;for(let bi=0;bi<ve.length;bi++){const b=ve[bi],d=(c.sCentro-b.s+L)%L;if(d<3+b.v*b.v/3&&b.v>.1){ok=false;break;}}}
+    if(ok){const ve=motore.veicoli;for(let vi=0;vi<ve.length;vi++){const v=ve[vi];if(v.fantasma||Math.abs(v.x-z.cx)+Math.abs(v.z-z.cz)>65)continue;const d=distanzaFisica(v,z);if(d<0||(v.v>.15&&d<v.v*v.v/12+v.v*.25+.8)){ok=false;break;}}}
+    if(inAggiornaPedoni){z._sicuraId=passoId;z._sicuraVal=ok;}
+    return ok;
+  }
+  function richiedi(p,z){if(!z.inAttesa.includes(p))z.inAttesa.push(p);}
+  function scegli(p){const zs=zebrePerComp[p.nodo.componente];let target;if(zs&&zs.length){const z=zs[(p.destinazione++ + p.id)%zs.length];target=z.a===p.nodo?z.b:Math.hypot(p.nodo.x-z.a.x,p.nodo.z-z.a.z)<Math.hypot(p.nodo.x-z.b.x,p.nodo.z-z.b.z)?z.b:z.a;}else{const c=grafo.componenti[p.nodo.componente];target=c[(rng()*c.length)|0];}p.percorso=grafo.percorso(p.nodo,target);p.i=0;}
+  function aggiungiPedone(spec={}){let n=spec.nodo||grafo.vicino(spec.x||0,spec.z||0,20);if(!n)n=grafo.componenti.reduce((a,b)=>a.length>b.length?a:b)[pedoni.length%grafo.componenti.reduce((a,b)=>a.length>b.length?a:b).length];const p={id:pedoni.length,nodo:n,x:n.x,z:n.z,fx:0,fz:1,semiL:.28,semiW:.28,v:0,vel:spec.vel||1.3,percorso:[],i:0,s:0,cross:null,attesa:0,fermo:0,maxFermo:0,destinazione:0,attivo:true,...spec};p.x=n.x;p.z=n.z;pedoni.push(p);scegli(p);return p;}
+  function aggiornaPedoni(dt){if(!(dt>0))return;tempo+=dt;passoId++;inAggiornaPedoni=true;
+    for(let zi=0;zi<tutteZebre.length;zi++){const z=tutteZebre[zi];z.riposo=z.riposo>dt?z.riposo-dt:0;z.inAttesa.length=0;}
+    pedoniInCross.length=0;
+    const finestra=tempo%24<3;
+    for(let pi=0;pi<pedoni.length;pi++){const p=pedoni[pi];p.v=0;if(!p.attivo&&!p.cross)continue;let e=p.percorso[p.i];if(!e){scegli(p);e=p.percorso[p.i];if(!e)continue;}
+      if(e.zebra&&!p.cross){const z=e.zebra;if(finestra)richiedi(p,z);p.attesa+=dt;if(!finestra||z.riposo>0||z.attivi.length&&tempo>z.fineLotto||!sicura(z)){p.fermo+=dt;if(p.fermo>p.maxFermo)p.maxFermo=p.fermo;if(p.attesa>28){const a=p.nodo.archi.find(a=>!a.zebra);if(a){p.percorso=[a];p.i=0;p.s=0;p.attesa=0;}}continue;}if(!z.attivi.length)z.fineLotto=tempo+1;p.cross=z;p.inizioCross=tempo;z.attivi.push(p);p.attesa=0;z.usi++;}
+      const vel=e.zebra?Math.max(1.8,p.vel):p.vel,resto=e.l-p.s,ds=Math.min(resto,vel*dt);const xx=e.a.x+(e.b.x-e.a.x)*(p.s+ds)/e.l,zz=e.a.z+(e.b.z-e.a.z)*(p.s+ds)/e.l;
+      if(toccaVeicolo(p,xx,zz)){p.fermo+=dt;if(p.fermo>p.maxFermo)p.maxFermo=p.fermo;
+// --- citta-nuova-29 attraversamento-bloccato inizio ---
+        // Se una coda raggiunge una zebra già impegnata, torna al bordo libero subito.
+        // Ripristina anche la prenotazione logica: nessuna persona ferma sulla carreggiata.
+        if(geo.preparaTerreno29&&p.cross){
+          const a=e.a,b=e.b,da=Math.hypot(p.x-a.x,p.z-a.z),db=Math.hypot(p.x-b.x,p.z-b.z);
+          const primo=da<=db?a:b,secondo=primo===a?b:a;
+          const target=terreno.cammina(primo.x,primo.z)&&!toccaVeicolo(p,primo.x,primo.z)?primo
+            :terreno.cammina(secondo.x,secondo.z)&&!toccaVeicolo(p,secondo.x,secondo.z)?secondo:null;
+          if(target){const z=p.cross;z.attivi.splice(z.attivi.indexOf(p),1);if(!z.attivi.length)z.riposo=3;
+            p.cross=null;p.nodo=target;p.x=target.x;p.z=target.z;p.s=0;p.percorso=[];p.i=0;p.fermo=0;p.attesa=0;
+            p.recuperi=(p.recuperi||0)+1;continue;}
+        }
+// --- citta-nuova-29 attraversamento-bloccato fine ---
+        if(p.cross&&tempo-p.inizioCross>12){const target=!toccaVeicolo(p,e.b.x,e.b.z)?e.b:!toccaVeicolo(p,e.a.x,e.a.z)?e.a:null;if(target){const z=p.cross;z.attivi.splice(z.attivi.indexOf(p),1);if(!z.attivi.length)z.riposo=5;p.cross=null;p.nodo=target;p.x=target.x;p.z=target.z;p.s=0;p.percorso=[];p.i=0;p.fermo=0;p.recuperi=(p.recuperi||0)+1;}}
+        else if(!p.cross&&p.fermo>1.5){const target=grafo.vicino(p.x,p.z,5,n=>Math.hypot(n.x-p.x,n.z-p.z)>.35&&n.componente===p.nodo.componente&&!toccaVeicolo(p,n.x,n.z));if(target){p.nodo=target;p.x=target.x;p.z=target.z;p.s=0;p.percorso=[];p.i=0;p.fermo=0;p.recuperi=(p.recuperi||0)+1;}}
+        if(p.cross)pedoniInCross.push(p);
+        continue;}
+      p.s+=ds;p.v=ds/dt;p.fx=(e.b.x-e.a.x)/e.l;p.fz=(e.b.z-e.a.z)/e.l;p.x=e.a.x+p.fx*p.s;p.z=e.a.z+p.fz*p.s;p.fermo=0;
+      if(p.s>=e.l-1e-8){p.nodo=e.b;p.i++;p.s=0;if(p.cross){const z=p.cross;z.attivi.splice(z.attivi.indexOf(p),1);if(!z.attivi.length)z.riposo=3;p.cross=null;}}
+      if(p.cross)pedoniInCross.push(p);
+    }
+    inAggiornaPedoni=false;
+    zebreAttive.length=0;
+    const zs=grafo.attraversamenti;
+    for(let zi=0;zi<zs.length;zi++){const z=zs[zi];if(z.attivi.length||(z.inAttesa.length&&z.riposo<=0))zebreAttive.push(z);}
+  }
+  // Le bici senza pista condividono prenotazioni, precedenze e distanze del motore.
+  const ammessi=rete.tratti.map(t=>{for(let s=0;s<=t.lunghezza;s+=.25){campionaTratto(t,s,camp);if(!(terreno.leggi(camp[0],camp[1])&CARREGGIATA))return false;}return true;});
+  const reteBici={...rete,adj:rete.adj.map((a,i)=>ammessi[i]?a.filter(j=>ammessi[j]):[])};
+  const origine=rete.tratti.find(t=>t.tipo===0&&t.stradaId==='spina-2');
+  const corsieBici=rete.tratti.filter(t=>t.tipo===0&&ammessi[t.id]&&percorsoGrafo(reteBici,origine.id,t.id)&&percorsoGrafo(reteBici,t.id,origine.id));
+  function aggiungiBiciStrada(spec={}){let v=null;for(let i=0;i<80&&!v;i++){const tr=corsieBici[(rng()*corsieBici.length)|0];v=motore.aggiungiVeicolo({tipo:'bici',lunghezza:1.9,larghezza:1.55,vmax:4.2,trattoId:tr.id,...spec});}if(v){v.bici=true;v.ripianificaMobilita=()=>{let p=null;for(let i=0;i<20&&(!p||p.length<2);i++)p=percorsoGrafo(reteBici,v.tratto.id,corsieBici[(rng()*corsieBici.length)|0].id);if(!p||p.length<2)return false;v.percorso=p;v.iPerc=0;v.nodoDest=-1;return true;};v.ripianificaMobilita();bici.push(v);}return v;}
+  function aggiungiBiciPista(spec={}){const pista=spec.pista||ciclabile.piste[biciPista.length%ciclabile.piste.length];if(!pista)return null;let s=spec.s??pista.lunghezza*((biciPista.length+.5)/32);for(let i=0;i<100&&pista.veicoli.some(b=>Math.min(Math.abs(b.s-s),pista.lunghezza-Math.abs(b.s-s))<3);i++)s=(s+3.5)%pista.lunghezza;const b={...spec,id:bici.length+biciPista.length,pista,s,v:0,vmax:spec.vmax||3.5,semiL:.95,semiW:.32,x:0,z:0,fx:1,fz:0,attivo:spec.attivo??true,varco:null};campionaTratto(pista,b.s,camp);[b.x,b.z,b.fx,b.fz]=camp;biciPista.push(b);pista.veicoli.push(b);return b;}
+  function aggiornaBiciPista(dt){if(!(dt>0))return;for(let bi=0;bi<biciPista.length;bi++){const b=biciPista[bi],pista=b.pista;let libero=b.vmax*dt;
+    if(!b.attivo&&!b.varco){b.v=0;continue;}b.riposo=b.riposo>dt?b.riposo-dt:0;
+    const L=pista.lunghezza,pv=pista.veicoli;
+    // Le bici rientrate a casa restano nel registro, ma non sono ostacoli sulla pista.
+    for(let oi=0;oi<pv.length;oi++){const o=pv[oi];if(o===b||!o.attivo&&!o.varco)continue;const d=(o.s-b.s+L)%L;if(d-2.5<libero)libero=d>2.5?d-2.5:0;}
+    for(let ci=0;ci<pista.zebre.length;ci++){const c=pista.zebre[ci],z=c.zebra,d=(c.sCentro-b.s+L)%L;if(d<9&&(z.attivi.length||z.inAttesa.length)&&d-2.4<libero)libero=d>2.4?d-2.4:0;}
+    if(b.varco){const z=b.varco,d=(b.s-z.sB+L)%L;if(d>z.sOut-z.sIn+3&&d<L/2){z.attivi.splice(z.attivi.indexOf(b),1);b.varco=null;}}
+    for(let zi=0;zi<pista.varchiAuto.length;zi++){if(b.varco||b.riposo>0)break;const z=pista.varchiAuto[zi],d=(z.sB-b.s+L)%L;if(d>8||b.varco===z)continue;z.inAttesa.push(b);if(!sicura(z)){b.attesaVarco=(b.attesaVarco||0)+dt;if(b.attesaVarco>3){b.riposo=5;b.attesaVarco=0;}if(d-3<libero)libero=d>3?d-3:0;}else if(d<3.5&&!b.varco){b.varco=z;b.attesaVarco=0;z.attivi.push(b);}}
+    if(b.riposo>0)libero=0;
+    b.fermo=b.v<.1?(b.fermo||0)+dt:0;if(b.fermo>(b.maxFermo||0))b.maxFermo=b.fermo;
+    if(b.fermo>20&&!b.varco){let best=-1,d=3;for(let j=0;j<pista.nPunti;j++){if(pista.tx[j]*b.fx+pista.tz[j]*b.fz>-.8)continue;const dd=Math.hypot(pista.x[j]-b.x,pista.z[j]-b.z);if(dd<d&&!toccaVeicolo(b,pista.x[j],pista.z[j])){best=j;d=dd;}}if(best>=0){b.s=pista.s[best];b.x=pista.x[best];b.z=pista.z[best];b.fx=pista.tx[best];b.fz=pista.tz[best];b.fermo=0;b.riposo=0;}}
+    b.v=Math.min(libero/dt,b.v+1.5*dt);const nuovoS=(b.s+b.v*dt)%L;campionaTratto(pista,nuovoS,camp);
+    if(toccaVeicolo(b,camp[0],camp[1])){b.v=0;continue;}
+    b.s=nuovoS;b.x=camp[0];b.z=camp[1];b.fx=camp[2];b.fz=camp[3];
+  }}
+  // Il motore applica il limite prima dell'integrazione: la posizione di arresto riguarda il centro del mezzo.
+  motore.stat.mobilita={ultimaCausa:10,
+    libero(v){
+      const limP=v.semiL+v.semiW+2.56,vx=v.x,vz=v.z;
+      for(let i=0;i<pedoni.length;i++){const p=pedoni[i];if(!p.attivo&&!p.cross)continue;if(Math.abs(p.x-vx)+Math.abs(p.z-vz)>limP)continue;if(contattoMobilita(v,p)){this.ultimaCausa=10;return false;}}
+      const limB=v.semiL+v.semiW+3.27;
+      for(let i=0;i<biciPista.length;i++){const b=biciPista[i];if(!b.attivo)continue;if(Math.abs(b.x-vx)+Math.abs(b.z-vz)>limB)continue;if(contattoMobilita(v,b)){this.ultimaCausa=11;return false;}}
+      return true;
+    },
+    limite(v){let stop=Infinity;this.ultimaCausa=10;const vx=v.x,vz=v.z;
+      for(let i=0;i<zebreAttive.length;i++){const z=zebreAttive[i];if(Math.abs(vx-z.cx)+Math.abs(vz-z.cz)>65)continue;const d=distanzaFisica(v,z);if(d>=0){const s=d>.5?d-.5:0;if(s<stop)stop=s;}}
+      for(let i=0;i<pedoniInCross.length;i++){const p=pedoniInCross[i],dx=p.x-vx,dz=p.z-vz,l=dx*v.fx+dz*v.fz,r=Math.abs(-dx*v.fz+dz*v.fx);if(l>v.semiL&&l<50&&r<v.semiW+.5){const s=l-v.semiL-.6;if(s<stop)stop=s>0?s:0;}}
+      const tz=v.tratto.zebre;
+      if(tz)for(let i=0;i<tz.length;i++){const c=tz[i],z=c.zebra;if(!z.attivi.length&&(!z.inAttesa.length||z.riposo>0))continue;const d=c.sStop-v.semiL-v.s;if(d>=-.05&&d<stop){stop=d>0?d:0;this.ultimaCausa=z.pista?11:10;}}
+      return stop;
+    }};
+
+  return {terreno,grafo,ciclabile,pedoni,bici,biciPista,varchi,aggiungiPedone,aggiungiBiciStrada,aggiungiBiciPista,aggiorna(dt){aggiornaPedoni(dt);aggiornaBiciPista(dt);},sicura,distanzaFisica,get tempo(){return tempo;}};
+}
