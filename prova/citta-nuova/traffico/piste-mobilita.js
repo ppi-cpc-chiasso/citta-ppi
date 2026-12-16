@@ -17,6 +17,17 @@ export function circuitoPista(punti) {
 }
 export function preparaPiste(mappa,terreno) {
   const piste=[],disegni=[],q=new Float64Array(4);
+// --- citta-nuova-32 piste inizio ---
+  if(mappa.viabilita32){
+    // Un solo itinerario continuo visita dorsale e due rami; i ritorni alle mete
+    // sono in sede propria. Il centro del circuito resta sempre nel nastro disegnato.
+    const main=mappa.piste32[0].punti,via=[];
+    for(const p of main){via.push(p);for(const branch of mappa.piste32.slice(1))if(branch.punti[0]===p){via.push(...branch.punti.slice(1),...branch.punti.slice(0,-1).reverse());}}
+    const pista=circuitoPista(via);pista.id=0;
+    for(const p of mappa.piste32)terreno.nastro(p.punti,1.3,4);
+    return {piste:[pista],disegni:[],rete32:mappa.piste32};
+  }
+// --- citta-nuova-32 piste fine ---
   if(mappa.lungolago?.pistaBici)piste.push(circuitoPista(mappa.lungolago.pistaBici));
   // I tratti nuovi sono esterni ai marciapiedi e si interrompono prima di solidi o incroci.
   for(const s of mappa.strade.filter(s=>s.tipo==='viale'))for(const lato of [-1,1]){

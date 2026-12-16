@@ -5,6 +5,9 @@ import { percorsoGrafo } from './incroci.js';
 export function creaLineaBus(rete, postoLibero = () => true) {
   // Anello davanti al nuovo CPC (diag-se) → rotonda est → lungolago → spina centrale.
   const vie = [['diag-se', 1], ['viale-est-2', -1], ['viale-est-1', -1], ['ll-3', -1], ['spina-1', 1], ['spina-2', 1], ['spina-3', 1]];
+// --- citta-nuova-32 itinerario-largo inizio ---
+  if(rete.viabilita32)vie.push(['spina-5',1],['arco-med-2',-1],['diag-nw',1]);
+// --- citta-nuova-32 itinerario-largo fine ---
   const corsie = vie.map(([via, senso, indice]) => rete.tratti.find(t => t.tipo === 0 && t.stradaId === via && t.senso === senso && t.indiceCorsia === (indice ?? t.corsiePerSenso - 1)));
   if (corsie.some(t => !t)) throw new Error('Linea 1: manca una strada del circuito');
   const percorso = [corsie[0].id];
@@ -30,7 +33,14 @@ export function creaLineaBus(rete, postoLibero = () => true) {
       if (s < 18 || s > f.t.lunghezza - 18) continue;
       campionaTratto(f.t, s, camp);
       const strada = rete.strade.find(v => v.id === f.t.stradaId);
+// --- citta-nuova-32 offset-fermata inizio ---
+      if(!rete.viabilita32){
+// --- citta-nuova-32 offset-fermata fine ---
       const offCorsia = f.t.corsiePerSenso > 1 ? 5.25 : 2.5;
+// --- citta-nuova-32 offset-fermata32 inizio ---
+      }
+      const offCorsia=rete.viabilita32?f.t.offset32:f.t.corsiePerSenso>1?5.25:2.5;
+// --- citta-nuova-32 offset-fermata32 fine ---
       const off = strada.larghezza / 2 - offCorsia + 1.5;
       const x = camp[0] - camp[3] * off, z = camp[1] + camp[2] * off;
       // Tutta la pensilina (6 × 1,4 m), non soltanto la palina, deve stare sul marciapiede libero.
@@ -42,7 +52,13 @@ export function creaLineaBus(rete, postoLibero = () => true) {
       const progressiva = progressive[percorso.indexOf(f.t.id)] + s;
       if (fermate.length) {
         const d = progressiva - fermate[0].progressiva;
+// --- citta-nuova-32 distanza-fermate-0 inizio ---
+    if(!rete.viabilita32){
+// --- citta-nuova-32 distanza-fermate-0 fine ---
         if (d < 250 || d > 400 || lunghezza - d < 250 || lunghezza - d > 400) continue;
+// --- citta-nuova-32 distanza-fermate-chiudi-0 inizio ---
+    }
+// --- citta-nuova-32 distanza-fermate-chiudi-0 fine ---
       }
       trovata = { id: f.id, nome: f.nome, trattoId: f.t.id, s, x, z, fx: camp[2], fz: camp[3], bx: camp[0], bz: camp[1], progressiva: progressive[percorso.indexOf(f.t.id)] + s, ricarica: fermate.length === 1 };
     }
@@ -51,12 +67,21 @@ export function creaLineaBus(rete, postoLibero = () => true) {
   }
   for (let i = 0; i < fermate.length; i++) {
     fermate[i].distanzaSuccessiva = (fermate[(i + 1) % fermate.length].progressiva - fermate[i].progressiva + lunghezza) % lunghezza;
+// --- citta-nuova-32 distanza-fermate-1 inizio ---
+    if(!rete.viabilita32){
+// --- citta-nuova-32 distanza-fermate-1 fine ---
     if (fermate[i].distanzaSuccessiva < 250 || fermate[i].distanzaSuccessiva > 400) throw new Error('Linea 1: distanza fermate fuori 250–400 m');
+// --- citta-nuova-32 distanza-fermate-chiudi-1 inizio ---
+    }
+// --- citta-nuova-32 distanza-fermate-chiudi-1 fine ---
   }
   // Conserva la partenza del 09: cambiare corsia iniziale sposta anche gli spawn casuali
   // delle altre auto. Il raccordo iniziale al nuovo anello usa ripianificaBus().
   const avvio = rete.tratti.find(t => t.tipo === 0 && t.stradaId === 'via-trasv-1' && t.senso === 1 && t.indiceCorsia === 0);
   if (!avvio) throw new Error('Linea 1: manca la corsia di partenza');
+// --- citta-nuova-32 partenza-coerente inizio ---
+  if(rete.viabilita32)return {nome:'Linea 1',percorso,progressive,lunghezza,fermate,partenza:{trattoId:corsie[0].id,s:20}};
+// --- citta-nuova-32 partenza-coerente fine ---
   return { nome: 'Linea 1', percorso, progressive, lunghezza, fermate, partenza: { trattoId: avvio.id, s: 10 } };
 }
 
@@ -67,9 +92,25 @@ export function collegaBus(rete, bus, linea) {
     let indice = linea.percorso.indexOf(bus.tratto.id);
     let p;
     if (indice < 0) {
+// --- citta-nuova-32 ripianifica-vicino inizio ---
+      if(rete.viabilita32){
+        let best=null,bestIdx=0,bestLen=Infinity;
+        for(let idx=0;idx<linea.percorso.length;idx++){
+          const cand=percorsoGrafo(rete,bus.tratto.id,linea.percorso[idx]);
+          if(!cand)continue;
+          const len=cand.reduce((s,id)=>s+rete.tratti[id].lunghezza,0);
+          if(len<bestLen){bestLen=len;best=cand;bestIdx=idx;}
+        }
+        if(best){best.pop();p=best;indice=bestIdx;}
+      }
+      if(!p){
+// --- citta-nuova-32 ripianifica-vicino fine ---
       p = percorsoGrafo(rete, bus.tratto.id, linea.percorso[0]);
       if (!p) throw new Error('Bus fuori rete');
       p.pop(); indice = 0;
+// --- citta-nuova-32 ripianifica-chiudi inizio ---
+      }
+// --- citta-nuova-32 ripianifica-chiudi fine ---
     } else p = [];
     for (let i = 0; i < linea.percorso.length * 2; i++) p.push(linea.percorso[(indice + i) % linea.percorso.length]);
     bus.percorso = p; bus.iPerc = 0; bus.nodoDest = -1;

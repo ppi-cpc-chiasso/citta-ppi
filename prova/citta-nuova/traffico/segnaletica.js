@@ -36,7 +36,14 @@ export function compilaSegnaletica(rete, mappa, zebre, postoLibero = () => true,
   const posizioneLibera = (x, z, r = 0.2) => !inCarreggiata(x, z, mappa, r + 0.3) && !inZebra(x, z, zebre, r + 0.5) && postoLibero(x, z, r) && !segnali.some(s => Math.hypot(x - s.x, z - s.z) < 1.6);
   const bordo = (t, s) => {
     const strada = rete.strade.find(v => v.id === t.stradaId);
+// --- citta-nuova-32 offset-segnali inizio ---
+    if(!rete.viabilita32){
+// --- citta-nuova-32 offset-segnali fine ---
     const off = strada.larghezza / 2 - (t.corsiePerSenso > 1 ? [2.25, 5.25][t.indiceCorsia] : 2.5) + 0.9;
+// --- citta-nuova-32 offset-segnali32 inizio ---
+    }
+    const off=strada.larghezza/2-(rete.viabilita32?t.offset32:t.corsiePerSenso>1?[2.25,5.25][t.indiceCorsia]:2.5)+.9;
+// --- citta-nuova-32 offset-segnali32 fine ---
     campionaTratto(t, s, camp);
     return { x: camp[0] - camp[3] * off, z: camp[1] + camp[2] * off, fx: camp[2], fz: camp[3] };
   };
@@ -58,10 +65,21 @@ export function compilaSegnaletica(rete, mappa, zebre, postoLibero = () => true,
       const precedenza = n.tipo === 'rotonda' || manovre.some(m => m.cedeAMask);
       const tipo = semaforo ? 'semaforo' : n.tipo === 'rotonda' || manovre.some(m => m.cedeAMask) ? 'precedenza' : 'via';
       let posto = null;
+// --- citta-nuova-32 arretra-inizio inizio ---
+      if (rete.viabilita32) {
+        for (let arretra = 3; arretra <= Math.min(38, esterna.lunghezza - 1); arretra += 1) {
+          const p = bordo(esterna, esterna.lunghezza - arretra);
+          if (posizioneLibera(p.x, p.z)) { posto = p; break; }
+        }
+      } else {
+// --- citta-nuova-32 arretra-inizio fine ---
       for (let arretra = 9; arretra <= Math.min(38, esterna.lunghezza - 4); arretra += 1) {
         const p = bordo(esterna, esterna.lunghezza - arretra);
         if (posizioneLibera(p.x, p.z)) { posto = p; break; }
       }
+// --- citta-nuova-32 arretra-chiudi inizio ---
+      }
+// --- citta-nuova-32 arretra-chiudi fine ---
       if (posto) segnali.push({ ...posto, tipo, nodoId: n.id, stradaId: esterna.stradaId, senso: esterna.senso, corsie: corsie.map(t => t.id), semaforo, mask, precedenza, rotonda: n.tipo === 'rotonda' });
       else mancanti.push(n.id + ':' + esterna.stradaId + ':' + esterna.senso);
       for (const t of corsie) {
@@ -98,6 +116,35 @@ export function compilaSegnaletica(rete, mappa, zebre, postoLibero = () => true,
     }
   }
   // La pagina disegna oggi soltanto la pista del lungolago; niente simboli sui rami non ancora asfaltati.
+// --- citta-nuova-32 linee-precedenza-rotonda inizio ---
+  if (rete.viabilita32) {
+    // Linea tratteggiata bianca di dare precedenza all'ingresso di ogni braccio delle rotonde (0 draw call extra).
+    for (const n of mappa.nodi) {
+      if (n.tipo !== 'rotonda') continue;
+      const rIng = (n.raggio || 16) + 2.35;
+      for (const s of mappa.strade) {
+        if (s.da !== n.id && s.a !== n.id) continue;
+        const pts = s.da === n.id ? s.punti : s.punti.slice().reverse();
+        const len = lunghezzaVia(pts);
+        let sPos = null;
+        for (let d = 1; d < len - 1; d += 0.5) {
+          const p = puntoVia(pts, d);
+          if (Math.hypot(p.x - n.x, p.z - n.z) >= rIng) { sPos = d; break; }
+        }
+        if (sPos == null) continue;
+        // Veicoli che entrano nella rotonda avanzano lungo (-fx, -fz): la loro destra è (+fz, -fx), cioè off < 0 rispetto a pts.
+        const c = puntoVia(pts, sPos);
+        const hw = s.larghezza / 2;
+        for (let off = 0.35; off < hw - 0.35; off += 0.85) {
+          const o0 = off, o1 = Math.min(hw - 0.35, off + 0.5);
+          const a = { x: c.x + c.fz * o0, z: c.z - c.fx * o0 };
+          const b = { x: c.x + c.fz * o1, z: c.z - c.fx * o1 };
+          linee.push({ a, b, larghezza: 0.36, y: 0.195, tipo: 'precedenza32' });
+        }
+      }
+    }
+  }
+// --- citta-nuova-32 linee-precedenza-rotonda fine ---
   const piste = [mappa.lungolago?.pistaBici].filter(Boolean);
   for (const pts of piste) {
     const len = lunghezzaVia(pts);

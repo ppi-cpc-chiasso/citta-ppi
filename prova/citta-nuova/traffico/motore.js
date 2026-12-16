@@ -128,7 +128,13 @@ function preparaSemafori(mot) {
         stradeGrandi.add(lane.stradaId);
       }
     }
+// --- citta-nuova-32 semafori-grandi inizio ---
+    if(!rete.viabilita32){
+// --- citta-nuova-32 semafori-grandi fine ---
     if (stradeGrandi.size < 2) continue;
+// --- citta-nuova-32 semafori-grandi-fine inizio ---
+    }else if(!ingressi.some(t=>t.corsiePerSenso>=2))continue;
+// --- citta-nuova-32 semafori-grandi-fine fine ---
 
     const approcci = [];
     const perStrada = new Map();
@@ -156,7 +162,14 @@ function preparaSemafori(mot) {
       fasi.push(approcci[a].mask);
     }
     // Compito 09: ciclo al massimo di 28 s, così anche i nodi con quattro assi non tengono la coda oltre 30 s.
+// --- citta-nuova-32 fasi inizio ---
+    if(!rete.viabilita32){
+// --- citta-nuova-32 fasi fine ---
     const durataFase = mot.urbano ? Math.min(VERDE + GIALLO + TUTTO_ROSSO, 28 / fasi.length) : VERDE + GIALLO + TUTTO_ROSSO;
+// --- citta-nuova-32 fasi32 inizio ---
+    } // durata storica in ambito separato
+    const durataFase = rete.viabilita32 ? 18.5 : mot.urbano ? Math.min(VERDE + GIALLO + TUTTO_ROSSO,28/fasi.length) : VERDE+GIALLO+TUTTO_ROSSO;
+// --- citta-nuova-32 fasi32 fine ---
     const ciclo = durataFase * fasi.length;
     const offset = (Math.hypot(inc.x, inc.z) / 10) % ciclo;
     const sem = {
@@ -331,6 +344,9 @@ function limiteCurva(mot, tratto, s, v) {
     if (mot.camp[4] < lim) lim = mot.camp[4];
   }
   if (tratto.vLimite < lim) lim = tratto.vLimite;
+// --- citta-nuova-32 curva-32 inizio ---
+  if(mot.rete.viabilita32)lim*=Math.sqrt(3/3.2);
+// --- citta-nuova-32 curva-32 fine ---
   return lim;
 }
 
@@ -534,6 +550,19 @@ function valutaIncrocio(mot, v, vTarget) {
   if (!man || !man._inc) return vTarget;
   const tr = v.tratto;
   if (tr.tipo !== 0 || man.ingressoId !== tr.id) return vTarget;
+// --- citta-nuova-32 stop-rosso-coda inizio ---
+  if(mot.rete.viabilita32&&man._inc.semaforo&&tr.stopSemaforo32!=null){
+    const sem32=man._inc.semaforo,verde32=sem32.stato===0&&sem32.stradeFasi[sem32.fase].includes(man.stradaIngresso);
+    const giallo32=sem32.stato===1&&sem32.stradeFasi[sem32.fase].includes(man.stradaIngresso);
+    const dist32=tr.stopSemaforo32-v.semiL-v.s;
+    const puoPassare32=giallo32&&dist32<v.v*v.v/6+v.v*.35+.4;
+    if(!verde32&&!puoPassare32&&dist32>=-.05){
+      v.fermoPerRosso=true;v.attesaFerma=0;v.sAvanti=v.s;
+      mot.ferma=Math.min(mot.ferma,Math.max(0,dist32));v.motivo=2;
+      return Math.min(vTarget,Math.sqrt(Math.max(0,6*dist32)),Math.max(0,dist32)*1.4);
+    }
+  }
+// --- citta-nuova-32 stop-rosso-coda fine ---
   if (haQualcunoDavanti(v)) return vTarget;
   const rem = tr.lunghezza - v.s;
   const linea = v.semiL > 3 ? tr.sSicuroBus : tr.sSicuroAuto;
@@ -544,6 +573,20 @@ function valutaIncrocio(mot, v, vTarget) {
   const inc = man._inc;
   const sem = inc.semaforo;
   const distFront = sStop - v.s;
+// --- citta-nuova-32 stop-rosso inizio ---
+  if(mot.rete.viabilita32&&sem&&tr.stopSemaforo32!=null){
+    const verde=sem.stato===0&&sem.stradeFasi[sem.fase].includes(man.stradaIngresso);
+    const giallo=sem.stato===1&&sem.stradeFasi[sem.fase].includes(man.stradaIngresso);
+    const dist=tr.stopSemaforo32-v.semiL-v.s;
+    const puoPassareGiallo=giallo&&dist<v.v*v.v/6+v.v*.35+.4;
+    if(!verde&&!puoPassareGiallo&&dist>=-.05){
+      v.fermoPerRosso=true;v.attesaFerma=0;v.sAvanti=v.s;
+      mot.ferma=Math.min(mot.ferma,Math.max(0,dist));v.motivo=2;
+      return Math.min(vTarget,Math.sqrt(Math.max(0,6*dist)),Math.max(0,dist)*1.4);
+    }
+    if(dist<-.25&&v.v>1)return vTarget;
+  }
+// --- citta-nuova-32 stop-rosso fine ---
   let perRosso = false;
 
   if (sem) {

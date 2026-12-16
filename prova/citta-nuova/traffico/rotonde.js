@@ -1,3 +1,6 @@
+// --- citta-nuova-32 curve-import inizio ---
+import {raccordo32} from "./curve32.js";
+// --- citta-nuova-32 curve-import fine ---
 // Passo 3 - Rotonde: anello antiorario, raccordi tangenti ingresso/uscita e precedenza (moduli ES)
 // Sistema di coordinate: x verso est (+), z verso sud (+), unità = metri.
 
@@ -210,13 +213,36 @@ export function compilaRotonde(rete) {
     rami.sort((a, b) => b.angoloRamo - a.angoloRamo);
 
     const kRami = rami.length;
+// --- citta-nuova-32 angolo-raccordo inizio ---
+    if(!rete.viabilita32){
+// --- citta-nuova-32 angolo-raccordo fine ---
     const semiOffsetAng = clampa(4.4 / rCorsia, 0.22, 0.45);
+// --- citta-nuova-32 angolo-raccordo32 inizio ---
+    }
+    const gaps=rami.map((r,i)=>normalizzaAngolo2Pi(r.angoloRamo-rami[(i+1)%rami.length].angoloRamo));
+    const semiOffsetAng=rete.viabilita32?Math.min(Math.asin(17.5/(rCorsia+12)),Math.min(...gaps)*.42):clampa(4.4/rCorsia,.22,.45);
+// --- citta-nuova-32 angolo-raccordo32 fine ---
 
     for (let i = 0; i < kRami; i++) {
       const r = rami[i];
       r.indice = i;
       r.thetaUscita = normalizzaAngolo2Pi(r.angoloRamo + semiOffsetAng);
       r.thetaIngresso = normalizzaAngolo2Pi(r.angoloRamo - semiOffsetAng);
+// --- citta-nuova-32 tangenti-rotonda inizio ---
+      if(rete.viabilita32){
+        const outerIn=r.entranti.at(-1),outerOut=r.uscenti.at(-1),k=outerIn.nPunti-1;
+        const evita=(x,z,tx,tz)=>{for(const l of [-6.3,0,6.3])for(const w of [-1.6,1.6])if(Math.hypot(x+tx*l-tz*w-nodo.x,z+tz*l+tx*w-nodo.z)<nodo.raggio*.58+.22)return true;return false;};
+        for(const dir of [-1,1]){let best=null;
+          for(const off of [.45,.55,.65,.75,.85,.95,1.05,1.15]){
+            const theta=normalizzaAngolo2Pi(r.angoloRamo+dir*off),q=[nodo.x+rCorsia*Math.cos(theta),nodo.z+rCorsia*Math.sin(theta),Math.sin(theta),-Math.cos(theta)];
+            const a=dir<0?[outerIn.x[k],outerIn.z[k],outerIn.tx[k],outerIn.tz[k]]:q,b=dir<0?q:[outerOut.x[0],outerOut.z[0],outerOut.tx[0],outerOut.tz[0]];
+            try{const g=raccordo32(a,b,VELOCITA_RACCORDO,11,evita);if(!best||g.lunghezza<best.l)best={theta,l:g.lunghezza};}catch{}
+          }
+          if(!best)throw new Error('Rotonda 32 senza raccordo '+nodo.id);
+          if(dir<0)r.thetaIngresso=best.theta;else r.thetaUscita=best.theta;
+        }
+      }
+// --- citta-nuova-32 tangenti-rotonda fine ---
       r.raccordiIngressoIds = [];
       r.raccordiUscitaIds = [];
     }
@@ -286,6 +312,19 @@ export function compilaRotonde(rete) {
       rNext.arcoPrimaUscitaId = arcoInter.id;
     }
 
+// --- citta-nuova-32 ordine-anello inizio ---
+    if(rete.viabilita32){
+      // Ordina TUTTI i punti tangenti lungo il cerchio: i bracci vicini possono
+      // avere ingresso/uscita intercalati, senza archi che rifanno un giro intero.
+      const events=rami.flatMap(r=>[{r,t:r.thetaIngresso,in:true},{r,t:r.thetaUscita,in:false}]).sort((a,b)=>b.t-a.t);
+      for(let i=0;i<events.length;i++){
+        const a=events[i],b=events[(i+1)%events.length],tr=archi[i];
+        Object.assign(tr,creaArcoAnelloAntiorario(nodo.x,nodo.z,rCorsia,a.t,b.t,Math.min(VELOCITA_ANELLO,Math.sqrt(3*rCorsia))));
+        tr.ramoUscitaDopoId=b.in?-1:b.r.indice;tr.ramoIngressoAllaFineId=b.in?b.r.indice:-1;
+        if(a.in)a.r.arcoIngressoId=tr.id;if(!b.in)b.r.arcoPrimaUscitaId=tr.id;
+      }
+    }
+// --- citta-nuova-32 ordine-anello fine ---
     for (let a = 0; a < archi.length; a++) {
       archi[a].prossimoArcoId = archi[(a + 1) % archi.length].id;
     }
@@ -317,6 +356,11 @@ export function compilaRotonde(rete) {
           VELOCITA_RACCORDO,
           0.32
         );
+// --- citta-nuova-32 curve-ingresso inizio ---
+        if(rete.viabilita32)Object.assign(geomIn,raccordo32([inLn.x[nP-1],inLn.z[nP-1],inLn.tx[nP-1],inLn.tz[nP-1]],[pAnelloInX,pAnelloInZ,tAnelloInX,tAnelloInZ],VELOCITA_RACCORDO,11,(x,z,tx,tz)=>{
+          for(const l of [-6.2,0,6.2])for(const w of [-1.5,1.5])if(Math.hypot(x+tx*l-tz*w-nodo.x,z+tz*l+tx*w-nodo.z)<nodo.raggio*.58+.22)return true;return false;
+        }));
+// --- citta-nuova-32 curve-ingresso fine ---
         const raccIn = {
           id: rete.tratti.length,
           tipo: 3,
@@ -365,6 +409,11 @@ export function compilaRotonde(rete) {
           VELOCITA_RACCORDO,
           0.32
         );
+// --- citta-nuova-32 curve-uscita inizio ---
+        if(rete.viabilita32)Object.assign(geomOut,raccordo32([pAnelloOutX,pAnelloOutZ,tAnelloOutX,tAnelloOutZ],[outLn.x[0],outLn.z[0],outLn.tx[0],outLn.tz[0]],VELOCITA_RACCORDO,11,(x,z,tx,tz)=>{
+          for(const l of [-6.2,0,6.2])for(const w of [-1.5,1.5])if(Math.hypot(x+tx*l-tz*w-nodo.x,z+tz*l+tx*w-nodo.z)<nodo.raggio*.58+.22)return true;return false;
+        }));
+// --- citta-nuova-32 curve-uscita fine ---
         const raccOut = {
           id: rete.tratti.length,
           tipo: 3,

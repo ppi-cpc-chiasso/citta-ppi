@@ -272,6 +272,18 @@ function accorciaPolilineaAiNodi(punti, nodoInizio, nodoFine, larghezzaStrada, a
     return punti ? punti.slice() : [];
   }
 
+// --- citta-nuova-32 trim inizio ---
+  if(nodoInizio?.viabilita32||nodoFine?.viabilita32){
+    const length=punti.slice(1).reduce((s,p,i)=>s+Math.hypot(p[0]-punti[i][0],p[1]-punti[i][1]),0);
+    const trim=n=>n?.tipo==='rotonda'?(n.raggio||16)+10:n?.tipo==='incrocio'?(n.id==='j-est'?29:n.id==='j-med'?20:n.id==='j-centro'?20:['j-ovest','j-spina','j-arco','j-diag','anello-ovest','anello-est'].includes(n.id)?10:larghezzaStrada>=14?15:11):0;
+    let a=trim(nodoInizio),b=trim(nodoFine);const k=Math.min(1,length*.8/(a+b||1));a*=k;b*=k;
+    const out=[];let d=0;for(let i=1;i<punti.length;i++){
+      const p=punti[i-1],q=punti[i],l=Math.hypot(q[0]-p[0],q[1]-p[1]);
+      if(d+l>=a&&d<=length-b){const lo=Math.max(0,(a-d)/l),hi=Math.min(1,(length-b-d)/l);if(hi>=lo){if(!out.length)out.push([p[0]+(q[0]-p[0])*lo,p[1]+(q[1]-p[1])*lo]);out.push([p[0]+(q[0]-p[0])*hi,p[1]+(q[1]-p[1])*hi]);}}
+      d+=l;
+    }return out;
+  }
+// --- citta-nuova-32 trim fine ---
   const pts = punti.map((p) => [p[0], p[1]]);
   const trimInizio = calcolaTrimNodo(nodoInizio, larghezzaStrada);
   const trimFine = calcolaTrimNodo(nodoFine, larghezzaStrada);
@@ -369,6 +381,9 @@ export function compilaReteStradale(mappa) {
       trattiEntranti: [],
       trattiUscenti: []
     };
+// --- citta-nuova-32 nodo inizio ---
+    if(mappa.viabilita32){nodo.viabilita32=true;nodo.piazzola32=n.piazzola32;}
+// --- citta-nuova-32 nodo fine ---
     nodi.push(nodo);
     nodiMap.set(nodo.id, nodo);
   }
@@ -428,6 +443,9 @@ export function compilaReteStradale(mappa) {
     const puntiAccorciati = accorciaPolilineaAiNodi(puntiOrig, nodoDa, nodoA, larghezza, avvisi);
 
     const offsetsSenso = corsiePerSenso >= 2 ? [2.25, 5.25] : [2.5];
+// --- citta-nuova-32 offset inizio ---
+    if(mappa.viabilita32)offsetsSenso.splice(0,Infinity,...sRaw.offsetCorsie32);
+// --- citta-nuova-32 offset fine ---
     const corsieStrada = [];
 
     for (const senso of [1, -1]) {
@@ -475,6 +493,9 @@ export function compilaReteStradale(mappa) {
           veicoli: []
         };
 
+// --- citta-nuova-32 offset-tratto inizio ---
+        if(mappa.viabilita32)tratto.offset32=offsetDestro;
+// --- citta-nuova-32 offset-tratto fine ---
         tratti.push(tratto);
         trattiSenso.push(tratto);
         corsieStrada.push(tratto);
@@ -509,6 +530,9 @@ export function compilaReteStradale(mappa) {
     nodi,
     nodiMap,
     strade: stradeCompilate,
+// --- citta-nuova-32 flag inizio ---
+    viabilita32:!!mappa.viabilita32,
+// --- citta-nuova-32 flag fine ---
     tratti,
     avvisi
   };

@@ -1,3 +1,6 @@
+// --- citta-nuova-32 curve-import inizio ---
+import {raccordo32} from "./curve32.js";
+// --- citta-nuova-32 curve-import fine ---
 // Passo 2 - Manovre agli incroci, matrice dei conflitti, precedenze e Dijkstra (moduli ES)
 // Sistema di coordinate: x verso est (+), z verso sud (+), unità = metri.
 
@@ -300,6 +303,9 @@ export function compilaIncroci(rete) {
         const deg = (dPsi * 180) / Math.PI;
 
         const eInversione = inLn.stradaId === outLn.stradaId || (nodo.tipo === 'fine' && Math.abs(deg) > 135);
+// --- citta-nuova-32 inversioni inizio ---
+        if(rete.viabilita32&&eInversione&&nodo.tipo!=='fine')continue;
+// --- citta-nuova-32 inversioni fine ---
 
         let freccia = 0;
         let tipoSvolta = 'diritto';
@@ -324,6 +330,14 @@ export function compilaIncroci(rete) {
           ? costruisciInversioneCapolinea(p0x, p0z, t0x, t0z, p1x, p1z, t1x, t1z, vLimite)
           : costruisciCurvaHermite(p0x, p0z, t0x, t0z, p1x, p1z, t1x, t1z, vLimite);
 
+// --- citta-nuova-32 curve-incrocio inizio ---
+        if(rete.viabilita32&&!eInversione){
+          const curve=raccordo32([p0x,p0z,t0x,t0z],[p1x,p1z,t1x,t1z],vLimite);
+          // Le auto possono conservare le manovre strette; i bus seguono solo
+          // gli assi e le svolte ampie della Linea 1, compresa l'estensione a nord.
+          if(curve.lunghezza<geom.lunghezza*1.8)Object.assign(geom,curve);
+        }
+// --- citta-nuova-32 curve-incrocio fine ---
         const localIdx = manovreNodo.length;
         const trattoManovra = {
           id: rete.tratti.length,
