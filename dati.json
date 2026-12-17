@@ -1,9 +1,9 @@
 {
-  "aggiornato": "17.12.2026 11:30",
+  "aggiornato": "17.12.2026 11:48",
   "aziende": [
     {
       "ord": 7,
-      "proc": 6,
+      "proc": 7,
       "fatt": 5,
       "pag": 0
     },
@@ -45,7 +45,7 @@
     },
     {
       "ord": 8,
-      "proc": 7,
+      "proc": 8,
       "fatt": 6,
       "pag": 2
     },
@@ -117,7 +117,7 @@
     },
     {
       "ord": 22,
-      "proc": 19,
+      "proc": 21,
       "fatt": 18,
       "pag": 3
     },
@@ -248,13 +248,18 @@
       "data": "11.12.2026",
       "cosa": "3× Orologio fitness smart resistente all'acqua; 2× Set elastici fitness Snowpea",
       "importo": 347,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no. N. ordine EB/0472, n. cliente 1008.",
+      "stato": "confermato",
+      "nota": "Conferma d'ordine: sì. N. ordine EB/0472, n. cliente 1008. Conferma d'ordine: sì, 17.12.2026 (V-SPO-2026-074). Conferma Sportime datata 17.12.2026, file Excel «Conferma d'ordine-074.xlsx»; email di Sportime delle 11:10 arrivata per inoltro dalla casella Outlook di Elettro Brenni alle 11:11. Righe: SPO-023 Orologio fitness nero 3 × 104.90 = 314.70, SPO-024 Set elastici 2 × 16.15 = 32.30; totale CHF 347.00 (IVA inclusa), uguale all'ordine EB/0472. Termine di consegna settimana 53, corretto (due settimane dopo il 17.12 è il 31.12.2026). Nessun errore rilevato. Risposta non ancora inviata: caselle Outlook non accessibili (recupero Microsoft).",
       "fasi": [
         {
           "data": "11.12.2026",
           "evento": "ordinato",
           "ora": "11:04"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "conferma d'ordine V-SPO-2026-074 ricevuta da Sportime alle 11:11 (corretta)",
+          "ora": "11:11"
         }
       ],
       "invio": "2026-12-11 11:04"
@@ -325,13 +330,18 @@
       "data": "11.12.2026",
       "cosa": "4× Pantaloncini Napoli blu, taglia M; 3× Parastinchi Nike Mercurial (taglia unica); 1× Pallone Champions League Adidas (misura 4 e 5)",
       "importo": 321.6,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no. N. ordine FB 26-318, n. cliente 1001.",
+      "stato": "confermato",
+      "nota": "Conferma d'ordine: sì. N. ordine FB 26-318, n. cliente 1001. Conferma d'ordine: sì, 17.12.2026 (V-SPO-2026-075). Conferma Sportime datata 17.12.2026, file Excel «Conferma d'ordine-075.xlsx»; email di Sportime delle 11:11 arrivata per inoltro dalla casella Outlook di Ferramenta Bernasconi alle 11:12. Righe: SPO-005 Pantaloncini blu SCC Napoli 4 × 45.20 = 180.80, SPO-004 Parastinchi Nike Mercurial lite 3 × 32.50 = 97.50, SPO-002 Pallone Champions League finale 11 1 × 43.30; totale CHF 321.60 (IVA inclusa), uguale all'ordine FB 26-318. Termine di consegna settimana 53, corretto (due settimane dopo il 17.12 è il 31.12.2026). Mancano la taglia M dei pantaloncini e la misura 5 del pallone. Risposta non ancora inviata: caselle Outlook non accessibili (recupero Microsoft).",
       "fasi": [
         {
           "data": "11.12.2026",
           "evento": "ordinato",
           "ora": "10:38"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "conferma d'ordine V-SPO-2026-075 ricevuta da Sportime alle 11:12 (corretta, senza taglia M e misura 5)",
+          "ora": "11:12"
         }
       ],
       "invio": "2026-12-11 10:38"
