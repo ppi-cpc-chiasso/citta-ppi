@@ -333,6 +333,11 @@ function calcolaIntersezioneManovre(manA, manB) {
  * garantendo l'inversione a U sui vicoli senza uscita.
  */
 export function compilaIncroci(rete) {
+// --- citta-nuova-34 generatore-compilaIncroci inizio ---
+  const it34=passiCompilaIncroci34(rete);let r34;do{r34=it34.next();}while(!r34.done);return r34.value;
+}
+export function* passiCompilaIncroci34(rete) {
+// --- citta-nuova-34 generatore-compilaIncroci fine ---
 // --- citta-nuova-33 flag-incroci inizio ---
   _usa33Incroci = !!rete.viabilita32;
 // --- citta-nuova-33 flag-incroci fine ---
@@ -341,6 +346,9 @@ export function compilaIncroci(rete) {
   const manovre = [];
 
   for (const nodo of rete.nodi) {
+// --- citta-nuova-34 pausa-compilaIncroci-0 inizio ---
+    yield; _usa33Incroci=!!rete.viabilita32;
+// --- citta-nuova-34 pausa-compilaIncroci-0 fine ---
     if (nodo.tipo === 'rotonda') continue;
 
     const entranti = nodo.trattiEntranti.map((id) => rete.tratti[id]);
@@ -376,6 +384,9 @@ export function compilaIncroci(rete) {
       const t0z = inLn.tz[nIn - 1];
 
       for (const outLn of candidate) {
+// --- citta-nuova-34 pausa-compilaIncroci-2 inizio ---
+    yield; _usa33Incroci=!!rete.viabilita32;
+// --- citta-nuova-34 pausa-compilaIncroci-2 fine ---
         const p1x = outLn.x[0];
         const p1z = outLn.z[0];
         const t1x = outLn.tx[0];

@@ -8,20 +8,49 @@ function dentro(x,z,p) { let v=false; for(let i=0,j=p.length-1;i<p.length;j=i++)
 function dist2(x,z,a,b) { const dx=b[0]-a[0],dz=b[1]-a[1],u=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1))); return (x-a[0]-u*dx)**2+(z-a[1]-u*dz)**2; }
 function casuale(seme) { let s=seme>>>0;return ()=>((s=Math.imul(s,1664525)+1013904223>>>0)/4294967296); }
 export function compilaTerreno(mappa, geo, solidi={box:[],cer:[]}) {
+// --- citta-nuova-34 generatore-passiTerreno34 inizio ---
+  return termina34(passiTerreno34(mappa,geo,solidi));
+}
+function* passiTerreno34(mappa,geo,solidi) {
+// --- citta-nuova-34 generatore-passiTerreno34 fine ---
   // Mezzo metro: il grafo usa celle alterne, la classificazione e gli ingombri tutte le celle.
   const passo=.5, x0=-460,z0=-360,nx=1840,nz=1600, dati=new Uint8Array(nx*nz), bloccato=new Uint8Array(nx*nz);
   dati.fill(ACQUA);
   const indice=(x,z)=>{const i=Math.floor((x-x0)/passo),j=Math.floor((z-z0)/passo);return i>=0&&i<nx&&j>=0&&j<nz?j*nx+i:-1;};
+// --- citta-nuova-34 raster-0-prima inizio ---
+/*
+// --- citta-nuova-34 raster-0-prima fine ---
   function rettangolo(ax,az,bx,bz,fn) { const i0=Math.max(0,Math.floor((ax-x0)/passo)),i1=Math.min(nx-1,Math.ceil((bx-x0)/passo)),j0=Math.max(0,Math.floor((az-z0)/passo)),j1=Math.min(nz-1,Math.ceil((bz-z0)/passo));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)fn(x0+(i+.5)*passo,z0+(j+.5)*passo,j*nx+i); }
+// --- citta-nuova-34 raster-0-dopo inizio ---
+*/
+  function* rettangolo(ax,az,bx,bz,fn) { const i0=Math.max(0,Math.floor((ax-x0)/passo)),i1=Math.min(nx-1,Math.ceil((bx-x0)/passo)),j0=Math.max(0,Math.floor((az-z0)/passo)),j1=Math.min(nz-1,Math.ceil((bz-z0)/passo));for(let j=j0;j<=j1;j++){if((j&7)===0)yield;for(let i=i0;i<=i1;i++)fn(x0+(i+.5)*passo,z0+(j+.5)*passo,j*nx+i); } }
+// --- citta-nuova-34 raster-0-dopo fine ---
+// --- citta-nuova-34 raster-1-prima inizio ---
+/*
+// --- citta-nuova-34 raster-1-prima fine ---
   function poligono(p,bit) { rettangolo(Math.min(...p.map(q=>q[0])),Math.min(...p.map(q=>q[1])),Math.max(...p.map(q=>q[0])),Math.max(...p.map(q=>q[1])),(x,z,k)=>{if(dentro(x,z,p))dati[k]=(dati[k]&~ACQUA)|bit;}); }
+// --- citta-nuova-34 raster-1-dopo inizio ---
+*/
+  function* poligono(p,bit) { yield* rettangolo(Math.min(...p.map(q=>q[0])),Math.min(...p.map(q=>q[1])),Math.max(...p.map(q=>q[0])),Math.max(...p.map(q=>q[1])),(x,z,k)=>{if(dentro(x,z,p))dati[k]=(dati[k]&~ACQUA)|bit;}); }
+// --- citta-nuova-34 raster-1-dopo fine ---
 // --- citta-nuova-31 poligono-veloce inizio ---
   const xs31 = [];
+// --- citta-nuova-34 raster-2-prima inizio ---
+/*
+// --- citta-nuova-34 raster-2-prima fine ---
   poligono = function(p,bit) {
+// --- citta-nuova-34 raster-2-dopo inizio ---
+*/
+  poligono = function*(p,bit) {
+// --- citta-nuova-34 raster-2-dopo fine ---
     const n=p.length; if(n<3) return;
     let az=Infinity,bz=-Infinity;
     for(let i=0;i<n;i++){const z=p[i][1];if(z<az)az=z;if(z>bz)bz=z;}
     const j0=Math.max(0,Math.floor((az-z0)/passo)),j1=Math.min(nz-1,Math.ceil((bz-z0)/passo));
     for(let j=j0;j<=j1;j++){
+// --- citta-nuova-34 scanline-pausa inizio ---
+      if((j&7)===0)yield;
+// --- citta-nuova-34 scanline-pausa fine ---
       const z=z0+(j+.5)*passo;
       xs31.length=0;
       for(let i=0,k=n-1;i<n;k=i++){
@@ -43,31 +72,146 @@ export function compilaTerreno(mappa, geo, solidi={box:[],cer:[]}) {
     }
   };
 // --- citta-nuova-31 poligono-veloce fine ---
+// --- citta-nuova-34 raster-3-prima inizio ---
+/*
+// --- citta-nuova-34 raster-3-prima fine ---
   function nastro(p,r,bit) { for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i];rettangolo(Math.min(a[0],b[0])-r,Math.min(a[1],b[1])-r,Math.max(a[0],b[0])+r,Math.max(a[1],b[1])+r,(x,z,k)=>{if(dist2(x,z,a,b)<=r*r)dati[k]=(dati[k]&~ACQUA)|bit;});} }
+// --- citta-nuova-34 raster-3-dopo inizio ---
+*/
+  function* nastro(p,r,bit) { for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i];yield* rettangolo(Math.min(a[0],b[0])-r,Math.min(a[1],b[1])-r,Math.max(a[0],b[0])+r,Math.max(a[1],b[1])+r,(x,z,k)=>{if(dist2(x,z,a,b)<=r*r)dati[k]=(dati[k]&~ACQUA)|bit;});} }
+// --- citta-nuova-34 raster-3-dopo fine ---
+// --- citta-nuova-34 raster-call-4-prima inizio ---
+/*
+// --- citta-nuova-34 raster-call-4-prima fine ---
   poligono(mappa.costa,0); for(const p of mappa.penisole||[])poligono(p.punti,0);if(mappa.isolotto)poligono(mappa.isolotto,0);
+// --- citta-nuova-34 raster-call-4-dopo inizio ---
+*/
+  yield* poligono(mappa.costa,0); for(const p of mappa.penisole||[])yield* poligono(p.punti,0);if(mappa.isolotto)yield* poligono(mappa.isolotto,0);
+// --- citta-nuova-34 raster-call-4-dopo fine ---
+// --- citta-nuova-34 raster-call-5-prima inizio ---
+/*
+// --- citta-nuova-34 raster-call-5-prima fine ---
   for(const z of mappa.zone||[])if(z.tipo==='parco'||z.tipo==='piazza')poligono(z.punti,PARCO_PIAZZA);
+// --- citta-nuova-34 raster-call-5-dopo inizio ---
+*/
+  for(const z of mappa.zone||[])if(z.tipo==='parco'||z.tipo==='piazza')yield* poligono(z.punti,PARCO_PIAZZA);
+// --- citta-nuova-34 raster-call-5-dopo fine ---
+// --- citta-nuova-34 raster-call-6-prima inizio ---
+/*
+// --- citta-nuova-34 raster-call-6-prima fine ---
   for(const d of geo.strade){nastro(d.marPts,d.larg/2+d.mar,MARCIAPIEDE);nastro(d.pts,d.larg/2,CARREGGIATA);}
+// --- citta-nuova-34 raster-call-6-dopo inizio ---
+*/
+  for(const d of geo.strade){yield* nastro(d.marPts,d.larg/2+d.mar,MARCIAPIEDE);yield* nastro(d.pts,d.larg/2,CARREGGIATA);}
+// --- citta-nuova-34 raster-call-6-dopo fine ---
+// --- citta-nuova-34 raster-call-7-prima inizio ---
+/*
+// --- citta-nuova-34 raster-call-7-prima fine ---
   for(const [id,r] of geo.isole){const n=mappa.nodi.find(n=>n.id===id);rettangolo(n.x-r.rMarcia,n.z-r.rMarcia,n.x+r.rMarcia,n.z+r.rMarcia,(x,z,k)=>{const d=Math.hypot(x-n.x,z-n.z);if(d<=r.rMarcia&&d>=r.rStrada1)dati[k]|=MARCIAPIEDE;if(d<=r.rStrada1&&d>=r.rStrada0)dati[k]|=CARREGGIATA;});}
+// --- citta-nuova-34 raster-call-7-dopo inizio ---
+*/
+  for(const [id,r] of geo.isole){const n=mappa.nodi.find(n=>n.id===id);yield* rettangolo(n.x-r.rMarcia,n.z-r.rMarcia,n.x+r.rMarcia,n.z+r.rMarcia,(x,z,k)=>{const d=Math.hypot(x-n.x,z-n.z);if(d<=r.rMarcia&&d>=r.rStrada1)dati[k]|=MARCIAPIEDE;if(d<=r.rStrada1&&d>=r.rStrada0)dati[k]|=CARREGGIATA;});}
+// --- citta-nuova-34 raster-call-7-dopo fine ---
 // --- citta-nuova-32 terreno-superfici inizio ---
   if(mappa.viabilita32&&mappa.superfici32){
+// --- citta-nuova-34 raster-call-8-prima inizio ---
+/*
+// --- citta-nuova-34 raster-call-8-prima fine ---
     for(const p of mappa.marciapiedi32||[])poligono(p,MARCIAPIEDE);
+// --- citta-nuova-34 raster-call-8-dopo inizio ---
+*/
+    for(const p of mappa.marciapiedi32||[])yield* poligono(p,MARCIAPIEDE);
+// --- citta-nuova-34 raster-call-8-dopo fine ---
+// --- citta-nuova-34 raster-call-9-prima inizio ---
+/*
+// --- citta-nuova-34 raster-call-9-prima fine ---
     for(const p of mappa.superfici32)poligono(p.punti,CARREGGIATA);
+// --- citta-nuova-34 raster-call-9-dopo inizio ---
+*/
+    for(const p of mappa.superfici32)yield* poligono(p.punti,CARREGGIATA);
+// --- citta-nuova-34 raster-call-9-dopo fine ---
   }
 // --- citta-nuova-32 terreno-superfici fine ---
   const ll=mappa.lungolago||{};
+// --- citta-nuova-34 raster-call-10-prima inizio ---
+/*
+// --- citta-nuova-34 raster-call-10-prima fine ---
   if(ll.passeggiata)nastro(ll.passeggiata,1.8,LUNGOLAGO);
+// --- citta-nuova-34 raster-call-10-dopo inizio ---
+*/
+  if(ll.passeggiata)yield* nastro(ll.passeggiata,1.8,LUNGOLAGO);
+// --- citta-nuova-34 raster-call-10-dopo fine ---
+// --- citta-nuova-34 raster-call-11-prima inizio ---
+/*
+// --- citta-nuova-34 raster-call-11-prima fine ---
   for(const p of ll.passeggiataPenisole||[])nastro(p,1.4,LUNGOLAGO);
+// --- citta-nuova-34 raster-call-11-dopo inizio ---
+*/
+  for(const p of ll.passeggiataPenisole||[])yield* nastro(p,1.4,LUNGOLAGO);
+// --- citta-nuova-34 raster-call-11-dopo fine ---
+// --- citta-nuova-34 raster-call-12-prima inizio ---
+/*
+// --- citta-nuova-34 raster-call-12-prima fine ---
   if(ll.pistaBici)nastro(ll.pistaBici,1.1,PISTA_BICI);
+// --- citta-nuova-34 raster-call-12-dopo inizio ---
+*/
+  if(ll.pistaBici)yield* nastro(ll.pistaBici,1.1,PISTA_BICI);
+// --- citta-nuova-34 raster-call-12-dopo fine ---
 
   // --- citta-nuova-12 percorsi inizio ---
   // Facoltativi: soltanto il montaggio del lago passa queste tracce, prima del grafo.
+// --- citta-nuova-34 raster-call-13-prima inizio ---
+/*
+// --- citta-nuova-34 raster-call-13-prima fine ---
   for(const p of ll.percorsiAggiuntivi||[])if(p.length>=2)nastro(p,.8,LUNGOLAGO);
+// --- citta-nuova-34 raster-call-13-dopo inizio ---
+*/
+  for(const p of ll.percorsiAggiuntivi||[])if(p.length>=2)yield* nastro(p,.8,LUNGOLAGO);
+// --- citta-nuova-34 raster-call-13-dopo fine ---
   // --- citta-nuova-12 percorsi fine ---
+// --- citta-nuova-34 raster-call-14-prima inizio ---
+/*
+// --- citta-nuova-34 raster-call-14-prima fine ---
   for(const p of mappa.ponti||[])if(p.tipo==='pedonale')nastro(p.punti,1.2,LUNGOLAGO);
+// --- citta-nuova-34 raster-call-14-dopo inizio ---
+*/
+  for(const p of mappa.ponti||[])if(p.tipo==='pedonale')yield* nastro(p.punti,1.2,LUNGOLAGO);
+// --- citta-nuova-34 raster-call-14-dopo fine ---
+// --- citta-nuova-34 raster-call-15-prima inizio ---
+/*
+// --- citta-nuova-34 raster-call-15-prima fine ---
   for(const b of geo.zebre)rettangolo(b.cx-b.hw-5,b.cz-b.hw-5,b.cx+b.hw+5,b.cz+b.hw+5,(x,z,k)=>{const u=(x-b.cx)*b.dx+(z-b.cz)*b.dz,v=-(x-b.cx)*b.dz+(z-b.cz)*b.dx;if(Math.abs(u)<=b.hl&&Math.abs(v)<=b.hw+3.5)dati[k]|=ZEBRA;});
+// --- citta-nuova-34 raster-call-15-dopo inizio ---
+*/
+  for(const b of geo.zebre)yield* rettangolo(b.cx-b.hw-5,b.cz-b.hw-5,b.cx+b.hw+5,b.cz+b.hw+5,(x,z,k)=>{const u=(x-b.cx)*b.dx+(z-b.cz)*b.dz,v=-(x-b.cx)*b.dz+(z-b.cz)*b.dx;if(Math.abs(u)<=b.hl&&Math.abs(v)<=b.hw+3.5)dati[k]|=ZEBRA;});
+// --- citta-nuova-34 raster-call-15-dopo fine ---
+// --- citta-nuova-34 raster-call-16-prima inizio ---
+/*
+// --- citta-nuova-34 raster-call-16-prima fine ---
   for(const b of solidi.ruotati||[]){const r=Math.hypot(b.w,b.d)/2+1,cs=Math.cos(b.rot),sn=Math.sin(b.rot);rettangolo(b.x-r,b.z-r,b.x+r,b.z+r,(x,z,k)=>{const dx=x-b.x,dz=z-b.z;if(Math.abs(cs*dx-sn*dz)<b.w/2+.5&&Math.abs(sn*dx+cs*dz)<b.d/2+.5)bloccato[k]=1;});}
+// --- citta-nuova-34 raster-call-16-dopo inizio ---
+*/
+  for(const b of solidi.ruotati||[]){const r=Math.hypot(b.w,b.d)/2+1,cs=Math.cos(b.rot),sn=Math.sin(b.rot);yield* rettangolo(b.x-r,b.z-r,b.x+r,b.z+r,(x,z,k)=>{const dx=x-b.x,dz=z-b.z;if(Math.abs(cs*dx-sn*dz)<b.w/2+.5&&Math.abs(sn*dx+cs*dz)<b.d/2+.5)bloccato[k]=1;});}
+// --- citta-nuova-34 raster-call-16-dopo fine ---
+// --- citta-nuova-34 raster-call-17-prima inizio ---
+/*
+// --- citta-nuova-34 raster-call-17-prima fine ---
   for(const b of solidi.box)rettangolo(b.x0-.5,b.z0-.5,b.x1+.5,b.z1+.5,(_x,_z,k)=>bloccato[k]=1);
+// --- citta-nuova-34 raster-call-17-dopo inizio ---
+*/
+  for(const b of solidi.box)yield* rettangolo(b.x0-.5,b.z0-.5,b.x1+.5,b.z1+.5,(_x,_z,k)=>bloccato[k]=1);
+// --- citta-nuova-34 raster-call-17-dopo fine ---
+// --- citta-nuova-34 raster-call-18-prima inizio ---
+/*
+// --- citta-nuova-34 raster-call-18-prima fine ---
   for(const b of solidi.cer){const r=b.r+.45;rettangolo(b.x-r,b.z-r,b.x+r,b.z+r,(x,z,k)=>{if((x-b.x)**2+(z-b.z)**2<=r*r)bloccato[k]=1;});}
+// --- citta-nuova-34 raster-call-18-dopo inizio ---
+*/
+  for(const b of solidi.cer){const r=b.r+.45;yield* rettangolo(b.x-r,b.z-r,b.x+r,b.z+r,(x,z,k)=>{if((x-b.x)**2+(z-b.z)**2<=r*r)bloccato[k]=1;});}
+// --- citta-nuova-34 raster-call-18-dopo fine ---
+// --- citta-nuova-34 nastro-runtime inizio ---
+  const nastroSync34=(...a)=>termina34(nastro(...a));
+// --- citta-nuova-34 nastro-runtime fine ---
   const leggi=(x,z)=>dati[indice(x,z)]??ACQUA;
   const libero=(x,z)=>{const k=indice(x,z),m=dati[k];return k>=0&&!bloccato[k]&&!!(m&PEDONALE)&&!(m&(CARREGGIATA|ACQUA))&&(!(m&PISTA_BICI)||!!(m&ZEBRA));};
   // Un centro camminabile deve lasciare anche il raggio del corpo dal bordo stradale.
@@ -75,20 +219,57 @@ export function compilaTerreno(mappa, geo, solidi={box:[],cer:[]}) {
   const quota=(x,z)=>leggi(x,z)&LUNGOLAGO?.10:.16;
 // --- citta-nuova-29 terreno-hook inizio ---
   // Opzione privata del montaggio ?citta=nuova; nessun cambiamento per gli altri chiamanti.
+// --- citta-nuova-34 hook-terreno-prima inizio ---
+/*
+// --- citta-nuova-34 hook-terreno-prima fine ---
   if(geo.preparaTerreno29)return geo.preparaTerreno29({passo,x0,z0,nx,nz,dati,bloccato,indice,leggi,cammina,quota,nastro});
+// --- citta-nuova-34 hook-terreno-dopo inizio ---
+*/
+
+// --- citta-nuova-34 maschera-async inizio ---
+  if(geo.preparaTerreno29?.passi34)return yield* geo.preparaTerreno29.passi34({passo,x0,z0,nx,nz,dati,bloccato,indice,leggi,cammina,quota,nastro:nastroSync34});
+// --- citta-nuova-34 maschera-async fine ---
+  if(geo.preparaTerreno29)return geo.preparaTerreno29({passo,x0,z0,nx,nz,dati,bloccato,indice,leggi,cammina,quota,nastro:nastroSync34});
+// --- citta-nuova-34 hook-terreno-dopo fine ---
 // --- citta-nuova-29 terreno-hook fine ---
+// --- citta-nuova-34 terreno-return-prima inizio ---
+/*
+// --- citta-nuova-34 terreno-return-prima fine ---
   return {passo,x0,z0,nx,nz,dati,bloccato,indice,leggi,cammina,quota,nastro};
+// --- citta-nuova-34 terreno-return-dopo inizio ---
+*/
+  return {passo,x0,z0,nx,nz,dati,bloccato,indice,leggi,cammina,quota,nastro:nastroSync34};
+// --- citta-nuova-34 terreno-return-dopo fine ---
 }
 export function compilaGrafoPedonale(terreno,zebre) {
+// --- citta-nuova-34 generatore-passiGrafo34 inizio ---
+  return termina34(passiGrafo34(terreno,zebre));
+}
+function* passiGrafo34(terreno,zebre) {
+// --- citta-nuova-34 generatore-passiGrafo34 fine ---
   const T=terreno,nodi=[],celle=new Int32Array(T.nx*T.nz);celle.fill(-1);
   const aggiungi=(x,z)=>{const n={id:nodi.length,x,z,archi:[],componente:-1};nodi.push(n);return n;};
   const dettaglio=new Uint8Array(T.nx*T.nz);
   for(let k=T.nx+2;k<dettaglio.length-T.nx-2;k++)if(T.bloccato[k])for(const d of [-2,-1,1,2,-T.nx,T.nx,-2*T.nx,2*T.nx])dettaglio[k+d]=1;
   for(const z of zebre){const r=z.hw+5;for(let zz=z.cz-r;zz<=z.cz+r;zz+=.5)for(let xx=z.cx-r;xx<=z.cx+r;xx+=.5){const k=T.indice(xx,zz);if(k>=0)dettaglio[k]=1;}}
+// --- citta-nuova-34 grafo-righe-prima inizio ---
+/*
+// --- citta-nuova-34 grafo-righe-prima fine ---
   for(let j=1;j<T.nz-1;j++)for(let i=1;i<T.nx-1;i++){if((i%2===0||j%2===0)&&!dettaglio[j*T.nx+i])continue;const x=T.x0+(i+.5)*T.passo,z=T.z0+(j+.5)*T.passo;if(T.cammina(x,z)){const n=aggiungi(x,z);celle[j*T.nx+i]=n.id;}}
+// --- citta-nuova-34 grafo-righe-dopo inizio ---
+*/
+  for(let j=1;j<T.nz-1;j++){if((j&7)===0)yield;for(let i=1;i<T.nx-1;i++){if((i%2===0||j%2===0)&&!dettaglio[j*T.nx+i])continue;const x=T.x0+(i+.5)*T.passo,z=T.z0+(j+.5)*T.passo;if(T.cammina(x,z)){const n=aggiungi(x,z);celle[j*T.nx+i]=n.id;}}}
+// --- citta-nuova-34 grafo-righe-dopo fine ---
   const collega=(a,b,tipo='marciapiede',zebra=null)=>{if(a===b)return;const l=Math.hypot(b.x-a.x,b.z-a.z);a.archi.push({a,b,l,tipo,zebra});b.archi.push({a:b,b:a,l,tipo,zebra});};
   const segmento=(a,b)=>{const n=Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.2);for(let i=1;i<n;i++)if(!T.cammina(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n))return false;return true;};
+// --- citta-nuova-34 grafo-archi-prima inizio ---
+/*
+// --- citta-nuova-34 grafo-archi-prima fine ---
   for(const n of nodi){const k=T.indice(n.x,n.z);for(const d of [1,T.nx,T.nx+1,T.nx-1]){const b=nodi[celle[k+d]]||nodi[celle[k+2*d]];if(b&&segmento(n,b)){const m=T.leggi(n.x,n.z),tipo=m&LUNGOLAGO?'lungolago':m&PARCO_PIAZZA?'parco':'marciapiede';collega(n,b,tipo);}}}
+// --- citta-nuova-34 grafo-archi-dopo inizio ---
+*/
+  for(const n of nodi){if((n.id&127)===0)yield;const k=T.indice(n.x,n.z);for(const d of [1,T.nx,T.nx+1,T.nx-1]){const b=nodi[celle[k+d]]||nodi[celle[k+2*d]];if(b&&segmento(n,b)){const m=T.leggi(n.x,n.z),tipo=m&LUNGOLAGO?'lungolago':m&PARCO_PIAZZA?'parco':'marciapiede';collega(n,b,tipo);}}}
+// --- citta-nuova-34 grafo-archi-dopo fine ---
   function vicino(x,z,r=8,filtro=null){let best=null,dd=r*r;for(let iz=-Math.ceil(r);iz<=r;iz+=.5)for(let ix=-Math.ceil(r);ix<=r;ix+=.5){const k=T.indice(x+ix,z+iz);if(k<0)continue;const ci=k%T.nx,cj=(k/T.nx)|0;const kk=cj*T.nx+ci,n=nodi[celle[kk]];if(!n)continue;const d=(x-n.x)**2+(z-n.z)**2;if(d<dd&&(!filtro||filtro(n))){best=n;dd=d;}}return best;}
   const attraversamenti=[];
   for(let i=0;i<zebre.length;i++){
@@ -116,7 +297,19 @@ export function contattoMobilita(a,b,x=b.x,z=b.z){const dx=x-a.x,dz=z-a.z;if(Mat
     const r=a.semiL*Math.abs(a.fx*ux+a.fz*uz)+a.semiW*Math.abs(-a.fz*ux+a.fx*uz)+b.semiL*Math.abs(b.fx*ux+b.fz*uz)+b.semiW*Math.abs(-b.fz*ux+b.fx*uz);
     if(Math.abs(dx*ux+dz*uz)>=r+.12)return false;}return true;}
 export function creaMobilita(mappa,geo,motore,solidi) {
+// --- citta-nuova-34 generatore-passiMobilita34 inizio ---
+  return termina34(passiMobilita34(mappa,geo,motore,solidi));
+}
+function* passiMobilita34(mappa,geo,motore,solidi) {
+// --- citta-nuova-34 generatore-passiMobilita34 fine ---
+// --- citta-nuova-34 mobilita-passaggi-prima inizio ---
+/*
+// --- citta-nuova-34 mobilita-passaggi-prima fine ---
   const terreno=compilaTerreno(mappa,geo,solidi),ciclabile=preparaPiste(mappa,terreno),grafo=compilaGrafoPedonale(terreno,geo.zebre),pedoni=[],bici=[],biciPista=[],rng=casuale(10122026),camp=new Float64Array(5);let tempo=0;
+// --- citta-nuova-34 mobilita-passaggi-dopo inizio ---
+*/
+  const terreno=(yield* passiTerreno34(mappa,geo,solidi)),ciclabile=preparaPiste(mappa,terreno),grafo=(yield* passiGrafo34(terreno,geo.zebre)),pedoni=[],bici=[],biciPista=[],rng=casuale(10122026),camp=new Float64Array(5);let tempo=0;
+// --- citta-nuova-34 mobilita-passaggi-dopo fine ---
   // --- citta-nuova-12 panchine inizio ---
   grafo.panchine=(mappa.lungolago?.panchine||[]).map(p=>({...p,nodo:grafo.vicino(p.x,p.z,5)})).filter(p=>p.nodo);
   // --- citta-nuova-12 panchine fine ---
@@ -241,3 +434,12 @@ export function creaMobilita(mappa,geo,motore,solidi) {
 
   return {terreno,grafo,ciclabile,pedoni,bici,biciPista,varchi,aggiungiPedone,aggiungiBiciStrada,aggiungiBiciPista,aggiorna(dt){aggiornaPedoni(dt);aggiornaBiciPista(dt);},sicura,distanzaFisica,get tempo(){return tempo;}};
 }
+// --- citta-nuova-34 mobilita-cooperativa inizio ---
+// Solo il montaggio ?citta=nuova usa l'API asincrona; API storiche sincrone intatte.
+function termina34(it) { let r; do { r=it.next(); } while(!r.done); return r.value; }
+export async function creaMobilitaAsync34(mappa,geo,motore,solidi,cedi) {
+  const it=passiMobilita34(mappa,geo,motore,solidi); let r;
+  do { r=it.next(); if(!r.done)await cedi(); } while(!r.done);
+  return r.value;
+}
+// --- citta-nuova-34 mobilita-cooperativa fine ---

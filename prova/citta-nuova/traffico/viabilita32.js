@@ -1,3 +1,7 @@
+// --- citta-nuova-34 import-passaggi inizio ---
+import {passiCompilaIncroci34} from './incroci.js';
+import {passiCompilaRotonde34} from './rotonde.js';
+// --- citta-nuova-34 import-passaggi fine ---
 // Compito 32. Coordinate della mappa, metri; nessuno stato globale, DOM o RNG.
 import {compilaReteStradale, campionaTratto} from './rete.js';
 import {compilaIncroci, costruisciAdiacenzeGrafo} from './incroci.js';
@@ -60,8 +64,20 @@ export function bocca32(n,s,r,mar=0) {
   return {nodo:n.id,strada:s.id,R,cx,cy,asse:a,punti:local.map(([x,z])=>[n.x+ux*x-uz*z,n.z+uz*x+ux*z])};
 }
 export function compilaViabilita32(m) {
+// --- citta-nuova-34 viabilita-generatore inizio ---
+  const it34=passiViabilita34(m);let r34;do{r34=it34.next();}while(!r34.done);return r34.value;
+}
+function* passiViabilita34(m) {
+// --- citta-nuova-34 viabilita-generatore fine ---
 // --- citta-nuova-31 compila-viab-veloce inizio ---
+// --- citta-nuova-34 rete-unica-prima inizio ---
+/*
+// --- citta-nuova-34 rete-unica-prima fine ---
   const rete31=compilaReteStradale(m);compilaIncroci(rete31);compilaRotonde(rete31);costruisciAdiacenzeGrafo(rete31);
+// --- citta-nuova-34 rete-unica-dopo inizio ---
+*/
+  const rete31=compilaReteStradale(m);yield;yield* passiCompilaIncroci34(rete31);yield* passiCompilaRotonde34(rete31);costruisciAdiacenzeGrafo(rete31);
+// --- citta-nuova-34 rete-unica-dopo fine ---
   const asfalto31=[],marciapiedi31=[],bocche31=[],piazzole31=[],corsie31=new Map(),q31=new Float64Array(5);
   const aggiungi31=(p,tipo,tratto=-1,disegna=true)=>{const v={punti:p,tipo,tratto,disegna};asfalto31.push(v);return v;};
   const stradeById31=new Map(m.strade.map(s=>[s.id,s]));
@@ -94,6 +110,9 @@ export function compilaViabilita32(m) {
     return out;
   };
   for(const tr of rete31.tratti){
+// --- citta-nuova-34 inviluppi-pausa inizio ---
+    yield;
+// --- citta-nuova-34 inviluppi-pausa fine ---
     const polys=[];let prev=null;const step=tr.tipo===0?.5:.25;
     const sObj=tr.tipo===0?stradeById31.get(tr.stradaId):null;
     const hwStr2=sObj?(sObj.larghezza/2-.15)**2:0;
@@ -339,3 +358,8 @@ export function creaPiste32(T,merge,m,piano,materiale) {
   if(geo){const mesh=new T.Mesh(geo,materiale({vertexColors:true,side:T.DoubleSide,roughness:.9}));mesh.receiveShadow=true;gruppo.add(mesh);}
   return {gruppo,disegni:geo?1:0,attraversamenti:cross};
 }
+// --- citta-nuova-34 driver-viabilita inizio ---
+export async function compilaViabilitaAsync34(m,cedi) {
+  const it=passiViabilita34(m);let r;do{r=it.next();if(!r.done)await cedi();}while(!r.done);return r.value;
+}
+// --- citta-nuova-34 driver-viabilita fine ---

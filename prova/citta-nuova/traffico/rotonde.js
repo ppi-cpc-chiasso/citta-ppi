@@ -184,6 +184,11 @@ function creaArcoAnelloAntiorario(cx, cz, rCorsia, thetaInizio, thetaFine, vLimi
  * Compila tutte le rotonde di `rete`.
  */
 export function compilaRotonde(rete) {
+// --- citta-nuova-34 generatore-compilaRotonde inizio ---
+  const it34=passiCompilaRotonde34(rete);let r34;do{r34=it34.next();}while(!r34.done);return r34.value;
+}
+export function* passiCompilaRotonde34(rete) {
+// --- citta-nuova-34 generatore-compilaRotonde fine ---
 // --- citta-nuova-33 flag-rotonde inizio ---
   _usa33Rotonde = !!rete.viabilita32;
 // --- citta-nuova-33 flag-rotonde fine ---
@@ -191,6 +196,9 @@ export function compilaRotonde(rete) {
   const rotondeMap = new Map();
 
   for (const nodo of rete.nodi) {
+// --- citta-nuova-34 pausa-compilaRotonde-0 inizio ---
+    yield; _usa33Rotonde=!!rete.viabilita32;
+// --- citta-nuova-34 pausa-compilaRotonde-0 fine ---
     if (nodo.tipo !== 'rotonda') continue;
 
     const rEsterno = nodo.raggio || 16;
@@ -244,6 +252,9 @@ export function compilaRotonde(rete) {
 // --- citta-nuova-32 angolo-raccordo32 fine ---
 
     for (let i = 0; i < kRami; i++) {
+// --- citta-nuova-34 pausa-compilaRotonde-1 inizio ---
+    yield; _usa33Rotonde=!!rete.viabilita32;
+// --- citta-nuova-34 pausa-compilaRotonde-1 fine ---
       const r = rami[i];
       r.indice = i;
       r.thetaUscita = normalizzaAngolo2Pi(r.angoloRamo + semiOffsetAng);
@@ -269,6 +280,9 @@ export function compilaRotonde(rete) {
 
     const archi = [];
     for (let i = 0; i < kRami; i++) {
+// --- citta-nuova-34 pausa-compilaRotonde-1 inizio ---
+    yield; _usa33Rotonde=!!rete.viabilita32;
+// --- citta-nuova-34 pausa-compilaRotonde-1 fine ---
       const rCurr = rami[i];
       const rNext = rami[(i + 1) % kRami];
 
@@ -353,6 +367,9 @@ export function compilaRotonde(rete) {
     const raccordiUscita = [];
 
     for (let i = 0; i < kRami; i++) {
+// --- citta-nuova-34 pausa-compilaRotonde-1 inizio ---
+    yield; _usa33Rotonde=!!rete.viabilita32;
+// --- citta-nuova-34 pausa-compilaRotonde-1 fine ---
       const r = rami[i];
       const pAnelloInX = nodo.x + rCorsia * Math.cos(r.thetaIngresso);
       const pAnelloInZ = nodo.z + rCorsia * Math.sin(r.thetaIngresso);
