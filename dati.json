@@ -1,5 +1,5 @@
 {
-  "aggiornato": "17.12.2026 10:16",
+  "aggiornato": "17.12.2026 10:30",
   "aziende": [
     {
       "ord": 7,
@@ -10,7 +10,7 @@
     {
       "ord": 9,
       "proc": 8,
-      "fatt": 5,
+      "fatt": 6,
       "pag": 0
     },
     {
@@ -22,7 +22,7 @@
     {
       "ord": 8,
       "proc": 6,
-      "fatt": 3,
+      "fatt": 4,
       "pag": 0
     },
     {
@@ -46,13 +46,13 @@
     {
       "ord": 8,
       "proc": 7,
-      "fatt": 5,
+      "fatt": 6,
       "pag": 2
     },
     {
       "ord": 8,
       "proc": 7,
-      "fatt": 3,
+      "fatt": 5,
       "pag": 0
     },
     {
@@ -100,7 +100,7 @@
     {
       "ord": 24,
       "proc": 23,
-      "fatt": 18,
+      "fatt": 20,
       "pag": 1
     },
     {
@@ -118,13 +118,13 @@
     {
       "ord": 22,
       "proc": 19,
-      "fatt": 13,
+      "fatt": 15,
       "pag": 3
     },
     {
       "ord": 23,
       "proc": 22,
-      "fatt": 11,
+      "fatt": 13,
       "pag": 3
     },
     {
@@ -136,7 +136,7 @@
     {
       "ord": 2,
       "proc": 2,
-      "fatt": 1,
+      "fatt": 2,
       "pag": 0
     }
   ],
@@ -656,8 +656,8 @@
       "data": "04.12.2026",
       "cosa": "2× Armadio da ufficio in metallo 180x100 cm; 1× Sedia da ufficio ergonomica nera (Korel); 1× Orologio digitale da scrivania, nero; 3× Classificatori neri",
       "importo": 647.05,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-SPA-2026-090). Conferma datata 10.12.2026, «Vostro ordine del» 04.12.2026 corretto; email delle 11:01, firmata Kaniwar Yousif. Righe: SPA-008 Armadio da ufficio 2 × 238.00 = 476.00, SPA-005 Sedia da ufficio 1 × 75.70, SPA-002 Orologio digitale 1 × 46.45, SPA-013 Classificatori neri 3 × 16.30 = 48.90; totale CHF 647.05 IVA 8.1% inclusa, uguale all'ordine. Consegna settimana 52 corretta. Nessun errore di prezzi, quantità o consegna. Refusi: «Chiara Lavizzarii» nel destinatario, «nostgra»; descrizioni senza misure e colori.",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-SPA-2026-090). Conferma datata 10.12.2026, «Vostro ordine del» 04.12.2026 corretto; email delle 11:01, firmata Kaniwar Yousif. Righe: SPA-008 Armadio da ufficio 2 × 238.00 = 476.00, SPA-005 Sedia da ufficio 1 × 75.70, SPA-002 Orologio digitale 1 × 46.45, SPA-013 Classificatori neri 3 × 16.30 = 48.90; totale CHF 647.05 IVA 8.1% inclusa, uguale all'ordine. Consegna settimana 52 corretta. Nessun errore di prezzi, quantità o consegna. Refusi: «Chiara Lavizzarii» nel destinatario, «nostgra»; descrizioni senza misure e colori. Fattura: SPA-090, 17.12.2026, scadenza 16.01.2027, ricevuta il 17.12.2026 alle 10:04 da SpaceOffice per inoltro dalla casella Outlook di Boutique Lavizzari (casella del bot); destinatario Boutique Lavizzari Sagl, Chiara Lavizzari, Piazza Grande 10, 6900 Lugano corretto. Righe con prezzi netti: SPA-008 Armadio bianco 2 × 220.00 = 440.00, SPA-005 Sedia Korel 1 × 70.00, SPA-002 Orologio digitale 1 × 42.96, SPA-013 Classificatori neri pacco da 3pz 3 × 15.00 = 45.00; totale 597.96 + IVA 48.00 = CHF 645.95. Errori: IVA CHF 48.00 invece di 48.43 (8.1% di 597.96); totale CHF 645.95 non torna con 597.96 + 48.00 = 645.96 ed è diverso da CHF 647.05 dell'ordine e della conferma V-SPA-2026-090 (prezzi IVA inclusa resi netti arrotondando per difetto: 238.00 / 1.081 = 220.17, 16.30 / 1.081 = 15.08). Quantità corrette; armadio senza misure. Pagamento 30 giorni netto; IBAN CH9368306504650324327 corretto. Pagamento sospeso fino alla fattura corretta. Risposta non ancora inviata: caselle Outlook non accessibili.",
       "fasi": [
         {
           "data": "04.12.2026",
@@ -667,6 +667,11 @@
           "data": "10.12.2026",
           "evento": "conferma d'ordine V-SPA-2026-090 ricevuta da SpaceOffice alle 11:01 (corretta, consegna sett. 52)",
           "ora": "11:01"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "fattura SPA-090 ricevuta da SpaceOffice alle 10:04 (CHF 645.95 invece di 647.05: IVA 48.00 invece di 48.43, totale che non torna, prezzi resi netti)",
+          "ora": "10:04"
         }
       ],
       "invio": "2026-12-04 17:54"
@@ -752,8 +757,8 @@
       "data": "04.12.2026",
       "cosa": "6× Occhialini da nuoto; 6× Cuffia nuoto Speedo nera; 6× Palette nuoto multicolore; 2× Orologio fitness smart resistente all'acqua",
       "importo": 612.34,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-SPO-2026-069), email di Sportime delle 11:18. «Vostro ordine del» 04.12.2026 corretto nel PDF. Righe: SPO-020 Occhialini da nuoto 6 × 37.85 = 227.10, SPO-018 Cuffia nuoto Speedo nera 6 × 16.25 = 97.50, SPO-021 Palette nuoto multicolore 6 × 12.99 = 77.94, SPO-023 Orologio fitness smart 2 × 104.90 = 209.80; totale CHF 612.34 IVA 8.1% inclusa, uguale all'ordine. Consegna settimana 52 corretta (due settimane dopo la conferma del 10.12). Errori minori: refuso «Termina di consegna»; descrizioni abbreviate («Orologio fitness smart» senza «resistente all'acqua»).",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-SPO-2026-069), email di Sportime delle 11:18. «Vostro ordine del» 04.12.2026 corretto nel PDF. Righe: SPO-020 Occhialini da nuoto 6 × 37.85 = 227.10, SPO-018 Cuffia nuoto Speedo nera 6 × 16.25 = 97.50, SPO-021 Palette nuoto multicolore 6 × 12.99 = 77.94, SPO-023 Orologio fitness smart 2 × 104.90 = 209.80; totale CHF 612.34 IVA 8.1% inclusa, uguale all'ordine. Consegna settimana 52 corretta (due settimane dopo la conferma del 10.12). Errori minori: refuso «Termina di consegna»; descrizioni abbreviate («Orologio fitness smart» senza «resistente all'acqua»). Fattura: ricevuta il 17.12.2026 alle 10:18 da Sportime per inoltro dalla casella Outlook di Agenzia Viaggi Verbano Tours (casella del bot), con bollettino di consegna. La fattura porta il numero V-SPO-2026-001 invece di V-SPO-2026-069 (numero della conferma); datata 17.12.2026, «Vostro ordine del» 04.12.2026 corretto; destinatario Agenzia Viaggi Verbano Tours SA, Chiara Moretti, Via della Posta 9, 6600 Locarno corretto; persona di rif. Julia Godeffroy. Righe: SPO-023 Orologio fitness nero 2 × 104.90 = 209.80, SPO-021 Palette da nuoto multicolore 6 × 12.99 = 77.94, SPO-020 Occhialini da nuoto 6 × 37.85 = 227.10, SPO-018 Cuffia da nuoto nera 6 × 16.25 = 97.50; totale 566.46 + IVA 8.1% 45.88 = CHF 612.34, uguale all'ordine e alla conferma. Pagamento entro 30 giorni dalla data di emissione; IBAN CH93 6830 6506 6505 2432 9. Importi e quantità corretti. Errore: numero fattura V-SPO-2026-001 invece di V-SPO-2026-069. Osservazioni: numero IVA incompleto («157006»); bollettino di consegna SuisGros n. 86379 del 12.12.2026 intestato a Sportime, «V/ordine v-spo-2026-069 del 10.12.2026», quantità 6/2/6/6 coerenti. Da pagare, non pagata: profilo Verbano Tours, paga a fine termine. Da valutare se segnalare a Sportime il numero di fattura errato.",
       "fasi": [
         {
           "data": "04.12.2026",
@@ -763,6 +768,11 @@
           "data": "10.12.2026",
           "evento": "conferma d'ordine V-SPO-2026-069 ricevuta da Sportime alle 11:18 (corretta, totale CHF 612.34, consegna sett. 52)",
           "ora": "11:18"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "fattura Sportime ricevuta alle 10:18 (CHF 612.34 corretta; numero V-SPO-2026-001 invece di V-SPO-2026-069)",
+          "ora": "10:18"
         }
       ],
       "invio": "2026-12-04 17:46"
@@ -774,8 +784,8 @@
       "data": "04.12.2026",
       "cosa": "1× Tavolo da ufficio grigio scuro 170x70 cm; 2× Sedia da ufficio ergonomica nera (Korel); 1× Stampante HP",
       "importo": 652.15,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-SPA-2026-089). Conferma datata 10.12.2026, «Vostro ordine del» 04.12.2026 corretto; email delle 10:49 (Outlook mostra 09:49; ora di Zurigo), firmata Kaniwar Yousif. Righe: SPA-006 Tavolo da ufficio 1 × 270.25, SPA-005 Sedia da ufficio 2 × 75.70 = 151.40, SPA-010 Stampante HP 1 × 230.50; totale CHF 652.15 IVA 8.1% inclusa, uguale all'ordine. Consegna settimana 52 corretta. Nessun errore di prezzi, quantità o consegna. Descrizioni abbreviate (senza grigio scuro 170x70 cm, ergonomica nera Korel); refuso «nostgra».",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-SPA-2026-089). Conferma datata 10.12.2026, «Vostro ordine del» 04.12.2026 corretto; email delle 10:49 (Outlook mostra 09:49; ora di Zurigo), firmata Kaniwar Yousif. Righe: SPA-006 Tavolo da ufficio 1 × 270.25, SPA-005 Sedia da ufficio 2 × 75.70 = 151.40, SPA-010 Stampante HP 1 × 230.50; totale CHF 652.15 IVA 8.1% inclusa, uguale all'ordine. Consegna settimana 52 corretta. Nessun errore di prezzi, quantità o consegna. Descrizioni abbreviate (senza grigio scuro 170x70 cm, ergonomica nera Korel); refuso «nostgra». Fattura: SPA-089, 17.12.2026, scadenza 16.01.2027, ricevuta il 17.12.2026 alle 09:55 da SpaceOffice per inoltro dalla casella Outlook di Ristorante Al Ponte (casella del bot); destinatario Ristorante Al Ponte Sagl, Giulia Ferretti, Pontile del Lungolago, 6900 Lugano corretto. Righe con prezzi netti: SPA-006 «Tavolo black» 1 × 250.00, SPA-005 Sedia Korel 2 × 70.00 = 140.00, SPA-010 Stampante HP 1 × 213.00; totale 603.00 + IVA 49.00 = CHF 652.00. Errori: IVA CHF 49.00 invece di 48.84 (8.1% di 603.00); totale CHF 652.00 invece di CHF 652.15 dell'ordine e della conferma V-SPA-2026-089 (prezzi IVA inclusa resi netti arrotondando per difetto: 75.70 / 1.081 = 70.03, 230.50 / 1.081 = 213.23); SPA-006 «Tavolo black» invece del tavolo grigio scuro 170x70 cm ordinato. Quantità corrette. Pagamento 30 giorni netto; IBAN CH9368306504650324327 corretto. Pagamento sospeso fino alla fattura corretta. Risposta non ancora inviata: caselle Outlook non accessibili.",
       "fasi": [
         {
           "data": "04.12.2026",
@@ -785,6 +795,11 @@
           "data": "10.12.2026",
           "evento": "conferma d'ordine V-SPA-2026-089 ricevuta da SpaceOffice alle 10:49 (corretta, consegna sett. 52)",
           "ora": "10:49"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "fattura SPA-089 ricevuta da SpaceOffice alle 09:55 (CHF 652.00 invece di 652.15: IVA 49.00 invece di 48.84, prezzi resi netti, «Tavolo black»)",
+          "ora": "09:55"
         }
       ],
       "invio": "2026-12-04 17:44"
@@ -1001,8 +1016,8 @@
       "data": "30.11.2026",
       "cosa": "2× Maglietta Chicago Bulls MJ rossa (S e M); 3× Pantaloncini Napoli blu (S e M)",
       "importo": 351.8,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-SPO-2026-070). Conferma datata 10.12.2026, «Vostro ordine del» 30.11.2026 corretto nel PDF; email delle 11:16, nel testo dell'email «ordine del 23.11.2026» (sbagliato). Righe: SPO-007 Maglietta Chicago Bulls MJ rossa 2 × 108.10 = 216.20, SPO-005 Pantaloncini Napoli blu 3 × 45.20 = 135.60; totale CHF 351.80 IVA 8.1% inclusa, uguale all'ordine. Consegna settimana 52 corretta. Nessun errore di prezzi, quantità o consegna. Taglie (S e M) non indicate; refuso «Termina di consegna».",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-SPO-2026-070). Conferma datata 10.12.2026, «Vostro ordine del» 30.11.2026 corretto nel PDF; email delle 11:16, nel testo dell'email «ordine del 23.11.2026» (sbagliato). Righe: SPO-007 Maglietta Chicago Bulls MJ rossa 2 × 108.10 = 216.20, SPO-005 Pantaloncini Napoli blu 3 × 45.20 = 135.60; totale CHF 351.80 IVA 8.1% inclusa, uguale all'ordine. Consegna settimana 52 corretta. Nessun errore di prezzi, quantità o consegna. Taglie (S e M) non indicate; refuso «Termina di consegna». Fattura: V-SPO-2026-070, 17.12.2026, ricevuta il 17.12.2026 alle 10:21 da Sportime per inoltro dalla casella Outlook di Boutique Lavizzari (casella del bot), con bollettino di consegna; «Vostro ordine del» 30.11.2026 corretto; destinatario Boutique Lavizzari Sagl, Chiara Lavizzari, Piazza Grande 10, 6900 Lugano corretto; persona di rif. Rodrigo Alves. Righe: SPO-005 Pantaloncini blu del SCC Napoli 3 × 45.20 = 135.60, SPO-007 Maglietta Chicago Bulls «MJ» rossa 2 × 108.10 = 216.20; totale 325.44 + IVA 8.1% 26.36 = CHF 351.80, uguale all'ordine e alla conferma. Pagamento entro 30 giorni dalla data di emissione; IBAN CH93 6830 6506 6505 2432 9. Fattura corretta. Osservazioni: taglie (S e M) non indicate; numero IVA incompleto («157006»); bollettino di consegna SuisGros n. 86381 del 12.12.2026 intestato a Sportime, «V/ordine v-spo-2026-070 del 10.12.2026», quantità 2/3 coerenti. Da pagare, non pagata.",
       "fasi": [
         {
           "data": "30.11.2026",
@@ -1012,6 +1027,11 @@
           "data": "10.12.2026",
           "evento": "conferma d'ordine V-SPO-2026-070 ricevuta da Sportime alle 11:16 (corretta, consegna sett. 52)",
           "ora": "11:16"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "fattura V-SPO-2026-070 ricevuta da Sportime alle 10:21 (CHF 351.80 corretta)",
+          "ora": "10:21"
         }
       ],
       "invio": "2026-11-30 16:14"
@@ -1450,8 +1470,8 @@
       "data": "27.11.2026",
       "cosa": "1× Giubbotto invernale con cappuccio e pelliccia (S-2XL; nero, bianco, blu, grigio, rosso) – nero, taglia XL; 2× Hoodie Hellstar (S-XXXL; nero, rosa, rosso, blu) – nero, taglia L; 4× Beanie Syna World (blu, rosso, giallo) – giallo",
       "importo": 569.65,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 09.12.2026 (V-064). Conferma datata 08.12.2026, «Vostro ordine del 27.11.2026» corretto; email delle 08:00. Errori: giubbotto STR-008 in taglia XS («xs») invece della XL ordinata, con il refuso «Giubotto» (prezzo 349.95 uguale); termine di consegna settimana 50 invece della 52 (due settimane dopo la conferma del 08.12); nessun totale complessivo (la somma delle righe, 349.95 + 139.90 + 79.80 = CHF 569.65, è uguale all'ordine). Hoodie Hellstar nero L ×2 e beanie giallo ×4 coincidono con l'ordine del 27.11.",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 09.12.2026 (V-064). Conferma datata 08.12.2026, «Vostro ordine del 27.11.2026» corretto; email delle 08:00. Errori: giubbotto STR-008 in taglia XS («xs») invece della XL ordinata, con il refuso «Giubotto» (prezzo 349.95 uguale); termine di consegna settimana 50 invece della 52 (due settimane dopo la conferma del 08.12); nessun totale complessivo (la somma delle righe, 349.95 + 139.90 + 79.80 = CHF 569.65, è uguale all'ordine). Hoodie Hellstar nero L ×2 e beanie giallo ×4 coincidono con l'ordine del 27.11. Fattura: V-064, 17.12.2026, ricevuta il 17.12.2026 alle 10:01 da StreetWear per inoltro dalla casella Outlook di Elettro Brenni (casella del bot); «Vostro ordine» 27.11.2026 corretto; destinatario Elettro Brenni SA, Corso Ceresio 9, 6855 Stabio corretto. Righe (IVA inclusa): STR-002 Hoodie Hellstar 2 × 69.95 = 139.90, STR-008 Jacket with hood and fur 1 × 349.95, STR-011 Beanie Syna World 4 × 19.95 = 79.80; totale CHF 569.65 IVA 8.1% inclusa (di cui IVA 42.68), uguale all'ordine. Pagamento 30 giorni netto; IBAN CH9368306630663124455. Importi, codici e quantità corretti. Osservazioni: nessun colore né taglia indicati (ordinati giubbotto nero XL, felpe nere L, berretti gialli), quindi non si vede se il giubbotto è in XL come ordinato (la conferma lo indicava XS); nessuna risposta alla richiesta di pagare in due rate. Da pagare, non pagata: profilo Brenni, chiede il pagamento a rate.",
       "fasi": [
         {
           "data": "27.11.2026",
@@ -1461,6 +1481,11 @@
           "data": "09.12.2026",
           "evento": "conferma d'ordine V-064 ricevuta da StreetWear alle 08:00 (giubbotto XS invece di XL, consegna sett. 50 invece della 52, senza totale)",
           "ora": "08:00"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "fattura V-064 ricevuta da StreetWear alle 10:01 (CHF 569.65 corretta; senza colori né taglie)",
+          "ora": "10:01"
         }
       ],
       "invio": "2026-11-27 09:21"
@@ -1569,8 +1594,8 @@
       "data": "27.11.2026",
       "cosa": "3× Hoodie Hellstar (S-XXXL; nero, rosa, rosso, blu) – nero, taglia M; 3× Hoodie Hellstar (S-XXXL; nero, rosa, rosso, blu) – nero, taglia L; 6× Beanie Syna World (blu, rosso, giallo) – blu",
       "importo": 539.4,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 09.12.2026 (V-065). Conferma datata 08.12.2026, «Vostro ordine del 27.11.2026» corretto; email delle 08:00. Errori: refuso «Hoddie» sulle due righe hoodie; termine di consegna settimana 50 invece della 52 (due settimane dopo la conferma del 08.12); nessun totale complessivo (la somma delle righe, 209.85 + 209.85 + 119.70 = CHF 539.40, è uguale all'ordine). Colori, taglie, quantità e prezzi unitari coincidono con l'ordine del 27.11.",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 09.12.2026 (V-065). Conferma datata 08.12.2026, «Vostro ordine del 27.11.2026» corretto; email delle 08:00. Errori: refuso «Hoddie» sulle due righe hoodie; termine di consegna settimana 50 invece della 52 (due settimane dopo la conferma del 08.12); nessun totale complessivo (la somma delle righe, 209.85 + 209.85 + 119.70 = CHF 539.40, è uguale all'ordine). Colori, taglie, quantità e prezzi unitari coincidono con l'ordine del 27.11. Fattura: V-065, 17.12.2026, ricevuta il 17.12.2026 alle 10:08 da StreetWear per inoltro dalla casella Outlook di Tipografia Ceresio (casella del bot); «Vostro ordine» 27.11.2026 corretto; destinatario Tipografia Ceresio SA, Via Monte Ceneri 8, 6815 Melide corretto. Righe (IVA inclusa): STR-002 Hoodie Hellstar 6 × 69.95 = 419.70, STR-011 Beanie Syna World 6 × 19.95 = 119.70; totale CHF 539.40 IVA 8.1% inclusa (di cui IVA 40.42), uguale all'ordine. Pagamento 30 giorni netto; IBAN CH9368306630663124455. Importi, codici e quantità corretti. Osservazioni: nessun colore né taglia indicati (ordinati felpe nere 3 M e 3 L, berretti blu); refuso «fattira» nel testo dell'email. Da pagare, non pagata: profilo Ceresio, paga a scadenza.",
       "fasi": [
         {
           "data": "27.11.2026",
@@ -1580,6 +1605,11 @@
           "data": "09.12.2026",
           "evento": "conferma d'ordine V-065 ricevuta da StreetWear alle 08:00 (refuso Hoddie, consegna sett. 50 invece della 52, senza totale)",
           "ora": "08:00"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "fattura V-065 ricevuta da StreetWear alle 10:08 (CHF 539.40 corretta; senza colori né taglie)",
+          "ora": "10:08"
         }
       ],
       "invio": "2026-11-27 08:38"
