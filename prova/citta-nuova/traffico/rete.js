@@ -282,7 +282,16 @@ function accorciaPolilineaAiNodi(punti, nodoInizio, nodoFine, larghezzaStrada, a
   if(nodoInizio?.viabilita32||nodoFine?.viabilita32){
     const length=punti.slice(1).reduce((s,p,i)=>s+Math.hypot(p[0]-punti[i][0],p[1]-punti[i][1]),0);
     const trim=n=>n?.tipo==='rotonda'?(n.raggio||16)+10:n?.tipo==='incrocio'?(n.id==='j-est'?29:n.id==='j-med'?20:n.id==='j-centro'?20:['j-ovest','j-spina','j-arco','j-diag','anello-ovest','anello-est'].includes(n.id)?10:larghezzaStrada>=14?15:11):0;
+// --- citta-nuova-35 trim-curve-prima inizio ---
+/*
+// --- citta-nuova-35 trim-curve-prima fine ---
     let a=trim(nodoInizio),b=trim(nodoFine);const k=Math.min(1,length*.8/(a+b||1));a*=k;b*=k;
+// --- citta-nuova-35 trim-curve-dopo inizio ---
+*/
+    // Lascia spazio al raccordo fra i due semianelli: gli offset terminali prima si incrociavano.
+    const trim35=n=>n?.viabilita35&&n.tipo==='curva'&&n.id.startsWith('faro-')?2:trim(n);
+    let a=trim35(nodoInizio),b=trim35(nodoFine);const k=Math.min(1,length*.8/(a+b||1));a*=k;b*=k;
+// --- citta-nuova-35 trim-curve-dopo fine ---
     const out=[];let d=0;for(let i=1;i<punti.length;i++){
       const p=punti[i-1],q=punti[i],l=Math.hypot(q[0]-p[0],q[1]-p[1]);
       if(d+l>=a&&d<=length-b){const lo=Math.max(0,(a-d)/l),hi=Math.min(1,(length-b-d)/l);if(hi>=lo){if(!out.length)out.push([p[0]+(q[0]-p[0])*lo,p[1]+(q[1]-p[1])*lo]);out.push([p[0]+(q[0]-p[0])*hi,p[1]+(q[1]-p[1])*hi]);}}
@@ -393,6 +402,9 @@ export function compilaReteStradale(mappa) {
 // --- citta-nuova-32 nodo inizio ---
     if(mappa.viabilita32){nodo.viabilita32=true;nodo.piazzola32=n.piazzola32;}
 // --- citta-nuova-32 nodo fine ---
+// --- citta-nuova-35 nodi inizio ---
+    if(mappa.viabilita35){nodo.viabilita35=true;nodo.mini35=n.mini35;nodo.isola35=n.isola35;}
+// --- citta-nuova-35 nodi fine ---
     nodi.push(nodo);
     nodiMap.set(nodo.id, nodo);
   }
@@ -535,6 +547,9 @@ export function compilaReteStradale(mappa) {
 
   return {
     unita: mappa.unita || 'm',
+// --- citta-nuova-35 flag inizio ---
+    viabilita35:!!mappa.viabilita35,
+// --- citta-nuova-35 flag fine ---
     assi: mappa.assi || { x: 'est', z: 'sud', nord: 'z negativo' },
     nodi,
     nodiMap,

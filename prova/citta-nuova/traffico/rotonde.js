@@ -1,6 +1,9 @@
 // --- citta-nuova-32 curve-import inizio ---
 import {raccordo32} from "./curve32.js";
 // --- citta-nuova-32 curve-import fine ---
+// --- citta-nuova-35 import-mini inizio ---
+import {raccordo32 as raccordoBase35} from "./curve32.js";
+// --- citta-nuova-35 import-mini fine ---
 // --- citta-nuova-33 flag-rotonde-decl inizio ---
 let _usa33Rotonde = false;
 // --- citta-nuova-33 flag-rotonde-decl fine ---
@@ -201,6 +204,9 @@ export function* passiCompilaRotonde34(rete) {
 // --- citta-nuova-34 pausa-compilaRotonde-0 fine ---
     if (nodo.tipo !== 'rotonda') continue;
 
+// --- citta-nuova-35 raccordo-mini inizio ---
+    const raccordo32=(a,b,v,R,evita)=>raccordoBase35(a,b,v,nodo.mini35?4.5:R,nodo.mini35?(x,z,tx,tz)=>{for(const l of [-2.7,0,2.7])for(const w of [-1.1,1.1])if(Math.hypot(x+tx*l-tz*w-nodo.x,z+tz*l+tx*w-nodo.z)<nodo.isola35+.22)return true;return false;}:evita);
+// --- citta-nuova-35 raccordo-mini fine ---
     const rEsterno = nodo.raggio || 16;
     const rCorsia = Math.max(6.5, rEsterno - 2.5);
 
@@ -274,6 +280,22 @@ export function* passiCompilaRotonde34(rete) {
         }
       }
 // --- citta-nuova-32 tangenti-rotonda fine ---
+// --- citta-nuova-35 tangenti-tutte-corsie inizio ---
+      if(rete.viabilita35){
+        const R=nodo.mini35?4.5:11,halfL=nodo.mini35?2.7:6.3,halfW=nodo.mini35?1.1:1.6,isola=nodo.isola35??nodo.raggio*.58;
+        const evita=(x,z,tx,tz)=>{for(const l of [-halfL,0,halfL])for(const w of [-halfW,halfW])if(Math.hypot(x+tx*l-tz*w-nodo.x,z+tz*l+tx*w-nodo.z)<isola+.22)return true;return false;};
+        for(const dir of [-1,1]){let best=null;
+          for(let k=7;k<=24;k++){
+            const theta=normalizzaAngolo2Pi(r.angoloRamo+dir*k*.05),q=[nodo.x+rCorsia*Math.cos(theta),nodo.z+rCorsia*Math.sin(theta),Math.sin(theta),-Math.cos(theta)];let costo=0,ok=true;
+            for(const lane of dir<0?r.entranti:r.uscenti){const j=dir<0?lane.nPunti-1:0,p=[lane.x[j],lane.z[j],lane.tx[j],lane.tz[j]];
+              try{const g=raccordo32(dir<0?p:q,dir<0?q:p,VELOCITA_RACCORDO,R,evita);costo=Math.max(costo,g.lunghezza);}catch{ok=false;break;}}
+            if(ok&&(!best||costo<best.costo))best={theta,costo};
+          }
+          if(!best||best.costo>55)throw Error('Innesto 35 non realizzabile '+nodo.id+' '+r.stradaId);
+          if(dir<0)r.thetaIngresso=best.theta;else r.thetaUscita=best.theta;
+        }
+      }
+// --- citta-nuova-35 tangenti-tutte-corsie fine ---
       r.raccordiIngressoIds = [];
       r.raccordiUscitaIds = [];
     }

@@ -6,6 +6,9 @@ import {passiCompilaRotonde34} from './rotonde.js';
 import {compilaReteStradale, campionaTratto} from './rete.js';
 import {compilaIncroci, costruisciAdiacenzeGrafo} from './incroci.js';
 import {compilaRotonde} from './rotonde.js';
+// --- citta-nuova-35 import-piano inizio ---
+import {compilaPiano35} from './viabilita35.js';
+// --- citta-nuova-35 import-piano fine ---
 
 export function cerchio32(x,z,r,n=96) {
   return Array.from({length:n},(_,i)=>[x+r*Math.cos(i*2*Math.PI/n),z+r*Math.sin(i*2*Math.PI/n)]);
@@ -35,6 +38,9 @@ export function preparaMappa32(m) {
   m.viabilita32=true;
   for(const s of m.strade){s.larghezza=s.corsie>=4?15:8;s.offsetCorsie32=s.corsie>=4?[2,5.5]:[2];s.punti=raccordaPolilinea(s.punti);}
   for(const n of m.nodi)if(n.tipo==='fine')n.piazzola32=13;
+// --- citta-nuova-35 larghezze inizio ---
+  if(m.viabilita35)for(const s of m.strade)s.larghezza=s.corsie>=4?16.5:8.8;
+// --- citta-nuova-35 larghezze fine ---
   // Il collegamento dell'ospedale usa il capolinea esistente, interamente a terra.
   m.ospedale32={x:-294,z:20,w:26,d:16,piani:4,accesso:[[-328,42],[-314,42],[-310,34],[-294,34]]};
   // Una rete continua sul lago. I frammenti dei viali vengono soppressi, non chiusi a circuito.
@@ -78,6 +84,9 @@ function* passiViabilita34(m) {
 */
   const rete31=compilaReteStradale(m);yield;yield* passiCompilaIncroci34(rete31);yield* passiCompilaRotonde34(rete31);costruisciAdiacenzeGrafo(rete31);
 // --- citta-nuova-34 rete-unica-dopo fine ---
+// --- citta-nuova-35 piano inizio ---
+  if(m.viabilita35)return compilaPiano35(m,rete31);
+// --- citta-nuova-35 piano fine ---
   const asfalto31=[],marciapiedi31=[],bocche31=[],piazzole31=[],corsie31=new Map(),q31=new Float64Array(5);
   const aggiungi31=(p,tipo,tratto=-1,disegna=true)=>{const v={punti:p,tipo,tratto,disegna};asfalto31.push(v);return v;};
   const stradeById31=new Map(m.strade.map(s=>[s.id,s]));

@@ -120,6 +120,9 @@ function preparaSemafori(mot) {
     inc.ingressi = ingressi;
     inc.semaforo = null;
     if (inc.tipo !== 'incrocio') continue;
+// --- citta-nuova-35 no-semafori-vicini inizio ---
+    if(rete.viabilita35){const n=rete.nodi[inc.nodoIdx];if(rete.nodi.some(r=>r.tipo==='rotonda'&&Math.hypot(n.x-r.x,n.z-r.z)<r.raggio+52))continue;}
+// --- citta-nuova-35 no-semafori-vicini fine ---
 
     const stradeGrandi = new Set();
     for (let k = 0; k < ingressi.length; k++) {

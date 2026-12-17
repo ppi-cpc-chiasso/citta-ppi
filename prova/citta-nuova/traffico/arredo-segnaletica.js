@@ -14,6 +14,9 @@ export function disegnaSegnaletica(C, merge, piano, linea, parent) {
   const box = (x, y, z, w, h, d, colore, ry = 0, lista = opache) => aggiungi(new C.BoxGeometry(w, h, d), lista, colore, x, y, z, ry);
   const tubo = (x, y, z, h, r = 0.055) => { aggiungi(new C.CylinderGeometry(r, r, h, 8), opache, '#77828b', x, y, z); ostacoli.push({ x, z, r, top: y + h / 2 }); };
   const tratto = (a, b, w, colore = '#f5f1de', lista = terra, y = 0.19) => {
+// --- citta-nuova-35 bianco inizio ---
+    if(piano.segni35&&lista===terra&&colore!=='#f4c430')colore='#ffffff';
+// --- citta-nuova-35 bianco fine ---
     const x = (a.x + b.x) / 2, z = (a.z + b.z) / 2, l = Math.hypot(b.x - a.x, b.z - a.z), ry = Math.atan2(b.x - a.x, b.z - a.z);
     if (lista === terra) {
       const geo = new C.PlaneGeometry(w, l); geo.rotateX(-Math.PI / 2);
@@ -21,6 +24,9 @@ export function disegnaSegnaletica(C, merge, piano, linea, parent) {
     } else box(x, y, z, w, 0.18, l, colore, ry, lista);
   };
   for (const l of piano.linee) tratto(l.a, l.b, l.larghezza, l.tipo === "bici" ? "#fff4c8" : "#f5f1de", terra, l.y || 0.19);
+// --- citta-nuova-35 triangoli inizio ---
+  for(const t of piano.triangoli35||[]){const geo=new C.BufferGeometry();geo.setAttribute('position',new C.Float32BufferAttribute(t.punti.flatMap(p=>[p[0],.207,p[1]]),3));geo.setIndex([0,2,1]);geo.computeVertexNormals();aggiungi(geo,terra,'#ffffff',0,0,0);}
+// --- citta-nuova-35 triangoli fine ---
   // Zebre e arresti appartengono al solo disegno del compito 08.
   function simbolo(p, dx, dz) { return { x: p.x + p.fx * dx - p.fz * dz, z: p.z + p.fz * dx + p.fx * dz }; }
   for (const f of piano.frecce) for (const dir of f.direzioni) {
