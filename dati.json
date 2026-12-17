@@ -1,5 +1,5 @@
 {
-  "aggiornato": "17.12.2026 09:25",
+  "aggiornato": "17.12.2026 09:50",
   "aziende": [
     {
       "ord": 7,
@@ -64,13 +64,13 @@
     {
       "ord": 6,
       "proc": 5,
-      "fatt": 3,
+      "fatt": 4,
       "pag": 0
     },
     {
       "ord": 6,
       "proc": 6,
-      "fatt": 2,
+      "fatt": 3,
       "pag": 0
     },
     {
@@ -88,7 +88,7 @@
     {
       "ord": 5,
       "proc": 5,
-      "fatt": 1,
+      "fatt": 3,
       "pag": 0
     },
     {
@@ -100,7 +100,7 @@
     {
       "ord": 24,
       "proc": 21,
-      "fatt": 13,
+      "fatt": 15,
       "pag": 0
     },
     {
@@ -124,7 +124,7 @@
     {
       "ord": 23,
       "proc": 21,
-      "fatt": 9,
+      "fatt": 11,
       "pag": 0
     },
     {
@@ -964,8 +964,8 @@
       "data": "01.12.2026",
       "cosa": "1× Sneaker Croce (36-44; rosso, viola, bianco) – rosso, taglia 42; 1× Sneaker Croce (36-44; rosso, viola, bianco) – rosso, taglia 43; 3× Polo Chief Keef bianca (XS-XXL) – bianca, taglia M; 2× Beanie Syna World (blu, rosso, giallo) – blu",
       "importo": 359.65,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 09.12.2026 (V-060). Conferma datata 07.12.2026, «Vostro ordine del 01.12.2026» corretto; email delle 08:01 circa. Errori: termine di consegna settimana 50 invece della 52 (due settimane dopo la conferma del 07.12); PDF diviso su 2 pagine (la colonna «Prezzo totale» e la fine della firma finiscono sulla seconda); nessun totale complessivo (la somma delle righe, 99.95 + 99.95 + 119.85 + 39.90 = CHF 359.65, è uguale all'ordine). Codici, quantità e prezzi unitari coincidono con l'ordine del 01.12.",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 09.12.2026 (V-060). Conferma datata 07.12.2026, «Vostro ordine del 01.12.2026» corretto; email delle 08:01 circa. Errori: termine di consegna settimana 50 invece della 52 (due settimane dopo la conferma del 07.12); PDF diviso su 2 pagine (la colonna «Prezzo totale» e la fine della firma finiscono sulla seconda); nessun totale complessivo (la somma delle righe, 99.95 + 99.95 + 119.85 + 39.90 = CHF 359.65, è uguale all'ordine). Codici, quantità e prezzi unitari coincidono con l'ordine del 01.12. Fattura: V-060, ricevuta il 17.12.2026 alle 08:41 da StreetWear nella casella Proton di Agenzia Viaggi Gottardo (scansione). Righe: STR-009 Sneaker Croce 1 × 99.95 (due righe), STR-005 Polo Chief Keef 3 × 39.95 = 119.85, STR-011 Beanie Syna World 2 × 19.95 = 39.90; totale CHF 359.65 IVA 8.1% inclusa (di cui IVA 26.95), uguale all'ordine. Pagamento 30 giorni netto; IBAN CH9368306632663124455 corretto. Errori: date scambiate, data della fattura 01.12.2026 (è la data dell'ordine) e «Vostro ordine» 17.12.2026 (è la data d'invio della fattura); nessun colore né taglia sulle righe (sneaker rosse 42 e 43, polo bianche M, berretti blu). Pagamento sospeso fino alla fattura corretta. Risposta non ancora inviata.",
       "fasi": [
         {
           "data": "01.12.2026",
@@ -975,6 +975,11 @@
           "data": "09.12.2026",
           "evento": "conferma d'ordine V-060 ricevuta da StreetWear alle 08:01 (consegna sett. 50 invece della 52, PDF su 2 pagine, senza totale)",
           "ora": "08:01"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "fattura V-060 ricevuta da StreetWear alle 08:41 (totale CHF 359.65 corretto; data fattura 01.12 e «Vostro ordine» 17.12 scambiate, righe senza colori e taglie)",
+          "ora": "08:41"
         }
       ],
       "invio": "2026-12-01 08:19"
@@ -1182,8 +1187,8 @@
       "data": "27.11.2026",
       "cosa": "2× Hoodie Hellstar (S-XXXL; nero, rosa, rosso, blu) – rosso, taglia S; 3× Hoodie Hellstar (S-XXXL; nero, rosa, rosso, blu) – rosso, taglia M; 5× Beanie Syna World (blu, rosso, giallo) – rosso",
       "importo": 449.5,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 09.12.2026 (V-062). Conferma datata 07.12.2026, «Vostro ordine del 27.11.2026» corretto; email delle 08:00. Errori: termine di consegna settimana 50 invece della 52 (due settimane dopo la conferma del 07.12); nessun totale complessivo (la somma delle righe, 139.90 + 209.85 + 99.75 = CHF 449.50, è uguale all'ordine); destinatario solo l'azienda, senza persona. Colori, taglie, quantità e prezzi unitari coincidono con l'ordine del 27.11.",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 09.12.2026 (V-062). Conferma datata 07.12.2026, «Vostro ordine del 27.11.2026» corretto; email delle 08:00. Errori: termine di consegna settimana 50 invece della 52 (due settimane dopo la conferma del 07.12); nessun totale complessivo (la somma delle righe, 139.90 + 209.85 + 99.75 = CHF 449.50, è uguale all'ordine); destinatario solo l'azienda, senza persona. Colori, taglie, quantità e prezzi unitari coincidono con l'ordine del 27.11. Fattura: V-062, 17.12.2026, ricevuta il 17.12.2026 alle 09:17 da StreetWear nella casella Tuta di Centro Fitness Monte Brè; «Vostro ordine» 27.11.2026 corretto. Righe: STR-002 Hoodie Hellstar 2 × 69.95 = 139.90, STR-002 Hoodie Hellstar 3 × 69.95 = 209.85, STR-011 Beanie Syna World 5 × 19.95 = 99.75; totale CHF 449.50 IVA 8.1% inclusa (di cui IVA 33.68), uguale all'ordine. Pagamento 30 giorni netto; IBAN CH9368306632663124455 corretto. Errori: nessun colore né taglia sulle righe (felpe Hellstar rosse S ×2 e M ×3, berretti rossi ×5), benché la colonna si chiami «Descrizione/taglia/colore»; refuso «Cnetro Fitness» nel testo dell'email. Pagamento sospeso fino alla fattura corretta. Risposta non ancora inviata.",
       "fasi": [
         {
           "data": "27.11.2026",
@@ -1193,6 +1198,11 @@
           "data": "09.12.2026",
           "evento": "conferma d'ordine V-062 ricevuta da StreetWear alle 08:00 (consegna sett. 50 invece della 52, senza totale)",
           "ora": "08:00"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "fattura V-062 ricevuta da StreetWear alle 09:17 (totale CHF 449.50 corretto; righe senza colori e taglie, refuso «Cnetro» nell'email)",
+          "ora": "09:17"
         }
       ],
       "invio": "2026-11-27 10:29"
@@ -1270,8 +1280,8 @@
       "data": "27.11.2026",
       "cosa": "2× Cassettiera bianca (Kayar mobile bianco), 100x80x40 cm; 2× Scaffale bianco 150x100 cm (Kayar); 1× Armadio da ufficio in metallo 180x100 cm; 4× Classificatori neri",
       "importo": 607.2,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-SPA-2026-085). Conferma datata 10.12.2026, «Vostro ordine del 27.11.2026» corretto; email delle 09:22. Righe, quantità e prezzi: SPA-001 Casettiera 2 × 100.00 = 200.00, SPA-007 Scaffale bianco 2 × 52.00 = 104.00, SPA-008 Armadio da ufficio 1 × 238.00 = 238.00, SPA-013 Classificatori neri 4 × 16.30 = 65.20; totale CHF 607.20 IVA 8.1% inclusa, uguale all'ordine del 27.11. Consegna settimana 52 corretta (due settimane dopo la conferma del 10.12). Errori: indirizzo «Via Piazza Grande 1» invece di Piazza Grande 1, 6834 Morbio Inferiore (stesso difetto della fattura Royal FV/2026/V-051 di Morbio); refuso «nostgra» nel ringraziamento; descrizioni abbreviate: SPA-001 «Casettiera» senza «bianca (Kayar mobile bianco), 100x80x40 cm», SPA-007 «Scaffale bianco» senza «150x100 cm (Kayar)», SPA-008 «Armadio da ufficio» senza «in metallo 180x100 cm». Cliente e referente corretti (Elena Soldati).",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-SPA-2026-085). Conferma datata 10.12.2026, «Vostro ordine del 27.11.2026» corretto; email delle 09:22. Righe, quantità e prezzi: SPA-001 Casettiera 2 × 100.00 = 200.00, SPA-007 Scaffale bianco 2 × 52.00 = 104.00, SPA-008 Armadio da ufficio 1 × 238.00 = 238.00, SPA-013 Classificatori neri 4 × 16.30 = 65.20; totale CHF 607.20 IVA 8.1% inclusa, uguale all'ordine del 27.11. Consegna settimana 52 corretta (due settimane dopo la conferma del 10.12). Errori: indirizzo «Via Piazza Grande 1» invece di Piazza Grande 1, 6834 Morbio Inferiore (stesso difetto della fattura Royal FV/2026/V-051 di Morbio); refuso «nostgra» nel ringraziamento; descrizioni abbreviate: SPA-001 «Casettiera» senza «bianca (Kayar mobile bianco), 100x80x40 cm», SPA-007 «Scaffale bianco» senza «150x100 cm (Kayar)», SPA-008 «Armadio da ufficio» senza «in metallo 180x100 cm». Cliente e referente corretti (Elena Soldati). Fattura: SPA-085, 17.12.2026, scadenza 16.01.2027, ricevuta il 17.12.2026 alle 09:10 da SpaceOffice nella casella Proton di Farmacia Morbio. Righe con prezzi netti: SPA-001 «Kayar cassettiera bianca» 2 × 92.50 = 185.00, SPA-007 «Kayar scaffale bianco» 2 × 48.10 = 96.20, SPA-008 «Armadio bianco» 1 × 220.00, SPA-013 Classificatori neri pacco da 3pz 4 × 15.00 = 60.00; totale 561.20 + IVA 45.00 = CHF 606.20. Errori: IVA CHF 45.00 invece di 45.46 (8.1% di 561.20); totale CHF 606.20 invece di CHF 607.20 della conferma V-SPA-2026-085 e dell'ordine (prezzi IVA inclusa resi netti con arrotondamenti); «Armadio bianco» invece dell'armadio da ufficio in metallo 180x100 cm; indirizzo «6834 Morbio» senza Inferiore. Quantità corrette. Pagamento 30 giorni netto; IBAN CH9368306504650324327 corretto. Pagamento sospeso fino alla fattura corretta. Risposta non ancora inviata.",
       "fasi": [
         {
           "data": "27.11.2026",
@@ -1281,6 +1291,11 @@
           "data": "10.12.2026",
           "evento": "conferma d'ordine V-SPA-2026-085 ricevuta da SpaceOffice alle 09:22 (consegna sett. 52 corretta, totale CHF 607.20; indirizzo «Via Piazza Grande 1», refuso nostgra)",
           "ora": "09:22"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "fattura SPA-085 ricevuta da SpaceOffice alle 09:10 (CHF 606.20 invece di 607.20: IVA 45.00 invece di 45.46, prezzi resi netti)",
+          "ora": "09:10"
         }
       ],
       "invio": "2026-11-27 10:08"
@@ -1380,8 +1395,8 @@
       "data": "27.11.2026",
       "cosa": "1× Tavolo da ufficio grigio scuro 170x70 cm; 1× Sedia da ufficio ergonomica nera (Korel); 1× Orologio digitale da scrivania, nero; 1× Scaffale bianco 150x100 cm (Kayar)",
       "importo": 444.4,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-SPA-2026-083). Conferma datata 03.12.2026 ma inviata il 10.12 alle 08:50 (oggetto «Re: Postazione nuova per la reception»); «Vostro ordine del 27.11.2026» corretto. Errori: termine di consegna settimana 52 invece della 51 (due settimane dopo la conferma del 03.12); refuso «nostgra» nel ringraziamento; descrizioni abbreviate: SPA-006 «Tavolo da ufficio» senza «grigio scuro 170x70 cm», SPA-005 «Sedia da ufficio» senza «ergonomica nera (Korel)», SPA-002 «Orologio digitale» senza «da scrivania, nero», SPA-007 «Scaffale bianco» senza «150x100 cm (Kayar)»; nessuna condizione di pagamento. Righe (270.25 + 75.70 + 46.45 + 52.00), quantità e totale CHF 444.40 IVA 8.1% inclusa coincidono con l'ordine del 27.11. Cliente e indirizzo corretti (Mattia Righetti, Via alla Valle 2, 6900 Lugano-Cassarate).",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-SPA-2026-083). Conferma datata 03.12.2026 ma inviata il 10.12 alle 08:50 (oggetto «Re: Postazione nuova per la reception»); «Vostro ordine del 27.11.2026» corretto. Errori: termine di consegna settimana 52 invece della 51 (due settimane dopo la conferma del 03.12); refuso «nostgra» nel ringraziamento; descrizioni abbreviate: SPA-006 «Tavolo da ufficio» senza «grigio scuro 170x70 cm», SPA-005 «Sedia da ufficio» senza «ergonomica nera (Korel)», SPA-002 «Orologio digitale» senza «da scrivania, nero», SPA-007 «Scaffale bianco» senza «150x100 cm (Kayar)»; nessuna condizione di pagamento. Righe (270.25 + 75.70 + 46.45 + 52.00), quantità e totale CHF 444.40 IVA 8.1% inclusa coincidono con l'ordine del 27.11. Cliente e indirizzo corretti (Mattia Righetti, Via alla Valle 2, 6900 Lugano-Cassarate). Fattura: SPA-083, 17.12.2026, scadenza 16.01.2027, ricevuta il 17.12.2026 alle 08:48 da SpaceOffice nella casella Tuta di Centro Fitness Monte Brè. Righe con prezzi netti: SPA-006 «Tavolo black» 1 × 250.00, SPA-005 «Sedia Korel» 1 × 70.00, SPA-002 Orologio digitale 1 × 42.96, SPA-007 «Kayar scaffale bianco» 1 × 48.10; totale 411.06 + IVA 33.00 = CHF 444.05. Errori: IVA CHF 33.00 invece di 33.30 (8.1% di 411.06); 411.06 + 33.00 = 444.06, non 444.05; totale CHF 444.05 invece di CHF 444.40 dell'ordine e della conferma V-SPA-2026-083 (prezzi dell'ordine IVA inclusa resi netti con arrotondamenti); «Tavolo black» invece del tavolo grigio scuro 170x70 cm ordinato. Quantità corrette. Pagamento 30 giorni netto; IBAN CH9368306504650324327 corretto. Pagamento sospeso fino alla fattura corretta. Risposta non ancora inviata.",
       "fasi": [
         {
           "data": "27.11.2026",
@@ -1391,6 +1406,11 @@
           "data": "10.12.2026",
           "evento": "conferma d'ordine V-SPA-2026-083 ricevuta da SpaceOffice alle 08:50 (datata 03.12, consegna sett. 52 invece della 51, refuso nostgra, descrizioni abbreviate)",
           "ora": "08:50"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "fattura SPA-083 ricevuta da SpaceOffice alle 08:48 (CHF 444.05 invece di 444.40: IVA 33.00 invece di 33.30, prezzi resi netti)",
+          "ora": "08:48"
         }
       ],
       "invio": "2026-11-27 09:27"
