@@ -1,5 +1,5 @@
 {
-  "aggiornato": "17.12.2026 09:55",
+  "aggiornato": "17.12.2026 09:56",
   "aziende": [
     {
       "ord": 7,
@@ -70,7 +70,7 @@
     {
       "ord": 6,
       "proc": 6,
-      "fatt": 3,
+      "fatt": 4,
       "pag": 0
     },
     {
@@ -118,7 +118,7 @@
     {
       "ord": 22,
       "proc": 18,
-      "fatt": 10,
+      "fatt": 11,
       "pag": 0
     },
     {
@@ -629,8 +629,8 @@
       "data": "04.12.2026",
       "cosa": "4× Orologio fitness smart resistente all'acqua; 6× Tappetino stretch/yoga rosso; 5× Set elastici fitness Snowpea",
       "importo": 630.25,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-SPO-2026-068). Conferma datata 10.12.2026, «Vostro ordine del» 04.12.2026 corretto; email delle 11:22. Righe: SPO-023 Orologio fitness nero 4 × 104.90 = 419.60, SPO-025 Tappetino fitness rosso 6 × 21.65 = 129.90, SPO-024 Set elastici 5 × 16.15 = 80.75; totale CHF 630.25 IVA 8.1% inclusa, uguale all'ordine. Consegna settimana 52 corretta. Nessun errore di prezzi, quantità, totale o consegna. Descrizioni abbreviate rispetto all'ordine: «Orologio fitness nero» invece di «Orologio fitness smart resistente all'acqua», «Tappetino fitness rosso» invece di «Tappetino stretch/yoga rosso», «Set elastici» senza «fitness Snowpea». Refuso «Termina di consegna» (come nelle altre conferme Sportime). Cliente e indirizzo corretti (Agenzia Viaggi Gottardo SA, Fabio Tognola, Via San Gottardo 12, 6780 Airolo).",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-SPO-2026-068). Conferma datata 10.12.2026, «Vostro ordine del» 04.12.2026 corretto; email delle 11:22. Righe: SPO-023 Orologio fitness nero 4 × 104.90 = 419.60, SPO-025 Tappetino fitness rosso 6 × 21.65 = 129.90, SPO-024 Set elastici 5 × 16.15 = 80.75; totale CHF 630.25 IVA 8.1% inclusa, uguale all'ordine. Consegna settimana 52 corretta. Nessun errore di prezzi, quantità, totale o consegna. Descrizioni abbreviate rispetto all'ordine: «Orologio fitness nero» invece di «Orologio fitness smart resistente all'acqua», «Tappetino fitness rosso» invece di «Tappetino stretch/yoga rosso», «Set elastici» senza «fitness Snowpea». Refuso «Termina di consegna» (come nelle altre conferme Sportime). Cliente e indirizzo corretti (Agenzia Viaggi Gottardo SA, Fabio Tognola, Via San Gottardo 12, 6780 Airolo). Fattura: V-SPO-2026-068, datata 10.12.2026, «Vostro ordine del» 04.12.2026 corretto, ricevuta il 17.12.2026 alle 09:34 da Sportime nella casella Proton di Agenzia Viaggi Gottardo (email «Orologi fitness per le guide dei trekking»: «In allegato vi inoltriamo la fattura e il bollettino di consegna del vostro ordine del 04.12.2026»). Destinatario Agenzia Viaggi Gottardo SA, Fabio Tognola, Via San Gottardo 12, 6780 Airolo corretto. Righe: SPO-023 Orologio fitness nero 4 × 104.90 = 419.60, SPO-025 Tappetino fitness rosso 6 × 21.65 = 129.90, SPO-024 Set elastici 5 × 16.15 = 80.75; totale 583.02 + IVA 8.1% 47.23 = CHF 630.25, uguale all'ordine e alla conferma. Pagamento entro 30 giorni dalla data di emissione (scadenza 09.01.2027); IBAN CH93 6830 6506 6505 2432 9 corretto. Fattura corretta. Osservazioni: descrizioni abbreviate come nella conferma («Set elastici» senza «fitness Snowpea»); numero IVA indicato incompleto («157006»). Allegato bollettino di consegna SuisGros n. 86377 del 12.12.2026 (4 pagine) intestato a Sportime, non a Gottardo, «V/ordine v-spo-2026-068 del 10.12.2026»; quantità 5/6/4 coerenti, codici fornitore diversi, descrizioni senza colore. Da pagare, non pagata: profilo Gottardo, paga con lieve ritardo.",
       "fasi": [
         {
           "data": "04.12.2026",
@@ -640,6 +640,11 @@
           "data": "10.12.2026",
           "evento": "conferma d'ordine V-SPO-2026-068 ricevuta da Sportime alle 11:22 (totale CHF 630.25 IVA inclusa, consegna sett. 52 corretta)",
           "ora": "11:22"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "fattura V-SPO-2026-068 ricevuta da Sportime alle 09:34 con bollettino di consegna (CHF 630.25 corretta; bollettino SuisGros intestato a Sportime)",
+          "ora": "09:34"
         }
       ],
       "invio": "2026-12-04 17:56"
