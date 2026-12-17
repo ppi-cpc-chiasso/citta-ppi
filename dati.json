@@ -1,20 +1,32 @@
 {
-  "aggiornato": "14.12.2026 11:18",
+  "aggiornato": "17.12.2026 09:25",
   "aziende": [
     {
       "ord": 7,
-      "proc": 5,
-      "fatt": 3,
+      "proc": 6,
+      "fatt": 4,
       "pag": 0
     },
     {
       "ord": 9,
+      "proc": 8,
+      "fatt": 4,
+      "pag": 0
+    },
+    {
+      "ord": 7,
       "proc": 7,
       "fatt": 4,
       "pag": 0
     },
     {
-      "ord": 7,
+      "ord": 8,
+      "proc": 6,
+      "fatt": 2,
+      "pag": 0
+    },
+    {
+      "ord": 8,
       "proc": 6,
       "fatt": 3,
       "pag": 0
@@ -27,31 +39,19 @@
     },
     {
       "ord": 8,
-      "proc": 5,
-      "fatt": 3,
-      "pag": 0
-    },
-    {
-      "ord": 8,
-      "proc": 6,
-      "fatt": 2,
-      "pag": 0
-    },
-    {
-      "ord": 8,
-      "proc": 5,
+      "proc": 7,
       "fatt": 4,
       "pag": 0
     },
     {
       "ord": 8,
-      "proc": 6,
+      "proc": 7,
       "fatt": 4,
       "pag": 0
     },
     {
       "ord": 8,
-      "proc": 5,
+      "proc": 7,
       "fatt": 3,
       "pag": 0
     },
@@ -99,13 +99,13 @@
     },
     {
       "ord": 24,
-      "proc": 20,
-      "fatt": 12,
+      "proc": 21,
+      "fatt": 13,
       "pag": 0
     },
     {
       "ord": 21,
-      "proc": 16,
+      "proc": 19,
       "fatt": 8,
       "pag": 0
     },
@@ -123,8 +123,8 @@
     },
     {
       "ord": 23,
-      "proc": 17,
-      "fatt": 8,
+      "proc": 21,
+      "fatt": 9,
       "pag": 0
     },
     {
@@ -148,13 +148,18 @@
       "data": "11.12.2026",
       "cosa": "2× Jeans Grunge (XS-XL; blu, viola, grigio) – blu, taglia S; 1× Jeans Grunge (XS-XL; blu, viola, grigio) – viola, taglia M; 1× Varsity Jacket Light Blue (M-2XL) – taglia M; 1× Varsity Jacket Light Blue (M-2XL) – taglia L; 1× Diamant Belt bianca (105 cm, 115 cm) – bianca, 115 cm",
       "importo": 395.7,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no. N. ordine BL-0113/26, n. cliente 1009.",
+      "stato": "confermato",
+      "nota": "Conferma d'ordine: sì, 17.12.2026 (V-071). Conferma StreetWear datata 17.12.2026, inviata come file Excel; email di StreetWear delle 09:03 arrivata per inoltro dalla casella Outlook di Boutique Lavizzari alle 09:03. Righe: STR-003 Jeans Grunge 2 × 69.95 = 139.90, STR-003 Jeans Grunge 1 × 69.95, STR-007 Varsity Jacket Light Blue 1 × 71.95 (due righe), STR-012 Diamant Belt 1 × 41.95; somma CHF 395.70, uguale all'ordine BL-0113/26. Errori: nessun colore né taglia (ordinati jeans blu S ×2 e viola M, varsity M e L, cintura bianca 115 cm); termine di consegna vuoto (corretto settimana 53, due settimane dopo il 17.12 è il 31.12.2026); «Vostro ordine del» 12/11/2026 invece di 11.12.2026; nessun totale complessivo. Risposta non ancora inviata: caselle Outlook non accessibili (recupero Microsoft in corso).",
       "fasi": [
         {
           "data": "11.12.2026",
           "evento": "ordinato",
           "ora": "11:29"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "conferma d'ordine V-071 ricevuta da StreetWear alle 09:03 (senza colori/taglie, consegna vuota, ordine datato 12/11)",
+          "ora": "09:03"
         }
       ],
       "invio": "2026-12-11 11:29"
@@ -166,13 +171,18 @@
       "data": "11.12.2026",
       "cosa": "2× Hoodie Hellstar (S-XXXL; nero, rosa, rosso, blu) – rosa, taglia S; 2× Hoodie Hellstar (S-XXXL; nero, rosa, rosso, blu) – rosa, taglia M; 4× Beanie Syna World (blu, rosso, giallo) – rosso",
       "importo": 359.6,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no. N. ordine PF-2026/0039, n. cliente 1007.",
+      "stato": "confermato",
+      "nota": "Conferma d'ordine: sì, 17.12.2026 (V-073). Conferma StreetWear datata 17.12.2026, inviata come file Excel; email di StreetWear delle 09:16 arrivata per inoltro dalla casella Outlook di Panetteria Fontana alle 09:17. Righe: STR-002 Hoodie Hellstar 2 × 69.95 = 139.90 (due righe), STR-011 Beanie Syna World 4 × 19.95 = 79.80; somma CHF 359.60, uguale all'ordine PF-2026/0039. Errori: nessun colore né taglia (ordinati felpe rosa S ×2 e rosa M ×2, berretti rossi); termine di consegna vuoto (corretto settimana 53); «Vostro ordine del» 12/11/2026 invece di 11.12.2026; nessun totale complessivo. Risposta non ancora inviata: caselle Outlook non accessibili (recupero Microsoft in corso).",
       "fasi": [
         {
           "data": "11.12.2026",
           "evento": "ordinato",
           "ora": "11:26"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "conferma d'ordine V-073 ricevuta da StreetWear alle 09:16 (senza colori/taglie, consegna vuota, ordine datato 12/11)",
+          "ora": "09:16"
         }
       ],
       "invio": "2026-12-11 11:26"
@@ -292,13 +302,18 @@
       "data": "11.12.2026",
       "cosa": "3× Valentino Born in Roma, profumo donna; 3× Dolce & Gabbana Devotion Intense, profumo donna; 2× Paco Rabanne Invictus, profumo uomo; 3× Victoria's Secret Coconut Passion Shimmer",
       "importo": 589.11,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no. N. ordine BL-0112/26, n. cliente 1009.",
+      "stato": "confermato",
+      "nota": "Conferma d'ordine: sì, 17.12.2026 (V-074). Conferma Royal Parfums datata 17.12.2026, «Vostro ordine del» 11.12.2026 corretto; email di Royal Parfums delle 09:15 (firmata Flavia Petrarca) arrivata per inoltro dalla casella Outlook di Boutique Lavizzari alle 09:15. Righe: ROY001 Dolce & Gabbana 3 × 60.00 = 180.00, ROY003 Valentino 3 × 55.00 = 165.00, ROY005 Victoria's Secret 3 × 19.99 = 59.97, ROY007 Paco Rabanne 2 × 70.00 = 140.00 (prezzi IVA esclusa; 544.97 + IVA 8.1% = 589.11, uguale all'ordine BL-0112/26). Errori: termine di consegna settimana 52 invece della 53 (due settimane dopo il 17.12 è il 31.12.2026); refusi «Valenino» e «Victoria Secret's». Risposta non ancora inviata: caselle Outlook non accessibili (recupero Microsoft in corso).",
       "fasi": [
         {
           "data": "11.12.2026",
           "evento": "ordinato",
           "ora": "10:46"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "conferma d'ordine V-074 ricevuta da Royal Parfums alle 09:15 (righe corrette; consegna sett. 52 invece della 53, refusi)",
+          "ora": "09:15"
         }
       ],
       "invio": "2026-12-11 10:46"
@@ -328,13 +343,18 @@
       "data": "11.12.2026",
       "cosa": "1× Stampante HP; 2× Classificatori neri; 1× Set penne a sfera Bic blu; 2× Set matite; 1× Cestino (Cestus) 6 L",
       "importo": 311.05,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no. N. ordine PF-2026/0038, n. cliente 1007.",
+      "stato": "confermato",
+      "nota": "Conferma d'ordine: sì, 17.12.2026 (V-SPA-2026-096). Conferma SpaceOffice datata 17.12.2026, «Vostro ordine del» 11.12.2026 corretto; email di SpaceOffice delle 08:55 (firmata Kaniwar Yousif) arrivata per inoltro dalla casella Outlook di Panetteria Fontana alle 08:55. Righe: SPA-010 Stampante HP 1 × 230.50, SPA-013 Classificatori neri 2 × 16.30 = 32.60, SPA-014 Set penne 1 × 27.00, SPA-015 Set matite 2 × 5.50 = 11.00, SPA-003 Cestino Cestus 1 × 9.95; totale CHF 311.05 IVA 8.1% inclusa, uguale all'ordine PF-2026/0038. Consegna settimana 53 corretta (due settimane dopo il 17.12 è il 31.12.2026). Nessun errore di righe, prezzi o consegna; refuso «nostgra». Risposta non ancora inviata: caselle Outlook non accessibili (recupero Microsoft in corso).",
       "fasi": [
         {
           "data": "11.12.2026",
           "evento": "ordinato",
           "ora": "10:34"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "conferma d'ordine V-SPA-2026-096 ricevuta da SpaceOffice alle 08:55 (corretta, consegna sett. 53)",
+          "ora": "08:55"
         }
       ],
       "invio": "2026-12-11 10:34"
@@ -346,13 +366,18 @@
       "data": "11.12.2026",
       "cosa": "1× Giubbotto invernale con cappuccio e pelliccia (S-2XL; nero, bianco, blu, grigio, rosso) – grigio, taglia L; 2× Hoodie Hellstar (S-XXXL; nero, rosa, rosso, blu) – blu, taglia L; 3× Beanie Syna World (blu, rosso, giallo) – blu",
       "importo": 549.7,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no. N. ordine TC-2026/0147, n. cliente 1002.",
+      "stato": "confermato",
+      "nota": "Conferma d'ordine: sì, 17.12.2026 (V-072). Conferma StreetWear datata 17.12.2026, inviata come file Excel; email di StreetWear delle 09:16 arrivata per inoltro dalla casella Outlook di Tipografia Ceresio alle 09:16. Righe: STR-008 Jacket with hood and fur 1 × 349.95, STR-002 Hoodie Hellstar 2 × 69.95 = 139.90, STR-011 Beanie Syna World 3 × 19.95 = 59.85; somma CHF 549.70, uguale all'ordine TC-2026/0147. Errori: nessun colore né taglia (ordinati giubbotto grigio L, felpe blu L, berretti blu); termine di consegna vuoto (corretto settimana 53); «Vostro ordine del» 12/11/2026 invece di 11.12.2026; nessun totale complessivo. Risposta non ancora inviata: caselle Outlook non accessibili (recupero Microsoft in corso).",
       "fasi": [
         {
           "data": "11.12.2026",
           "evento": "ordinato",
           "ora": "10:27"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "conferma d'ordine V-072 ricevuta da StreetWear alle 09:16 (senza colori/taglie, consegna vuota, ordine datato 12/11)",
+          "ora": "09:16"
         }
       ],
       "invio": "2026-12-11 10:27"
@@ -364,13 +389,18 @@
       "data": "11.12.2026",
       "cosa": "2× Dolce & Gabbana Devotion Intense, profumo donna; 2× Yves Saint Laurent Opio Nero, profumo donna; 2× Jean Paul Gaultier Le Male Le Parfum",
       "importo": 363.19,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no. N. ordine SFR-02617, n. cliente 1003.",
+      "stato": "confermato",
+      "nota": "Conferma d'ordine: sì, 17.12.2026 (V-073). Conferma Royal Parfums datata 17.12.2026, inviata come file Word; email di Royal Parfums delle 09:13 (firmata Flavia Petrarca) arrivata per inoltro dalla casella Outlook di Studio Rezzonico alle 09:13. Righe: ROY001 Dolce & Gabbana 2 × 60.00 = 120.00, ROY004 YSL Opio Nero 2 × 49.99 = 99.98, ROY010 Jean Paul Gaultier 2 × 58.00 = 116.00 (prezzi IVA esclusa; 335.98 + IVA 8.1% = 363.19, uguale all'ordine SFR-02617). Errori: «Vostro ordine del» 09.12.2026 invece di 11.12.2026; termine di consegna settimana 52 invece della 53 (due settimane dopo il 17.12 è il 31.12.2026). Risposta non ancora inviata: caselle Outlook non accessibili (recupero Microsoft in corso).",
       "fasi": [
         {
           "data": "11.12.2026",
           "evento": "ordinato",
           "ora": "10:21"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "conferma d'ordine V-073 ricevuta da Royal Parfums alle 09:13 (ordine datato 09.12 invece di 11.12; consegna sett. 52 invece della 53)",
+          "ora": "09:13"
         }
       ],
       "invio": "2026-12-11 10:21"
@@ -400,13 +430,18 @@
       "data": "11.12.2026",
       "cosa": "1× Tavolo da ufficio grigio scuro 170x70 cm; 1× Armadio da ufficio in metallo 180x100 cm; 3× Classificatori neri",
       "importo": 557.15,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no. N. ordine GV/O-0092, n. cliente 1005.",
+      "stato": "confermato",
+      "nota": "Conferma d'ordine: sì, 17.12.2026 (V-SPA-2026-095). Conferma SpaceOffice datata 17.12.2026, «Vostro ordine del» 11.12.2026 corretto; email di SpaceOffice delle 08:42 (firmata Kaniwar Yousif) arrivata per inoltro dalla casella Outlook di Garage Valmara alle 08:42. Righe: SPA-006 Tavolo da ufficio 1 × 270.25 = 270.25, SPA-008 Armadio da ufficio 1 × 238.00 = 238.00, SPA-013 Classificatori neri 3 × 16.30 = 48.90; totale CHF 557.15 IVA 8.1% inclusa, uguale all'ordine GV/O-0092. Cliente e indirizzo corretti (Garage Valmara SA, Daniele Crivelli, Via Cantonale 40, 6830 Chiasso). Errore: termine di consegna settimana 52 invece della 53 (due settimane dopo la conferma del 17.12 è il 31.12.2026, settimana 53; cade nelle vacanze di Natale, quindi al più settimana 53 o rientro dopo le vacanze). Descrizioni abbreviate (senza grigio scuro 170x70, senza in metallo 180x100); refuso «nostgra». Risposta di Valmara non ancora inviata: Garage Valmara risponde in ritardo e le caselle Outlook non sono accessibili. N. ordine GV/O-0092, n. cliente 1005.",
       "fasi": [
         {
           "data": "11.12.2026",
           "evento": "ordinato",
           "ora": "10:08"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "conferma d'ordine V-SPA-2026-095 ricevuta da SpaceOffice alle 08:42 (righe e totale CHF 557.15 corretti; consegna sett. 52 invece della 53)",
+          "ora": "08:42"
         }
       ],
       "invio": "2026-12-11 10:08"
@@ -459,13 +494,18 @@
       "data": "09.12.2026",
       "cosa": "2× Boss Bottled, profumo uomo; 2× Diesel Only The Brave",
       "importo": 205.17,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no",
+      "stato": "confermato",
+      "nota": "Conferma d'ordine: sì, 17.12.2026 (V-072). Conferma Royal Parfums datata 17.12.2026, inviata come file Word; «Vostro ordine del» 09.12.2026 corretto; email di Royal Parfums delle 09:13 (firmata Flavia Petrarca) arrivata per inoltro dalla casella Outlook di Elettro Brenni alle 09:13. Righe: ROY009 Boss Bottled 2 × 55.00 = 110.00, ROY012 Diesel Only The Brave 2 × 39.90 = 79.80 (prezzi IVA esclusa; 189.80 + IVA 8.1% = 205.17, uguale all'ordine). Errore: termine di consegna settimana 52 invece della 53 (due settimane dopo il 17.12 è il 31.12.2026). Risposta non ancora inviata: caselle Outlook non accessibili (recupero Microsoft in corso).",
       "fasi": [
         {
           "data": "09.12.2026",
           "evento": "ordinato",
           "ora": "09:25"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "conferma d'ordine V-072 ricevuta da Royal Parfums alle 09:13 (righe corrette; consegna sett. 52 invece della 53)",
+          "ora": "09:13"
         }
       ],
       "invio": "2026-12-09 09:25"
@@ -633,12 +673,17 @@
       "data": "04.12.2026",
       "cosa": "1× Giubbotto invernale con cappuccio e pelliccia (S-2XL; nero, bianco, blu, grigio, rosso) – nero, taglia L; 1× Giubbotto invernale con cappuccio e pelliccia (S-2XL; nero, bianco, blu, grigio, rosso) – nero, taglia XL",
       "importo": 699.9,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no",
+      "stato": "confermato",
+      "nota": "Conferma d'ordine: sì, 17.12.2026 (V-068). Conferma StreetWear datata 10.12.2026, «Vostro ordine del» 04.12.2026 corretto; email di StreetWear delle 08:00 arrivata per inoltro dalla casella Outlook di Garage Valmara alle 08:00. Il file allegato si chiama «Conferma d'ordine V-67.pdf» ma il documento riporta V-068. Righe: STR-008 giubbotto invernale nero L 1 × 349.95; STR-008 giubbotto invernale nero XL 1 × 349.95. Somma CHF 699.90, uguale all'ordine. Errore: termine di consegna settimana 51 invece della 52 (due settimane dopo la conferma del 10.12 è il 24.12.2026). Refuso «Giubotto». Risposta di Valmara non ancora inviata: caselle Outlook non accessibili, e Valmara risponde comunque in ritardo.",
       "fasi": [
         {
           "data": "04.12.2026",
           "evento": "ordinato"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "conferma d'ordine V-068 ricevuta da StreetWear alle 08:00 (consegna sett. 51 invece della 52)",
+          "ora": "08:00"
         }
       ],
       "invio": "2026-12-04 17:52"
@@ -746,12 +791,17 @@
       "data": "04.12.2026",
       "cosa": "1× Giubbotto invernale con cappuccio e pelliccia (S-2XL; nero, bianco, blu, grigio, rosso) – nero, taglia L; 3× Hoodie Hellstar (S-XXXL; nero, rosa, rosso, blu) – nero, taglia L; 4× Beanie Syna World (blu, rosso, giallo) – rosso",
       "importo": 639.6,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no",
+      "stato": "confermato",
+      "nota": "Conferma d'ordine: sì, 17.12.2026 (V-066). Conferma StreetWear datata 10.12.2026, «Vostro ordine del» 04.12.2026 corretto; email di StreetWear delle 08:00 arrivata per inoltro dalla casella Outlook di Ferramenta Bernasconi alle 08:02. Righe: STR-008 giubbotto invernale nero L 1 × 349.95; STR-002 hoodie Hellstar nero L 3 × 69.95 = 209.85; STR-011 beanie Syna World 4 × 19.95 = 79.80. Somma CHF 639.60, uguale all'ordine. Errori: termine di consegna settimana 51 invece della 52 (due settimane dopo la conferma del 10.12 è il 24.12.2026); berretti senza colore (ordinati rossi). Refusi «Giubotto» e «capuccio». Conferma non firmata. Risposta di Bernasconi non ancora inviata: caselle Outlook non accessibili.",
       "fasi": [
         {
           "data": "04.12.2026",
           "evento": "ordinato"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "conferma d'ordine V-066 ricevuta da StreetWear alle 08:00 (consegna sett. 51 invece della 52, berretti senza colore)",
+          "ora": "08:00"
         }
       ],
       "invio": "2026-12-04 17:43"
@@ -1007,8 +1057,8 @@
       "data": "30.11.2026",
       "cosa": "1× Purple Zip Hoodie 4TUNE, viola (XS-XL) – viola, taglia M; 1× Purple Zip Hoodie 4TUNE, viola (XS-XL) – viola, taglia L; 2× Jeans Grunge (XS-XL; blu, viola, grigio) – blu, taglia M; 2× Diamant Belt bianca (105 cm, 115 cm) – 105 cm",
       "importo": 353.7,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 09.12.2026 (V-061). Conferma datata 07.12.2026, «Vostro ordine del 30.11.2026» corretto; email delle 08:00. Errori: termine di consegna settimana 50 invece della 52 (due settimane dopo la conferma del 07.12); nessun totale complessivo (la somma delle righe, 64.95 + 64.95 + 139.90 + 83.90 = CHF 353.70, è uguale all'ordine); cintura «Diamant belt/105 cm» senza il colore (bianca). Codici, quantità e prezzi unitari coincidono con l'ordine del 30.11.",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 09.12.2026 (V-061). Conferma datata 07.12.2026, «Vostro ordine del 30.11.2026» corretto; email delle 08:00. Errori: termine di consegna settimana 50 invece della 52 (due settimane dopo la conferma del 07.12); nessun totale complessivo (la somma delle righe, 64.95 + 64.95 + 139.90 + 83.90 = CHF 353.70, è uguale all'ordine); cintura «Diamant belt/105 cm» senza il colore (bianca). Codici, quantità e prezzi unitari coincidono con l'ordine del 30.11. Fattura: V-061, 17.12.2026, ricevuta il 17.12.2026 alle 08:58 da StreetWear (inoltro dalla casella Outlook di Studio Rezzonico); «Vostro ordine» 30.11.2026 corretto. Righe: STR-001 Purple Zip Hoodie 1 × 64.95 (due righe), STR-003 Jeans Grunge 2 × 69.95 = 139.90, STR-012 Diamant Belt 2 × 41.95 = 83.90; totale CHF 353.70 IVA 8.1% inclusa (di cui IVA 26.50), uguale all'ordine. Pagamento 30 giorni netto; IBAN CH9368306632663124455 corretto. Errori: nessun colore né taglia sulle righe (felpe 4TUNE viola M e L, jeans blu M, cinture bianche 105 cm); destinatario «Studio Fiduciario Rezzonico & Partners SA» invece di «& Partner Sagl». Nessuno sconto per pagamento rapido indicato, benché chiesto nell'ordine. Risposta non ancora inviata: caselle Outlook non accessibili (recupero Microsoft in corso).",
       "fasi": [
         {
           "data": "30.11.2026",
@@ -1018,6 +1068,11 @@
           "data": "09.12.2026",
           "evento": "conferma d'ordine V-061 ricevuta da StreetWear alle 08:00 (consegna sett. 50 invece della 52, senza totale)",
           "ora": "08:00"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "fattura V-061 ricevuta da StreetWear alle 08:58 (totale CHF 353.70 corretto; righe senza colori e taglie, destinatario «Partners SA»)",
+          "ora": "08:58"
         }
       ],
       "invio": "2026-11-30 15:27"
@@ -1100,8 +1155,8 @@
       "data": "30.11.2026",
       "cosa": "1× Stampante HP; 4× Classificatori neri; 1× Set penne a sfera Bic blu; 2× Chiavette USB; 3× Cestino (Cestus) 6 L",
       "importo": 377.15,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-SPA-2026-086). Conferma datata 10.12.2026, «Vostro ordine del» 30.11.2026 corretto; email delle 09:53, firmata Kaniwar Yousif. Righe: SPA-010 Stampante HP 1 × 230.50, SPA-013 Classificatori neri 4 × 16.30 = 65.20, SPA-014 Set penne 1 × 27.00, SPA-012 Chiavette USB 2 × 12.30 = 24.60, SPA-003 Cestino Cestus 3 × 9.95 = 29.85; totale CHF 377.15 IVA 8.1% inclusa, uguale all'ordine. Consegna settimana 52 corretta. Nessun errore di prezzi, quantità o consegna. Destinatario e persona ripetuti due volte nell'intestazione; refuso «nostgra».",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-SPA-2026-086). Conferma datata 10.12.2026, «Vostro ordine del» 30.11.2026 corretto; email delle 09:53, firmata Kaniwar Yousif. Righe: SPA-010 Stampante HP 1 × 230.50, SPA-013 Classificatori neri 4 × 16.30 = 65.20, SPA-014 Set penne 1 × 27.00, SPA-012 Chiavette USB 2 × 12.30 = 24.60, SPA-003 Cestino Cestus 3 × 9.95 = 29.85; totale CHF 377.15 IVA 8.1% inclusa, uguale all'ordine. Consegna settimana 52 corretta. Nessun errore di prezzi, quantità o consegna. Destinatario e persona ripetuti due volte nell'intestazione; refuso «nostgra». Fattura: SPA-086, 17.12.2026, scadenza 16.01.2027, ricevuta alle 09:16 da SpaceOffice (inoltro dalla casella Outlook di Ferramenta Bernasconi). Righe: SPA-010 Stampante HP 1 × 213.00, SPA-013 Classificatori neri 4 × 15.00 = 60.00, SPA-014 Set penne 1 × 24.90, SPA-012 Chiavetta USB 2 × 11.30 = 22.60, SPA-003 Cestino 3 × 9.20 = 27.60; totale 348.10 + IVA 28.00 = CHF 376.10. Errori: prezzi unitari più bassi di quelli della conferma e dell'ordine (IVA inclusa: 230.50, 16.30, 27.00, 12.30, 9.95) con IVA aggiunta sopra; IVA CHF 28.00 invece di 28.20 (8.1% di 348.10); totale CHF 376.10 invece di CHF 377.15. Quantità corrette. Pagamento 30 giorni netto; IBAN CH9368306504650324327 corretto. Pagamento sospeso fino alla fattura corretta. Risposta non ancora inviata: caselle Outlook non accessibili (recupero Microsoft in corso).",
       "fasi": [
         {
           "data": "30.11.2026",
@@ -1111,6 +1166,11 @@
           "data": "10.12.2026",
           "evento": "conferma d'ordine V-SPA-2026-086 ricevuta da SpaceOffice alle 09:53 (corretta, consegna sett. 52)",
           "ora": "09:53"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "fattura SPA-086 ricevuta da SpaceOffice alle 09:16 (CHF 376.10 invece di 377.15: prezzi ribassati con IVA aggiunta, IVA 28.00 invece di 28.20)",
+          "ora": "09:16"
         }
       ],
       "invio": "2026-11-30 14:18"
