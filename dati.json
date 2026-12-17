@@ -1,5 +1,5 @@
 {
-  "aggiornato": "17.12.2026 10:50",
+  "aggiornato": "17.12.2026 10:55",
   "aziende": [
     {
       "ord": 7,
@@ -64,7 +64,7 @@
     {
       "ord": 6,
       "proc": 6,
-      "fatt": 5,
+      "fatt": 6,
       "pag": 4
     },
     {
@@ -76,7 +76,7 @@
     {
       "ord": 5,
       "proc": 5,
-      "fatt": 2,
+      "fatt": 3,
       "pag": 0
     },
     {
@@ -106,7 +106,7 @@
     {
       "ord": 21,
       "proc": 19,
-      "fatt": 10,
+      "fatt": 12,
       "pag": 3
     },
     {
@@ -581,12 +581,12 @@
       "data": "04.12.2026",
       "cosa": "4× Valentino Born in Roma, profumo donna; 4× Yves Saint Laurent Opio Nero, profumo donna; 4× Giorgio Armani Acqua di Giò",
       "importo": 669.74,
-      "stato": "confermato",
+      "stato": "fatturato",
       "contestazione": {
         "data": "14.12.2026 10:58",
         "testo": "Conferma Royal Parfums V-069: date del documento (04.12.2026) e «Vostro ordine del» (11.12.2026) invertite; consegna settimana 16 invece della 52. Chiesta una conferma corretta con le date giuste e la consegna nella settimana 52. Contestazione inviata, in attesa di risposta."
       },
-      "nota": "Conferma d'ordine: sì, 11.12.2026 (V-069). Conferma ricevuta l'11.12.2026 alle 11:09 nella casella Proton di Farmacia Morbio (email standard di Royal Parfums, firmata Alexia Mollekopf; allegato PDF). Righe, codici, quantità e prezzi coincidono con l'ordine del 04.12: ROY003 Valentino 4 × 55.00 = 220.00; ROY004 Yves Saint Laurent 4 × 49.99 = 199.96; ROY011 Giorgio Armani 4 × 49.90 = 199.60; somma righe CHF 619.56 IVA esclusa (+ IVA 8.1% = CHF 669.74, uguale all'ordine). Errori: data del documento 04.12.2026 (è la data dell'ordine, la conferma è arrivata l'11.12) e «Vostro ordine del» 11.12.2026 invece del 04.12.2026 (date scambiate, la data dell'ordine indicata è posteriore a quella del documento); termine di consegna settimana 16 invece della settimana 52 (due settimane dopo la conferma dell'11.12 = 25.12, Natale: al più settimana 52 o rientro dopo le vacanze, non aprile); descrizioni abbreviate (senza Born in Roma, Opio Nero, Acqua di Giò). Totale, IVA e condizioni di pagamento assenti: non è un errore sulla conferma. Il 14.12.2026 alle 10:58 Farmacia Morbio (Elena Soldati) ha inviato da Proton a Royal Parfums la contestazione della conferma V-069: date invertite (documento 04.12.2026, «Vostro ordine del» 11.12.2026) e consegna settimana 16 invece della 52; chiesta una conferma corretta. Contestazione inviata, in attesa di risposta.",
+      "nota": "Conferma d'ordine: sì, 11.12.2026 (V-069). Conferma ricevuta l'11.12.2026 alle 11:09 nella casella Proton di Farmacia Morbio (email standard di Royal Parfums, firmata Alexia Mollekopf; allegato PDF). Righe, codici, quantità e prezzi coincidono con l'ordine del 04.12: ROY003 Valentino 4 × 55.00 = 220.00; ROY004 Yves Saint Laurent 4 × 49.99 = 199.96; ROY011 Giorgio Armani 4 × 49.90 = 199.60; somma righe CHF 619.56 IVA esclusa (+ IVA 8.1% = CHF 669.74, uguale all'ordine). Errori: data del documento 04.12.2026 (è la data dell'ordine, la conferma è arrivata l'11.12) e «Vostro ordine del» 11.12.2026 invece del 04.12.2026 (date scambiate, la data dell'ordine indicata è posteriore a quella del documento); termine di consegna settimana 16 invece della settimana 52 (due settimane dopo la conferma dell'11.12 = 25.12, Natale: al più settimana 52 o rientro dopo le vacanze, non aprile); descrizioni abbreviate (senza Born in Roma, Opio Nero, Acqua di Giò). Totale, IVA e condizioni di pagamento assenti: non è un errore sulla conferma. Il 14.12.2026 alle 10:58 Farmacia Morbio (Elena Soldati) ha inviato da Proton a Royal Parfums la contestazione della conferma V-069: date invertite (documento 04.12.2026, «Vostro ordine del» 11.12.2026) e consegna settimana 16 invece della 52; chiesta una conferma corretta. Contestazione inviata, in attesa di risposta. Fattura: FV/2026/V-069, datata 17/12/2026, «Vostro ordine del» 04/12/2026 corretto, persona di riferimento Alexia Mollekopf, ricevuta il 17.12.2026 alle 09:57 da Royal Parfums nella casella Proton di Farmacia Morbio (email «Fattura V-069»). Destinatario Farmacia Morbio Sagl, Elena Soldati, Piazza Grande 1, 6834 Morbio Inferiore corretto. Righe: ROY-003 Valentino 4 × 55.00 = 220.00, ROY-004 Saint Laurent 4 × 49.99 = 199.96, ROY-011 Giorgio Armani 4 × 49.90 = 199.60; totale 619.56 + IVA 8.1% 50.18 = CHF 669.74, uguale all'ordine. Pagamento entro 30 giorni netto; IBAN CH93 6830 6630 6629 2445 3. Fattura corretta negli importi. Osservazioni: descrizioni abbreviate (senza Born in Roma, Opio Nero, Acqua di Giò); la contestazione della conferma V-069 del 14.12 resta senza risposta registrata.",
       "fasi": [
         {
           "data": "04.12.2026",
@@ -601,6 +601,11 @@
           "data": "14.12.2026",
           "evento": "contestazione conferma V-069 inviata da Farmacia Morbio a Royal Parfums alle 10:58 da Proton (date invertite, consegna sett. 16 invece della 52); in attesa di risposta",
           "ora": "10:58"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "fattura FV/2026/V-069 ricevuta da Royal Parfums alle 09:57 (CHF 669.74 corretta)",
+          "ora": "09:57"
         }
       ],
       "invio": "2026-12-04 18:01"
@@ -1553,8 +1558,8 @@
       "data": "27.11.2026",
       "cosa": "6× Victoria's Secret Coconut Passion Shimmer; 6× Victoria's Secret Bare Vanilla; 2× Valentino Born in Roma, profumo donna",
       "importo": 378.22,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 03.12.2026 (V-060, file Word; l'oggetto dell'email diceva «Fattura V-060», ma il documento è una conferma). Errori: descrizioni abbreviate (ROY005 «Victoria's Coconut» invece di Victoria's Secret Coconut Passion Shimmer, 250ml; ROY006 «Victoria's Vanilla» invece di Victoria's Secret Bare Vanilla, 250ml; ROY003 «Valentino» invece di Valentino Born in Roma, 30ml); consegna settimana 50 invece della 51 (14-18.12, due settimane dopo la conferma del 3.12). Quantità, codici, prezzi unitari e totali di riga coincidono con l'ordine del 27.11 (6×19.99 = 119.94, 2×55.00 = 110.00). Cliente e indirizzo corretti (Via dei Giardini 7, 6922 Morcote).",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 03.12.2026 (V-060, file Word; l'oggetto dell'email diceva «Fattura V-060», ma il documento è una conferma). Errori: descrizioni abbreviate (ROY005 «Victoria's Coconut» invece di Victoria's Secret Coconut Passion Shimmer, 250ml; ROY006 «Victoria's Vanilla» invece di Victoria's Secret Bare Vanilla, 250ml; ROY003 «Valentino» invece di Valentino Born in Roma, 30ml); consegna settimana 50 invece della 51 (14-18.12, due settimane dopo la conferma del 3.12). Quantità, codici, prezzi unitari e totali di riga coincidono con l'ordine del 27.11 (6×19.99 = 119.94, 2×55.00 = 110.00). Cliente e indirizzo corretti (Via dei Giardini 7, 6922 Morcote). Fattura: FV/2026/V-060, datata 17/12/2026, «Vostro ordine del» 27/11/2026 corretto, persona di riferimento Alexia Mollekopf, ricevuta il 17.12.2026 alle 10:21 da Royal Parfums nella casella Proton di Vivaio Morcote (email «Fattura V-060»). Destinatario Vivaio Morcote Sagl, Elena Morosoli, Via dei Giardini 7, 6922 Morcote corretto. Righe: ROY-005 Victoria's Secret 6 × 19.99 = 119.94, ROY-006 Victoria's Secret 6 × 19.99 = 119.94, ROY-003 Valentino 2 × 55.00 = 110.00; totale 349.88 + IVA 8.1% 28.34 = CHF 378.22, uguale all'ordine. Pagamento entro 30 giorni netto; IBAN CH93 6830 6630 6629 2445 3. Fattura corretta negli importi. Osservazioni: descrizioni abbreviate (senza Coconut Passion Shimmer, Bare Vanilla, Born in Roma), come nella conferma.",
       "fasi": [
         {
           "data": "27.11.2026",
@@ -1564,6 +1569,11 @@
           "data": "03.12.2026",
           "evento": "conferma d'ordine V-060 ricevuta da Royal Parfums alle 10:47 (descrizioni abbreviate, consegna sett. 50)",
           "ora": "10:47"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "fattura FV/2026/V-060 ricevuta da Royal Parfums alle 10:21 (CHF 378.22 corretta)",
+          "ora": "10:21"
         }
       ],
       "invio": "2026-11-27 09:03"
