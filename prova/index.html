@@ -74796,6 +74796,25 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
     }
   }
   // --- citta-nuova-06 fine ---
+// --- citta-nuova-41 vetrine inizio ---
+  const modInterni41=await import(base32+"interni41.js");
+  const hide41={value:bassa||QA.i<=1?1:0};
+  INT.sagomeQualita.push(hide41);
+  const interni41=modInterni41.creaInterni41(THREE,{
+    lotti:lottiAziende,aziende:_0x3c70b3,scena:gruppo,bassa,
+    tipoInterno,texInterno,fragmentShader:INT_FS,notte:INT.night,tempo:INT.time,
+    orari:_0x379830,orologio:_0x26e123,aperta:_0x4034d2,
+    forzaNotte:()=>SOLE.forza==="notte",nascondiPersone:hide41
+  });
+  for(const tex of Object.values(interni41.atlanti)){
+    if(typeof _0x869079.initTexture==="function")_0x869079.initTexture(tex);
+    await cedi34();
+  }
+  if(typeof _0x869079.compileAsync==="function")await _0x869079.compileAsync(interni41.mesh,_0x3f79d1,scena);
+  gruppo.add(interni41.mesh);
+  rapporto.interni41=interni41;rapporto.disegni++;rapporto.triangoli+=lottiAziende.length*2;
+  hooksDisegnaCN.push({nome:"interni 41",fn:interni41.aggiorna});
+// --- citta-nuova-41 vetrine fine ---
 // --- citta-nuova-31 unione-e-matrici inizio ---
   await cedi31(89.5, "Città nuova · unione e matrici");
   // 1) Congela le matrici locali di tutti gli oggetti fermi della città nuova, della scuola e della ferrovia.
