@@ -1,5 +1,5 @@
 {
-  "aggiornato": "17.12.2026 09:50",
+  "aggiornato": "17.12.2026 09:55",
   "aziende": [
     {
       "ord": 7,
@@ -10,19 +10,13 @@
     {
       "ord": 9,
       "proc": 8,
-      "fatt": 4,
+      "fatt": 5,
       "pag": 0
     },
     {
       "ord": 7,
       "proc": 7,
       "fatt": 4,
-      "pag": 0
-    },
-    {
-      "ord": 8,
-      "proc": 6,
-      "fatt": 2,
       "pag": 0
     },
     {
@@ -34,6 +28,12 @@
     {
       "ord": 8,
       "proc": 6,
+      "fatt": 4,
+      "pag": 0
+    },
+    {
+      "ord": 8,
+      "proc": 6,
       "fatt": 2,
       "pag": 0
     },
@@ -46,7 +46,7 @@
     {
       "ord": 8,
       "proc": 7,
-      "fatt": 4,
+      "fatt": 5,
       "pag": 0
     },
     {
@@ -100,13 +100,13 @@
     {
       "ord": 24,
       "proc": 21,
-      "fatt": 15,
+      "fatt": 17,
       "pag": 0
     },
     {
       "ord": 21,
       "proc": 19,
-      "fatt": 8,
+      "fatt": 10,
       "pag": 0
     },
     {
@@ -871,8 +871,8 @@
       "data": "01.12.2026",
       "cosa": "1× Stampante HP; 1× Proiettore PicoPix; 1× Set penne a sfera Bic blu; 2× Chiavette USB",
       "importo": 539.4,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-SPA-2026-088). Conferma datata 10.12.2026, «Vostro ordine del» 30.11.2026 (l'ordine è partito il 01.12.2026); email delle 10:31, firmata Kaniwar Yousif. Righe: SPA-010 Stampante HP 1 × 230.50, SPA-011 Proiettore PicoPix 1 × 257.30, SPA-014 Set penne Bic 1 × 27.00, SPA-012 Chiavetta USB 2 × 12.30 = 24.60; totale CHF 539.40 IVA 8.1% inclusa, uguale all'ordine. Consegna settimana 52 corretta. Errore: data «Vostro ordine del» 30.11.2026 invece del 01.12.2026. Refuso «nostgra»; «Via Corso Ceresio 9».",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-SPA-2026-088). Conferma datata 10.12.2026, «Vostro ordine del» 30.11.2026 (l'ordine è partito il 01.12.2026); email delle 10:31, firmata Kaniwar Yousif. Righe: SPA-010 Stampante HP 1 × 230.50, SPA-011 Proiettore PicoPix 1 × 257.30, SPA-014 Set penne Bic 1 × 27.00, SPA-012 Chiavetta USB 2 × 12.30 = 24.60; totale CHF 539.40 IVA 8.1% inclusa, uguale all'ordine. Consegna settimana 52 corretta. Errore: data «Vostro ordine del» 30.11.2026 invece del 01.12.2026. Refuso «nostgra»; «Via Corso Ceresio 9». Fattura: SPA-088, 17.12.2026, scadenza 16.01.2027, ricevuta il 17.12.2026 alle 09:30 da SpaceOffice (casella del bot); destinatario Elettro Brenni SA, Luca Brenni, Corso Ceresio 9, 6855 Stabio corretto. Righe con prezzi netti: SPA-010 Stampante HP 1 × 213.00, SPA-011 Proiettore PicoPix 1 × 238.00, SPA-014 Set penne a sfera Bic blu 1 × 24.90, SPA-012 Chiavetta USB pacco da 10pz 2 × 11.30 = 22.60; totale 498.50 + IVA 40.00 = CHF 538.50. Errori: IVA CHF 40.00 invece di 40.38 (8.1% di 498.50); totale CHF 538.50 invece di CHF 539.40 dell'ordine e della conferma V-SPA-2026-088 (prezzi IVA inclusa resi netti arrotondando per difetto: 230.50 / 1.081 = 213.23, 257.30 / 1.081 = 238.02, 27.00 / 1.081 = 24.98, 12.30 / 1.081 = 11.38). Codici, descrizioni e quantità corrette. Pagamento 30 giorni netto, nessuna risposta alla richiesta di pagare in due rate fatta nell'email d'ordine; IBAN CH9368306504650324327 corretto. Pagamento sospeso fino alla fattura corretta. Risposta non ancora inviata.",
       "fasi": [
         {
           "data": "01.12.2026",
@@ -882,6 +882,11 @@
           "data": "10.12.2026",
           "evento": "conferma d'ordine V-SPA-2026-088 ricevuta da SpaceOffice alle 10:31 (righe e totale corretti, ordine del 30.11 invece del 01.12)",
           "ora": "10:31"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "fattura SPA-088 ricevuta da SpaceOffice alle 09:30 (CHF 538.50 invece di 539.40: IVA 40.00 invece di 40.38, prezzi resi netti)",
+          "ora": "09:30"
         }
       ],
       "invio": "2026-12-01 09:29"
@@ -1040,8 +1045,8 @@
       "data": "30.11.2026",
       "cosa": "1× Cassettiera bianca (Kayar mobile bianco), 100x80x40 cm; 2× Scaffale bianco 150x100 cm (Kayar); 5× Classificatori neri; 1× Set penne a sfera Bic blu; 2× Cestino (Cestus) 6 L",
       "importo": 332.4,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-SPA-2026-087). Conferma datata 10.12.2026, «Vostro ordine del» 30.11.2026 corretto; email delle 10:14, persona di riferimento SpaceOffice Kaniwar (Yousif). Righe: SPA-001 Cassettiera 1 × 100.00 = 100.00, SPA-007 Scaffale bianco 2 × 52.00 = 104.00, SPA-013 Classificatori neri 5 × 16.30 = 81.50, SPA-014 Set penne 1 × 27.00 = 27.00, SPA-003 Cestino Cestus 2 × 9.95 = 19.90; totale CHF 332.40 IVA 8.1% inclusa, uguale all'ordine. Consegna settimana 52 corretta. Descrizioni abbreviate: SPA-001 «Cassettiera» senza «bianca (Kayar mobile bianco), 100x80x40 cm»; SPA-007 «Scaffale bianco» senza «150x100 cm (Kayar)»; SPA-014 «Set penne» senza «a sfera Bic blu»; SPA-003 «Cestino Cestus» senza «6 L». Refuso «nostgra» nel ringraziamento. Cliente e indirizzo corretti.",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-SPA-2026-087). Conferma datata 10.12.2026, «Vostro ordine del» 30.11.2026 corretto; email delle 10:14, persona di riferimento SpaceOffice Kaniwar (Yousif). Righe: SPA-001 Cassettiera 1 × 100.00 = 100.00, SPA-007 Scaffale bianco 2 × 52.00 = 104.00, SPA-013 Classificatori neri 5 × 16.30 = 81.50, SPA-014 Set penne 1 × 27.00 = 27.00, SPA-003 Cestino Cestus 2 × 9.95 = 19.90; totale CHF 332.40 IVA 8.1% inclusa, uguale all'ordine. Consegna settimana 52 corretta. Descrizioni abbreviate: SPA-001 «Cassettiera» senza «bianca (Kayar mobile bianco), 100x80x40 cm»; SPA-007 «Scaffale bianco» senza «150x100 cm (Kayar)»; SPA-014 «Set penne» senza «a sfera Bic blu»; SPA-003 «Cestino Cestus» senza «6 L». Refuso «nostgra» nel ringraziamento. Cliente e indirizzo corretti. Fattura: SPA-087, 17.12.2026, scadenza 16.01.2027, ricevuta il 17.12.2026 alle 09:22 da SpaceOffice (casella del bot); destinatario Tipografia Ceresio SA, Laura Galli, Via Monte Ceneri 8, 6815 Melide corretto. Righe con prezzi netti: SPA-001 «Kayar cassettiera bianca» 1 × 92.50, SPA-007 «Kayar scaffale bianco» 2 × 48.10 = 96.20, SPA-013 Classificatori neri pacco da 3pz 5 × 15.00 = 75.00, SPA-014 Set penne a sfera Bic blu 1 × 24.90, SPA-003 «Cestino cestus» 2 × 9.20 = 18.40; totale 307.00 + IVA 25.00 = CHF 332.00. Errori: IVA CHF 25.00 invece di 24.87 (8.1% di 307.00); totale CHF 332.00 invece di CHF 332.40 dell'ordine e della conferma V-SPA-2026-087 (prezzi IVA inclusa resi netti arrotondando per difetto: 16.30 / 1.081 = 15.08, 27.00 / 1.081 = 24.98). Codici e quantità corretti; descrizioni senza misure (100x80x40 cm, 150x100 cm, 6 L). Pagamento 30 giorni netto; IBAN CH9368306504650324327 corretto. Pagamento sospeso fino alla fattura corretta. Risposta non ancora inviata.",
       "fasi": [
         {
           "data": "30.11.2026",
@@ -1051,6 +1056,11 @@
           "data": "10.12.2026",
           "evento": "conferma d'ordine V-SPA-2026-087 ricevuta da SpaceOffice alle 10:14 (totale CHF 332.40 corretto, consegna sett. 52 corretta; descrizioni abbreviate, refuso nostgra)",
           "ora": "10:14"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "fattura SPA-087 ricevuta da SpaceOffice alle 09:22 (CHF 332.00 invece di 332.40: IVA 25.00 invece di 24.87, prezzi resi netti)",
+          "ora": "09:22"
         }
       ],
       "invio": "2026-11-30 15:49"
@@ -1351,8 +1361,8 @@
       "data": "27.11.2026",
       "cosa": "5× Diesel Only The Brave; 4× Boss Bottled, profumo uomo; 4× Victoria's Secret Coconut Passion Shimmer",
       "importo": 539.92,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-065). Conferma Royal Parfums datata 10.12.2026, «Vostro ordine del» 27.11.2026 corretto; email delle 09:00 nella casella Outlook di Valmara; persona di riferimento Royal Alexia Mollekopf; firmata. Righe: ROY012 Diesel 5 × 39.90 = 199.50; ROY009 Boss Bottled 4 × 55.00 = 220.00; ROY005 Victoria's Secret 4 × 19.99 = 79.96. Quantità e prezzi corretti: i prezzi Royal sono IVA esclusa (somma 499.46 + IVA 8.1% = CHF 539.92, uguale all'ordine); la conferma non riporta un totale complessivo. Errore: «Termine di consegna settimana n.16» invece della settimana 52 (due settimane dopo la conferma del 10.12). Descrizioni abbreviate: «Diesel» senza «Only The Brave», «Victoria's Secret» senza «Coconut Passion Shimmer», «Boss Bottled» senza «profumo uomo». Cliente e indirizzo corretti (Garage Valmara SA, Via Cantonale 40, 6830 Chiasso). Il numero V-065 è usato anche da StreetWear per la conferma a Ceresio (PPI-27-55): documento diverso.",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-065). Conferma Royal Parfums datata 10.12.2026, «Vostro ordine del» 27.11.2026 corretto; email delle 09:00 nella casella Outlook di Valmara; persona di riferimento Royal Alexia Mollekopf; firmata. Righe: ROY012 Diesel 5 × 39.90 = 199.50; ROY009 Boss Bottled 4 × 55.00 = 220.00; ROY005 Victoria's Secret 4 × 19.99 = 79.96. Quantità e prezzi corretti: i prezzi Royal sono IVA esclusa (somma 499.46 + IVA 8.1% = CHF 539.92, uguale all'ordine); la conferma non riporta un totale complessivo. Errore: «Termine di consegna settimana n.16» invece della settimana 52 (due settimane dopo la conferma del 10.12). Descrizioni abbreviate: «Diesel» senza «Only The Brave», «Victoria's Secret» senza «Coconut Passion Shimmer», «Boss Bottled» senza «profumo uomo». Cliente e indirizzo corretti (Garage Valmara SA, Via Cantonale 40, 6830 Chiasso). Il numero V-065 è usato anche da StreetWear per la conferma a Ceresio (PPI-27-55): documento diverso. Fattura: FV/2026/V-065, 17.12.2026, ricevuta il 17.12.2026 alle 09:28 da Royal Parfums (casella del bot); «Vostro ordine del» 27/11/2026 corretto; destinatario Garage Valmara SA, Daniele Crivelli, Via Cantonale 40, 6830 Chiasso corretto. Righe: ROY-012 Diesel 5 × 39.90 = 199.50, ROY-009 BOSS 4 × 55.00 = 220.00, ROY-005 Victoria's Secret 4 × 19.99 = 79.96; totale 499.46 + IVA 8.1% 40.46 = CHF 539.92, uguale all'ordine. Pagamento entro 30 giorni netto (scadenza 16.01.2027); IBAN CH9368306630662924453. Fattura corretta. Osservazioni: descrizioni abbreviate come nella conferma (senza Only The Brave, Bottled, Coconut Passion Shimmer). Da pagare, non pagata: profilo molto ritardatario, paga solo dopo la scadenza e dopo il sollecito di Royal Parfums.",
       "fasi": [
         {
           "data": "27.11.2026",
@@ -1362,6 +1372,11 @@
           "data": "10.12.2026",
           "evento": "conferma d'ordine V-065 ricevuta da Royal Parfums alle 09:00 (quantità e prezzi corretti; consegna sett. 16 invece della 52; descrizioni abbreviate)",
           "ora": "09:00"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "fattura FV/2026/V-065 ricevuta da Royal Parfums alle 09:28 (CHF 539.92 corretta)",
+          "ora": "09:28"
         }
       ],
       "invio": "2026-11-27 09:44"
@@ -1610,8 +1625,8 @@
       "data": "27.11.2026",
       "cosa": "3× Lancôme La Nuit Trésor, profumo donna; 3× Giorgio Armani Acqua di Giò; 4× Victoria's Secret Bare Vanilla",
       "importo": 410.41,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-064). Conferma datata 10.12.2026, «Vostro ordine del» 27.11.2026 corretto; email delle 09:32 (Outlook mostra 08:32; ora di Zurigo), documento scansionato con firma. Righe: ROY002 Lancôme 3 × 50.00 = 150.00, ROY011 Giorgio Armani 3 × 49.90 = 149.70, ROY006 Victoria's Secret 4 × 19.99 = 79.96; codici, quantità e prezzi coincidono con l'ordine (379.66 + IVA 8.1% = 410.41). Errori: termine di consegna settimana 16 invece della 52 (due settimane dopo la conferma del 10.12). Descrizioni abbreviate (senza La Nuit Trésor, Acqua di Giò, Bare Vanilla); destinatario senza persona di riferimento.",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-064). Conferma datata 10.12.2026, «Vostro ordine del» 27.11.2026 corretto; email delle 09:32 (Outlook mostra 08:32; ora di Zurigo), documento scansionato con firma. Righe: ROY002 Lancôme 3 × 50.00 = 150.00, ROY011 Giorgio Armani 3 × 49.90 = 149.70, ROY006 Victoria's Secret 4 × 19.99 = 79.96; codici, quantità e prezzi coincidono con l'ordine (379.66 + IVA 8.1% = 410.41). Errori: termine di consegna settimana 16 invece della 52 (due settimane dopo la conferma del 10.12). Descrizioni abbreviate (senza La Nuit Trésor, Acqua di Giò, Bare Vanilla); destinatario senza persona di riferimento. Fattura: FV/2026/V-064, 17.12.2026, ricevuta il 17.12.2026 alle 09:20 da Royal Parfums (casella del bot); «Vostro ordine del» 27/11/2026 corretto; destinatario Ristorante al Ponte Sagl, Giulia Ferretti, Pontile del Lungolago, 6900 Lugano corretto. Righe: ROY-002 Lancome 3 × 50.00 = 150.00, ROY-011 Giorgio Armani 3 × 49.90 = 149.70, ROY-006 Victoria's Secret 4 × 19.99 = 79.96; totale 379.66 + IVA 8.1% 30.75 = CHF 410.41, uguale all'ordine. Pagamento entro 30 giorni netto (scadenza 16.01.2027); IBAN CH9368306630662924453. Fattura corretta. Osservazioni: descrizioni abbreviate come nella conferma (senza La Nuit Trésor, Acqua di Giò, Bare Vanilla); il testo dell'email parla di «conferma d'ordine» invece di fattura. Da pagare, non pagata: profilo ritardatario, pagamento previsto dopo la scadenza (verso il 25.01.2027).",
       "fasi": [
         {
           "data": "27.11.2026",
@@ -1621,6 +1636,11 @@
           "data": "10.12.2026",
           "evento": "conferma d'ordine V-064 ricevuta da Royal Parfums alle 09:32 (consegna sett. 16 invece della 52)",
           "ora": "09:32"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "fattura FV/2026/V-064 ricevuta da Royal Parfums alle 09:20 (CHF 410.41 corretta; l'email la chiama «conferma d'ordine»)",
+          "ora": "09:20"
         }
       ],
       "invio": "2026-11-27 08:23"
