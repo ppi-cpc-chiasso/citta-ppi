@@ -90,7 +90,17 @@ export function disegnaSegnaletica(C, merge, piano, linea, parent) {
     box(f.x, 2.82, f.z, 6, 0.13, 1.5, '#637782', ry);
     const back = p(0, 0.6); box(back.x, 1.65, back.z, 5.3, 1.8, 0.06, '#b7d9e0', ry, vetri);
     const sedile = p(-0.7, 0.4); box(sedile.x, 0.65, sedile.z, 2.6, 0.12, 0.45, '#b18b60', ry);
+// --- citta-nuova-36 palina-prima inizio ---
+/*
+// --- citta-nuova-36 palina-prima fine ---
     const palo = p(3, 0); tubo(palo.x, 1.6, palo.z, 2.9); targa(voci[tile], tile++, palo.x, 2.65, palo.z, Math.atan2(f.fz, -f.fx), 1.3, 0.7);
+// --- citta-nuova-36 palina-dopo inizio ---
+*/
+    const palo=p(3,0);tubo(palo.x,arguments[5] ? .89 : 1.6,palo.z,arguments[5] ? 1.48 : 2.9);
+    if(arguments[5])box(palo.x,2.10,palo.z,.07,.35,.12,'#2c323a',ry);
+    if(!arguments[5])targa(voci[tile],tile,palo.x,2.65,palo.z,Math.atan2(f.fz,-f.fx),1.3,.7);
+    tile++;
+// --- citta-nuova-36 palina-dopo fine ---
 // --- citta-nuova-33 segnaletica-bus-terra inizio ---
     // Segnaletica a terra "BUS" gialla e delimitazione stallo sulla corsia del bus (0 draw call extra: unita in terra).
     const bp = (u, v) => ({ x: f.bx + f.fx * u - f.fz * v, z: f.bz + f.fz * u + f.fx * v });
@@ -123,6 +133,9 @@ export function disegnaSegnaletica(C, merge, piano, linea, parent) {
     if (!lista.length) return null;
     const geo = merge(lista, false), m = new C.Mesh(geo, mat); m.name = '09: ' + nome; g.add(m); lista.forEach(p => p.dispose()); return m;
   }
+// --- citta-nuova-36 informazioni-montaggio inizio ---
+  arguments[5]?.(C,merge,linea,g,box,tubo);
+// --- citta-nuova-36 informazioni-montaggio fine ---
   unisci(opache, new C.MeshLambertMaterial({ vertexColors: true }), 'pali pensiline e ricarica');
   unisci(terra, new C.MeshBasicMaterial({ vertexColors: true }), 'margini corsie arresti e frecce');
   unisci(vetri, new C.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.28, depthWrite: false, side: C.DoubleSide }), 'vetri pensiline');

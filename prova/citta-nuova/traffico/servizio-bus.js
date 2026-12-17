@@ -8,6 +8,14 @@ export function creaLineaBus(rete, postoLibero = () => true) {
 // --- citta-nuova-32 itinerario-largo inizio ---
   if(rete.viabilita32)vie.push(['spina-5',1],['arco-med-2',-1],['diag-nw',1]);
 // --- citta-nuova-32 itinerario-largo fine ---
+// --- citta-nuova-36 percorso-scuola inizio ---
+  if(rete.arredo36){
+    // Percorri lo stesso circuito in senso inverso: porte verso il marciapiede del CPC.
+    const ritorno=vie.slice(1).reverse().map(([v,d])=>[v,-d]);
+    vie.splice(0,vie.length,['diag-se',-1],...ritorno);
+  }
+
+// --- citta-nuova-36 percorso-scuola fine ---
   const corsie = vie.map(([via, senso, indice]) => rete.tratti.find(t => t.tipo === 0 && t.stradaId === via && t.senso === senso && t.indiceCorsia === (indice ?? t.corsiePerSenso - 1)));
   if (corsie.some(t => !t)) throw new Error('Linea 1: manca una strada del circuito');
   const percorso = [corsie[0].id];
@@ -54,6 +62,16 @@ export function creaLineaBus(rete, postoLibero = () => true) {
     return best;
   };
 // --- citta-nuova-33 fermate-linea fine ---
+// --- citta-nuova-36 fermate-scuola inizio ---
+  if(rete.arredo36){
+    candidati.splice(0,candidati.length,
+      {id:'scuola-cpc',nome:'Scuola · CPC Chiasso',t:corsie[0],ideale:92},
+      {id:'viale-nord',nome:'Parco Nord · Viale',t:corsie.find(t=>t.stradaId==='arco-med-2'),ideale:40},
+      {id:'lungolago',nome:'Lungolago · Capolinea',t:corsie.find(t=>t.stradaId==='ll-3'),ideale:35});
+    candidati.sort((a,b)=>percorso.indexOf(a.t.id)-percorso.indexOf(b.t.id));
+  }
+
+// --- citta-nuova-36 fermate-scuola fine ---
   for (const f of candidati) {
     let trovata = null;
     for (let d = 0; d <= 24 && !trovata; d += 2) for (const verso of [1, -1]) {
@@ -83,6 +101,12 @@ export function creaLineaBus(rete, postoLibero = () => true) {
         if (dNodo < 20 || dZeb < 20) libero = false;
       }
 // --- citta-nuova-33 vincoli-fermata fine ---
+// --- citta-nuova-36 distanze-pensilina inizio ---
+      if(rete.arredo36 && libero)for(const u of [-3.3,3.3]){
+        const px=x+camp[2]*u,pz=z+camp[3]*u;
+        if(distMinNodo33(px,pz)<20||distMinZebra33(px,pz)<20)libero=false;
+      }
+// --- citta-nuova-36 distanze-pensilina fine ---
       if (!libero) continue;
       const progressiva = progressive[percorso.indexOf(f.t.id)] + s;
       if (fermate.length) {
@@ -106,6 +130,9 @@ export function creaLineaBus(rete, postoLibero = () => true) {
     if (!trovata) throw new Error('Linea 1: nessun posto libero per ' + f.nome);
     fermate.push(trovata);
   }
+// --- citta-nuova-36 ricarica-identita inizio ---
+  if(rete.arredo36)for(const f of fermate)f.ricarica=f.id==='lungolago';
+// --- citta-nuova-36 ricarica-identita fine ---
   for (let i = 0; i < fermate.length; i++) {
     fermate[i].distanzaSuccessiva = (fermate[(i + 1) % fermate.length].progressiva - fermate[i].progressiva + lunghezza) % lunghezza;
 // --- citta-nuova-32 distanza-fermate-1 inizio ---
@@ -121,6 +148,9 @@ export function creaLineaBus(rete, postoLibero = () => true) {
   const avvio = rete.tratti.find(t => t.tipo === 0 && t.stradaId === 'via-trasv-1' && t.senso === 1 && t.indiceCorsia === 0);
   if (!avvio) throw new Error('Linea 1: manca la corsia di partenza');
 // --- citta-nuova-32 partenza-coerente inizio ---
+// --- citta-nuova-36 lunghezze-raccordi inizio ---
+  if(rete.arredo36)return {nome:'Linea 1',percorso,progressive,lunghezza,fermate,lunghezze36:rete.tratti.map(t=>t.lunghezza),partenza:{trattoId:corsie[0].id,s:20}};
+// --- citta-nuova-36 lunghezze-raccordi fine ---
   if(rete.viabilita32)return {nome:'Linea 1',percorso,progressive,lunghezza,fermate,partenza:{trattoId:corsie[0].id,s:20}};
 // --- citta-nuova-32 partenza-coerente fine ---
   return { nome: 'Linea 1', percorso, progressive, lunghezza, fermate, partenza: { trattoId: avvio.id, s: 10 } };
@@ -188,3 +218,38 @@ export function collegaBus(rete, bus, linea) {
     }
   };
 }
+// --- citta-nuova-36 arrivi inizio ---
+
+// Previsioni dal medesimo circuito e dalle soste effettive, senza un orario civile inventato.
+export function prossimiPassaggi36(linea, servizi, fermata) {
+  const formato=(sec,fermo=false)=>({linea:'1',dest:linea.fermate[(linea.fermate.indexOf(fermata)+1)%linea.fermate.length].nome,
+    sec,stato:fermo?'fermata':sec<25?'arrivo':'attesa',testo:fermo?'alla fermata':sec<25?'in arrivo':Math.max(1,Math.ceil(sec/60))+' min'});
+  const candidati=[];
+  const giro=linea.lunghezza/7+linea.fermate.reduce((s,f)=>s+(f.ricarica?12:10),0);
+  for(const {bus,stato:st} of servizi){
+    let indice=linea.percorso.indexOf(bus.tratto.id),raccordo=0;
+    if(indice<0){
+      // Il motore può cambiare corsia o ricongiungersi all'anello: usa il raccordo pianificato reale.
+      raccordo=Math.max(0,bus.tratto.lunghezza-bus.s);
+      for(let i=(bus.iPerc||0)+1;i<(bus.percorso?.length||0);i++){
+        const id=bus.percorso[i];indice=linea.percorso.indexOf(id);if(indice>=0)break;
+        raccordo+=linea.lunghezze36?.[id]||0;
+      }
+      if(indice<0)continue;
+    }
+    if(st.fase==='sosta'&&linea.fermate[st.prossima]===fermata){candidati.push(formato(0,true));continue;}
+    const p=linea.progressive[indice]+(raccordo?0:bus.s);
+    let d=raccordo+(fermata.progressiva-p+linea.lunghezza)%linea.lunghezza;
+    // Il bus ancora fermo alla precedente fermata deve completare la propria sosta.
+    let sec=st.fase==='sosta'?Math.max(0,(st.inRicarica?14:10)-st.tempo):0;
+    for(const f of linea.fermate){const df=raccordo+(f.progressiva-p+linea.lunghezza)%linea.lunghezza;
+      if(f!==fermata&&df>.2&&df<d)sec+=f.ricarica&&st.giri%2===0?14:10;}
+    // Velocità di crociera coerente con il limite urbano, l'attesa cresce se il mezzo è in coda.
+    sec+=d/Math.max(2,Math.min(7,bus.v||2));candidati.push(formato(sec));
+  }
+  candidati.sort((a,b)=>a.sec-b.sec);const righe=candidati.slice(0,2);
+  if(righe.length===1)righe.push(formato(righe[0].sec+giro));
+  return {stato:righe.length?'attivo':'attesa',righe,durataGiro:giro};
+}
+
+// --- citta-nuova-36 arrivi fine ---
