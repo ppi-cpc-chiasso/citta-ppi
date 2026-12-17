@@ -1,10 +1,10 @@
 {
-  "aggiornato": "17.12.2026 10:30",
+  "aggiornato": "17.12.2026 10:50",
   "aziende": [
     {
       "ord": 7,
       "proc": 6,
-      "fatt": 4,
+      "fatt": 5,
       "pag": 0
     },
     {
@@ -16,19 +16,19 @@
     {
       "ord": 7,
       "proc": 7,
-      "fatt": 4,
+      "fatt": 5,
       "pag": 0
     },
     {
       "ord": 8,
       "proc": 6,
-      "fatt": 4,
+      "fatt": 5,
       "pag": 0
     },
     {
       "ord": 8,
       "proc": 7,
-      "fatt": 4,
+      "fatt": 6,
       "pag": 0
     },
     {
@@ -118,13 +118,13 @@
     {
       "ord": 22,
       "proc": 19,
-      "fatt": 15,
+      "fatt": 18,
       "pag": 3
     },
     {
       "ord": 23,
       "proc": 22,
-      "fatt": 13,
+      "fatt": 15,
       "pag": 3
     },
     {
@@ -683,8 +683,8 @@
       "data": "04.12.2026",
       "cosa": "1× Giubbotto invernale con cappuccio e pelliccia (S-2XL; nero, bianco, blu, grigio, rosso) – nero, taglia L; 1× Giubbotto invernale con cappuccio e pelliccia (S-2XL; nero, bianco, blu, grigio, rosso) – nero, taglia XL",
       "importo": 699.9,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 17.12.2026 (V-068). Conferma StreetWear datata 10.12.2026, «Vostro ordine del» 04.12.2026 corretto; email di StreetWear delle 08:00 arrivata per inoltro dalla casella Outlook di Garage Valmara alle 08:00. Il file allegato si chiama «Conferma d'ordine V-67.pdf» ma il documento riporta V-068. Righe: STR-008 giubbotto invernale nero L 1 × 349.95; STR-008 giubbotto invernale nero XL 1 × 349.95. Somma CHF 699.90, uguale all'ordine. Errore: termine di consegna settimana 51 invece della 52 (due settimane dopo la conferma del 10.12 è il 24.12.2026). Refuso «Giubotto». Risposta di Valmara non ancora inviata: caselle Outlook non accessibili, e Valmara risponde comunque in ritardo.",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 17.12.2026 (V-068). Conferma StreetWear datata 10.12.2026, «Vostro ordine del» 04.12.2026 corretto; email di StreetWear delle 08:00 arrivata per inoltro dalla casella Outlook di Garage Valmara alle 08:00. Il file allegato si chiama «Conferma d'ordine V-67.pdf» ma il documento riporta V-068. Righe: STR-008 giubbotto invernale nero L 1 × 349.95; STR-008 giubbotto invernale nero XL 1 × 349.95. Somma CHF 699.90, uguale all'ordine. Errore: termine di consegna settimana 51 invece della 52 (due settimane dopo la conferma del 10.12 è il 24.12.2026). Refuso «Giubotto». Risposta di Valmara non ancora inviata: caselle Outlook non accessibili, e Valmara risponde comunque in ritardo. Fattura: V-067, datata 17.12.2026, «Vostro ordine» 04.12.2026 corretto, ricevuta il 17.12.2026 alle 10:43 da StreetWear per inoltro dalla casella Outlook di Garage Valmara (email «Due giubbotti invernali per l'officina»). Destinatario Garage Valmara SA, Via Cantonale 40, 6830 Chiasso. Righe: STR-008 Jacket with hood and fur 1 × 349.95 due volte; totale CHF 699.90 IVA 8.1% inclusa (di cui IVA 52.44), uguale all'ordine. Pagamento 30 giorni netto; IBAN CH93 6830 6632 6631 2445 5. Importi corretti. Osservazioni: numero fattura V-067 diverso dal numero della conferma V-068 (il file della conferma si chiamava però «V-67»); descrizioni senza taglie e colori (nero, L e XL). Da pagare, non pagata: profilo Valmara molto ritardatario.",
       "fasi": [
         {
           "data": "04.12.2026",
@@ -694,6 +694,11 @@
           "data": "17.12.2026",
           "evento": "conferma d'ordine V-068 ricevuta da StreetWear alle 08:00 (consegna sett. 51 invece della 52)",
           "ora": "08:00"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "fattura V-067 ricevuta da StreetWear alle 10:43 (CHF 699.90 corretta; numero V-067 diverso dalla conferma V-068; mancano taglie e colori)",
+          "ora": "10:43"
         }
       ],
       "invio": "2026-12-04 17:52"
@@ -811,8 +816,8 @@
       "data": "04.12.2026",
       "cosa": "1× Giubbotto invernale con cappuccio e pelliccia (S-2XL; nero, bianco, blu, grigio, rosso) – nero, taglia L; 3× Hoodie Hellstar (S-XXXL; nero, rosa, rosso, blu) – nero, taglia L; 4× Beanie Syna World (blu, rosso, giallo) – rosso",
       "importo": 639.6,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 17.12.2026 (V-066). Conferma StreetWear datata 10.12.2026, «Vostro ordine del» 04.12.2026 corretto; email di StreetWear delle 08:00 arrivata per inoltro dalla casella Outlook di Ferramenta Bernasconi alle 08:02. Righe: STR-008 giubbotto invernale nero L 1 × 349.95; STR-002 hoodie Hellstar nero L 3 × 69.95 = 209.85; STR-011 beanie Syna World 4 × 19.95 = 79.80. Somma CHF 639.60, uguale all'ordine. Errori: termine di consegna settimana 51 invece della 52 (due settimane dopo la conferma del 10.12 è il 24.12.2026); berretti senza colore (ordinati rossi). Refusi «Giubotto» e «capuccio». Conferma non firmata. Risposta di Bernasconi non ancora inviata: caselle Outlook non accessibili.",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 17.12.2026 (V-066). Conferma StreetWear datata 10.12.2026, «Vostro ordine del» 04.12.2026 corretto; email di StreetWear delle 08:00 arrivata per inoltro dalla casella Outlook di Ferramenta Bernasconi alle 08:02. Righe: STR-008 giubbotto invernale nero L 1 × 349.95; STR-002 hoodie Hellstar nero L 3 × 69.95 = 209.85; STR-011 beanie Syna World 4 × 19.95 = 79.80. Somma CHF 639.60, uguale all'ordine. Errori: termine di consegna settimana 51 invece della 52 (due settimane dopo la conferma del 10.12 è il 24.12.2026); berretti senza colore (ordinati rossi). Refusi «Giubotto» e «capuccio». Conferma non firmata. Risposta di Bernasconi non ancora inviata: caselle Outlook non accessibili. Fattura: V-066, datata 17.12.2026, «Vostro ordine» 04.12.2026 corretto, ricevuta il 17.12.2026 alle 10:24 da StreetWear per inoltro dalla casella Outlook di Ferramenta Bernasconi (email «Giubbotto e felpe per il nostro magazzino»). Destinatario Ferramenta Bernasconi, Corso Ceresio 21, 6850 Mendrisio. Righe: STR-008 Jacket with hood and fur 1 × 349.95, STR-002 Hoodie Hellstar 3 × 69.95 = 209.85, STR-011 Beanie Syna World 4 × 19.95 = 79.80; totale CHF 639.60 IVA 8.1% inclusa (di cui IVA 47.93), uguale all'ordine e alla conferma V-066. Pagamento 30 giorni netto; IBAN CH93 6830 6632 6631 2445 5. Importi corretti. Osservazioni: descrizioni senza taglie e colori (giubbotto nero L, felpe nere L, berretti rossi), come già visto sulle fatture StreetWear V-064 e V-065. Da pagare secondo il profilo di Bernasconi (puntuale).",
       "fasi": [
         {
           "data": "04.12.2026",
@@ -822,6 +827,11 @@
           "data": "17.12.2026",
           "evento": "conferma d'ordine V-066 ricevuta da StreetWear alle 08:00 (consegna sett. 51 invece della 52, berretti senza colore)",
           "ora": "08:00"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "fattura V-066 ricevuta da StreetWear alle 10:24 (CHF 639.60 corretta; mancano taglie e colori)",
+          "ora": "10:24"
         }
       ],
       "invio": "2026-12-04 17:43"
@@ -1154,8 +1164,8 @@
       "data": "30.11.2026",
       "cosa": "2× Maglia Real Madrid Adidas, bianca e oro, taglia L; 4× Pantaloncini Lakers NBA giallo-viola, taglia M; 2× Pallone Champions League Adidas, misura 5",
       "importo": 346.2,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-SPO-2026-071). Conferma datata 10.12.2026, «Vostro ordine del» 30.11.2026 corretto nel PDF; email delle 11:14 (Outlook mostra 10:14; ora di Zurigo), nel testo dell'email «ordine del 23.11.2026» (sbagliato). Righe: SPO-001 Maglia Real Madrid 2 × 97.30 = 194.60, SPO-008 Pantaloncini Lakers 4 × 16.25 = 65.00, SPO-002 Pallone Champions League 2 × 43.30 = 86.60; totale CHF 346.20 IVA 8.1% inclusa, uguale all'ordine. Consegna settimana 52 corretta. Nessun errore di prezzi, quantità o consegna. Descrizioni senza taglie e colori (L, M, misura 5). Refuso «Termina di consegna».",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-SPO-2026-071). Conferma datata 10.12.2026, «Vostro ordine del» 30.11.2026 corretto nel PDF; email delle 11:14 (Outlook mostra 10:14; ora di Zurigo), nel testo dell'email «ordine del 23.11.2026» (sbagliato). Righe: SPO-001 Maglia Real Madrid 2 × 97.30 = 194.60, SPO-008 Pantaloncini Lakers 4 × 16.25 = 65.00, SPO-002 Pallone Champions League 2 × 43.30 = 86.60; totale CHF 346.20 IVA 8.1% inclusa, uguale all'ordine. Consegna settimana 52 corretta. Nessun errore di prezzi, quantità o consegna. Descrizioni senza taglie e colori (L, M, misura 5). Refuso «Termina di consegna». Fattura: V-SPO-2026-071, datata 17.12.2026, «Vostro ordine del» 30.11.2026 corretto, persona di riferimento Lina Sedrati, ricevuta il 17.12.2026 alle 10:23 da Sportime per inoltro dalla casella Outlook di Ristorante Al Ponte (email «Maglie per la partita di fine anno»: fattura e bollettino di consegna dell'ordine del 30.11.2026). Destinatario Ristorante Al Ponte Sagl, Giulia Ferretti, Pontile del Lungolago, 6900 Lugano. Righe: SPO-001 Maglietta Real Madrid bianca 2 × 97.30 = 194.60, SPO-002 Pallone calcio Champions League 2 × 43.30 = 86.60, SPO-008 Pantaloncini gialli e viola Lakers 4 × 16.25 = 65.00; totale 320.26 + IVA 8.1% 25.94 = CHF 346.20, uguale all'ordine e alla conferma. Pagamento entro 30 giorni (scadenza 16.01.2027); IBAN CH93 6830 6506 6505 2432 9. Fattura corretta. Osservazioni: descrizioni senza taglie (L, M, misura 5), come nella conferma; numero IVA incompleto («157006»). Bollettino di consegna SuisGros n. 86383 del 12.12.2026 intestato a Sportime, non ad Al Ponte, «V/ordine v-spo-2026-071 del 10.12.2026»; quantità 4/2/2 coerenti. Da pagare, non pagata: profilo Al Ponte ritardatario.",
       "fasi": [
         {
           "data": "30.11.2026",
@@ -1165,6 +1175,11 @@
           "data": "10.12.2026",
           "evento": "conferma d'ordine V-SPO-2026-071 ricevuta da Sportime alle 11:14 (corretta, consegna sett. 52)",
           "ora": "11:14"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "fattura V-SPO-2026-071 ricevuta da Sportime alle 10:23 con bollettino di consegna (CHF 346.20 corretta; bollettino SuisGros intestato a Sportime)",
+          "ora": "10:23"
         }
       ],
       "invio": "2026-11-30 15:03"
@@ -1257,8 +1272,8 @@
       "data": "27.11.2026",
       "cosa": "1× Canestro basket Tarmak 3.05 m; 3× Palla basket NBA Wilson (misura 6 e 7)",
       "importo": 345.95,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-SPO-2026-072). Conferma datata 10.12.2026, «Vostro ordine del» 27.11.2026 corretto nel PDF; persona di riferimento Sportime Marco La Barbera; email delle 10:08, finita nella posta indesiderata (Junk Email) di Valmara e poi spostata nella posta in arrivo. Righe: SPO-010 Canestro basket Tarmak 1 × 216.20 = 216.20; SPO-006 Palla Basket NBA Wilson 3 × 43.25 = 129.75; totale CHF 345.95 IVA 8.1% inclusa, uguale all'ordine del 27.11. Consegna settimana 52 corretta. Errori: refuso «Termina di consegna»; l'email di accompagnamento dice «ordine del 23.11.2026» invece del 27.11.2026 (dato riferito, email non vista); descrizioni abbreviate: SPO-010 senza «3.05 m», SPO-006 senza «misura 6 e 7». Cliente e indirizzo corretti (Garage Valmara SA, Daniele Crivelli, Via Cantonale 40, 6830 Chiasso).",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-SPO-2026-072). Conferma datata 10.12.2026, «Vostro ordine del» 27.11.2026 corretto nel PDF; persona di riferimento Sportime Marco La Barbera; email delle 10:08, finita nella posta indesiderata (Junk Email) di Valmara e poi spostata nella posta in arrivo. Righe: SPO-010 Canestro basket Tarmak 1 × 216.20 = 216.20; SPO-006 Palla Basket NBA Wilson 3 × 43.25 = 129.75; totale CHF 345.95 IVA 8.1% inclusa, uguale all'ordine del 27.11. Consegna settimana 52 corretta. Errori: refuso «Termina di consegna»; l'email di accompagnamento dice «ordine del 23.11.2026» invece del 27.11.2026 (dato riferito, email non vista); descrizioni abbreviate: SPO-010 senza «3.05 m», SPO-006 senza «misura 6 e 7». Cliente e indirizzo corretti (Garage Valmara SA, Daniele Crivelli, Via Cantonale 40, 6830 Chiasso). Fattura: V-SPO-2026-072, datata 17.12.2026, «Vostro ordine del» 27.11.2026 corretto, persona di riferimento Marco La Barbera, ricevuta il 17.12.2026 alle 10:33 da Sportime per inoltro dalla casella Outlook di Garage Valmara (email «Canestro per il cortile dell'officina»). Destinatario Garage Valmara SA, Daniele Crivelli, Via Cantonale 40, 6830 Chiasso corretto. Righe: SPO-006 Palla da basket NBA Wilson 3 × 43.25 = 129.75, SPO-010 Canestro da basket B700 pro 1 × 216.20; totale 320.03 + IVA 8.1% 25.92 = CHF 345.95, uguale all'ordine e alla conferma. Pagamento entro 30 giorni (scadenza 16.01.2027); IBAN CH93 6830 6506 6505 2432 9. Fattura corretta. Osservazioni: canestro descritto «B700 pro» invece di «Tarmak 3.05 m» ordinato; palle senza misura; numero IVA incompleto («157006»). Bollettino di consegna SuisGros n. 86384 del 12.12.2026 intestato a Sportime, «V/ordine v-spo-2026-072 del 10.12.2026»; quantità 1 e 3 coerenti. Da pagare, non pagata: profilo Valmara molto ritardatario.",
       "fasi": [
         {
           "data": "27.11.2026",
@@ -1268,6 +1283,11 @@
           "data": "10.12.2026",
           "evento": "conferma d'ordine V-SPO-2026-072 ricevuta da Sportime alle 10:08 (nella posta indesiderata, poi spostata in arrivo; totale CHF 345.95 corretto, consegna sett. 52 corretta; refuso Termina, email con ordine del 23.11 invece del 27.11, descrizioni abbreviate)",
           "ora": "10:08"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "fattura V-SPO-2026-072 ricevuta da Sportime alle 10:33 con bollettino di consegna (CHF 345.95 corretta; bollettino SuisGros intestato a Sportime)",
+          "ora": "10:33"
         }
       ],
       "invio": "2026-11-27 10:24"
@@ -1372,8 +1392,8 @@
       "data": "27.11.2026",
       "cosa": "3× Orologio fitness smart resistente all'acqua; 6× Tappetino stretch/yoga rosso; 6× Set elastici fitness Snowpea",
       "importo": 541.5,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-SPO-2026-073). Conferma datata 10.12.2026, «Vostro ordine del» 27.11.2026 corretto nel PDF; email delle 11:05, nel testo dell'email «ordine del 23.11.2026» (sbagliato). Righe: SPO-023 Orologio fitness 3 × 104.90 = 314.70, SPO-025 Tappetino stretch/yoga rosso 6 × 21.65 = 129.90, SPO-024 Set elastici Snowpea 6 × 16.15 = 96.90; totale CHF 541.50 IVA 8.1% inclusa, uguale all'ordine. Consegna settimana 52 corretta. Nessun errore di prezzi, quantità o consegna. Refusi «Tapettino» e «Termina di consegna».",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-SPO-2026-073). Conferma datata 10.12.2026, «Vostro ordine del» 27.11.2026 corretto nel PDF; email delle 11:05, nel testo dell'email «ordine del 23.11.2026» (sbagliato). Righe: SPO-023 Orologio fitness 3 × 104.90 = 314.70, SPO-025 Tappetino stretch/yoga rosso 6 × 21.65 = 129.90, SPO-024 Set elastici Snowpea 6 × 16.15 = 96.90; totale CHF 541.50 IVA 8.1% inclusa, uguale all'ordine. Consegna settimana 52 corretta. Nessun errore di prezzi, quantità o consegna. Refusi «Tapettino» e «Termina di consegna». Fattura: V-SPO-2026-073, datata 10.12.2026, «Vostro ordine del» 27.11.2026 corretto, persona di riferimento Elissa Cerimi, ricevuta il 17.12.2026 alle 10:34 da Sportime per inoltro dalla casella Outlook di Studio Fiduciario Rezzonico (email «Orologi fitness e tappetini per lo studio»). Destinatario Studio Fiduciario Rezzonico & Partner Sagl, Paolo Rezzonico, Corso Ceresio 2, 6500 Bellinzona corretto. Righe: SPO-023 Orologio fitness nero 3 × 104.90 = 314.70, SPO-025 Tappetino fitness rosso 6 × 21.65 = 129.90, SPO-024 Set elastici 6 × 16.15 = 96.90; totale 500.93 + IVA 8.1% 40.57 = CHF 541.50, uguale all'ordine e alla conferma. Pagamento entro 30 giorni dalla data di emissione; IBAN CH93 6830 6506 6505 2432 9. Fattura corretta. Osservazioni: nessuno sconto per pagamento rapido indicato, benché l'ordine lo chiedesse se previsto; numero IVA incompleto («157006»). Bollettino di consegna SuisGros n. 86386 del 12.12.2026 intestato a Sportime; quantità 6/6/3 coerenti. Profilo Rezzonico: paga subito con sconto; nessuno sconto in fattura, quindi da pagare CHF 541.50.",
       "fasi": [
         {
           "data": "27.11.2026",
@@ -1383,6 +1403,11 @@
           "data": "10.12.2026",
           "evento": "conferma d'ordine V-SPO-2026-073 ricevuta da Sportime alle 11:05 (corretta, consegna sett. 52)",
           "ora": "11:05"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "fattura V-SPO-2026-073 ricevuta da Sportime alle 10:34 con bollettino di consegna (CHF 541.50 corretta; nessuno sconto indicato)",
+          "ora": "10:34"
         }
       ],
       "invio": "2026-11-27 09:52"
