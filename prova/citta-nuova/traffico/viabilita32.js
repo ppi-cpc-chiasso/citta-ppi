@@ -1,3 +1,6 @@
+// --- citta-nuova-39 accessi-import inizio ---
+import {allineaAccessi39} from './viabilita39.js';
+// --- citta-nuova-39 accessi-import fine ---
 // --- citta-nuova-34 import-passaggi inizio ---
 import {passiCompilaIncroci34} from './incroci.js';
 import {passiCompilaRotonde34} from './rotonde.js';
@@ -37,6 +40,9 @@ export function preparaMappa32(m) {
   if(m.viabilita32)return m;
   m.viabilita32=true;
   for(const s of m.strade){s.larghezza=s.corsie>=4?15:8;s.offsetCorsie32=s.corsie>=4?[2,5.5]:[2];s.punti=raccordaPolilinea(s.punti);}
+// --- citta-nuova-39 accessi-rettilinei inizio ---
+  allineaAccessi39(m);
+// --- citta-nuova-39 accessi-rettilinei fine ---
   for(const n of m.nodi)if(n.tipo==='fine')n.piazzola32=13;
 // --- citta-nuova-35 larghezze inizio ---
   if(m.viabilita35)for(const s of m.strade)s.larghezza=s.corsie>=4?16.5:8.8;
@@ -369,6 +375,19 @@ export function creaPiste32(T,merge,m,piano,materiale) {
 }
 // --- citta-nuova-34 driver-viabilita inizio ---
 export async function compilaViabilitaAsync34(m,cedi) {
+// --- citta-nuova-38 rete-leggi inizio ---
+  const cache38=arguments[2],r38=cache38?.leggi38?.('rete');
+  if(r38){Object.assign(m,r38.mappa);return compilaPiano35(m,r38.piano.rete,r38.piano);}
+// --- citta-nuova-38 rete-leggi fine ---
+// --- citta-nuova-38 rete-genera-prima inizio ---
+/*
+// --- citta-nuova-38 rete-genera-prima fine ---
   const it=passiViabilita34(m);let r;do{r=it.next();if(!r.done)await cedi();}while(!r.done);return r.value;
+// --- citta-nuova-38 rete-genera-dopo inizio ---
+*/
+  const it=passiViabilita34(m);let r;do{r=it.next();if(!r.done)await cedi();}while(!r.done);
+  const piano=Object.fromEntries(Object.entries(r.value).filter(([k,v])=>typeof v!=='function'&&k!=='corsie'));
+  cache38?.salva38?.('rete',{piano,mappa:Object.fromEntries(['superfici32','marciapiedi32','piste32','bocche35','corsie35','isole35','bordi35','zebre33'].filter(k=>m[k]!==undefined).map(k=>[k,m[k]]))});return r.value;
+// --- citta-nuova-38 rete-genera-dopo fine ---
 }
 // --- citta-nuova-34 driver-viabilita fine ---

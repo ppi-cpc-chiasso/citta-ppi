@@ -278,6 +278,10 @@ function sepBox(a, asL, asW, b, bsL, bsW) {
 }
 
 function preparaSosta(mot) {
+// --- citta-nuova-38 sosta-leggi inizio ---
+  const cache=mot.cache38,mem=cache?.leggi38?.('sosta');
+  if(mem){for(let i=0;i<mot.rete.tratti.length;i++)Object.assign(mot.rete.tratti[i],{sSicuroAuto:mem[i*2],sSicuroBus:mem[i*2+1]});return;}
+// --- citta-nuova-38 sosta-leggi fine ---
 // --- citta-nuova-31 prepara-sosta-veloce inizio ---
   const tratti31 = mot.rete.tratti;
   const campA31 = new Float64Array(5);
@@ -848,7 +852,14 @@ function valutaRotonda(mot, v, vTarget) {
       } else {
         v.attesaRotonda += mot.dt;
       }
+// --- citta-nuova-39 attesa-anello-prima inizio ---
+/*
+// --- citta-nuova-39 attesa-anello-prima fine ---
       if (!libera && (v.attesaFerma > 6 || v.attesaRotonda > 8)) libera = true;
+// --- citta-nuova-39 attesa-anello-dopo inizio ---
+*/
+      if (!mot.rete.viabilita39 && !libera && (v.attesaFerma > 6 || v.attesaRotonda > 8)) libera = true;
+// --- citta-nuova-39 attesa-anello-dopo fine ---
       if (!libera) {
         const distStop = rem - v.semiL - 0.9;
         const alvo = distStop > 0 ? distStop * 1.3 : 0;
@@ -861,7 +872,14 @@ function valutaRotonda(mot, v, vTarget) {
     const rem = tr.lunghezza - v.s;
     if (rem > 2.4) {
       let libera = rotondaLiberaPerIngresso(rot, tr.ramoIdx, v, rete, rem);
+// --- citta-nuova-39 attesa-raccordo-prima inizio ---
+/*
+// --- citta-nuova-39 attesa-raccordo-prima fine ---
       if (!libera && v.attesaFerma > 6) libera = true;
+// --- citta-nuova-39 attesa-raccordo-dopo inizio ---
+*/
+      if (!mot.rete.viabilita39 && !libera && v.attesaFerma > 6) libera = true;
+// --- citta-nuova-39 attesa-raccordo-dopo fine ---
       if (!libera) {
         const distStop = rem - 2.4;
         const alvo = distStop > 0 ? distStop * 1.45 : 0;
@@ -1687,7 +1705,14 @@ function sistemaCoppia(mot, a, b, sep) {
       m.s = s0; m.x = x0; m.z = z0; m.fx = fx0; m.fz = fz0; m.v = v0;
     }
     if (chi33.tratto.tipo >= 1 && chi33.s <= 0.4 && tornaAllIngresso(mot, chi33, false)) return true;
+// --- citta-nuova-39 separazione-residua-prima inizio ---
+/*
+// --- citta-nuova-39 separazione-residua-prima fine ---
     return false;
+// --- citta-nuova-39 separazione-residua-dopo inizio ---
+*/
+    if(!mot.rete.viabilita39)return false;
+// --- citta-nuova-39 separazione-residua-dopo fine ---
   }
 // --- citta-nuova-33 separa-morbido fine ---
   if (a.tratto.tipo === 1 && completaManovra(mot, a)) return true;
@@ -2493,7 +2518,13 @@ export function creaMotoreTraffico(rete, opz) {
     arrivi: [],
     corsieSpawn: []
   };
+// --- citta-nuova-38 sosta-cache inizio ---
+  mot.cache38=opt.cache38;
+// --- citta-nuova-38 sosta-cache fine ---
   preparaRete(mot);
+// --- citta-nuova-38 sosta-salva inizio ---
+  mot.cache38?.salva38?.('sosta',new Float64Array(rete.tratti.flatMap(t=>[t.sSicuroAuto,t.sSicuroBus])));
+// --- citta-nuova-38 sosta-salva fine ---
   return {
     aggiungiVeicolo(spec) {
       return aggiungi(mot, spec || {});

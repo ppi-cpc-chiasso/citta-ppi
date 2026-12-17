@@ -16,6 +16,9 @@ export function creaLineaBus(rete, postoLibero = () => true) {
   }
 
 // --- citta-nuova-36 percorso-scuola fine ---
+// --- citta-nuova-39 bus-diretto inizio ---
+  if(rete.viabilita39)for(let i=vie.length-1;i>=0;i--)if(vie[i][0]==='spina-2')vie.splice(i,1);
+// --- citta-nuova-39 bus-diretto fine ---
   const corsie = vie.map(([via, senso, indice]) => rete.tratti.find(t => t.tipo === 0 && t.stradaId === via && t.senso === senso && t.indiceCorsia === (indice ?? t.corsiePerSenso - 1)));
   if (corsie.some(t => !t)) throw new Error('Linea 1: manca una strada del circuito');
   const percorso = [corsie[0].id];
@@ -41,6 +44,9 @@ export function creaLineaBus(rete, postoLibero = () => true) {
     candidati[1].ideale = 116;
     candidati.push({ id: 'viale-nord', nome: 'Parco Nord · Viale', t: corsie[8], ideale: 34 });
   }
+// --- citta-nuova-39 bus-nord inizio ---
+  if(rete.viabilita39){const f=candidati.find(f=>f.id==='viale-nord');if(f)f.t=corsie.find(t=>t.stradaId==='arco-med-2');}
+// --- citta-nuova-39 bus-nord fine ---
   const distMinNodo33 = (x, z) => {
     let best = Infinity;
     for (const nd of rete.nodi || []) {

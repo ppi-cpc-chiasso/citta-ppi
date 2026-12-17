@@ -548,6 +548,9 @@ export function compilaReteStradale(mappa) {
   return {
     unita: mappa.unita || 'm',
 // --- citta-nuova-35 flag inizio ---
+// --- citta-nuova-39 rete-flag inizio ---
+    viabilita39:!!mappa.viabilita39,
+// --- citta-nuova-39 rete-flag fine ---
     viabilita35:!!mappa.viabilita35,
 // --- citta-nuova-35 flag fine ---
     assi: mappa.assi || { x: 'est', z: 'sud', nord: 'z negativo' },

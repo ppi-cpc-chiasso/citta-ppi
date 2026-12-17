@@ -1,3 +1,7 @@
+// --- citta-nuova-39 mappa-import inizio ---
+import {preparaMappa39} from './viabilita39.js';
+import poligoni39 from './poligoni39.js';
+// --- citta-nuova-39 mappa-import fine ---
 // Compito 35: una sola planimetria per strade, cordoli, segni e controlli. Metri x/z.
 // Gli inviluppi dei veicoli sono controlli, mai tasselli di asfalto.
 import {cerchio32,bocca32,dentro32,distanza32,sezione32} from './viabilita32.js';
@@ -31,6 +35,9 @@ export function preparaMappa35(m) {
     m.zoneSistemate35.push({id:n.id,prima:[n.x,n.z,'piazzola piena r13'],dopo:[n.x,n.z,'anello r10, isola r2.5'],nota:'Inversione senza strada cieca dentro l’isola'});
     n.tipo='rotonda';n.raggio=8;n.mini35=true;n.isolaVerde=true;n.isola35=2.5;
   }
+// --- citta-nuova-39 mappa-applica inizio ---
+  preparaMappa39(m);
+// --- citta-nuova-39 mappa-applica fine ---
   return m;
 }
 export function area35(p){let a=0;for(let i=0,j=p.length-1;i<p.length;j=i++)a+=p[j][0]*p[i][1]-p[i][0]*p[j][1];return a/2;}
@@ -81,6 +88,9 @@ export function fontiSuperfici35(m,rete){
 // Unione piana dei contorni. Taglia gli spigoli alle intersezioni, conserva solo il bordo
 // esterno della copertura; nessuna rasterizzazione, griglia visibile o deformazione da neve.
 export function unione35(poligoni){
+// --- citta-nuova-39 unione-piana inizio ---
+ if(arguments[1])return poligoni39.union(...poligoni.map(p=>[p])).flatMap(poly=>poly.map(ring=>ring.slice(0,-1)));
+// --- citta-nuova-39 unione-piana fine ---
  const ps=poligoni.map(p=>area35(p)<0?p.slice().reverse():p).filter(p=>Math.abs(area35(p))>1e-8);
  const edges=[],grid=new Map(),cell=16,key=(x,z)=>x+','+z;
  for(let pi=0;pi<ps.length;pi++){const p=ps[pi];for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];if(Math.hypot(b[0]-a[0],b[1]-a[1])<1e-8)continue;const e={a,b,pi,ts:[0,1],idx:edges.length};edges.push(e);
@@ -105,7 +115,21 @@ export function unione35(poligoni){
  return loops;
 }
 export function compilaPiano35(m,rete){
+// --- citta-nuova-38 piano-prima inizio ---
+/*
+// --- citta-nuova-38 piano-prima fine ---
  const f=fontiSuperfici35(m,rete),bordo=unione35(f.asfalto.map(p=>p.punti)),mar=unione35(f.marciapiedi);
+// --- citta-nuova-38 piano-dopo inizio ---
+*/
+// --- citta-nuova-39 unione-robusta-prima inizio ---
+/*
+// --- citta-nuova-39 unione-robusta-prima fine ---
+ const mem38=arguments[2],f=mem38?{asfalto:mem38.fonti,bocche:mem38.bocche,isole:mem38.isole,aree:mem38.aree}:fontiSuperfici35(m,rete),bordo=mem38?.bordo||unione35(f.asfalto.map(p=>p.punti)),mar=mem38?.mar||unione35(f.marciapiedi);
+// --- citta-nuova-39 unione-robusta-dopo inizio ---
+*/
+ const mem38=arguments[2],f=mem38?{asfalto:mem38.fonti,bocche:mem38.bocche,isole:mem38.isole,aree:mem38.aree}:fontiSuperfici35(m,rete),bordo=mem38?.bordo||unione35(f.asfalto.map(p=>p.punti),m.viabilita39),mar=mem38?.mar||unione35(f.marciapiedi,m.viabilita39);
+// --- citta-nuova-39 unione-robusta-dopo fine ---
+// --- citta-nuova-38 piano-dopo fine ---
  const asfalto=f.asfalto.map(p=>({...p,disegna:false}));
  const holes=bordo.filter(p=>area35(p)<0).concat(f.isole.map(n=>n.punti));
  const bb=p=>({x0:Math.min(...p.map(q=>q[0])),x1:Math.max(...p.map(q=>q[0])),z0:Math.min(...p.map(q=>q[1])),z1:Math.max(...p.map(q=>q[1]))});

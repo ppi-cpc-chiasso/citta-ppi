@@ -13,6 +13,18 @@ export function compilaTerreno(mappa, geo, solidi={box:[],cer:[]}) {
 }
 function* passiTerreno34(mappa,geo,solidi) {
 // --- citta-nuova-34 generatore-passiTerreno34 fine ---
+// --- citta-nuova-38 terreno-leggi inizio ---
+  const cache38=geo.cache38,mem38=cache38?.leggi38?.('terreno');
+  if(mem38){const {passo,x0,z0,nx,nz,dati,bloccato}=mem38;
+    const indice=(x,z)=>{const i=Math.floor((x-x0)/passo),j=Math.floor((z-z0)/passo);return i>=0&&i<nx&&j>=0&&j<nz?j*nx+i:-1;};
+    const leggi=(x,z)=>dati[indice(x,z)]??ACQUA;
+    const libero=(x,z)=>{const k=indice(x,z),m=dati[k];return k>=0&&!bloccato[k]&&!!(m&PEDONALE)&&!(m&(CARREGGIATA|ACQUA))&&(!(m&PISTA_BICI)||!!(m&ZEBRA));};
+    const cammina=(x,z)=>libero(x,z)&&libero(x+.28,z)&&libero(x-.28,z)&&libero(x,z+.28)&&libero(x,z-.28),quota=(x,z)=>leggi(x,z)&LUNGOLAGO?.10:.16;
+    const nastro=(p,r,bit)=>{for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i];for(let j=Math.max(0,Math.floor((Math.min(a[1],b[1])-r-z0)/passo));j<=Math.min(nz-1,Math.ceil((Math.max(a[1],b[1])+r-z0)/passo));j++)for(let k=Math.max(0,Math.floor((Math.min(a[0],b[0])-r-x0)/passo));k<=Math.min(nx-1,Math.ceil((Math.max(a[0],b[0])+r-x0)/passo));k++)if(dist2(x0+(k+.5)*passo,z0+(j+.5)*passo,a,b)<=r*r)dati[j*nx+k]=(dati[j*nx+k]&~ACQUA)|bit;}};
+    const T={passo,x0,z0,nx,nz,dati,bloccato,indice,leggi,cammina,quota,nastro,cache38};
+    if(geo.preparaTerreno29?.passi34)return yield* geo.preparaTerreno29.passi34(T);return geo.preparaTerreno29?geo.preparaTerreno29(T):T;
+  }
+// --- citta-nuova-38 terreno-leggi fine ---
   // Mezzo metro: il grafo usa celle alterne, la classificazione e gli ingombri tutte le celle.
   const passo=.5, x0=-460,z0=-360,nx=1840,nz=1600, dati=new Uint8Array(nx*nz), bloccato=new Uint8Array(nx*nz);
   dati.fill(ACQUA);
@@ -212,6 +224,9 @@ function* passiTerreno34(mappa,geo,solidi) {
 // --- citta-nuova-34 nastro-runtime inizio ---
   const nastroSync34=(...a)=>termina34(nastro(...a));
 // --- citta-nuova-34 nastro-runtime fine ---
+// --- citta-nuova-38 terreno-salva inizio ---
+  cache38?.salva38?.('terreno',{passo,x0,z0,nx,nz,dati,bloccato});
+// --- citta-nuova-38 terreno-salva fine ---
   const leggi=(x,z)=>dati[indice(x,z)]??ACQUA;
   const libero=(x,z)=>{const k=indice(x,z),m=dati[k];return k>=0&&!bloccato[k]&&!!(m&PEDONALE)&&!(m&(CARREGGIATA|ACQUA))&&(!(m&PISTA_BICI)||!!(m&ZEBRA));};
   // Un centro camminabile deve lasciare anche il raggio del corpo dal bordo stradale.
@@ -227,6 +242,9 @@ function* passiTerreno34(mappa,geo,solidi) {
 */
 
 // --- citta-nuova-34 maschera-async inizio ---
+// --- citta-nuova-38 grafo-cache-hook inizio ---
+  if(cache38){const T={passo,x0,z0,nx,nz,dati,bloccato,indice,leggi,cammina,quota,nastro:nastroSync34,cache38};if(geo.preparaTerreno29?.passi34)return yield* geo.preparaTerreno29.passi34(T);return geo.preparaTerreno29?geo.preparaTerreno29(T):T;}
+// --- citta-nuova-38 grafo-cache-hook fine ---
   if(geo.preparaTerreno29?.passi34)return yield* geo.preparaTerreno29.passi34({passo,x0,z0,nx,nz,dati,bloccato,indice,leggi,cammina,quota,nastro:nastroSync34});
 // --- citta-nuova-34 maschera-async fine ---
   if(geo.preparaTerreno29)return geo.preparaTerreno29({passo,x0,z0,nx,nz,dati,bloccato,indice,leggi,cammina,quota,nastro:nastroSync34});
@@ -248,6 +266,11 @@ export function compilaGrafoPedonale(terreno,zebre) {
 function* passiGrafo34(terreno,zebre) {
 // --- citta-nuova-34 generatore-passiGrafo34 fine ---
   const T=terreno,nodi=[],celle=new Int32Array(T.nx*T.nz);celle.fill(-1);
+// --- citta-nuova-38 grafo-leggi inizio ---
+  const cache38=T.cache38,mem38=cache38?.leggi38?.('grafo');
+  if(mem38){celle.set(mem38.celle);for(let i=0;i<mem38.pos.length;i+=3){if(i%3072===0)yield;nodi.push({id:i/3,x:mem38.pos[i],z:mem38.pos[i+1],componente:mem38.pos[i+2],archi:[]});}}
+  if(!mem38){
+// --- citta-nuova-38 grafo-leggi fine ---
   const aggiungi=(x,z)=>{const n={id:nodi.length,x,z,archi:[],componente:-1};nodi.push(n);return n;};
   const dettaglio=new Uint8Array(T.nx*T.nz);
   for(let k=T.nx+2;k<dettaglio.length-T.nx-2;k++)if(T.bloccato[k])for(const d of [-2,-1,1,2,-T.nx,T.nx,-2*T.nx,2*T.nx])dettaglio[k+d]=1;
@@ -260,6 +283,9 @@ function* passiGrafo34(terreno,zebre) {
 */
   for(let j=1;j<T.nz-1;j++){if((j&7)===0)yield;for(let i=1;i<T.nx-1;i++){if((i%2===0||j%2===0)&&!dettaglio[j*T.nx+i])continue;const x=T.x0+(i+.5)*T.passo,z=T.z0+(j+.5)*T.passo;if(T.cammina(x,z)){const n=aggiungi(x,z);celle[j*T.nx+i]=n.id;}}}
 // --- citta-nuova-34 grafo-righe-dopo fine ---
+// --- citta-nuova-38 grafo-fine-nodi inizio ---
+  }
+// --- citta-nuova-38 grafo-fine-nodi fine ---
   const collega=(a,b,tipo='marciapiede',zebra=null)=>{if(a===b)return;const l=Math.hypot(b.x-a.x,b.z-a.z);a.archi.push({a,b,l,tipo,zebra});b.archi.push({a:b,b:a,l,tipo,zebra});};
   const segmento=(a,b)=>{const n=Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.2);for(let i=1;i<n;i++)if(!T.cammina(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n))return false;return true;};
 // --- citta-nuova-34 grafo-archi-prima inizio ---
@@ -268,10 +294,20 @@ function* passiGrafo34(terreno,zebre) {
   for(const n of nodi){const k=T.indice(n.x,n.z);for(const d of [1,T.nx,T.nx+1,T.nx-1]){const b=nodi[celle[k+d]]||nodi[celle[k+2*d]];if(b&&segmento(n,b)){const m=T.leggi(n.x,n.z),tipo=m&LUNGOLAGO?'lungolago':m&PARCO_PIAZZA?'parco':'marciapiede';collega(n,b,tipo);}}}
 // --- citta-nuova-34 grafo-archi-dopo inizio ---
 */
+// --- citta-nuova-38 grafo-inizio-archi inizio ---
+  if(!mem38){
+// --- citta-nuova-38 grafo-inizio-archi fine ---
   for(const n of nodi){if((n.id&127)===0)yield;const k=T.indice(n.x,n.z);for(const d of [1,T.nx,T.nx+1,T.nx-1]){const b=nodi[celle[k+d]]||nodi[celle[k+2*d]];if(b&&segmento(n,b)){const m=T.leggi(n.x,n.z),tipo=m&LUNGOLAGO?'lungolago':m&PARCO_PIAZZA?'parco':'marciapiede';collega(n,b,tipo);}}}
 // --- citta-nuova-34 grafo-archi-dopo fine ---
+// --- citta-nuova-38 grafo-fine-archi inizio ---
+  }
+// --- citta-nuova-38 grafo-fine-archi fine ---
   function vicino(x,z,r=8,filtro=null){let best=null,dd=r*r;for(let iz=-Math.ceil(r);iz<=r;iz+=.5)for(let ix=-Math.ceil(r);ix<=r;ix+=.5){const k=T.indice(x+ix,z+iz);if(k<0)continue;const ci=k%T.nx,cj=(k/T.nx)|0;const kk=cj*T.nx+ci,n=nodi[celle[kk]];if(!n)continue;const d=(x-n.x)**2+(z-n.z)**2;if(d<dd&&(!filtro||filtro(n))){best=n;dd=d;}}return best;}
   const attraversamenti=[];
+// --- citta-nuova-38 grafo-inizio-zebre inizio ---
+  if(mem38){for(const z of mem38.zebre)attraversamenti.push({...z,a:nodi[z.a],b:nodi[z.b],attivi:[],inAttesa:[],corsie:[]});const tipi=['marciapiede','lungolago','parco','zebra'];for(let i=0;i<mem38.archi.length;i+=5){if(i%5120===0)yield;const [a,b,l,t,z]=mem38.archi.subarray(i,i+5);nodi[a].archi.push({a:nodi[a],b:nodi[b],l,tipo:tipi[t],zebra:z<0?null:attraversamenti[z]});}}
+  else{
+// --- citta-nuova-38 grafo-inizio-zebre fine ---
   for(let i=0;i<zebre.length;i++){
     const b=zebre[i],z={...b,id:i,attivi:[],inAttesa:[],corsie:[],usi:0,riposo:0,fineLotto:0};
     const candidati=segno=>{const xx=b.cx-b.dz*(b.hw+1.05)*segno,zz=b.cz+b.dx*(b.hw+1.05)*segno,es=[];
@@ -284,8 +320,15 @@ function* passiGrafo34(terreno,zebre) {
     if(!z.a||!z.b)throw new Error('Zebra senza accesso pedonale: '+i);
     collega(z.a,z.b,'zebra',z);attraversamenti.push(z);
   }
+// --- citta-nuova-38 grafo-fine-zebre inizio ---
+  }
+// --- citta-nuova-38 grafo-fine-zebre fine ---
   const componenti=[];
   for(const n of nodi)if(n.componente<0){const c=[n];n.componente=componenti.length;for(let i=0;i<c.length;i++)for(const a of c[i].archi)if(a.b.componente<0){a.b.componente=n.componente;c.push(a.b);}componenti.push(c);}
+// --- citta-nuova-38 grafo-salva inizio ---
+  if(mem38){for(const c of mem38.componenti)componenti.push(Array.from(c,i=>nodi[i]));}
+  else if(cache38?.cattura){const tipi=['marciapiede','lungolago','parco','zebra'],archi=[];for(const n of nodi)for(const e of n.archi)archi.push(e.a.id,e.b.id,e.l,tipi.indexOf(e.tipo),e.zebra?.id??-1);cache38.salva38('grafo',{celle,pos:new Float64Array(nodi.flatMap(n=>[n.x,n.z,n.componente])),archi:new Float64Array(archi),zebre:attraversamenti.map(({a,b,attivi,inAttesa,corsie,...z})=>({...z,a:a.id,b:b.id})),componenti:componenti.map(c=>new Uint32Array(c.map(n=>n.id)))});}
+// --- citta-nuova-38 grafo-salva fine ---
   const coda=new Int32Array(nodi.length),visti=new Uint32Array(nodi.length),padri=new Int32Array(nodi.length);let turno=0;
   function percorso(da,a){if(da.componente!==a.componente)return [];let testa=0,fine=1;coda[0]=a.id;visti[a.id]=++turno;while(testa<fine&&visti[da.id]!==turno){const n=nodi[coda[testa++]];for(const e of n.archi)if(visti[e.b.id]!==turno){visti[e.b.id]=turno;padri[e.b.id]=n.id;coda[fine++]=e.b.id;}}const via=[];for(let n=da;n!==a;){const b=nodi[padri[n.id]],e=n.archi.find(e=>e.b===b);if(!e)return [];via.push(e);n=b;}return via;}
   return {nodi,attraversamenti,componenti,vicino,percorso,segmento};
@@ -308,7 +351,16 @@ function* passiMobilita34(mappa,geo,motore,solidi) {
   const terreno=compilaTerreno(mappa,geo,solidi),ciclabile=preparaPiste(mappa,terreno),grafo=compilaGrafoPedonale(terreno,geo.zebre),pedoni=[],bici=[],biciPista=[],rng=casuale(10122026),camp=new Float64Array(5);let tempo=0;
 // --- citta-nuova-34 mobilita-passaggi-dopo inizio ---
 */
+// --- citta-nuova-38 ciclabile-prima inizio ---
+/*
+// --- citta-nuova-38 ciclabile-prima fine ---
   const terreno=(yield* passiTerreno34(mappa,geo,solidi)),ciclabile=preparaPiste(mappa,terreno),grafo=(yield* passiGrafo34(terreno,geo.zebre)),pedoni=[],bici=[],biciPista=[],rng=casuale(10122026),camp=new Float64Array(5);let tempo=0;
+// --- citta-nuova-38 ciclabile-dopo inizio ---
+*/
+  const preparaPiste38=(m,T)=>{const cache=geo.cache38,mem=cache?.leggi38?.('ciclabile');if(mem){T.dati.set(mem.terreno);return mem.ciclabile;}
+    const ciclabile=preparaPiste(m,T);cache?.salva38?.('ciclabile',{ciclabile,terreno:T.dati});return ciclabile;};
+  const terreno=(yield* passiTerreno34(mappa,geo,solidi)),ciclabile=preparaPiste38(mappa,terreno),grafo=(yield* passiGrafo34(terreno,geo.zebre)),pedoni=[],bici=[],biciPista=[],rng=casuale(10122026),camp=new Float64Array(5);let tempo=0;
+// --- citta-nuova-38 ciclabile-dopo fine ---
 // --- citta-nuova-34 mobilita-passaggi-dopo fine ---
   // --- citta-nuova-12 panchine inizio ---
   grafo.panchine=(mappa.lungolago?.panchine||[]).map(p=>({...p,nodo:grafo.vicino(p.x,p.z,5)})).filter(p=>p.nodo);
@@ -396,7 +448,14 @@ function* passiMobilita34(mappa,geo,motore,solidi) {
   // Le bici senza pista condividono prenotazioni, precedenze e distanze del motore.
   const ammessi=rete.tratti.map(t=>{for(let s=0;s<=t.lunghezza;s+=.25){campionaTratto(t,s,camp);if(!(terreno.leggi(camp[0],camp[1])&CARREGGIATA))return false;}return true;});
   const reteBici={...rete,adj:rete.adj.map((a,i)=>ammessi[i]?a.filter(j=>ammessi[j]):[])};
+// --- citta-nuova-39 bici-origine-prima inizio ---
+/*
+// --- citta-nuova-39 bici-origine-prima fine ---
   const origine=rete.tratti.find(t=>t.tipo===0&&t.stradaId==='spina-2');
+// --- citta-nuova-39 bici-origine-dopo inizio ---
+*/
+  const origine=rete.tratti.find(t=>t.tipo===0&&t.stradaId===(rete.viabilita39?'spina-1':'spina-2'));
+// --- citta-nuova-39 bici-origine-dopo fine ---
   const corsieBici=rete.tratti.filter(t=>t.tipo===0&&ammessi[t.id]&&percorsoGrafo(reteBici,origine.id,t.id)&&percorsoGrafo(reteBici,t.id,origine.id));
   function aggiungiBiciStrada(spec={}){let v=null;for(let i=0;i<80&&!v;i++){const tr=corsieBici[(rng()*corsieBici.length)|0];v=motore.aggiungiVeicolo({tipo:'bici',lunghezza:1.9,larghezza:1.55,vmax:4.2,trattoId:tr.id,...spec});}if(v){v.bici=true;v.ripianificaMobilita=()=>{let p=null;for(let i=0;i<20&&(!p||p.length<2);i++)p=percorsoGrafo(reteBici,v.tratto.id,corsieBici[(rng()*corsieBici.length)|0].id);if(!p||p.length<2)return false;v.percorso=p;v.iPerc=0;v.nodoDest=-1;return true;};v.ripianificaMobilita();bici.push(v);}return v;}
   function aggiungiBiciPista(spec={}){const pista=spec.pista||ciclabile.piste[biciPista.length%ciclabile.piste.length];if(!pista)return null;let s=spec.s??pista.lunghezza*((biciPista.length+.5)/32);for(let i=0;i<100&&pista.veicoli.some(b=>Math.min(Math.abs(b.s-s),pista.lunghezza-Math.abs(b.s-s))<3);i++)s=(s+3.5)%pista.lunghezza;const b={...spec,id:bici.length+biciPista.length,pista,s,v:0,vmax:spec.vmax||3.5,semiL:.95,semiW:.32,x:0,z:0,fx:1,fz:0,attivo:spec.attivo??true,varco:null};campionaTratto(pista,b.s,camp);[b.x,b.z,b.fx,b.fz]=camp;biciPista.push(b);pista.veicoli.push(b);return b;}

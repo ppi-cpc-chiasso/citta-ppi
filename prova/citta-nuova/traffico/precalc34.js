@@ -18,6 +18,9 @@ export function codifica34(cache) {
     for(const [nome,v] of Object.entries(g.attributes))a.attributi[nome]={...put(v.array),itemSize:v.itemSize,normalized:v.normalized};
     meta.geometrie[k]=a;
   }
+// --- citta-nuova-38 codifica-dati inizio ---
+  if(cache.dati38)meta.dati38=Object.fromEntries([...cache.dati38].map(([k,v])=>[k,put(v)]));
+// --- citta-nuova-38 codifica-dati fine ---
   const head=new TextEncoder().encode(JSON.stringify(meta)),base=align(12+head.length),out=new Uint8Array(base+offset);
   out.set(new TextEncoder().encode(MAGIC));new DataView(out.buffer).setUint32(8,head.length,true);out.set(head,12);
   for(const [off,b] of buffers)out.set(b,base+off);
@@ -43,6 +46,10 @@ export function decodifica34(buffer,firma,profilo) {
     }
     if(!a.attributes.position)throw Error('posizioni native');geometrie.set(k,a);
   }
+// --- citta-nuova-38 decodifica-dati inizio ---
+  const dati38=new Map(Object.entries(meta.dati38||{}).map(([k,v])=>[k,get(v)]));
+  return {domande,geometrie,dati38};
+// --- citta-nuova-38 decodifica-dati fine ---
   return {domande,geometrie};
 }
 export async function preparaCache34({firma,profilo,base,cattura=false,leggi=fetch}) {
@@ -59,6 +66,14 @@ export async function preparaCache34({firma,profilo,base,cattura=false,leggi=fet
       cache.motivo='nativo';
     }catch(e){cache.motivo='ripiego: '+e.message;}finally{clearTimeout(timer);}
   }
+// --- citta-nuova-38 cache-dati inizio ---
+  cache.dati38=new Map();cache.fasi38={};
+  cache.leggi38=tag=>{const raw=cache.nativa?.dati38?.get(tag);if(!raw)return null;
+    const t=performance.now(),v=apri38(raw);cache.hit++;cache.fasi38[tag]={modo:'letto',ms:performance.now()-t};return v;};
+  cache.salva38=(tag,v)=>{if(cattura)cache.dati38.set(tag,chiudi38(v));return v;};
+  cache.calcola38=async(tag,fn)=>{const v=cache.leggi38(tag);if(v!==null)return v;
+    const t=performance.now(),out=await fn();cache.fasi38[tag]={modo:'generato',ms:performance.now()-t};return cache.salva38(tag,out);};
+// --- citta-nuova-38 cache-dati fine ---
   cache.domanda=(tag,input,fn)=>{
     const q=cache.nativa?.domande.get(tag);
     if(q){
@@ -80,3 +95,37 @@ export async function preparaCache34({firma,profilo,base,cattura=false,leggi=fet
   return cache;
 }
 // --- citta-nuova-34 formato-nativo fine ---
+// --- citta-nuova-38 dati-binari inizio ---
+// Grafo di soli dati: i riferimenti condivisi/ciclici restano tali. Nessun eval o funzione nel file.
+// Le tabelle numeriche e gli array tipizzati vivono nel binario, non nell'intestazione JSON.
+export function chiudi38(value){
+  const nodes=[],seen=new Map(),buffers=[];let offset=0;
+  function put(a){const d={t:a.constructor.name,n:a.length,o:offset};buffers.push([offset,new Uint8Array(a.buffer,a.byteOffset,a.byteLength)]);offset=align(offset+a.byteLength);return d;}
+  function enc(v){if(v===undefined)return {u:1};if(typeof v==='number'&&!Number.isFinite(v))return {num:String(v)};
+    if(v===null||typeof v!=='object'){if(typeof v==='function')throw Error('Funzione nel precalcolo 38');return v;}
+    if(seen.has(v))return {r:seen.get(v)};const id=nodes.length;seen.set(v,id);nodes.push(null);let d;
+    if(ArrayBuffer.isView(v))d={a:put(v)};
+    else if(Array.isArray(v)&&v.length&&v.every(x=>typeof x==='number'))d={a:put(new Float64Array(v)),lista:true};
+    else if(Array.isArray(v))d={l:v.map(enc)};
+    else if(v instanceof Map)d={m:[...v].map(([k,x])=>[enc(k),enc(x)])};
+    else if(v instanceof Set)d={s:[...v].map(enc)};
+    else {if(Object.getPrototypeOf(v)!==Object.prototype&&Object.getPrototypeOf(v)!==null)throw Error('Tipo nel precalcolo 38: '+v.constructor?.name);
+      d={o:Object.entries(v).map(([k,x])=>[k,enc(x)])};}
+    nodes[id]=d;return {r:id};
+  }
+  const root=enc(value),head=new TextEncoder().encode(JSON.stringify({root,nodes})),base=align(4+head.length),out=new Uint8Array(base+offset);
+  new DataView(out.buffer).setUint32(0,head.length,true);out.set(head,4);for(const [i,b] of buffers)out.set(b,base+i);return out;
+}
+export function apri38(raw){
+  const n=new DataView(raw.buffer,raw.byteOffset,raw.byteLength).getUint32(0,true);if(n>raw.length-4)throw Error('Dati 38 troncati');
+  const {root,nodes}=JSON.parse(new TextDecoder().decode(raw.subarray(4,4+n))),base=align(4+n),out=new Array(nodes.length);
+  function dec(v){if(!v||typeof v!=='object')return v;if(v.u)return undefined;if(v.num)return Number(v.num);if(!Number.isInteger(v.r)||v.r<0||v.r>=nodes.length)throw Error('Riferimento 38');
+    const id=v.r;if(out[id]!==undefined)return out[id];const d=nodes[id];let a;
+    if(d.a){const b=d.a,C=tipi[b.t];if(!C||!Number.isSafeInteger(b.n)||b.n<0||!Number.isSafeInteger(b.o)||b.o<0||b.o%8||base+b.o+b.n*C.BYTES_PER_ELEMENT>raw.length)throw Error('Array 38');
+      a=new C(raw.buffer,raw.byteOffset+base+b.o,b.n).slice();if(d.lista)a=Array.from(a);out[id]=a;return a;}
+    a=d.l?[]:d.m?new Map():d.s?new Set():{};out[id]=a;
+    if(d.l)for(const x of d.l)a.push(dec(x));else if(d.m)for(const [k,x]of d.m)a.set(dec(k),dec(x));else if(d.s)for(const x of d.s)a.add(dec(x));else for(const [k,x]of d.o){if(k==='__proto__'||k==='constructor'||k==='prototype')throw Error('Chiave 38');a[k]=dec(x);}return a;
+  }
+  return dec(root);
+}
+// --- citta-nuova-38 dati-binari fine ---

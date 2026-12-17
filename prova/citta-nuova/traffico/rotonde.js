@@ -205,7 +205,14 @@ export function* passiCompilaRotonde34(rete) {
     if (nodo.tipo !== 'rotonda') continue;
 
 // --- citta-nuova-35 raccordo-mini inizio ---
+// --- citta-nuova-39 raccordi-coerenti-prima inizio ---
+/*
+// --- citta-nuova-39 raccordi-coerenti-prima fine ---
     const raccordo32=(a,b,v,R,evita)=>raccordoBase35(a,b,v,nodo.mini35?4.5:R,nodo.mini35?(x,z,tx,tz)=>{for(const l of [-2.7,0,2.7])for(const w of [-1.1,1.1])if(Math.hypot(x+tx*l-tz*w-nodo.x,z+tz*l+tx*w-nodo.z)<nodo.isola35+.22)return true;return false;}:evita);
+// --- citta-nuova-39 raccordi-coerenti-dopo inizio ---
+*/
+    const raccordo32=(a,b,v,R,evita)=>raccordoBase35(a,b,v,nodo.mini35?4.5:rete.viabilita39&&['j-ovest','j-centro','x-diag','r-ne'].includes(nodo.id)?8:R,nodo.mini35?(x,z,tx,tz)=>{for(const l of [-2.7,0,2.7])for(const w of [-1.1,1.1])if(Math.hypot(x+tx*l-tz*w-nodo.x,z+tz*l+tx*w-nodo.z)<nodo.isola35+.22)return true;return false;}:evita);
+// --- citta-nuova-39 raccordi-coerenti-dopo fine ---
 // --- citta-nuova-35 raccordo-mini fine ---
     const rEsterno = nodo.raggio || 16;
     const rCorsia = Math.max(6.5, rEsterno - 2.5);
@@ -282,10 +289,25 @@ export function* passiCompilaRotonde34(rete) {
 // --- citta-nuova-32 tangenti-rotonda fine ---
 // --- citta-nuova-35 tangenti-tutte-corsie inizio ---
       if(rete.viabilita35){
+// --- citta-nuova-39 raggio-raccordi-prima inizio ---
+/*
+// --- citta-nuova-39 raggio-raccordi-prima fine ---
         const R=nodo.mini35?4.5:11,halfL=nodo.mini35?2.7:6.3,halfW=nodo.mini35?1.1:1.6,isola=nodo.isola35??nodo.raggio*.58;
+// --- citta-nuova-39 raggio-raccordi-dopo inizio ---
+*/
+        const R=nodo.mini35?4.5:rete.viabilita39&&['j-ovest','j-centro','x-diag','r-ne'].includes(nodo.id)?8:11,halfL=nodo.mini35?2.7:6.3,halfW=nodo.mini35?1.1:1.6,isola=nodo.isola35??nodo.raggio*.58;
+// --- citta-nuova-39 raggio-raccordi-dopo fine ---
         const evita=(x,z,tx,tz)=>{for(const l of [-halfL,0,halfL])for(const w of [-halfW,halfW])if(Math.hypot(x+tx*l-tz*w-nodo.x,z+tz*l+tx*w-nodo.z)<isola+.22)return true;return false;};
         for(const dir of [-1,1]){let best=null;
+// --- citta-nuova-39 settori-prima inizio ---
+/*
+// --- citta-nuova-39 settori-prima fine ---
           for(let k=7;k<=24;k++){
+// --- citta-nuova-39 settori-dopo inizio ---
+*/
+          for(let k=rete.viabilita39?1:7;k<=24;k++){
+            if(rete.viabilita39&&['j-ovest','j-centro','x-diag','r-ne'].includes(nodo.id)&&kRami>1&&k*.05>gaps[dir<0?i:(i+kRami-1)%kRami]*.48)continue;
+// --- citta-nuova-39 settori-dopo fine ---
             const theta=normalizzaAngolo2Pi(r.angoloRamo+dir*k*.05),q=[nodo.x+rCorsia*Math.cos(theta),nodo.z+rCorsia*Math.sin(theta),Math.sin(theta),-Math.cos(theta)];let costo=0,ok=true;
             for(const lane of dir<0?r.entranti:r.uscenti){const j=dir<0?lane.nPunti-1:0,p=[lane.x[j],lane.z[j],lane.tx[j],lane.tz[j]];
               try{const g=raccordo32(dir<0?p:q,dir<0?q:p,VELOCITA_RACCORDO,R,evita);costo=Math.max(costo,g.lunghezza);}catch{ok=false;break;}}
