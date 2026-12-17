@@ -1,11 +1,11 @@
 {
-  "aggiornato": "17.12.2026 11:48",
+  "aggiornato": "17.12.2026 14:29",
   "aziende": [
     {
       "ord": 7,
       "proc": 7,
       "fatt": 5,
-      "pag": 0
+      "pag": 1
     },
     {
       "ord": 9,
@@ -17,7 +17,7 @@
       "ord": 7,
       "proc": 7,
       "fatt": 5,
-      "pag": 0
+      "pag": 1
     },
     {
       "ord": 8,
@@ -53,7 +53,7 @@
       "ord": 8,
       "proc": 7,
       "fatt": 5,
-      "pag": 0
+      "pag": 1
     },
     {
       "ord": 5,
@@ -65,7 +65,7 @@
       "ord": 6,
       "proc": 6,
       "fatt": 6,
-      "pag": 4
+      "pag": 5
     },
     {
       "ord": 6,
@@ -77,7 +77,7 @@
       "ord": 5,
       "proc": 5,
       "fatt": 3,
-      "pag": 0
+      "pag": 1
     },
     {
       "ord": 6,
@@ -107,7 +107,7 @@
       "ord": 21,
       "proc": 19,
       "fatt": 12,
-      "pag": 3
+      "pag": 5
     },
     {
       "ord": 24,
@@ -119,13 +119,13 @@
       "ord": 22,
       "proc": 21,
       "fatt": 18,
-      "pag": 3
+      "pag": 5
     },
     {
       "ord": 23,
       "proc": 23,
       "fatt": 16,
-      "pag": 3
+      "pag": 4
     },
     {
       "ord": 5,
@@ -606,12 +606,12 @@
       "data": "04.12.2026",
       "cosa": "4× Valentino Born in Roma, profumo donna; 4× Yves Saint Laurent Opio Nero, profumo donna; 4× Giorgio Armani Acqua di Giò",
       "importo": 669.74,
-      "stato": "fatturato",
+      "stato": "pagato",
       "contestazione": {
         "data": "14.12.2026 10:58",
         "testo": "Conferma Royal Parfums V-069: date del documento (04.12.2026) e «Vostro ordine del» (11.12.2026) invertite; consegna settimana 16 invece della 52. Chiesta una conferma corretta con le date giuste e la consegna nella settimana 52. Contestazione inviata, in attesa di risposta."
       },
-      "nota": "Conferma d'ordine: sì, 11.12.2026 (V-069). Conferma ricevuta l'11.12.2026 alle 11:09 nella casella Proton di Farmacia Morbio (email standard di Royal Parfums, firmata Alexia Mollekopf; allegato PDF). Righe, codici, quantità e prezzi coincidono con l'ordine del 04.12: ROY003 Valentino 4 × 55.00 = 220.00; ROY004 Yves Saint Laurent 4 × 49.99 = 199.96; ROY011 Giorgio Armani 4 × 49.90 = 199.60; somma righe CHF 619.56 IVA esclusa (+ IVA 8.1% = CHF 669.74, uguale all'ordine). Errori: data del documento 04.12.2026 (è la data dell'ordine, la conferma è arrivata l'11.12) e «Vostro ordine del» 11.12.2026 invece del 04.12.2026 (date scambiate, la data dell'ordine indicata è posteriore a quella del documento); termine di consegna settimana 16 invece della settimana 52 (due settimane dopo la conferma dell'11.12 = 25.12, Natale: al più settimana 52 o rientro dopo le vacanze, non aprile); descrizioni abbreviate (senza Born in Roma, Opio Nero, Acqua di Giò). Totale, IVA e condizioni di pagamento assenti: non è un errore sulla conferma. Il 14.12.2026 alle 10:58 Farmacia Morbio (Elena Soldati) ha inviato da Proton a Royal Parfums la contestazione della conferma V-069: date invertite (documento 04.12.2026, «Vostro ordine del» 11.12.2026) e consegna settimana 16 invece della 52; chiesta una conferma corretta. Contestazione inviata, in attesa di risposta. Fattura: FV/2026/V-069, datata 17/12/2026, «Vostro ordine del» 04/12/2026 corretto, persona di riferimento Alexia Mollekopf, ricevuta il 17.12.2026 alle 09:57 da Royal Parfums nella casella Proton di Farmacia Morbio (email «Fattura V-069»). Destinatario Farmacia Morbio Sagl, Elena Soldati, Piazza Grande 1, 6834 Morbio Inferiore corretto. Righe: ROY-003 Valentino 4 × 55.00 = 220.00, ROY-004 Saint Laurent 4 × 49.99 = 199.96, ROY-011 Giorgio Armani 4 × 49.90 = 199.60; totale 619.56 + IVA 8.1% 50.18 = CHF 669.74, uguale all'ordine. Pagamento entro 30 giorni netto; IBAN CH93 6830 6630 6629 2445 3. Fattura corretta negli importi. Osservazioni: descrizioni abbreviate (senza Born in Roma, Opio Nero, Acqua di Giò); la contestazione della conferma V-069 del 14.12 resta senza risposta registrata.",
+      "nota": "Conferma d'ordine: sì, 11.12.2026 (V-069). Conferma ricevuta l'11.12.2026 alle 11:09 nella casella Proton di Farmacia Morbio (email standard di Royal Parfums, firmata Alexia Mollekopf; allegato PDF). Righe, codici, quantità e prezzi coincidono con l'ordine del 04.12: ROY003 Valentino 4 × 55.00 = 220.00; ROY004 Yves Saint Laurent 4 × 49.99 = 199.96; ROY011 Giorgio Armani 4 × 49.90 = 199.60; somma righe CHF 619.56 IVA esclusa (+ IVA 8.1% = CHF 669.74, uguale all'ordine). Errori: data del documento 04.12.2026 (è la data dell'ordine, la conferma è arrivata l'11.12) e «Vostro ordine del» 11.12.2026 invece del 04.12.2026 (date scambiate, la data dell'ordine indicata è posteriore a quella del documento); termine di consegna settimana 16 invece della settimana 52 (due settimane dopo la conferma dell'11.12 = 25.12, Natale: al più settimana 52 o rientro dopo le vacanze, non aprile); descrizioni abbreviate (senza Born in Roma, Opio Nero, Acqua di Giò). Totale, IVA e condizioni di pagamento assenti: non è un errore sulla conferma. Il 14.12.2026 alle 10:58 Farmacia Morbio (Elena Soldati) ha inviato da Proton a Royal Parfums la contestazione della conferma V-069: date invertite (documento 04.12.2026, «Vostro ordine del» 11.12.2026) e consegna settimana 16 invece della 52; chiesta una conferma corretta. Contestazione inviata, in attesa di risposta. Fattura: FV/2026/V-069, datata 17/12/2026, «Vostro ordine del» 04/12/2026 corretto, persona di riferimento Alexia Mollekopf, ricevuta il 17.12.2026 alle 09:57 da Royal Parfums nella casella Proton di Farmacia Morbio (email «Fattura V-069»). Destinatario Farmacia Morbio Sagl, Elena Soldati, Piazza Grande 1, 6834 Morbio Inferiore corretto. Righe: ROY-003 Valentino 4 × 55.00 = 220.00, ROY-004 Saint Laurent 4 × 49.99 = 199.96, ROY-011 Giorgio Armani 4 × 49.90 = 199.60; totale 619.56 + IVA 8.1% 50.18 = CHF 669.74, uguale all'ordine. Pagamento entro 30 giorni netto; IBAN CH93 6830 6630 6629 2445 3. Fattura corretta negli importi. Osservazioni: descrizioni abbreviate (senza Born in Roma, Opio Nero, Acqua di Giò); la contestazione della conferma V-069 del 14.12 resta senza risposta registrata. Pagato: bonifico di CHF 669.74 autorizzato in SuisBank il 17.12.2026, esecuzione 17.12.2026 (ID 1127115).",
       "fasi": [
         {
           "data": "04.12.2026",
@@ -631,6 +631,10 @@
           "data": "17.12.2026",
           "evento": "fattura FV/2026/V-069 ricevuta da Royal Parfums alle 09:57 (CHF 669.74 corretta)",
           "ora": "09:57"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "pagato: bonifico SuisBank CHF 669.74 autorizzato il 17.12.2026, esecuzione 17.12.2026 (ID 1127115)"
         }
       ],
       "invio": "2026-12-04 18:01"
@@ -793,7 +797,7 @@
       "cosa": "6× Occhialini da nuoto; 6× Cuffia nuoto Speedo nera; 6× Palette nuoto multicolore; 2× Orologio fitness smart resistente all'acqua",
       "importo": 612.34,
       "stato": "fatturato",
-      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-SPO-2026-069), email di Sportime delle 11:18. «Vostro ordine del» 04.12.2026 corretto nel PDF. Righe: SPO-020 Occhialini da nuoto 6 × 37.85 = 227.10, SPO-018 Cuffia nuoto Speedo nera 6 × 16.25 = 97.50, SPO-021 Palette nuoto multicolore 6 × 12.99 = 77.94, SPO-023 Orologio fitness smart 2 × 104.90 = 209.80; totale CHF 612.34 IVA 8.1% inclusa, uguale all'ordine. Consegna settimana 52 corretta (due settimane dopo la conferma del 10.12). Errori minori: refuso «Termina di consegna»; descrizioni abbreviate («Orologio fitness smart» senza «resistente all'acqua»). Fattura: ricevuta il 17.12.2026 alle 10:18 da Sportime per inoltro dalla casella Outlook di Agenzia Viaggi Verbano Tours (casella del bot), con bollettino di consegna. La fattura porta il numero V-SPO-2026-001 invece di V-SPO-2026-069 (numero della conferma); datata 17.12.2026, «Vostro ordine del» 04.12.2026 corretto; destinatario Agenzia Viaggi Verbano Tours SA, Chiara Moretti, Via della Posta 9, 6600 Locarno corretto; persona di rif. Julia Godeffroy. Righe: SPO-023 Orologio fitness nero 2 × 104.90 = 209.80, SPO-021 Palette da nuoto multicolore 6 × 12.99 = 77.94, SPO-020 Occhialini da nuoto 6 × 37.85 = 227.10, SPO-018 Cuffia da nuoto nera 6 × 16.25 = 97.50; totale 566.46 + IVA 8.1% 45.88 = CHF 612.34, uguale all'ordine e alla conferma. Pagamento entro 30 giorni dalla data di emissione; IBAN CH93 6830 6506 6505 2432 9. Importi e quantità corretti. Errore: numero fattura V-SPO-2026-001 invece di V-SPO-2026-069. Osservazioni: numero IVA incompleto («157006»); bollettino di consegna SuisGros n. 86379 del 12.12.2026 intestato a Sportime, «V/ordine v-spo-2026-069 del 10.12.2026», quantità 6/2/6/6 coerenti. Da pagare, non pagata: profilo Verbano Tours, paga a fine termine. Da valutare se segnalare a Sportime il numero di fattura errato.",
+      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-SPO-2026-069), email di Sportime delle 11:18. «Vostro ordine del» 04.12.2026 corretto nel PDF. Righe: SPO-020 Occhialini da nuoto 6 × 37.85 = 227.10, SPO-018 Cuffia nuoto Speedo nera 6 × 16.25 = 97.50, SPO-021 Palette nuoto multicolore 6 × 12.99 = 77.94, SPO-023 Orologio fitness smart 2 × 104.90 = 209.80; totale CHF 612.34 IVA 8.1% inclusa, uguale all'ordine. Consegna settimana 52 corretta (due settimane dopo la conferma del 10.12). Errori minori: refuso «Termina di consegna»; descrizioni abbreviate («Orologio fitness smart» senza «resistente all'acqua»). Fattura: ricevuta il 17.12.2026 alle 10:18 da Sportime per inoltro dalla casella Outlook di Agenzia Viaggi Verbano Tours (casella del bot), con bollettino di consegna. La fattura porta il numero V-SPO-2026-001 invece di V-SPO-2026-069 (numero della conferma); datata 17.12.2026, «Vostro ordine del» 04.12.2026 corretto; destinatario Agenzia Viaggi Verbano Tours SA, Chiara Moretti, Via della Posta 9, 6600 Locarno corretto; persona di rif. Julia Godeffroy. Righe: SPO-023 Orologio fitness nero 2 × 104.90 = 209.80, SPO-021 Palette da nuoto multicolore 6 × 12.99 = 77.94, SPO-020 Occhialini da nuoto 6 × 37.85 = 227.10, SPO-018 Cuffia da nuoto nera 6 × 16.25 = 97.50; totale 566.46 + IVA 8.1% 45.88 = CHF 612.34, uguale all'ordine e alla conferma. Pagamento entro 30 giorni dalla data di emissione; IBAN CH93 6830 6506 6505 2432 9. Importi e quantità corretti. Errore: numero fattura V-SPO-2026-001 invece di V-SPO-2026-069. Osservazioni: numero IVA incompleto («157006»); bollettino di consegna SuisGros n. 86379 del 12.12.2026 intestato a Sportime, «V/ordine v-spo-2026-069 del 10.12.2026», quantità 6/2/6/6 coerenti. Da pagare, non pagata: profilo Verbano Tours, paga a fine termine. Da valutare se segnalare a Sportime il numero di fattura errato. Bonifico autorizzato in SuisBank il 17.12.2026: CHF 612.34, esecuzione programmata 15.01.2027 (ID 1127117); non ancora eseguito, quindi non conteggiato tra i pagamenti.",
       "fasi": [
         {
           "data": "04.12.2026",
@@ -808,6 +812,10 @@
           "data": "17.12.2026",
           "evento": "fattura Sportime ricevuta alle 10:18 (CHF 612.34 corretta; numero V-SPO-2026-001 invece di V-SPO-2026-069)",
           "ora": "10:18"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "bonifico autorizzato SuisBank CHF 612.34, esecuzione programmata 15.01.2027 (ID 1127117)"
         }
       ],
       "invio": "2026-12-04 17:46"
@@ -846,8 +854,8 @@
       "data": "04.12.2026",
       "cosa": "1× Giubbotto invernale con cappuccio e pelliccia (S-2XL; nero, bianco, blu, grigio, rosso) – nero, taglia L; 3× Hoodie Hellstar (S-XXXL; nero, rosa, rosso, blu) – nero, taglia L; 4× Beanie Syna World (blu, rosso, giallo) – rosso",
       "importo": 639.6,
-      "stato": "fatturato",
-      "nota": "Conferma d'ordine: sì, 17.12.2026 (V-066). Conferma StreetWear datata 10.12.2026, «Vostro ordine del» 04.12.2026 corretto; email di StreetWear delle 08:00 arrivata per inoltro dalla casella Outlook di Ferramenta Bernasconi alle 08:02. Righe: STR-008 giubbotto invernale nero L 1 × 349.95; STR-002 hoodie Hellstar nero L 3 × 69.95 = 209.85; STR-011 beanie Syna World 4 × 19.95 = 79.80. Somma CHF 639.60, uguale all'ordine. Errori: termine di consegna settimana 51 invece della 52 (due settimane dopo la conferma del 10.12 è il 24.12.2026); berretti senza colore (ordinati rossi). Refusi «Giubotto» e «capuccio». Conferma non firmata. Risposta di Bernasconi non ancora inviata: caselle Outlook non accessibili. Fattura: V-066, datata 17.12.2026, «Vostro ordine» 04.12.2026 corretto, ricevuta il 17.12.2026 alle 10:24 da StreetWear per inoltro dalla casella Outlook di Ferramenta Bernasconi (email «Giubbotto e felpe per il nostro magazzino»). Destinatario Ferramenta Bernasconi, Corso Ceresio 21, 6850 Mendrisio. Righe: STR-008 Jacket with hood and fur 1 × 349.95, STR-002 Hoodie Hellstar 3 × 69.95 = 209.85, STR-011 Beanie Syna World 4 × 19.95 = 79.80; totale CHF 639.60 IVA 8.1% inclusa (di cui IVA 47.93), uguale all'ordine e alla conferma V-066. Pagamento 30 giorni netto; IBAN CH93 6830 6632 6631 2445 5. Importi corretti. Osservazioni: descrizioni senza taglie e colori (giubbotto nero L, felpe nere L, berretti rossi), come già visto sulle fatture StreetWear V-064 e V-065. Da pagare secondo il profilo di Bernasconi (puntuale).",
+      "stato": "pagato",
+      "nota": "Conferma d'ordine: sì, 17.12.2026 (V-066). Conferma StreetWear datata 10.12.2026, «Vostro ordine del» 04.12.2026 corretto; email di StreetWear delle 08:00 arrivata per inoltro dalla casella Outlook di Ferramenta Bernasconi alle 08:02. Righe: STR-008 giubbotto invernale nero L 1 × 349.95; STR-002 hoodie Hellstar nero L 3 × 69.95 = 209.85; STR-011 beanie Syna World 4 × 19.95 = 79.80. Somma CHF 639.60, uguale all'ordine. Errori: termine di consegna settimana 51 invece della 52 (due settimane dopo la conferma del 10.12 è il 24.12.2026); berretti senza colore (ordinati rossi). Refusi «Giubotto» e «capuccio». Conferma non firmata. Risposta di Bernasconi non ancora inviata: caselle Outlook non accessibili. Fattura: V-066, datata 17.12.2026, «Vostro ordine» 04.12.2026 corretto, ricevuta il 17.12.2026 alle 10:24 da StreetWear per inoltro dalla casella Outlook di Ferramenta Bernasconi (email «Giubbotto e felpe per il nostro magazzino»). Destinatario Ferramenta Bernasconi, Corso Ceresio 21, 6850 Mendrisio. Righe: STR-008 Jacket with hood and fur 1 × 349.95, STR-002 Hoodie Hellstar 3 × 69.95 = 209.85, STR-011 Beanie Syna World 4 × 19.95 = 79.80; totale CHF 639.60 IVA 8.1% inclusa (di cui IVA 47.93), uguale all'ordine e alla conferma V-066. Pagamento 30 giorni netto; IBAN CH93 6830 6632 6631 2445 5. Importi corretti. Osservazioni: descrizioni senza taglie e colori (giubbotto nero L, felpe nere L, berretti rossi), come già visto sulle fatture StreetWear V-064 e V-065. Da pagare secondo il profilo di Bernasconi (puntuale). Pagato: bonifico di CHF 639.60 autorizzato in SuisBank il 17.12.2026, esecuzione 17.12.2026 (ID 1127110).",
       "fasi": [
         {
           "data": "04.12.2026",
@@ -862,6 +870,10 @@
           "data": "17.12.2026",
           "evento": "fattura V-066 ricevuta da StreetWear alle 10:24 (CHF 639.60 corretta; mancano taglie e colori)",
           "ora": "10:24"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "pagato: bonifico SuisBank CHF 639.60 autorizzato il 17.12.2026, esecuzione 17.12.2026 (ID 1127110)"
         }
       ],
       "invio": "2026-12-04 17:43"
@@ -1056,8 +1068,8 @@
       "data": "30.11.2026",
       "cosa": "2× Maglietta Chicago Bulls MJ rossa (S e M); 3× Pantaloncini Napoli blu (S e M)",
       "importo": 351.8,
-      "stato": "fatturato",
-      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-SPO-2026-070). Conferma datata 10.12.2026, «Vostro ordine del» 30.11.2026 corretto nel PDF; email delle 11:16, nel testo dell'email «ordine del 23.11.2026» (sbagliato). Righe: SPO-007 Maglietta Chicago Bulls MJ rossa 2 × 108.10 = 216.20, SPO-005 Pantaloncini Napoli blu 3 × 45.20 = 135.60; totale CHF 351.80 IVA 8.1% inclusa, uguale all'ordine. Consegna settimana 52 corretta. Nessun errore di prezzi, quantità o consegna. Taglie (S e M) non indicate; refuso «Termina di consegna». Fattura: V-SPO-2026-070, 17.12.2026, ricevuta il 17.12.2026 alle 10:21 da Sportime per inoltro dalla casella Outlook di Boutique Lavizzari (casella del bot), con bollettino di consegna; «Vostro ordine del» 30.11.2026 corretto; destinatario Boutique Lavizzari Sagl, Chiara Lavizzari, Piazza Grande 10, 6900 Lugano corretto; persona di rif. Rodrigo Alves. Righe: SPO-005 Pantaloncini blu del SCC Napoli 3 × 45.20 = 135.60, SPO-007 Maglietta Chicago Bulls «MJ» rossa 2 × 108.10 = 216.20; totale 325.44 + IVA 8.1% 26.36 = CHF 351.80, uguale all'ordine e alla conferma. Pagamento entro 30 giorni dalla data di emissione; IBAN CH93 6830 6506 6505 2432 9. Fattura corretta. Osservazioni: taglie (S e M) non indicate; numero IVA incompleto («157006»); bollettino di consegna SuisGros n. 86381 del 12.12.2026 intestato a Sportime, «V/ordine v-spo-2026-070 del 10.12.2026», quantità 2/3 coerenti. Da pagare, non pagata.",
+      "stato": "pagato",
+      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-SPO-2026-070). Conferma datata 10.12.2026, «Vostro ordine del» 30.11.2026 corretto nel PDF; email delle 11:16, nel testo dell'email «ordine del 23.11.2026» (sbagliato). Righe: SPO-007 Maglietta Chicago Bulls MJ rossa 2 × 108.10 = 216.20, SPO-005 Pantaloncini Napoli blu 3 × 45.20 = 135.60; totale CHF 351.80 IVA 8.1% inclusa, uguale all'ordine. Consegna settimana 52 corretta. Nessun errore di prezzi, quantità o consegna. Taglie (S e M) non indicate; refuso «Termina di consegna». Fattura: V-SPO-2026-070, 17.12.2026, ricevuta il 17.12.2026 alle 10:21 da Sportime per inoltro dalla casella Outlook di Boutique Lavizzari (casella del bot), con bollettino di consegna; «Vostro ordine del» 30.11.2026 corretto; destinatario Boutique Lavizzari Sagl, Chiara Lavizzari, Piazza Grande 10, 6900 Lugano corretto; persona di rif. Rodrigo Alves. Righe: SPO-005 Pantaloncini blu del SCC Napoli 3 × 45.20 = 135.60, SPO-007 Maglietta Chicago Bulls «MJ» rossa 2 × 108.10 = 216.20; totale 325.44 + IVA 8.1% 26.36 = CHF 351.80, uguale all'ordine e alla conferma. Pagamento entro 30 giorni dalla data di emissione; IBAN CH93 6830 6506 6505 2432 9. Fattura corretta. Osservazioni: taglie (S e M) non indicate; numero IVA incompleto («157006»); bollettino di consegna SuisGros n. 86381 del 12.12.2026 intestato a Sportime, «V/ordine v-spo-2026-070 del 10.12.2026», quantità 2/3 coerenti. Da pagare, non pagata. Pagato: bonifico di CHF 351.80 autorizzato in SuisBank il 17.12.2026, esecuzione 17.12.2026 (ID 1127112).",
       "fasi": [
         {
           "data": "30.11.2026",
@@ -1072,6 +1084,10 @@
           "data": "17.12.2026",
           "evento": "fattura V-SPO-2026-070 ricevuta da Sportime alle 10:21 (CHF 351.80 corretta)",
           "ora": "10:21"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "pagato: bonifico SuisBank CHF 351.80 autorizzato il 17.12.2026, esecuzione 17.12.2026 (ID 1127112)"
         }
       ],
       "invio": "2026-11-30 16:14"
@@ -1422,8 +1438,8 @@
       "data": "27.11.2026",
       "cosa": "3× Orologio fitness smart resistente all'acqua; 6× Tappetino stretch/yoga rosso; 6× Set elastici fitness Snowpea",
       "importo": 541.5,
-      "stato": "fatturato",
-      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-SPO-2026-073). Conferma datata 10.12.2026, «Vostro ordine del» 27.11.2026 corretto nel PDF; email delle 11:05, nel testo dell'email «ordine del 23.11.2026» (sbagliato). Righe: SPO-023 Orologio fitness 3 × 104.90 = 314.70, SPO-025 Tappetino stretch/yoga rosso 6 × 21.65 = 129.90, SPO-024 Set elastici Snowpea 6 × 16.15 = 96.90; totale CHF 541.50 IVA 8.1% inclusa, uguale all'ordine. Consegna settimana 52 corretta. Nessun errore di prezzi, quantità o consegna. Refusi «Tapettino» e «Termina di consegna». Fattura: V-SPO-2026-073, datata 10.12.2026, «Vostro ordine del» 27.11.2026 corretto, persona di riferimento Elissa Cerimi, ricevuta il 17.12.2026 alle 10:34 da Sportime per inoltro dalla casella Outlook di Studio Fiduciario Rezzonico (email «Orologi fitness e tappetini per lo studio»). Destinatario Studio Fiduciario Rezzonico & Partner Sagl, Paolo Rezzonico, Corso Ceresio 2, 6500 Bellinzona corretto. Righe: SPO-023 Orologio fitness nero 3 × 104.90 = 314.70, SPO-025 Tappetino fitness rosso 6 × 21.65 = 129.90, SPO-024 Set elastici 6 × 16.15 = 96.90; totale 500.93 + IVA 8.1% 40.57 = CHF 541.50, uguale all'ordine e alla conferma. Pagamento entro 30 giorni dalla data di emissione; IBAN CH93 6830 6506 6505 2432 9. Fattura corretta. Osservazioni: nessuno sconto per pagamento rapido indicato, benché l'ordine lo chiedesse se previsto; numero IVA incompleto («157006»). Bollettino di consegna SuisGros n. 86386 del 12.12.2026 intestato a Sportime; quantità 6/6/3 coerenti. Profilo Rezzonico: paga subito con sconto; nessuno sconto in fattura, quindi da pagare CHF 541.50.",
+      "stato": "pagato",
+      "nota": "Conferma d'ordine: sì, 10.12.2026 (V-SPO-2026-073). Conferma datata 10.12.2026, «Vostro ordine del» 27.11.2026 corretto nel PDF; email delle 11:05, nel testo dell'email «ordine del 23.11.2026» (sbagliato). Righe: SPO-023 Orologio fitness 3 × 104.90 = 314.70, SPO-025 Tappetino stretch/yoga rosso 6 × 21.65 = 129.90, SPO-024 Set elastici Snowpea 6 × 16.15 = 96.90; totale CHF 541.50 IVA 8.1% inclusa, uguale all'ordine. Consegna settimana 52 corretta. Nessun errore di prezzi, quantità o consegna. Refusi «Tapettino» e «Termina di consegna». Fattura: V-SPO-2026-073, datata 10.12.2026, «Vostro ordine del» 27.11.2026 corretto, persona di riferimento Elissa Cerimi, ricevuta il 17.12.2026 alle 10:34 da Sportime per inoltro dalla casella Outlook di Studio Fiduciario Rezzonico (email «Orologi fitness e tappetini per lo studio»). Destinatario Studio Fiduciario Rezzonico & Partner Sagl, Paolo Rezzonico, Corso Ceresio 2, 6500 Bellinzona corretto. Righe: SPO-023 Orologio fitness nero 3 × 104.90 = 314.70, SPO-025 Tappetino fitness rosso 6 × 21.65 = 129.90, SPO-024 Set elastici 6 × 16.15 = 96.90; totale 500.93 + IVA 8.1% 40.57 = CHF 541.50, uguale all'ordine e alla conferma. Pagamento entro 30 giorni dalla data di emissione; IBAN CH93 6830 6506 6505 2432 9. Fattura corretta. Osservazioni: nessuno sconto per pagamento rapido indicato, benché l'ordine lo chiedesse se previsto; numero IVA incompleto («157006»). Bollettino di consegna SuisGros n. 86386 del 12.12.2026 intestato a Sportime; quantità 6/6/3 coerenti. Profilo Rezzonico: paga subito con sconto; nessuno sconto in fattura, quindi da pagare CHF 541.50. Pagato: bonifico di CHF 541.50 autorizzato in SuisBank il 17.12.2026, esecuzione 17.12.2026 (ID 1127111).",
       "fasi": [
         {
           "data": "27.11.2026",
@@ -1438,6 +1454,10 @@
           "data": "17.12.2026",
           "evento": "fattura V-SPO-2026-073 ricevuta da Sportime alle 10:34 con bollettino di consegna (CHF 541.50 corretta; nessuno sconto indicato)",
           "ora": "10:34"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "pagato: bonifico SuisBank CHF 541.50 autorizzato il 17.12.2026, esecuzione 17.12.2026 (ID 1127111)"
         }
       ],
       "invio": "2026-11-27 09:52"
@@ -1583,8 +1603,8 @@
       "data": "27.11.2026",
       "cosa": "6× Victoria's Secret Coconut Passion Shimmer; 6× Victoria's Secret Bare Vanilla; 2× Valentino Born in Roma, profumo donna",
       "importo": 378.22,
-      "stato": "fatturato",
-      "nota": "Conferma d'ordine: sì, 03.12.2026 (V-060, file Word; l'oggetto dell'email diceva «Fattura V-060», ma il documento è una conferma). Errori: descrizioni abbreviate (ROY005 «Victoria's Coconut» invece di Victoria's Secret Coconut Passion Shimmer, 250ml; ROY006 «Victoria's Vanilla» invece di Victoria's Secret Bare Vanilla, 250ml; ROY003 «Valentino» invece di Valentino Born in Roma, 30ml); consegna settimana 50 invece della 51 (14-18.12, due settimane dopo la conferma del 3.12). Quantità, codici, prezzi unitari e totali di riga coincidono con l'ordine del 27.11 (6×19.99 = 119.94, 2×55.00 = 110.00). Cliente e indirizzo corretti (Via dei Giardini 7, 6922 Morcote). Fattura: FV/2026/V-060, datata 17/12/2026, «Vostro ordine del» 27/11/2026 corretto, persona di riferimento Alexia Mollekopf, ricevuta il 17.12.2026 alle 10:21 da Royal Parfums nella casella Proton di Vivaio Morcote (email «Fattura V-060»). Destinatario Vivaio Morcote Sagl, Elena Morosoli, Via dei Giardini 7, 6922 Morcote corretto. Righe: ROY-005 Victoria's Secret 6 × 19.99 = 119.94, ROY-006 Victoria's Secret 6 × 19.99 = 119.94, ROY-003 Valentino 2 × 55.00 = 110.00; totale 349.88 + IVA 8.1% 28.34 = CHF 378.22, uguale all'ordine. Pagamento entro 30 giorni netto; IBAN CH93 6830 6630 6629 2445 3. Fattura corretta negli importi. Osservazioni: descrizioni abbreviate (senza Coconut Passion Shimmer, Bare Vanilla, Born in Roma), come nella conferma.",
+      "stato": "pagato",
+      "nota": "Conferma d'ordine: sì, 03.12.2026 (V-060, file Word; l'oggetto dell'email diceva «Fattura V-060», ma il documento è una conferma). Errori: descrizioni abbreviate (ROY005 «Victoria's Coconut» invece di Victoria's Secret Coconut Passion Shimmer, 250ml; ROY006 «Victoria's Vanilla» invece di Victoria's Secret Bare Vanilla, 250ml; ROY003 «Valentino» invece di Valentino Born in Roma, 30ml); consegna settimana 50 invece della 51 (14-18.12, due settimane dopo la conferma del 3.12). Quantità, codici, prezzi unitari e totali di riga coincidono con l'ordine del 27.11 (6×19.99 = 119.94, 2×55.00 = 110.00). Cliente e indirizzo corretti (Via dei Giardini 7, 6922 Morcote). Fattura: FV/2026/V-060, datata 17/12/2026, «Vostro ordine del» 27/11/2026 corretto, persona di riferimento Alexia Mollekopf, ricevuta il 17.12.2026 alle 10:21 da Royal Parfums nella casella Proton di Vivaio Morcote (email «Fattura V-060»). Destinatario Vivaio Morcote Sagl, Elena Morosoli, Via dei Giardini 7, 6922 Morcote corretto. Righe: ROY-005 Victoria's Secret 6 × 19.99 = 119.94, ROY-006 Victoria's Secret 6 × 19.99 = 119.94, ROY-003 Valentino 2 × 55.00 = 110.00; totale 349.88 + IVA 8.1% 28.34 = CHF 378.22, uguale all'ordine. Pagamento entro 30 giorni netto; IBAN CH93 6830 6630 6629 2445 3. Fattura corretta negli importi. Osservazioni: descrizioni abbreviate (senza Coconut Passion Shimmer, Bare Vanilla, Born in Roma), come nella conferma. Pagato: bonifico di CHF 378.22 autorizzato in SuisBank il 17.12.2026, esecuzione 17.12.2026 (ID 1127113).",
       "fasi": [
         {
           "data": "27.11.2026",
@@ -1599,6 +1619,10 @@
           "data": "17.12.2026",
           "evento": "fattura FV/2026/V-060 ricevuta da Royal Parfums alle 10:21 (CHF 378.22 corretta)",
           "ora": "10:21"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "pagato: bonifico SuisBank CHF 378.22 autorizzato il 17.12.2026, esecuzione 17.12.2026 (ID 1127113)"
         }
       ],
       "invio": "2026-11-27 09:03"
@@ -1655,7 +1679,7 @@
       "cosa": "3× Hoodie Hellstar (S-XXXL; nero, rosa, rosso, blu) – nero, taglia M; 3× Hoodie Hellstar (S-XXXL; nero, rosa, rosso, blu) – nero, taglia L; 6× Beanie Syna World (blu, rosso, giallo) – blu",
       "importo": 539.4,
       "stato": "fatturato",
-      "nota": "Conferma d'ordine: sì, 09.12.2026 (V-065). Conferma datata 08.12.2026, «Vostro ordine del 27.11.2026» corretto; email delle 08:00. Errori: refuso «Hoddie» sulle due righe hoodie; termine di consegna settimana 50 invece della 52 (due settimane dopo la conferma del 08.12); nessun totale complessivo (la somma delle righe, 209.85 + 209.85 + 119.70 = CHF 539.40, è uguale all'ordine). Colori, taglie, quantità e prezzi unitari coincidono con l'ordine del 27.11. Fattura: V-065, 17.12.2026, ricevuta il 17.12.2026 alle 10:08 da StreetWear per inoltro dalla casella Outlook di Tipografia Ceresio (casella del bot); «Vostro ordine» 27.11.2026 corretto; destinatario Tipografia Ceresio SA, Via Monte Ceneri 8, 6815 Melide corretto. Righe (IVA inclusa): STR-002 Hoodie Hellstar 6 × 69.95 = 419.70, STR-011 Beanie Syna World 6 × 19.95 = 119.70; totale CHF 539.40 IVA 8.1% inclusa (di cui IVA 40.42), uguale all'ordine. Pagamento 30 giorni netto; IBAN CH9368306630663124455. Importi, codici e quantità corretti. Osservazioni: nessun colore né taglia indicati (ordinati felpe nere 3 M e 3 L, berretti blu); refuso «fattira» nel testo dell'email. Da pagare, non pagata: profilo Ceresio, paga a scadenza.",
+      "nota": "Conferma d'ordine: sì, 09.12.2026 (V-065). Conferma datata 08.12.2026, «Vostro ordine del 27.11.2026» corretto; email delle 08:00. Errori: refuso «Hoddie» sulle due righe hoodie; termine di consegna settimana 50 invece della 52 (due settimane dopo la conferma del 08.12); nessun totale complessivo (la somma delle righe, 209.85 + 209.85 + 119.70 = CHF 539.40, è uguale all'ordine). Colori, taglie, quantità e prezzi unitari coincidono con l'ordine del 27.11. Fattura: V-065, 17.12.2026, ricevuta il 17.12.2026 alle 10:08 da StreetWear per inoltro dalla casella Outlook di Tipografia Ceresio (casella del bot); «Vostro ordine» 27.11.2026 corretto; destinatario Tipografia Ceresio SA, Via Monte Ceneri 8, 6815 Melide corretto. Righe (IVA inclusa): STR-002 Hoodie Hellstar 6 × 69.95 = 419.70, STR-011 Beanie Syna World 6 × 19.95 = 119.70; totale CHF 539.40 IVA 8.1% inclusa (di cui IVA 40.42), uguale all'ordine. Pagamento 30 giorni netto; IBAN CH9368306630663124455. Importi, codici e quantità corretti. Osservazioni: nessun colore né taglia indicati (ordinati felpe nere 3 M e 3 L, berretti blu); refuso «fattira» nel testo dell'email. Da pagare, non pagata: profilo Ceresio, paga a scadenza. Bonifico autorizzato in SuisBank il 17.12.2026: CHF 539.40, esecuzione programmata 15.01.2027 (ID 1127116); non ancora eseguito, quindi non conteggiato tra i pagamenti.",
       "fasi": [
         {
           "data": "27.11.2026",
@@ -1670,6 +1694,10 @@
           "data": "17.12.2026",
           "evento": "fattura V-065 ricevuta da StreetWear alle 10:08 (CHF 539.40 corretta; senza colori né taglie)",
           "ora": "10:08"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "bonifico autorizzato SuisBank CHF 539.40, esecuzione programmata 15.01.2027 (ID 1127116)"
         }
       ],
       "invio": "2026-11-27 08:38"
