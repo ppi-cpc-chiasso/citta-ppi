@@ -1,5 +1,5 @@
 {
-  "aggiornato": "17.12.2026 10:55",
+  "aggiornato": "17.12.2026 11:30",
   "aziende": [
     {
       "ord": 7,
@@ -343,8 +343,8 @@
       "data": "11.12.2026",
       "cosa": "1× Stampante HP; 2× Classificatori neri; 1× Set penne a sfera Bic blu; 2× Set matite; 1× Cestino (Cestus) 6 L",
       "importo": 311.05,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 17.12.2026 (V-SPA-2026-096). Conferma SpaceOffice datata 17.12.2026, «Vostro ordine del» 11.12.2026 corretto; email di SpaceOffice delle 08:55 (firmata Kaniwar Yousif) arrivata per inoltro dalla casella Outlook di Panetteria Fontana alle 08:55. Righe: SPA-010 Stampante HP 1 × 230.50, SPA-013 Classificatori neri 2 × 16.30 = 32.60, SPA-014 Set penne 1 × 27.00, SPA-015 Set matite 2 × 5.50 = 11.00, SPA-003 Cestino Cestus 1 × 9.95; totale CHF 311.05 IVA 8.1% inclusa, uguale all'ordine PF-2026/0038. Consegna settimana 53 corretta (due settimane dopo il 17.12 è il 31.12.2026). Nessun errore di righe, prezzi o consegna; refuso «nostgra». Risposta non ancora inviata: caselle Outlook non accessibili (recupero Microsoft in corso).",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 17.12.2026 (V-SPA-2026-096). Conferma SpaceOffice datata 17.12.2026, «Vostro ordine del» 11.12.2026 corretto; email di SpaceOffice delle 08:55 (firmata Kaniwar Yousif) arrivata per inoltro dalla casella Outlook di Panetteria Fontana alle 08:55. Righe: SPA-010 Stampante HP 1 × 230.50, SPA-013 Classificatori neri 2 × 16.30 = 32.60, SPA-014 Set penne 1 × 27.00, SPA-015 Set matite 2 × 5.50 = 11.00, SPA-003 Cestino Cestus 1 × 9.95; totale CHF 311.05 IVA 8.1% inclusa, uguale all'ordine PF-2026/0038. Consegna settimana 53 corretta (due settimane dopo il 17.12 è il 31.12.2026). Nessun errore di righe, prezzi o consegna; refuso «nostgra». Risposta non ancora inviata: caselle Outlook non accessibili (recupero Microsoft in corso). Fattura: SPA-096, 17.12.2026, scadenza 16.01.2027, ricevuta il 17.12.2026 alle 11:08 da SpaceOffice per inoltro dalla casella Outlook di Panetteria Fontana; destinatario Panetteria Fontana Sagl, Anna Fontana, Piazza Grande 3, 6828 Balerna corretto. Righe con prezzi netti: SPA-010 Stampante HP 1 × 213.00, SPA-013 Classificatori neri pacco da 3pz 2 × 15.00 = 30.00, SPA-014 Set penne a sfera Bic blu 1 × 24.90, SPA-015 Set matite 2 × 5.00 = 10.00, SPA-003 Cestino cestus 1 × 9.20; totale 287.10 + IVA 23.00 = CHF 310.10. Errori: IVA CHF 23.00 invece di 23.26 (8.1% di 287.10); totale CHF 310.10 invece di CHF 311.05 dell'ordine e della conferma V-SPA-2026-096 (differenza CHF 0.95 per prezzi netti arrotondati per difetto e IVA arrotondata a cifra tonda); testo email dice «al nostro ordine». Quantità corrette; pagamento 30 giorni netto; IBAN CH9368306504650324327 corretto. Pagamento sospeso fino alla fattura corretta. Risposta non ancora inviata: caselle Outlook non accessibili.",
       "fasi": [
         {
           "data": "11.12.2026",
@@ -355,6 +355,11 @@
           "data": "17.12.2026",
           "evento": "conferma d'ordine V-SPA-2026-096 ricevuta da SpaceOffice alle 08:55 (corretta, consegna sett. 53)",
           "ora": "08:55"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "fattura SPA-096 ricevuta da SpaceOffice alle 11:08 (IVA 23.00 e totale CHF 310.10 errati vs 311.05; pagamento sospeso)",
+          "ora": "11:08"
         }
       ],
       "invio": "2026-12-11 10:34"
@@ -430,8 +435,8 @@
       "data": "11.12.2026",
       "cosa": "1× Tavolo da ufficio grigio scuro 170x70 cm; 1× Armadio da ufficio in metallo 180x100 cm; 3× Classificatori neri",
       "importo": 557.15,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 17.12.2026 (V-SPA-2026-095). Conferma SpaceOffice datata 17.12.2026, «Vostro ordine del» 11.12.2026 corretto; email di SpaceOffice delle 08:42 (firmata Kaniwar Yousif) arrivata per inoltro dalla casella Outlook di Garage Valmara alle 08:42. Righe: SPA-006 Tavolo da ufficio 1 × 270.25 = 270.25, SPA-008 Armadio da ufficio 1 × 238.00 = 238.00, SPA-013 Classificatori neri 3 × 16.30 = 48.90; totale CHF 557.15 IVA 8.1% inclusa, uguale all'ordine GV/O-0092. Cliente e indirizzo corretti (Garage Valmara SA, Daniele Crivelli, Via Cantonale 40, 6830 Chiasso). Errore: termine di consegna settimana 52 invece della 53 (due settimane dopo la conferma del 17.12 è il 31.12.2026, settimana 53; cade nelle vacanze di Natale, quindi al più settimana 53 o rientro dopo le vacanze). Descrizioni abbreviate (senza grigio scuro 170x70, senza in metallo 180x100); refuso «nostgra». Risposta di Valmara non ancora inviata: Garage Valmara risponde in ritardo e le caselle Outlook non sono accessibili. N. ordine GV/O-0092, n. cliente 1005.",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 17.12.2026 (V-SPA-2026-095). Conferma SpaceOffice datata 17.12.2026, «Vostro ordine del» 11.12.2026 corretto; email di SpaceOffice delle 08:42 (firmata Kaniwar Yousif) arrivata per inoltro dalla casella Outlook di Garage Valmara alle 08:42. Righe: SPA-006 Tavolo da ufficio 1 × 270.25 = 270.25, SPA-008 Armadio da ufficio 1 × 238.00 = 238.00, SPA-013 Classificatori neri 3 × 16.30 = 48.90; totale CHF 557.15 IVA 8.1% inclusa, uguale all'ordine GV/O-0092. Cliente e indirizzo corretti (Garage Valmara SA, Daniele Crivelli, Via Cantonale 40, 6830 Chiasso). Errore: termine di consegna settimana 52 invece della 53 (due settimane dopo la conferma del 17.12 è il 31.12.2026, settimana 53; cade nelle vacanze di Natale, quindi al più settimana 53 o rientro dopo le vacanze). Descrizioni abbreviate (senza grigio scuro 170x70, senza in metallo 180x100); refuso «nostgra». Risposta di Valmara non ancora inviata: Garage Valmara risponde in ritardo e le caselle Outlook non sono accessibili. N. ordine GV/O-0092, n. cliente 1005. Fattura: SPA-095, 17.12.2026, scadenza 16.01.2027, ricevuta il 17.12.2026 alle 11:03 da SpaceOffice per inoltro dalla casella Outlook di Garage Valmara; destinatario Garage Valmara SA, Daniele Crivelli, Via Cantonale 40, 6830 Chiasso corretto. Righe con prezzi netti: SPA-006 «Tavolo black» 1 × 250.00, SPA-008 «Armadio bianco» 1 × 220.00, SPA-013 Classificatori neri pacco da 3pz 3 × 15.00 = 45.00; totale 515.00 + IVA 42.00 = CHF 557.00. Errori: IVA CHF 42.00 invece di 41.72 (8.1% di 515.00); totale CHF 557.00 invece di CHF 557.15 dell'ordine e della conferma V-SPA-2026-095 (prezzi IVA inclusa resi netti arrotondando per difetto); SPA-006 «Tavolo black» invece del tavolo grigio scuro 170x70 cm ordinato, armadio senza misure; testo email dice «al nostro ordine». Pagamento 30 giorni netto; IBAN CH9368306504650324327 corretto. Pagamento sospeso fino alla fattura corretta. Risposta non ancora inviata: caselle Outlook non accessibili.",
       "fasi": [
         {
           "data": "11.12.2026",
@@ -442,6 +447,11 @@
           "data": "17.12.2026",
           "evento": "conferma d'ordine V-SPA-2026-095 ricevuta da SpaceOffice alle 08:42 (righe e totale CHF 557.15 corretti; consegna sett. 52 invece della 53)",
           "ora": "08:42"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "fattura SPA-095 ricevuta da SpaceOffice alle 11:03 (IVA 42.00 e totale CHF 557.00 errati vs 557.15; pagamento sospeso)",
+          "ora": "11:03"
         }
       ],
       "invio": "2026-12-11 10:08"
@@ -563,13 +573,18 @@
       "data": "09.12.2026",
       "cosa": "1× Hoodie Hellstar (S-XXXL; nero, rosa, rosso, blu) – nero, taglia M; 1× Hoodie Hellstar (S-XXXL; nero, rosa, rosso, blu) – nero, taglia L; 4× Beanie Syna World (blu, rosso, giallo) – blu",
       "importo": 219.7,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: no Fattura: V-068, datata 17.12.2026, «Vostro ordine» 09.12.2026 corretto, ricevuta il 17.12.2026 alle 10:58 da StreetWear per inoltro dalla casella Outlook di Ristorante Al Ponte (email «Felpe e berretti per la terrazza d'inverno»). Destinatario Ristorante Al Ponte Sagl, Pontile del Lungolago, 6900 Lugano (senza persona di riferimento Giulia Ferretti). Righe (IVA incl.): STR-002 Hoodie Hellstar 1 × 69.95 (due righe), STR-011 Beanie Syna World 4 × 19.95 = 79.80; totale CHF 219.70 IVA 8.1% inclusa (di cui IVA 16.46), uguale all'ordine. Pagamento 30 giorni netto; IBAN CH9368306632663124455 corretto. Importi, codici e quantità corretti. Osservazioni: nessun colore né taglia indicati (ordinati 1 felpa nera M, 1 felpa nera L, 4 berretti blu); conferma d'ordine mai ricevuta; refuso «ordianto» nell'email. Da pagare, non pagata: profilo Al Ponte ritardatario.",
       "fasi": [
         {
           "data": "09.12.2026",
           "evento": "ordinato",
           "ora": "08:40"
+        },
+        {
+          "data": "17.12.2026",
+          "evento": "fattura V-068 ricevuta da StreetWear alle 10:58 (CHF 219.70 corretti, senza colori né taglie)",
+          "ora": "10:58"
         }
       ],
       "invio": "2026-12-09 08:40"
