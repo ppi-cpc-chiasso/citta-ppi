@@ -1,0 +1,81 @@
+{
+  "generatoIl": "2026-12-14T17:21:54.289Z",
+  "profili": {
+    "std": {
+      "profilo": "std",
+      "codice": "2026-12-14-v1",
+      "impronta": "36337af048e46a8b",
+      "file": "precalc/std.clpc.gz",
+      "gzBytes": 5873260,
+      "rawBytes": 30551488,
+      "geometrie": 448,
+      "filariAlberi": 89,
+      "rampeRitagli": 59,
+      "distStaticiGruppi": 129,
+      "distIstanze": 4,
+      "distAuto": 23,
+      "rng": {
+        "conteggi": {
+          "_0x2ffa0d": 239167,
+          "_0x115bb1": 221447,
+          "_0x43d473": 2518,
+          "_0x1b75b7": 53879,
+          "_0x41383f": 16133,
+          "_0x178ab0": 3855,
+          "_0x3342d2": 237
+        },
+        "impronte": {
+          "_0x2ffa0d": 3833884094,
+          "_0x115bb1": 369538038,
+          "_0x43d473": 0,
+          "_0x1b75b7": 3232118817,
+          "_0x41383f": 0,
+          "_0x178ab0": 338248233,
+          "_0x3342d2": 0
+        },
+        "ordine": 4255093396
+      },
+      "msBuild": 4693.4,
+      "msPack": 1526.8,
+      "privacyOk": true
+    },
+    "bassa": {
+      "profilo": "bassa",
+      "codice": "2026-12-14-v1",
+      "impronta": "22d72fc5f489a5c1",
+      "file": "precalc/bassa.clpc.gz",
+      "gzBytes": 3184311,
+      "rawBytes": 25608464,
+      "geometrie": 185,
+      "filariAlberi": 89,
+      "rampeRitagli": 60,
+      "distStaticiGruppi": 44,
+      "distIstanze": 0,
+      "distAuto": 23,
+      "rng": {
+        "conteggi": {
+          "_0x2ffa0d": 239167,
+          "_0x115bb1": 221447,
+          "_0x43d473": 2518,
+          "_0x1b75b7": 53879,
+          "_0x41383f": 16133,
+          "_0x178ab0": 3855,
+          "_0x3342d2": 237
+        },
+        "impronte": {
+          "_0x2ffa0d": 3833884094,
+          "_0x115bb1": 369538038,
+          "_0x43d473": 0,
+          "_0x1b75b7": 3232118817,
+          "_0x41383f": 0,
+          "_0x178ab0": 338248233,
+          "_0x3342d2": 0
+        },
+        "ordine": 4255093396
+      },
+      "msBuild": 3409.4,
+      "msPack": 1214.9,
+      "privacyOk": true
+    }
+  }
+}
