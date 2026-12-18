@@ -1,5 +1,5 @@
 {
-  "aggiornato": "18.12.2026 11:24",
+  "aggiornato": "18.12.2026 15:59",
   "aziende": [
     {
       "ord": 7,
@@ -646,12 +646,17 @@
       "data": "04.12.2026",
       "cosa": "30× Pizza Margherita pronta Regina; 30× Panuozzo bresaola, mozzarella e rucola; 10× Coca-Cola Original; 25× Tiramisù; 6× Vino rosso Barolo (Piemonte); 24× Acqua naturale Evian 0.5 L",
       "importo": 658.65,
-      "stato": "ordinato",
-      "nota": "Conferma d'ordine: no",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: no Fattura: V-SAP-2026-079 (oggetto/file V-SAP-2026-078, testo V-SAP-2026-78), 18.12.2026, ricevuta il 18.12.2026 alle 10:59 da saporidicasa.rv@gmail.com (rif. Sienna Iadonisi; in intestazione PDF resta ancora saporidicasa2026@gmail.com). Destinatario Trasporti Leventina SA, Fabio Gianella, Via Cantonale 18, 6760 Faido e vostra data 04.12.2026 corretti; pagamento 30 giorni, IBAN CH9368306508650724331 corretto. Errori: numero fattura discordante tra oggetto/file (078) e PDF (079); tutti e 6 i prezzi unitari differiscono dall'ordine (SAP-017 Pizza 30× 6.00 vs 6.20; SAP-014 Panuozzo 30× 5.00 vs 5.15; SAP-003 Coca-Cola 10× 11.20 vs 11.50; SAP-018 Tiramisù 25× 5.00 vs 5.15; SAP-008 Barolo 6× 6.40 vs 6.60; SAP-001 Evian 24× 1.90 vs 1.45), portando il totale a CHF 651.00 invece di CHF 658.65 (-CHF 7.65); calcolo IVA errato (2.6% CHF 15.93 e 8.1% CHF 3.11 calcolate come sul netto senza aggiungerle al totale, anziché scorporate da IVA inclusa). Pagamento sospeso in attesa di fattura corretta.",
       "fasi": [
         {
           "data": "04.12.2026",
           "evento": "ordinato"
+        },
+        {
+          "data": "18.12.2026",
+          "evento": "fattura V-SAP-2026-079 (ogg. 078) ricevuta da Sapori di casa alle 10:59 (CHF 651.00 vs 658.65, numero discordante e anomalia IVA; pagamento sospeso)",
+          "ora": "10:59"
         }
       ],
       "invio": "2026-12-04 17:58"
