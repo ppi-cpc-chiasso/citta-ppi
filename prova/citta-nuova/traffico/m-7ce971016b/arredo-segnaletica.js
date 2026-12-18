@@ -12,7 +12,7 @@ export function disegnaSegnaletica(C, merge, piano, linea, parent) {
     b.setAttribute('color', new C.BufferAttribute(a, 3)); lista.push(b);
   }
   const box = (x, y, z, w, h, d, colore, ry = 0, lista = opache) => aggiungi(new C.BoxGeometry(w, h, d), lista, colore, x, y, z, ry);
-  const tubo = (x, y, z, h, r = 0.055) => { aggiungi(new C.CylinderGeometry(r, r, h, 8), opache, '#77828b', x, y, z); ostacoli.push({ x, z, r, top: y + h / 2 }); };
+  const tubo = (x, y, z, h, r = 0.055, ostacolo = true) => { aggiungi(new C.CylinderGeometry(r, r, h, 8), opache, '#77828b', x, y, z); if(ostacolo)ostacoli.push({ x, z, r, top: y + h / 2 }); };
   const tratto = (a, b, w, colore = '#f5f1de', lista = terra, y = 0.19) => {
 // --- citta-nuova-35 bianco inizio ---
     if(piano.segni35&&lista===terra&&colore!=='#f4c430')colore='#ffffff';
@@ -60,6 +60,14 @@ export function disegnaSegnaletica(C, merge, piano, linea, parent) {
       ctx.fillStyle = '#cf272c'; ctx.beginPath(); ctx.moveTo(u + 78, v + 12); ctx.lineTo(u + 178, v + 12); ctx.lineTo(u + 128, v + 116); ctx.closePath(); ctx.fill();
       ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(u + 91, v + 21); ctx.lineTo(u + 165, v + 21); ctx.lineTo(u + 128, v + 96); ctx.closePath(); ctx.fill();
       if (voce.rotonda) { ctx.fillStyle = '#1265ad'; ctx.beginPath(); ctx.arc(u + 218, v + 64, 27, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = 'bold 42px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('↺', u + 218, v + 79); }
+    } else if(voce.tipo==='preavviso51'||voce.tipo==='divieto51'){
+      ctx.fillStyle=voce.tipo==='preavviso51'?'#17496e':'#b5262e';ctx.fillRect(u+4,v+4,248,120);
+      ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 23px sans-serif';ctx.fillText(voce.nome,u+128,v+73,235);
+    } else if(voce.tipo==='attraversamento51'){
+      ctx.fillStyle='#17568a';ctx.fillRect(u+3,v+3,250,122);
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(u+128,v+10);ctx.lineTo(u+172,v+73);ctx.lineTo(u+84,v+73);ctx.fill();
+      ctx.fillStyle='#173345';ctx.font='38px sans-serif';ctx.textAlign='center';ctx.fillText('🚶︎',u+128,v+65);
+      ctx.fillStyle='#fff';ctx.font='bold 25px sans-serif';ctx.fillText(voce.nome,u+128,v+108);
     } else {
       ctx.fillStyle = '#17496e'; ctx.fillRect(u + 4, v + 4, 248, 120); ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
       ctx.font = 'bold 23px sans-serif'; ctx.fillText(voce.tipo === 'fermata' ? 'BUS · LINEA 1' : 'CITY LAB', u + 128, v + 43);
@@ -72,14 +80,16 @@ export function disegnaSegnaletica(C, merge, piano, linea, parent) {
   }
   let tile = 0;
   for (const s of piano.segnali) {
-    tubo(s.x, 1.45, s.z, 2.6);
+    const quota=s.y51??0;
+    const pista=s.tipo==='preavviso51'||s.tipo==='divieto51';
+    tubo(s.x, quota+(pista?1.05:1.45), s.z, pista?2.1:2.6,.055,!pista);
     // La normale frontale (-tangente) guarda chi arriva, mai chi esce dall'incrocio.
     const ry = s.tipo === "nome" ? Math.atan2(s.fz, -s.fx) : Math.atan2(-s.fx, -s.fz);
     if (s.tipo === 'semaforo') {
       box(s.x, 2.8, s.z, 0.36, 1.15, 0.26, '#1c242a', ry);
       for (let i = 0; i < 3; i++) luci.push({ segnale: s, lente: i, x: s.x - s.fx * 0.15, y: 3.15 - i * 0.34, z: s.z - s.fz * 0.15, ry });
       if (s.precedenza) targa({ ...s, tipo: 'precedenza' }, tile++, s.x, 1.9, s.z, ry, 1, 0.7);
-    } else targa(s, tile++, s.x, 2.5, s.z, ry, s.tipo === 'nome' ? 2.3 : 1.4, s.tipo === 'nome' ? 0.6 : 0.9);
+    } else targa(s, tile++, s.x, quota+(pista?1.85:2.5), s.z, ry, pista?.65:s.tipo === 'nome' ? 2.3 : 1.4, pista?.38:s.tipo === 'nome' ? 0.6 : 0.9);
   }
   let contatto = null;
   for (const f of linea.fermate) {

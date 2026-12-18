@@ -61,6 +61,17 @@ export function nastroStrada35(m,s,w){
   out[i]=[c[0]-nx*h,c[1]-nz*h];out[2*n-i-1]=[c[0]+nx*h,c[1]+nz*h];
  }return out;
 }
+// Isola a goccia sul centro del braccio: non copre la corsia (offset 2 m, veicolo 1,9 m).
+function goccia49(n,s){
+ const via=s.da===n.id?s.punti:s.punti.slice().reverse(),q=via[1]||via.at(-1);
+ if(!q)return null;
+ const a=Math.atan2(q[1]-n.z,q[0]-n.x),ux=Math.cos(a),uz=Math.sin(a),px=-uz,pz=ux;
+ const u0=n.raggio+1.2,u1=n.raggio+6,hw=.65,pts=[];
+ for(let i=0;i<=14;i++){const t=i/14,u=u0+(u1-u0)*t,w=hw*Math.cos(t*Math.PI/2);pts.push([n.x+ux*u+px*w,n.z+uz*u+pz*w]);}
+ for(let i=14;i>=0;i--){const t=i/14,u=u0+(u1-u0)*t,w=hw*Math.cos(t*Math.PI/2);pts.push([n.x+ux*u-px*w,n.z+uz*u-pz*w]);}
+ if(area35(pts)<0)pts.reverse();
+ return pts;
+}
 export function fontiSuperfici35(m,rete){
  const asfalto=[],marciapiedi=[],isole=[],aree=[],bocche=[];
  const add=(p,id,tipo)=>{if(area35(p)<0)p=p.slice().reverse();asfalto.push({punti:p,id,tipo});};
@@ -86,6 +97,8 @@ export function fontiSuperfici35(m,rete){
    // L'anello di marcia resta alla stessa quota e sullo stesso asse.
    const rIsola=n.mini35?5:n.id==='x-diag'?20:ri;
    isole.push({id:n.id,x:n.x,z:n.z,r:rIsola,punti:cerchio32(n.x,n.z,rIsola,128)});
+   // r:0: il cerchio non va ridisegnato sul centro, il buco è il poligono.
+   if(n.gocce49)for(const s of m.strade)if(s.da===n.id||s.a===n.id){const g=goccia49(n,s);if(g)isole.push({id:n.id+':'+s.id,x:n.x,z:n.z,r:0,punti:g,goccia:true});}
 // --- citta-nuova-42b isole-dopo fine ---
 // --- citta-nuova-42 bocche-prima inizio ---
 /*
@@ -118,7 +131,8 @@ export function fontiSuperfici35(m,rete){
 // --- citta-nuova-42b piazza-dopo inizio ---
 */
      const piazze=['j-est','j-med','j-valle','anello-ovest','anello-est'];
-     if(n.id==='j-mezzo'||n.id==='j-cres'||piazze.includes(n.id)){
+     // Il convesso dei bracci era la macchia: l'asfalto resta solo sulle corsie spazzate.
+     if(n.tipo==='incrocio'){
        // Gli spazi fra i bracci mantengono il perimetro pedonale e una superficie pavimentata.
        if(piazze.includes(n.id))marciapiedi.push(offset35(p,-2.4,true));
 // --- citta-nuova-42b piazza-dopo fine ---
@@ -248,7 +262,8 @@ export function geometria35(T,loops,holes=[],y=.15){
 }
 
 function incrocioSegni35(m,p,x,z,extra=0){
- return m.nodi.some(n=>n.tipo==='rotonda'&&Math.hypot(x-n.x,z-n.z)<n.raggio+8+extra)||p.aree.some(n=>n.tipo==='incrocio'&&(dentro32(x,z,n.punti)||extra>0&&distanza32(x,z,[...n.punti,n.punti[0]])<extra));
+ // gocce49: il bordo dell'anello è raggio+2, la zebra può arrivare a 5 m da lì.
+ return m.nodi.some(n=>n.tipo==='rotonda'&&Math.hypot(x-n.x,z-n.z)<(n.gocce49?n.raggio+7:n.raggio+8)+extra)||p.aree.some(n=>n.tipo==='incrocio'&&(dentro32(x,z,n.punti)||extra>0&&distanza32(x,z,[...n.punti,n.punti[0]])<extra));
 }
 export function filtraZebre35(m,p,zebre){
  const valide=[];
@@ -262,7 +277,8 @@ export function filtraZebre35(m,p,zebre){
  for(const n of m.nodi.filter(n=>n.tipo==='rotonda'||n.tipo==='incrocio'))for(const s of m.strade.filter(s=>s.da===n.id||s.a===n.id)){
   if(valide.some(b=>b.stradaId===s.id&&Math.hypot(b.cx-n.x,b.cz-n.z)<65))continue;
   const L=lunghezzaVia(s.punti),begin=s.da===n.id;
-  for(let d=(n.tipo==='rotonda'?n.raggio+13:22);d<Math.min(L-12,65);d+=.5){
+  // Sulla rotonda nuova la zebra parte a 5 m dall'anello (bordo = raggio+2, metà zebra 1,5).
+  for(let d=(n.gocce49?n.raggio+8.5:n.tipo==='rotonda'?n.raggio+13:22);d<Math.min(L-12,65);d+=.5){
    const dist=begin?d:L-d,c=puntoVia(s.punti,dist),a=puntoVia(s.punti,dist-3.5),b=puntoVia(s.punti,dist+3.5);
    if(a.fx*b.fx+a.fz*b.fz<.985)continue;
    const z={stradaId:s.id,nodoId:n.id,tipo:n.tipo,sDist:dist,cx:c.x,cz:c.z,tx:c.fx,tz:c.fz,px:-c.fz,pz:c.fx,hw:s.larghezza/2,hl:1.5,larg:s.larghezza,y:.152,dirVersoNodo:begin?-1:1};

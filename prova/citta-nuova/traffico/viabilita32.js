@@ -16,6 +16,7 @@ import {compilaRotonde} from './rotonde.js';
 // --- citta-nuova-35 import-piano inizio ---
 import {compilaPiano35} from './viabilita35.js';
 // --- citta-nuova-35 import-piano fine ---
+import {preparaBivi49} from './bivi49.js';
 
 export function cerchio32(x,z,r,n=96) {
   return Array.from({length:n},(_,i)=>[x+r*Math.cos(i*2*Math.PI/n),z+r*Math.sin(i*2*Math.PI/n)]);
@@ -77,6 +78,8 @@ export function preparaMappa32(m) {
 // --- citta-nuova-42b itinerario inizio ---
   if(m.viabilita39)deviaPiste42b(m);
 // --- citta-nuova-42b itinerario fine ---
+  // Dopo lo smoothing: la rotatoria e i T non vengono più raddrizzati.
+  if(m.viabilita39)preparaBivi49(m);
   return m;
 }
 // Raccordo esatto fra cerchio esterno e bordo rettilineo del braccio: R=12 m.

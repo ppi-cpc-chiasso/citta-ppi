@@ -262,10 +262,14 @@ export function segnaliAttraversamenti51(mappa,piano,viabilita,zebre,postoLibero
     if(!st)continue;
     const fx=st.tx*dir,fz=st.tz*dir;
     const px=-fz,pz=fx;
-    for(const [u,v] of [[0,1],[-2,1],[-4,1],[1,1],[0,1.7],[-2,1.7],[-4,1.7],[-6,1],[-8,1],[-6,1.7],[-8,1.7]]){
-      const x=st.x+u*fx+(st.larg/2+v)*px,z=st.z+u*fz+(st.larg/2+v)*pz;
-      if(!postoLibero(x,z,.24)||piano.segnali.some(s=>Math.hypot(s.x-x,s.z-z)<1.4))continue;
-      piano.segnali.push({x,z,fx,fz,tipo:'attraversamento51',zebra51:z.sDist,senso:dir,nome:z.bici42b?'PEDONI E BICI':'PEDONI',stradaId:z.stradaId});
+    // posti candidati sul marciapiede destro, poi più indietro (vicino alle rotatorie del 49 lo spazio è poco)
+    const posti=[[0,1],[-2,1],[-4,1],[1,1],[0,1.7],[-2,1.7],[-4,1.7],[-6,1],[-8,1],[-6,1.7],[-8,1.7],
+      [-10,1],[-12,1],[-10,1.7],[-12,1.7],[2,1],[2,1.7],[0,2.4],[-3,2.4],[-6,2.4],
+      [-14,1],[-16,1],[-14,1.7],[-16,1.7],[3,1],[3,1.7],[0,3.1],[-4,3.1],[-8,3.1],[2,2.4],[4,1.7]];
+    for(const [u,v] of posti){
+      const sx=st.x+u*fx+(st.larg/2+v)*px,sz=st.z+u*fz+(st.larg/2+v)*pz;
+      if(!postoLibero(sx,sz,.24)||piano.segnali.some(s=>Math.hypot(s.x-sx,s.z-sz)<1.4))continue;
+      piano.segnali.push({x:sx,z:sz,fx,fz,tipo:'attraversamento51',zebra51:z.sDist,senso:dir,nome:z.bici42b?'PEDONI E BICI':'PEDONI',stradaId:z.stradaId});
       break;
     }
   }

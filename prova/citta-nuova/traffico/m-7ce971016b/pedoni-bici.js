@@ -1,7 +1,8 @@
 // Compito 10: terreno e mobilità dolce della città nuova. Nessuna dipendenza da Three.js.
+import {bloccaScavi51} from './sottopassi51.js';
 import { campionaTratto } from './rete.js';
 import { percorsoGrafo } from './incroci.js';
-import { preparaPiste, intersezioniPista } from './piste-mobilita.js';
+import { preparaPiste, intersezioniPista, quotaCircuito51 } from './piste-mobilita.js';
 export const CARREGGIATA=1, MARCIAPIEDE=2, PISTA_BICI=4, ZEBRA=8, PARCO_PIAZZA=16, ACQUA=32, LUNGOLAGO=64;
 const PEDONALE=MARCIAPIEDE|PARCO_PIAZZA|LUNGOLAGO;
 function dentro(x,z,p) { let v=false; for(let i=0,j=p.length-1;i<p.length;j=i++) if((p[i][1]>z)!==(p[j][1]>z)&&x<(p[j][0]-p[i][0])*(z-p[i][1])/(p[j][1]-p[i][1])+p[i][0])v=!v; return v; }
@@ -357,7 +358,7 @@ function* passiMobilita34(mappa,geo,motore,solidi) {
   const terreno=(yield* passiTerreno34(mappa,geo,solidi)),ciclabile=preparaPiste(mappa,terreno),grafo=(yield* passiGrafo34(terreno,geo.zebre)),pedoni=[],bici=[],biciPista=[],rng=casuale(10122026),camp=new Float64Array(5);let tempo=0;
 // --- citta-nuova-38 ciclabile-dopo inizio ---
 */
-  const preparaPiste38=(m,T)=>{const cache=geo.cache38,mem=cache?.leggi38?.('ciclabile');if(mem){T.dati.set(mem.terreno);return mem.ciclabile;}
+  const preparaPiste38=(m,T)=>{bloccaScavi51(T,m.sottopassi51);const cache=geo.cache38,mem=cache?.leggi38?.('ciclabile');if(mem){T.dati.set(mem.terreno);return mem.ciclabile;}
     const ciclabile=preparaPiste(m,T);cache?.salva38?.('ciclabile',{ciclabile,terreno:T.dati});return ciclabile;};
   const terreno=(yield* passiTerreno34(mappa,geo,solidi)),ciclabile=preparaPiste38(mappa,terreno),grafo=(yield* passiGrafo34(terreno,geo.zebre)),pedoni=[],bici=[],biciPista=[],rng=casuale(10122026),camp=new Float64Array(5);let tempo=0;
 // --- citta-nuova-38 ciclabile-dopo fine ---
@@ -458,7 +459,7 @@ function* passiMobilita34(mappa,geo,motore,solidi) {
 // --- citta-nuova-39 bici-origine-dopo fine ---
   const corsieBici=rete.tratti.filter(t=>t.tipo===0&&ammessi[t.id]&&percorsoGrafo(reteBici,origine.id,t.id)&&percorsoGrafo(reteBici,t.id,origine.id));
   function aggiungiBiciStrada(spec={}){let v=null;for(let i=0;i<80&&!v;i++){const tr=corsieBici[(rng()*corsieBici.length)|0];v=motore.aggiungiVeicolo({tipo:'bici',lunghezza:1.9,larghezza:1.55,vmax:4.2,trattoId:tr.id,...spec});}if(v){v.bici=true;v.ripianificaMobilita=()=>{let p=null;for(let i=0;i<20&&(!p||p.length<2);i++)p=percorsoGrafo(reteBici,v.tratto.id,corsieBici[(rng()*corsieBici.length)|0].id);if(!p||p.length<2)return false;v.percorso=p;v.iPerc=0;v.nodoDest=-1;return true;};v.ripianificaMobilita();bici.push(v);}return v;}
-  function aggiungiBiciPista(spec={}){const pista=spec.pista||ciclabile.piste[biciPista.length%ciclabile.piste.length];if(!pista)return null;let s=spec.s??pista.lunghezza*((biciPista.length+.5)/32);for(let i=0;i<100&&pista.veicoli.some(b=>Math.min(Math.abs(b.s-s),pista.lunghezza-Math.abs(b.s-s))<3);i++)s=(s+3.5)%pista.lunghezza;const b={...spec,id:bici.length+biciPista.length,pista,s,v:0,vmax:spec.vmax||3.5,semiL:.95,semiW:.32,x:0,z:0,fx:1,fz:0,attivo:spec.attivo??true,varco:null};campionaTratto(pista,b.s,camp);[b.x,b.z,b.fx,b.fz]=camp;biciPista.push(b);pista.veicoli.push(b);return b;}
+  function aggiungiBiciPista(spec={}){const pista=spec.pista||ciclabile.piste[biciPista.length%ciclabile.piste.length];if(!pista)return null;let s=spec.s??pista.lunghezza*((biciPista.length+.5)/32);for(let i=0;i<100&&pista.veicoli.some(b=>Math.min(Math.abs(b.s-s),pista.lunghezza-Math.abs(b.s-s))<3);i++)s=(s+3.5)%pista.lunghezza;const b={...spec,id:bici.length+biciPista.length,pista,s,v:0,vmax:spec.vmax||3.5,semiL:.95,semiW:.32,x:0,z:0,fx:1,fz:0,attivo:spec.attivo??true,varco:null};campionaTratto(pista,b.s,camp);[b.x,b.z,b.fx,b.fz]=camp;b.y=quotaCircuito51(pista,b.s);biciPista.push(b);pista.veicoli.push(b);return b;}
   function aggiornaBiciPista(dt){if(!(dt>0))return;for(let bi=0;bi<biciPista.length;bi++){const b=biciPista[bi],pista=b.pista;let libero=b.vmax*dt;
     if(!b.attivo&&!b.varco){b.v=0;continue;}b.riposo=b.riposo>dt?b.riposo-dt:0;
     const L=pista.lunghezza,pv=pista.veicoli;
@@ -471,8 +472,9 @@ function* passiMobilita34(mappa,geo,motore,solidi) {
     b.fermo=b.v<.1?(b.fermo||0)+dt:0;if(b.fermo>(b.maxFermo||0))b.maxFermo=b.fermo;
     if(b.fermo>20&&!b.varco){let best=-1,d=3;for(let j=0;j<pista.nPunti;j++){if(pista.tx[j]*b.fx+pista.tz[j]*b.fz>-.8)continue;const dd=Math.hypot(pista.x[j]-b.x,pista.z[j]-b.z);if(dd<d&&!toccaVeicolo(b,pista.x[j],pista.z[j])){best=j;d=dd;}}if(best>=0){b.s=pista.s[best];b.x=pista.x[best];b.z=pista.z[best];b.fx=pista.tx[best];b.fz=pista.tz[best];b.fermo=0;b.riposo=0;}}
     b.v=Math.min(libero/dt,b.v+1.5*dt);const nuovoS=(b.s+b.v*dt)%L;campionaTratto(pista,nuovoS,camp);
-    if(toccaVeicolo(b,camp[0],camp[1])){b.v=0;continue;}
-    b.s=nuovoS;b.x=camp[0];b.z=camp[1];b.fx=camp[2];b.fz=camp[3];
+    const y=quotaCircuito51(pista,nuovoS);
+    if(y>=-1.8&&toccaVeicolo(b,camp[0],camp[1])){b.v=0;continue;}
+    b.y=y;b.s=nuovoS;b.x=camp[0];b.z=camp[1];b.fx=camp[2];b.fz=camp[3];
   }}
   // Il motore applica il limite prima dell'integrazione: la posizione di arresto riguarda il centro del mezzo.
   motore.stat.mobilita={ultimaCausa:10,
@@ -480,7 +482,7 @@ function* passiMobilita34(mappa,geo,motore,solidi) {
       const limP=v.semiL+v.semiW+2.56,vx=v.x,vz=v.z;
       for(let i=0;i<pedoni.length;i++){const p=pedoni[i];if(!p.attivo&&!p.cross)continue;if(Math.abs(p.x-vx)+Math.abs(p.z-vz)>limP)continue;if(contattoMobilita(v,p)){this.ultimaCausa=10;return false;}}
       const limB=v.semiL+v.semiW+3.27;
-      for(let i=0;i<biciPista.length;i++){const b=biciPista[i];if(!b.attivo)continue;if(Math.abs(b.x-vx)+Math.abs(b.z-vz)>limB)continue;if(contattoMobilita(v,b)){this.ultimaCausa=11;return false;}}
+      for(let i=0;i<biciPista.length;i++){const b=biciPista[i];if(!b.attivo||b.y<-1.8)continue;if(Math.abs(b.x-vx)+Math.abs(b.z-vz)>limB)continue;if(contattoMobilita(v,b)){this.ultimaCausa=11;return false;}}
       return true;
     },
     limite(v){let stop=Infinity;this.ultimaCausa=10;const vx=v.x,vz=v.z;

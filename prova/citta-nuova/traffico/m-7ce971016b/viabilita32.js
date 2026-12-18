@@ -16,6 +16,7 @@ import {compilaRotonde} from './rotonde.js';
 // --- citta-nuova-35 import-piano inizio ---
 import {compilaPiano35} from './viabilita35.js';
 // --- citta-nuova-35 import-piano fine ---
+import {preparaBivi49} from './bivi49.js';
 
 export function cerchio32(x,z,r,n=96) {
   return Array.from({length:n},(_,i)=>[x+r*Math.cos(i*2*Math.PI/n),z+r*Math.sin(i*2*Math.PI/n)]);
@@ -77,6 +78,8 @@ export function preparaMappa32(m) {
 // --- citta-nuova-42b itinerario inizio ---
   if(m.viabilita39)deviaPiste42b(m);
 // --- citta-nuova-42b itinerario fine ---
+  // Dopo lo smoothing: la rotatoria e i T non vengono più raddrizzati.
+  if(m.viabilita39)preparaBivi49(m);
   return m;
 }
 // Raccordo esatto fra cerchio esterno e bordo rettilineo del braccio: R=12 m.
@@ -383,7 +386,7 @@ export function collegaArresti32(motore,linee,zebre) {
   const rete=motore.stat.rete;
   for(const tr of rete.tratti){if(tr.tipo!==0)continue;const sem=rete.incroci.find(i=>i.nodoIdx===tr.nodoA)?.semaforo;if(!sem)continue;
     let best=null,d=Infinity;
-    for(const st of linee){if(st.tx*st.dir*tr.tx.at(-1)+st.tz*st.dir*tr.tz.at(-1)<.5)continue;
+    for(const st of linee){if(st.versoNodo===false)continue;if(st.tx*st.dir*tr.tx.at(-1)+st.tz*st.dir*tr.tz.at(-1)<.5)continue;
       for(let i=0;i<tr.nPunti;i++){const dd=Math.hypot(st.x-tr.x[i],st.z-tr.z[i]);if(tr.lunghezza-tr.s[i]<40&&dd<d){d=dd;best=tr.s[i];}}}
     if(best!=null&&d<5){tr.stopSemaforo32=best;tr.sSicuroAuto=Math.min(tr.sSicuroAuto,best-2.2);tr.sSicuroBus=Math.min(tr.sSicuroBus,best-6);}
     else{const fallback=Math.max(0,tr.lunghezza-.5);tr.stopSemaforo32=fallback;}
