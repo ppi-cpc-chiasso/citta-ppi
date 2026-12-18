@@ -965,3 +965,59 @@ export function controlliTelaio44() {
   if (gP.gap < -0.05 || (gP.gap > 0.05 && gP.gap < 3)) err.push("case piccole, gap " + gP.gap);
   return err;
 }
+
+// --- citta-nuova-44 contiene-rapido inizio ---
+// Versione veloce ed ESATTA di piano.contiene(x,z) senza margine (compito 44, 18.12.2026).
+// Griglia di celle da 1 m: le celle toccate da un bordo di poligono sono "miste" e usano
+// la prova esatta; le altre sono tutte dentro o tutte fuori e si calcolano una volta sola
+// (dal centro, con la prova esatta). Stesso risultato di contiene, molte meno prove punto-poligono.
+// I bordi sono quelli che contiene usa davvero: per la viabilità 35 i pezzi di "fonti"
+// (le strade divise in quadrilateri, come in viabilita35.js) più i buchi; altrimenti "asfalto".
+export function contieneRapido44(piano) {
+  const contiene = piano.contiene;
+  const bordi = [];
+  if (piano.viabilita35) {
+    for (const f0 of piano.fonti || []) {
+      if (f0.tipo === 'strada') {
+        const n = f0.punti.length / 2;
+        for (let i = 1; i < n; i++) bordi.push([f0.punti[i - 1], f0.punti[i], f0.punti[2 * n - i - 1], f0.punti[2 * n - i]]);
+      } else bordi.push(f0.punti);
+    }
+  } else for (const p of piano.asfalto || []) bordi.push(p.punti);
+  if (!bordi.length) return (x, z) => contiene(x, z);
+  const C = 1;
+  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+  for (const p of bordi) for (const q of p) {
+    if (q[0] < x0) x0 = q[0]; if (q[0] > x1) x1 = q[0];
+    if (q[1] < z0) z0 = q[1]; if (q[1] > z1) z1 = q[1];
+  }
+  const ox = Math.floor(x0 / C) - 1, oz = Math.floor(z0 / C) - 1;
+  const W = Math.floor(x1 / C) - ox + 2, H = Math.floor(z1 / C) - oz + 2;
+  // 0 = da calcolare, 1 = fuori, 2 = dentro, 3 = mista (prova esatta).
+  const stato = new Uint8Array(W * H);
+  const segna = (p) => {
+    const n = p.length;
+    for (let i = 0; i < n; i++) {
+      const a = p[i], b = p[(i + 1) % n];
+      const ia = Math.floor(Math.min(a[0], b[0]) / C) - ox, ib = Math.floor(Math.max(a[0], b[0]) / C) - ox;
+      const ja = Math.floor(Math.min(a[1], b[1]) / C) - oz, jb = Math.floor(Math.max(a[1], b[1]) / C) - oz;
+      for (let i2 = Math.max(0, ia); i2 <= Math.min(W - 1, ib); i2++)
+        for (let j2 = Math.max(0, ja); j2 <= Math.min(H - 1, jb); j2++) stato[j2 * W + i2] = 3;
+    }
+  };
+  for (const p of bordi) segna(p);
+  // I buchi tolgono asfalto: anche i loro bordi rendono mista la cella.
+  if (piano.viabilita35) for (const h of piano.holes || []) segna(h);
+  return (x, z) => {
+    const i = Math.floor(x / C) - ox, j = Math.floor(z / C) - oz;
+    if (i < 0 || j < 0 || i >= W || j >= H) return false;
+    const k = j * W + i, s = stato[k];
+    if (s === 1) return false;
+    if (s === 2) return true;
+    if (s === 3) return contiene(x, z);
+    const v = contiene((i + ox + 0.5) * C, (j + oz + 0.5) * C);
+    stato[k] = v ? 2 : 1;
+    return v;
+  };
+}
+// --- citta-nuova-44 contiene-rapido fine ---
