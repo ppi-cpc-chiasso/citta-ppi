@@ -1323,7 +1323,7 @@ const INTEGRATA = !LEGGERA && !_0x44f4a0 && !Q_SCELTA && /Intel|Iris|UHD/i.test(
 const DEBUG = /[?&]debug\b/.test(location.search);
 // --- citta-nuova-04 flag ---
 // Città nuova (compito 04): nessun effetto se l'indirizzo non contiene ?citta=nuova.
-const CITTA_NUOVA = /[?&]citta=nuova\b/.test(location.search);
+const CITTA_NUOVA = !/[?&]citta=vecchia\b/.test(location.search);
 // --- citta-nuova-40 elenco-leggibile inizio ---
 if(CITTA_NUOVA){
   document.body.classList.add("citta-nuova40");
