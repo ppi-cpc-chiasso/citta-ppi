@@ -18,6 +18,7 @@ import {compilaPiano35} from './viabilita35.js';
 // --- citta-nuova-35 import-piano fine ---
 import {preparaBivi49} from './bivi49.js';
 import {preparaOspedale49b} from './ospedale49b.js';
+import {preparaCurve49c} from './curve49c.js';
 
 export function cerchio32(x,z,r,n=96) {
   return Array.from({length:n},(_,i)=>[x+r*Math.cos(i*2*Math.PI/n),z+r*Math.sin(i*2*Math.PI/n)]);
@@ -83,6 +84,7 @@ export function preparaMappa32(m) {
   if(m.viabilita39)preparaBivi49(m);
   // Via continua davanti all'ospedale: dopo i bivi, così la curva non viene riscritta.
   preparaOspedale49b(m);
+  if(m.viabilita39)preparaCurve49c(m);
   return m;
 }
 // Raccordo esatto fra cerchio esterno e bordo rettilineo del braccio: R=12 m.

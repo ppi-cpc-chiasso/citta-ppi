@@ -53,7 +53,7 @@ export function nastro35(p,w){return [...offset35(p,-w/2),...offset35(p,w/2).rev
 export function nastroStrada35(m,s,w){
  const p=s.punti,out=nastro35(p,w),n=p.length;
  for(const [i,id] of [[0,s.da],[n-1,s.a]]){
-  const node=m.nodi.find(v=>v.id===id);if(node?.tipo!=='curva'||!node.id.startsWith('faro-'))continue;
+  const node=m.nodi.find(v=>v.id===id);if(node?.tipo!=='curva'||!(node.curva49c||node.id.startsWith('faro-')))continue;
   const other=m.strade.filter(v=>v!==s&&(v.da===id||v.a===id));if(other.length!==1)continue;
   const o=other[0],v=o.da===id?o.punti[1]:o.punti.at(-2),c=p[i],a=i===0?v:p[i-1],b=i===0?p[1]:v;
   const dx=c[0]-a[0],dz=c[1]-a[1],ex=b[0]-c[0],ez=b[1]-c[1],l=Math.hypot(dx,dz),k=Math.hypot(ex,ez);
@@ -113,7 +113,7 @@ export function fontiSuperfici35(m,rete){
    }
 // --- citta-nuova-42 bocche-dopo fine ---
    aree.push({id:n.id,x:n.x,z:n.z,r:r+16,tipo:'rotonda'});
-  }else if(n.tipo==='incrocio'||n.tipo==='curva'){
+  }else if(n.tipo==='incrocio'||n.tipo==='curva'&&!n.curva49c){
    const pts=[];
    for(const t of rete.tratti)if(t.tipo===1&&t.nodoId===n.id)for(let i=0;i<t.nPunti;i+=Math.max(1,Math.floor(t.nPunti/30)))for(const l of [-6.4,6.4])for(const w of [-1.6,1.6])pts.push([t.x[i]+t.tx[i]*l-t.tz[i]*w,t.z[i]+t.tz[i]*l+t.tx[i]*w]);
 // --- citta-nuova-42 biforcazioni-prima inizio ---
@@ -334,7 +334,32 @@ export function segnaletica35(piano,m,p,zebre,arresti){
   }
  }
  for(const s of m.strade){const L=lunghezzaVia(s.punti),nA=m.nodi.find(n=>n.id===s.da),nB=m.nodi.find(n=>n.id===s.a);
-  for(let d=.5;d<L-.5;d+=.5){const close=Math.min(nA?.tipo==='curva'?Infinity:d,nB?.tipo==='curva'?Infinity:L-d)<45;
+  const vicinaAlNodo=d=>Math.min(nA?.tipo==='curva'?Infinity:d,nB?.tipo==='curva'?Infinity:L-d)<45;
+  if(s.curva49c){
+   // Ogni segmento condivide la sezione con il successivo. Al giunto tra le due vie
+   // si usa lo stesso vertice a bisettrice del cordolo, anche per i margini.
+   for(const off of [-s.larghezza/2+.35,0,s.larghezza/2-.35]){
+    const basso=nastroStrada35(m,s,-2*(off-.06));
+    const alto=nastroStrada35(m,s,-2*(off+.06));
+    let acc=0;
+    for(let i=1;i<s.punti.length;i++){
+     const a=s.punti[i-1],b=s.punti[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);
+     const passi=Math.ceil(l/.5);
+     const interpola=(p,t)=>p[i-1].map((v,k)=>v+(p[i][k]-v)*t);
+     for(let j=0;j<passi;j++){
+      const u=j/passi,v=(j+1)/passi,d=acc+l*(u+v)/2;
+      const continua=(s.curva49c.daNodo?d:L-d)<=s.curva49c.continua||vicinaAlNodo(d);
+      if(off===0&&!continua&&Math.floor(d/3)%2!==0)continue;
+      const tipo=off!==0?'margine35':continua?'mezzeria-continua35':'mezzeria-tratteggiata35';
+      const pol=[interpola(basso,u),interpola(basso,v),interpola(alto,v),interpola(alto,u)];
+      if(riserva(pol,tipo,s.id))linee.push({larghezza:.12,tipo,stradaId:s.id,y:.207,punti35:pol,curva49c:true});
+     }
+     acc+=l;
+    }
+   }
+   continue;
+  }
+  for(let d=.5;d<L-.5;d+=.5){const close=vicinaAlNodo(d);
    const offsets=[[-s.larghezza/2+.35,'margine35'],[s.larghezza/2-.35,'margine35']];
    if(close||Math.floor(d/3)%2===0)offsets.push([0,close?'mezzeria-continua35':'mezzeria-tratteggiata35']);
    if(s.corsie>=4&&Math.floor(d/3)%2===0)offsets.push([-3.75,'corsia35'],[3.75,'corsia35']);

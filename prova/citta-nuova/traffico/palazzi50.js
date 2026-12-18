@@ -133,7 +133,7 @@ function pianifica(p, alti, arredi) {
   const arrediPiazze = Object.values(piazze.liste).flat().map(({ tipo, limiti: { x0, x1, z0, z1 } }) => ({
     nome: tipo, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, hw: (x1 - x0) / 2, hd: (z1 - z0) / 2, cs: 1, sn: 0
   }));
-  const divieti = [...edifici.filter(b => b.tipo !== 'esclusa14').map(b => baseEdificio(b, p.torri)), ...arredi.filter(a => !a.rimovibile), ...arrediPiazze, ...zebre,
+  const divieti = [...edifici.filter(b => b.tipo !== 'esclusa14').map(b => baseEdificio(b, p.torri)), ...arredi.filter(a => !a.rimovibile), ...p.arrediFissi, ...arrediPiazze, ...zebre,
     ...mappa.piste32.flatMap(v => segmenti(v.punti, 1.5)),
     ...percorsi.flatMap(v => segmenti(v, 1.05)),
     ...parcheggi.piazzole.map(q => ({ cx: q.x, cz: q.z, cs: Math.cos(q.rot), sn: Math.sin(q.rot), hw: q.w / 2 + 1, hd: q.d / 2 + 1 })),

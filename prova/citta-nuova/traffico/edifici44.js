@@ -519,6 +519,12 @@ export function sistemaEdifici44(ctx) {
   };
   // Conta solo il terreno nuovo, fuori dall'impronta di prima della mossa. Un accorciamento non aggiunge niente.
   const territorioOk = (b, prima) => {
+    // Il campionamento della pianta può saltare un angolo che sporge sul parcheggio.
+    const sagomaPrima = {...prima, cs: b.cs, sn: b.sn};
+    for (const lotto of lottiVicini(b.cx, b.cz)) {
+      const pen = separaSat(b, lotto).penetrazione;
+      if (pen > 1e-6 && pen > separaSat(sagomaPrima, lotto).penetrazione + 1e-6) return false;
+    }
     const h = ambiente.ospedale;
     for (const [x, z] of campioni(b)) {
       const dx = x - prima.cx, dz = z - prima.cz;

@@ -289,7 +289,7 @@ function accorciaPolilineaAiNodi(punti, nodoInizio, nodoFine, larghezzaStrada, a
 // --- citta-nuova-35 trim-curve-dopo inizio ---
 */
     // Lascia spazio al raccordo fra i due semianelli: gli offset terminali prima si incrociavano.
-    const trim35=n=>n?.viabilita35&&n.tipo==='curva'&&n.id.startsWith('faro-')?2:trim(n);
+    const trim35=n=>n?.viabilita35&&n.tipo==='curva'&&(n.curva49c||n.id.startsWith('faro-'))?2:trim(n);
     let a=trim35(nodoInizio),b=trim35(nodoFine);const k=Math.min(1,length*.8/(a+b||1));a*=k;b*=k;
 // --- citta-nuova-35 trim-curve-dopo fine ---
     const out=[];let d=0;for(let i=1;i<punti.length;i++){
@@ -403,7 +403,7 @@ export function compilaReteStradale(mappa) {
     if(mappa.viabilita32){nodo.viabilita32=true;nodo.piazzola32=n.piazzola32;}
 // --- citta-nuova-32 nodo fine ---
 // --- citta-nuova-35 nodi inizio ---
-    if(mappa.viabilita35){nodo.viabilita35=true;nodo.mini35=n.mini35;nodo.isola35=n.isola35;}
+    if(mappa.viabilita35){nodo.viabilita35=true;nodo.mini35=n.mini35;nodo.isola35=n.isola35;nodo.curva49c=n.curva49c;}
 // --- citta-nuova-35 nodi fine ---
     nodi.push(nodo);
     nodiMap.set(nodo.id, nodo);
@@ -459,7 +459,7 @@ export function compilaReteStradale(mappa) {
     const larghezza = Number(sRaw.larghezza) || (sRaw.corsie === 4 ? 14 : 9);
     const corsiePerSenso = Number(sRaw.corsiePerSenso) || (sRaw.corsie === 4 ? 2 : 1);
     const tipoStrada = sRaw.tipo || 'strada';
-    const vLimite = velocitaLimitePerTipo(tipoStrada);
+    const vLimite = sRaw.curva49c ? 30 / 3.6 : velocitaLimitePerTipo(tipoStrada);
 
     const puntiAccorciati = accorciaPolilineaAiNodi(puntiOrig, nodoDa, nodoA, larghezza, avvisi);
 
