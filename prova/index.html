@@ -75396,6 +75396,165 @@ async function preparaShaderAvvio() {
 }
 AVVIO.fine("Preparazione shader e primo rendering");
 AVVIO.fase("Primi fotogrammi");
+// --- citta-nuova-48 taratura inizio ---
+// Taratura del PC della scuola (?taratura, aggiunge da sé ?perf): misure fisse di CPU e GPU
+// per costruire sul Mac un simulatore fedele. Non cambia nulla se il parametro manca.
+if (new URLSearchParams(location.search).has("taratura")) (() => {
+  const qs = new URLSearchParams(location.search);
+  if (!qs.has("perf")) { location.replace(location.pathname + "?perf&" + location.search.slice(1) + location.hash); return; }
+  const T = _0x2c0457, R = _0x869079, S = _0x51bee6, CAM = _0x3f79d1;
+  const gl = R.getContext();
+  const ext = R.capabilities.isWebGL2 ? gl.getExtension("EXT_disjoint_timer_query_webgl2") : null;
+  const ris = { versione: "48.1", quando: new Date().toISOString(), indirizzo: location.search, ua: navigator.userAgent,
+    core: navigator.hardwareConcurrency || 0, memoriaGB: navigator.deviceMemory || 0,
+    schermo: [screen.width, screen.height, devicePixelRatio], finestra: [innerWidth, innerHeight], gpu: "", timerGpu: !!ext };
+  try { const d = gl.getExtension("WEBGL_debug_renderer_info"); ris.gpu = d ? gl.getParameter(d.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); } catch (e) {}
+  const box = document.createElement("section");
+  box.style.cssText = "position:fixed;left:12px;bottom:12px;z-index:99999;width:min(520px,92vw);background:#fff;color:#111;font:14px/1.4 system-ui,sans-serif;padding:12px 14px;border-radius:10px;box-shadow:0 4px 24px rgba(0,0,0,.3)";
+  const st = document.createElement("div");
+  box.append(st); document.body.append(box);
+  const stato = t => { st.textContent = "Taratura · " + t; };
+  stato("attendo che la città sia completa… non toccare il mouse.");
+  const raf = () => new Promise(r => requestAnimationFrame(r));
+  const attesa = ms => new Promise(r => setTimeout(r, ms));
+  const ord = a => [...a].sort((x, y) => x - y);
+  const med = a => a.length ? +ord(a)[Math.floor(a.length / 2)].toFixed(3) : null;
+  const p95 = a => a.length ? +ord(a)[Math.floor((a.length - 1) * 0.95)].toFixed(3) : null;
+
+  // n render della scena s con la camera c: CPU di renderer.render e GPU con le query a tempo.
+  async function misuraRender(s, c, n) {
+    const cpu = [], gpu = [], pend = [];
+    let calls = 0, tris = 0;
+    for (let i = 0; i < n; i++) {
+      await raf();
+      let qy = null;
+      if (ext && !gl.getQuery(ext.TIME_ELAPSED_EXT, gl.CURRENT_QUERY)) { qy = gl.createQuery(); gl.beginQuery(ext.TIME_ELAPSED_EXT, qy); }
+      const t0 = performance.now(); R.render(s, c); const t1 = performance.now();
+      if (qy) { gl.endQuery(ext.TIME_ELAPSED_EXT); pend.push(qy); }
+      calls = R.info.render.calls; tris = R.info.render.triangles;
+      if (i >= 2) cpu.push(t1 - t0);
+    }
+    for (let k = 0; k < 90 && pend.length; k++) {
+      await raf();
+      const disgiunta = gl.getParameter(ext.GPU_DISJOINT_EXT);
+      for (let i = pend.length - 1; i >= 0; i--) {
+        const qy = pend[i];
+        if (gl.getQueryParameter(qy, gl.QUERY_RESULT_AVAILABLE)) {
+          if (!disgiunta) gpu.push(gl.getQueryParameter(qy, gl.QUERY_RESULT) / 1e6);
+          gl.deleteQuery(qy); pend.splice(i, 1);
+        }
+      }
+    }
+    for (const qy of pend) gl.deleteQuery(qy);
+    const g = gpu.length > 4 ? gpu.slice(2) : gpu;
+    return { cpu: med(cpu), cpu95: p95(cpu), gpu: med(g), gpu95: p95(g), nGpu: g.length, disegni: calls, triangoli: tris,
+      buffer: [gl.drawingBufferWidth, gl.drawingBufferHeight] };
+  }
+  function camera(pos, guarda) {
+    const c = CAM.clone();
+    c.aspect = gl.drawingBufferWidth / Math.max(1, gl.drawingBufferHeight); c.updateProjectionMatrix();
+    c.position.set(...pos); c.lookAt(new T.Vector3(...guarda)); c.updateMatrixWorld(true);
+    return c;
+  }
+  function cpuBanco() {
+    const prove = {
+      calcolo() { const a = new Float64Array(1 << 20); let s = 0; for (let k = 0; k < 4; k++) for (let i = 0; i < a.length; i++) { a[i] = Math.sin(i * 0.001 + k) * 1.0001 + a[i] * 0.5; s += a[i]; } return s; },
+      ordina() { const a = new Float64Array(200000); let x = 12345; for (let i = 0; i < a.length; i++) { x = (x * 1103515245 + 12345) % 2147483648; a[i] = x; } a.sort(); return a[7]; },
+      oggetti() { const l = []; for (let i = 0; i < 200000; i++) l.push({ x: i, y: i * 2, z: i % 7 }); const m = new Map(); for (const o of l) m.set(o.x, o); let s = 0; for (let i = 0; i < 200000; i += 3) s += m.get(i).y; return s; },
+      json() { const a = []; for (let i = 0; i < 20000; i++) a.push({ n: "voce" + i, v: [i, i / 3, i % 5] }); return JSON.parse(JSON.stringify(a)).length; },
+      matrici() { const m = new T.Matrix4(), v = new T.Vector3(), q = new T.Quaternion(); let s = 0; for (let i = 0; i < 300000; i++) { q.setFromAxisAngle(v.set(0, 1, 0), i * 1e-4); m.compose(v.set(i % 9, 1, 2), q, v.clone().set(1, 1, 1)); s += m.elements[0]; } return s; }
+    };
+    const out = {};
+    for (const [nome, f] of Object.entries(prove)) { const t = []; for (let k = 0; k < 5; k++) { const a = performance.now(); f(); t.push(performance.now() - a); } out[nome] = med(t); }
+    return out;
+  }
+  function scenaSintetica(tipo) {
+    const s = new T.Scene(); s.background = new T.Color(0x9fb8c8);
+    s.add(new T.HemisphereLight(0xffffff, 0x667755, 1.2));
+    const sole = new T.DirectionalLight(0xffffff, 2); sole.position.set(3, 5, 2); s.add(sole);
+    const mat = new T.MeshStandardMaterial({ color: 0xc8a070, roughness: 0.7 });
+    const c = new T.PerspectiveCamera(55, gl.drawingBufferWidth / Math.max(1, gl.drawingBufferHeight), 0.1, 500);
+    const geos = [];
+    if (tipo === "disegni") {
+      const g = new T.BoxGeometry(0.6, 0.6, 0.6); geos.push(g);
+      for (let i = 0; i < 800; i++) { const m = new T.Mesh(g, mat); m.position.set((i % 40) - 20, Math.floor(i / 40) - 10, -30); s.add(m); }
+      c.position.set(0, 0, 0);
+    } else if (tipo === "triangoli") {
+      const g = new T.SphereGeometry(1, 1000, 500); geos.push(g);
+      const m = new T.Mesh(g, mat); m.position.set(0, 0, -12); s.add(m); c.position.set(0, 0, 0);
+    } else {
+      const g = new T.PlaneGeometry(400, 400); geos.push(g);
+      const tm = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, transparent: true, opacity: 0.08, depthWrite: false });
+      for (let i = 0; i < 12; i++) { const m = new T.Mesh(g, tm); m.position.z = -5 - i * 0.1; s.add(m); }
+      c.position.set(0, 0, 0);
+    }
+    c.lookAt(0, 0, -1); c.updateMatrixWorld(true);
+    return { s, c, libera() { geos.forEach(g => g.dispose()); mat.dispose(); } };
+  }
+  async function frameNormali(n) {
+    const t = []; let prima = await new Promise(r => requestAnimationFrame(r));
+    for (let i = 0; i < n; i++) { const ora = await new Promise(r => requestAnimationFrame(r)); t.push(ora - prima); prima = ora; }
+    return { media: +(t.reduce((a, b) => a + b, 0) / t.length).toFixed(2), mediana: med(t), p95: p95(t), sopra33: t.filter(x => x > 33.4).length, n };
+  }
+  async function esegui() {
+    const t0 = performance.now();
+    while (performance.now() - t0 < 90000) {
+      if (/completamento arredi e mobilit/.test(AVVIO.rapporto?.() || "")) break;
+      await attesa(1000);
+    }
+    stato("città pronta, attendo che si assesti (10 s)…"); await attesa(10000);
+    ris.avvio = (AVVIO.rapporto?.() || "").trim();
+    stato("1/5 · fotogrammi normali (8 s)…");
+    ris.normali = await frameNormali(480);
+    stato("2/5 · prove della CPU…"); await raf();
+    ris.cpu = cpuBanco();
+    const prOrig = R.getPixelRatio(); ris.pixelRatio = prOrig;
+    const viste = {
+      corrente: [CAM.position.toArray(), new T.Vector3(0, 0, -1).applyQuaternion(CAM.quaternion).multiplyScalar(60).add(CAM.position).toArray()],
+      panoramica: [[0, 220, 380], [0, 0, 0]], dallAlto: [[0, 320, 1], [0, 0, 0]],
+      viale: [[-20, 14, 60], [30, 4, -40]], lungolago: [[-60, 25, 230], [-150, 0, 140]], quartiere: [[140, 35, -60], [80, 0, -150]]
+    };
+    ris.viste = {};
+    const fattori = [prOrig, prOrig * 0.625, Math.min(1, prOrig * 1.25)];
+    let i = 0;
+    for (const [nome, [pos, guarda]] of Object.entries(viste)) {
+      ris.viste[nome] = { pos, guarda };
+      for (const pr of fattori) {
+        stato(`3/5 · città, vista ${++i}/${Object.keys(viste).length * fattori.length}…`);
+        R.setPixelRatio(pr); await raf();
+        ris.viste[nome]["pr" + pr.toFixed(2)] = await misuraRender(S, camera(pos, guarda), 24);
+      }
+    }
+    R.setPixelRatio(prOrig); await raf();
+    stato("4/5 · prove sintetiche della scheda grafica…");
+    ris.sintetiche = {};
+    for (const tipo of ["disegni", "triangoli", "riempimento"]) {
+      const sc = scenaSintetica(tipo);
+      ris.sintetiche[tipo] = await misuraRender(sc.s, sc.c, 24);
+      sc.libera();
+    }
+    stato("5/5 · di nuovo fotogrammi normali (5 s)…");
+    ris.normaliDopo = await frameNormali(300);
+    ris.perf = (document.querySelector("#perf pre")?.textContent || "").split("\n").slice(0, 26).join("\n");
+    ris.durataS = +((performance.now() - t0) / 1000).toFixed(1);
+    mostra();
+  }
+  function mostra() {
+    const testo = JSON.stringify(ris);
+    box.textContent = "";
+    const h = document.createElement("div"); h.style.fontWeight = "600"; h.textContent = "Taratura completata. Copia il testo e incollalo nella chat.";
+    const area = document.createElement("textarea"); area.value = testo; area.readOnly = true;
+    area.style.cssText = "display:block;width:100%;height:140px;margin:8px 0;font:11px monospace";
+    const b = document.createElement("button"); b.textContent = "Copia"; b.style.cssText = "font:inherit;padding:6px 14px";
+    const esito = document.createElement("span");
+    b.onclick = async () => { try { await navigator.clipboard.writeText(testo); esito.textContent = " Copiato"; } catch (e) { area.select(); esito.textContent = " Seleziona tutto e copia (Ctrl+C)"; } };
+    const s = document.createElement("a"); s.textContent = " · Scarica file"; s.href = URL.createObjectURL(new Blob([testo], { type: "application/json" })); s.download = "taratura-scuola.json";
+    box.append(h, area, b, esito, s);
+    window.__TARATURA = ris;
+  }
+  esegui().catch(e => { ris.errore = String(e && e.stack || e); mostra(); });
+})();
+// --- citta-nuova-48 taratura fine ---
 if (DEBUG) {
   // INVERNO: diagnostica disponibile soltanto con ?debug.
   window.__INVERNO=INVERNO;
