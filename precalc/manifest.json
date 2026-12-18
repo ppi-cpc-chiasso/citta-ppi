@@ -1,17 +1,17 @@
 {
-  "generatoIl": "2026-12-14T17:21:54.289Z",
+  "generatoIl": "2026-12-18T07:05:49.266Z",
   "profili": {
     "std": {
       "profilo": "std",
-      "codice": "2026-12-14-v1",
-      "impronta": "36337af048e46a8b",
+      "codice": "2026-12-15-baia",
+      "impronta": "9305db1d076b8741",
       "file": "precalc/std.clpc.gz",
-      "gzBytes": 5873260,
-      "rawBytes": 30551488,
-      "geometrie": 448,
+      "gzBytes": 7383579,
+      "rawBytes": 39154764,
+      "geometrie": 444,
       "filariAlberi": 89,
-      "rampeRitagli": 59,
-      "distStaticiGruppi": 129,
+      "rampeRitagli": 58,
+      "distStaticiGruppi": 127,
       "distIstanze": 4,
       "distAuto": 23,
       "rng": {
@@ -35,21 +35,21 @@
         },
         "ordine": 4255093396
       },
-      "msBuild": 4693.4,
-      "msPack": 1526.8,
+      "msBuild": 5012.9,
+      "msPack": 2038.2,
       "privacyOk": true
     },
     "bassa": {
       "profilo": "bassa",
-      "codice": "2026-12-14-v1",
-      "impronta": "22d72fc5f489a5c1",
+      "codice": "2026-12-15-baia",
+      "impronta": "8ee9439c1c978193",
       "file": "precalc/bassa.clpc.gz",
-      "gzBytes": 3184311,
-      "rawBytes": 25608464,
-      "geometrie": 185,
+      "gzBytes": 4678811,
+      "rawBytes": 34250964,
+      "geometrie": 193,
       "filariAlberi": 89,
-      "rampeRitagli": 60,
-      "distStaticiGruppi": 44,
+      "rampeRitagli": 59,
+      "distStaticiGruppi": 46,
       "distIstanze": 0,
       "distAuto": 23,
       "rng": {
@@ -73,8 +73,8 @@
         },
         "ordine": 4255093396
       },
-      "msBuild": 3409.4,
-      "msPack": 1214.9,
+      "msBuild": 3791.6,
+      "msPack": 1662.1,
       "privacyOk": true
     }
   }
