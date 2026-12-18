@@ -110,6 +110,9 @@ export function cordoliAccessi42(T, piano, lotti, unisci) {
     const w=larghezzaAccesso42(q)/2+.1;
     return [[sezione(q,-w,q.r-1),sezione(q,w,q.r-1),sezione(q,w,q.r+1.5),sezione(q,-w,q.r+1.5)]];
   });
+// --- citta-nuova-42b varchi-cordolo inizio ---
+  varchi.push(...(arguments[4]||[]));
+// --- citta-nuova-42b varchi-cordolo fine ---
   const parti=[];
   for (const p of piano.bordo) {
     const esterno=offset35(p,-.16,true);

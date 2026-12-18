@@ -1,3 +1,7 @@
+// --- citta-nuova-42b import inizio ---
+import {deviaPiste42b,disegnaPiste42b} from './ciclabile42b.js';
+export {deviaPiste42b,disegnaPiste42b,affiancaZebre42b,varchiCordolo42b} from './ciclabile42b.js';
+// --- citta-nuova-42b import fine ---
 // --- citta-nuova-39 accessi-import inizio ---
 import {allineaAccessi39} from './viabilita39.js';
 // --- citta-nuova-39 accessi-import fine ---
@@ -57,6 +61,9 @@ export function preparaMappa32(m) {
     let best=main[0],d=Infinity;for(const q of main){const dd=Math.hypot(q[0]-p[0][0],q[1]-p[0][1]);if(dd<d){best=q;d=dd;}}
     p.unshift(best);m.piste32.push({id:'penisola-'+i,punti:p,arrivi:[p.at(-1)]});
   }
+// --- citta-nuova-42b itinerario inizio ---
+  if(m.viabilita39)deviaPiste42b(m);
+// --- citta-nuova-42b itinerario fine ---
   return m;
 }
 // Raccordo esatto fra cerchio esterno e bordo rettilineo del braccio: R=12 m.
@@ -364,6 +371,9 @@ export function collegaArresti32(motore,linee,zebre) {
 }
 
 export function creaPiste32(T,merge,m,piano,materiale) {
+// --- citta-nuova-42b disegno inizio ---
+  if(m.attraversamenti42b)return disegnaPiste42b(T,merge,m,piano,materiale);
+// --- citta-nuova-42b disegno fine ---
   const parts=[],col=new T.Color(),cross=[];
   const quad=(a,b,w,c,y)=>{const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<.001)return;const nx=-dz/l*w/2,nz=dx/l*w/2;
     const g=new T.BufferGeometry(),p=[[a[0]+nx,y,a[1]+nz],[a[0]-nx,y,a[1]-nz],[b[0]-nx,y,b[1]-nz],[b[0]+nx,y,b[1]+nz]];

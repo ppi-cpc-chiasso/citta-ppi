@@ -77,7 +77,16 @@ export function fontiSuperfici35(m,rete){
    const bordo=n.mini35?r-1:r;
    add(cerchio32(n.x,n.z,bordo,128),n.id,'rotonda');marciapiedi.push(cerchio32(n.x,n.z,bordo+2.6,128));
 // --- citta-nuova-42 raggio-dopo fine ---
+// --- citta-nuova-42b isole-prima inizio ---
+/*
+// --- citta-nuova-42b isole-prima fine ---
    isole.push({id:n.id,x:n.x,z:n.z,r:ri,punti:cerchio32(n.x,n.z,ri,128)});
+// --- citta-nuova-42b isole-dopo inizio ---
+*/
+   // L'anello di marcia resta alla stessa quota e sullo stesso asse.
+   const rIsola=n.mini35?5:n.id==='x-diag'?20:ri;
+   isole.push({id:n.id,x:n.x,z:n.z,r:rIsola,punti:cerchio32(n.x,n.z,rIsola,128)});
+// --- citta-nuova-42b isole-dopo fine ---
 // --- citta-nuova-42 bocche-prima inizio ---
 /*
 // --- citta-nuova-42 bocche-prima fine ---
@@ -102,7 +111,17 @@ export function fontiSuperfici35(m,rete){
 */
    if(pts.length){
      const p=convesso35(pts);
+// --- citta-nuova-42b piazza-prima inizio ---
+/*
+// --- citta-nuova-42b piazza-prima fine ---
      if(n.id==='j-mezzo'||n.id==='j-cres'){
+// --- citta-nuova-42b piazza-dopo inizio ---
+*/
+     const piazze=['j-est','j-med','j-valle','anello-ovest','anello-est'];
+     if(n.id==='j-mezzo'||n.id==='j-cres'||piazze.includes(n.id)){
+       // Gli spazi fra i bracci mantengono il perimetro pedonale e una superficie pavimentata.
+       if(piazze.includes(n.id))marciapiedi.push(offset35(p,-2.4,true));
+// --- citta-nuova-42b piazza-dopo fine ---
        // Unisci fasce spazzate dalle manovre. L'inviluppo convesso di tutti i bracci
        // riempiva anche lo spazio fra le due strade in corrispondenza della biforcazione.
        const fasce=[];

@@ -66494,7 +66494,15 @@ return {creaLungolago, creaCasualeDefault};
 // --- citta-nuova-42 firma-dopo inizio ---
 */
     const segnali42=await import(base32+"segnaletica.js");
+// --- citta-nuova-42b firma-prima inizio ---
+/*
+// --- citta-nuova-42b firma-prima fine ---
     const codice34=montaCittaNuova.toString()+[viab32,viab35,accessi42,segnali42,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
+// --- citta-nuova-42b firma-dopo inizio ---
+*/
+    const mobilita42b=await import(base32+"piste-mobilita.js");
+    const codice34=montaCittaNuova.toString()+[viab32,viab35,accessi42,segnali42,mobilita42b,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
+// --- citta-nuova-42b firma-dopo fine ---
 // --- citta-nuova-42 firma-dopo fine ---
 // --- citta-nuova-35 firma-dopo fine ---
     const firma=await native34.firma34(codice34+JSON.stringify([mappa,input34,profilo34,PRECALC_CODICE_VER]));
@@ -67197,8 +67205,16 @@ return {creaLungolago, creaCasualeDefault};
   }
 // --- citta-nuova-42 cordoli-dopo inizio ---
 */
+// --- citta-nuova-42b cordoli-prima inizio ---
+/*
+// --- citta-nuova-42b cordoli-prima fine ---
   posa(geo38('cordoli42',()=>accessi42.cordoliAccessi42(THREE,piano32,pianta42.lots,mergeGeometries)),
     "marciapiede",matMarcia,null,false,true);
+// --- citta-nuova-42b cordoli-dopo inizio ---
+*/
+  posa(geo38('cordoli42',()=>accessi42.cordoliAccessi42(THREE,piano32,pianta42.lots,mergeGeometries,viab32.varchiCordolo42b(mappa))),
+    "marciapiede",matMarcia,null,false,true);
+// --- citta-nuova-42b cordoli-dopo fine ---
 // --- citta-nuova-42 cordoli-dopo fine ---
   for(const n of piano32.isole)posa(anello(n.x,n.z,n.r,n.r+.22,.18,128),"marciapiede",matMarcia,null,false,true);
 // --- citta-nuova-35 cordoli fine ---
@@ -67481,6 +67497,9 @@ return {creaLungolago, creaCasualeDefault};
 // --- citta-nuova-32 zebre fine ---
 // --- citta-nuova-35 zebre inizio ---
   viab35.filtraZebre35(mappa,piano32,zebreDati);
+// --- citta-nuova-42b zebre inizio ---
+  viab32.affiancaZebre42b(mappa,zebreDati);
+// --- citta-nuova-42b zebre fine ---
 // --- citta-nuova-35 zebre fine ---
   // Disegna le strisce pedonali (parallele al senso di marcia, larghe quanto la carreggiata)
   // e le corrispondenti linee di arresto a 1,5 m dal bordo sulla sola semicarreggiata in arrivo.
@@ -67506,7 +67525,14 @@ return {creaLungolago, creaCasualeDefault};
     zb.stopLinee = [];
     for (const dir of sensiArresto) {
       // Veicolo che avanza lungo (tx*dir, tz*dir) tiene la destra su (-tz*dir, tx*dir) = (px*dir, pz*dir).
+// --- citta-nuova-42b arresti-prima inizio ---
+/*
+// --- citta-nuova-42b arresti-prima fine ---
       const dStop = HL_ZEBRA + 1.5 + 0.19;
+// --- citta-nuova-42b arresti-dopo inizio ---
+*/
+      const dStop = (zb.bici42b===dir ? 3.1+1.3 : HL_ZEBRA) + 1.5 + 0.19;
+// --- citta-nuova-42b arresti-dopo fine ---
       const sx = zb.cx - zb.tx * dir * dStop + zb.px * dir * (zb.larg * 0.25);
       const sz = zb.cz - zb.tz * dir * dStop + zb.pz * dir * (zb.larg * 0.25);
 // --- citta-nuova-35 arresti-validi inizio ---
