@@ -1,5 +1,5 @@
 {
-  "aggiornato": "17.12.2026 14:29",
+  "aggiornato": "18.12.2026 10:42",
   "aziende": [
     {
       "ord": 7,
@@ -1930,8 +1930,8 @@
       "data": "25.11.2026",
       "cosa": "48× Acqua naturale Evian 0.5 L; 10× Patatine Takis Blue Heat 250 g; 10× Patatine al formaggio Fonzies 250 g; 12× Panuozzo bresaola, mozzarella e rucola; 4× Coca-Cola Original; 24× Succo di frutta Michel 0.25 L",
       "importo": 261.1,
-      "stato": "confermato",
-      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-SAP-2026-055). Corretta, consegna sett. 50 (righe, prezzi e quantità coincidono con l'ordine del 25.11).",
+      "stato": "fatturato",
+      "nota": "Conferma d'ordine: sì, 26.11.2026 (V-SAP-2026-055). Corretta, consegna sett. 50 (righe, prezzi e quantità coincidono con l'ordine del 25.11). Fattura: V-SAP-2026-055, 18.12.2026, ricevuta il 18.12.2026 alle 10:34 dal nuovo indirizzo saporidicasa.rv@gmail.com (rif. Vanesa Qakolli; in intestazione PDF resta ancora saporidicasa2026@gmail.com). Destinatario Trasporti Leventina SA, Fabio Gianella, Via Cantonale 18, 6760 Faido e vostra data 25.11.2026 corretti; pagamento 30 giorni, IBAN CH9368306508650724331 corretto. Errori su prezzi e IVA: tutti i 6 prezzi unitari differiscono dall'ordine e dalla conferma (SAP-001 Evian 48× CHF 1.90 = 91.20 invece di 1.45 = 69.60; SAP-009 Takis 10× 2.40 invece di 2.50; SAP-010 Fonzies 10× 1.50 invece di 1.55; SAP-014 Panuozzo 12× 5.00 invece di 5.15; SAP-003 Coca-Cola 4× 11.20 invece di 11.50; SAP-004 Succo Michel 24× 1.72 invece di 1.80), portando il totale a CHF 276.28 invece di CHF 261.10 (+CHF 15.18); inoltre IVA 2.6% esposta CHF 7.18 (calcolata come 276.28 × 2.6% invece di scorporarla da IVA inclusa, dove sarebbe CHF 7.00). Pagamento sospeso in attesa di fattura corretta.",
       "fasi": [
         {
           "data": "25.11.2026",
@@ -1940,6 +1940,11 @@
         {
           "data": "26.11.2026",
           "evento": "conferma d'ordine V-SAP-2026-055 ricevuta da Sapori di casa"
+        },
+        {
+          "data": "18.12.2026",
+          "evento": "fattura V-SAP-2026-055 ricevuta da Sapori di casa alle 10:34 (CHF 276.28 errati vs 261.10 dell'ordine e anomalia IVA; pagamento sospeso)",
+          "ora": "10:34"
         }
       ]
     },
