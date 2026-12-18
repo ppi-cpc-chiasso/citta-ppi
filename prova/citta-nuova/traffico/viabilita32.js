@@ -53,6 +53,19 @@ export function preparaMappa32(m) {
 // --- citta-nuova-35 larghezze fine ---
   // Il collegamento dell'ospedale usa il capolinea esistente, interamente a terra.
   m.ospedale32={x:-294,z:20,w:26,d:16,piani:4,accesso:[[-328,42],[-314,42],[-310,34],[-294,34]]};
+// --- citta-nuova-43 ospedale-mappa inizio ---
+  const osp=m.ospedale32;
+  osp.servizio43={
+    strada:[[-321.5,42],[-266.7,42]],
+    prontoSoccorso:[[-303,41],[-303,34]],
+    zebra:{x:-269.7,z0:38.5,z1:45.5},
+    cammino:[
+      [[-271.4,56.7,.24],[-269.7,56.7,.24],[-269.7,53.7,.136],[-269.7,46.1,.136],[-269.7,45.5,.153]],
+      [[-269.7,38.5,.153],[-269.7,37.9,.136],[-269.7,34,.136]],
+      [[-269.7,34,.136],[-294,34,.136],[-294,28.01,.2]]
+    ]
+  };
+// --- citta-nuova-43 ospedale-mappa fine ---
   // Una rete continua sul lago. I frammenti dei viali vengono soppressi, non chiusi a circuito.
   // I due rami già previsti sulle penisole si innestano sul punto più vicino della dorsale.
   const main=m.lungolago.pistaBici;
@@ -305,7 +318,14 @@ export function creaOspedale32(T,merge,h,materiale) {
   box(-7.76,1.2,11.8,.08,.25,.9,'#c83239');box(-7.75,1.2,11.8,.09,.9,.25,'#c83239');
   for(const x of [-10.2,-7.8])for(const z of [10.5,13.5])box(x,.45,z,.18,.55,.55,'#303940');
   // Sei stalli bianchi sul parcheggio, tutti nel medesimo buffer a colori.
+// --- citta-nuova-43 ospedale-stalli-prima inizio ---
+/*
+// --- citta-nuova-43 ospedale-stalli-prima fine ---
   for(let i=0;i<=6;i++)box(-1+i*2.7,.18,18,.09,.02,4.7,'#f5f4ed');
+// --- citta-nuova-43 ospedale-stalli-dopo inizio ---
+*/
+  // Gli stalli sono nel lotto pubblico, separato dal piazzale del pronto soccorso.
+// --- citta-nuova-43 ospedale-stalli-dopo fine ---
   const geo=merge(parts,false);for(const p of parts)p.dispose();const mesh=new T.Mesh(geo,materiale({vertexColors:true,roughness:.86}));mesh.castShadow=true;mesh.receiveShadow=true;gruppo.add(mesh);
   return {gruppo,disegni:1,triangoli:geo.attributes.position.count/3,finestre,piani:4,x:h.x,z:h.z};
 }

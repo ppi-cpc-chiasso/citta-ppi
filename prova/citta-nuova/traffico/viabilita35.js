@@ -150,9 +150,19 @@ export function fontiSuperfici35(m,rete){
   }
  }
  const h=m.ospedale32;
+// --- citta-nuova-43 ospedale-superfici-prima inizio ---
+/*
+// --- citta-nuova-43 ospedale-superfici-prima fine ---
  asfalto.push({id:'ospedale',tipo:'accesso',punti:nastro35(h.accesso,7)});
  asfalto.push({id:'ospedale',tipo:'parcheggio',punti:[[h.x-18,31],[h.x+18,31],[h.x+18,42],[h.x-18,42]]});
  marciapiedi.push(nastro35(h.accesso,10));
+// --- citta-nuova-43 ospedale-superfici-dopo inizio ---
+*/
+ const servizio=h.servizio43;
+ add(nastro35(servizio.strada,7),'servizio-ospedale','strada');
+ add(nastro35(servizio.prontoSoccorso,6),'pronto-soccorso','accesso');
+ marciapiedi.push(nastro35(servizio.strada,11.8));
+// --- citta-nuova-43 ospedale-superfici-dopo fine ---
  return {asfalto,marciapiedi,isole,aree,bocche};
 }
 // Unione piana dei contorni. Taglia gli spigoli alle intersezioni, conserva solo il bordo
