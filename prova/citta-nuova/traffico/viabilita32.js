@@ -17,6 +17,7 @@ import {compilaRotonde} from './rotonde.js';
 import {compilaPiano35} from './viabilita35.js';
 // --- citta-nuova-35 import-piano fine ---
 import {preparaBivi49} from './bivi49.js';
+import {preparaOspedale49b} from './ospedale49b.js';
 
 export function cerchio32(x,z,r,n=96) {
   return Array.from({length:n},(_,i)=>[x+r*Math.cos(i*2*Math.PI/n),z+r*Math.sin(i*2*Math.PI/n)]);
@@ -52,7 +53,7 @@ export function preparaMappa32(m) {
 // --- citta-nuova-35 larghezze inizio ---
   if(m.viabilita35)for(const s of m.strade)s.larghezza=s.corsie>=4?16.5:8.8;
 // --- citta-nuova-35 larghezze fine ---
-  // Il collegamento dell'ospedale usa il capolinea esistente, interamente a terra.
+  // Impronta iniziale dell'ospedale: preparaOspedale49b la sostituisce con la via passante.
   m.ospedale32={x:-294,z:20,w:26,d:16,piani:4,accesso:[[-328,42],[-314,42],[-310,34],[-294,34]]};
 // --- citta-nuova-43 ospedale-mappa inizio ---
   const osp=m.ospedale32;
@@ -80,6 +81,8 @@ export function preparaMappa32(m) {
 // --- citta-nuova-42b itinerario fine ---
   // Dopo lo smoothing: la rotatoria e i T non vengono più raddrizzati.
   if(m.viabilita39)preparaBivi49(m);
+  // Via continua davanti all'ospedale: dopo i bivi, così la curva non viene riscritta.
+  preparaOspedale49b(m);
   return m;
 }
 // Raccordo esatto fra cerchio esterno e bordo rettilineo del braccio: R=12 m.
