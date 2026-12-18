@@ -80,6 +80,19 @@ export function compilaSegnaletica(rete, mappa, zebre, postoLibero = () => true,
 // --- citta-nuova-32 arretra-chiudi inizio ---
       }
 // --- citta-nuova-32 arretra-chiudi fine ---
+// --- citta-nuova-42 ricerca-bordo inizio ---
+      if (!posto && rete.viabilita32) {
+        // Sulla curva la prima fila del marciapiede può coincidere con il raccordo.
+        cerca: for (const lato of [.55,1.1]) {
+          for (let arretra=3;arretra<=Math.min(38,esterna.lunghezza-1);arretra++) {
+            const p=bordo(esterna,esterna.lunghezza-arretra);
+            p.x-=p.fz*lato;
+            p.z+=p.fx*lato;
+            if(posizioneLibera(p.x,p.z)){posto=p;break cerca;}
+          }
+        }
+      }
+// --- citta-nuova-42 ricerca-bordo fine ---
       if (posto) segnali.push({ ...posto, tipo, nodoId: n.id, stradaId: esterna.stradaId, senso: esterna.senso, corsie: corsie.map(t => t.id), semaforo, mask, precedenza, rotonda: n.tipo === 'rotonda' });
       else mancanti.push(n.id + ':' + esterna.stradaId + ':' + esterna.senso);
       for (const t of corsie) {

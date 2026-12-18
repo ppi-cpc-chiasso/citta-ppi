@@ -22,8 +22,24 @@ export function preparaPiste(mappa,terreno) {
     // Un solo itinerario continuo visita dorsale e due rami; i ritorni alle mete
     // sono in sede propria. Il centro del circuito resta sempre nel nastro disegnato.
     const main=mappa.piste32[0].punti,via=[];
+// --- citta-nuova-42b innesti-prima inizio ---
+/*
+// --- citta-nuova-42b innesti-prima fine ---
     for(const p of main){via.push(p);for(const branch of mappa.piste32.slice(1))if(branch.punti[0]===p){via.push(...branch.punti.slice(1),...branch.punti.slice(0,-1).reverse());}}
+// --- citta-nuova-42b innesti-dopo inizio ---
+*/
+    const rami=mappa.piste32.slice(1);
+    for(const p of main){
+      via.push(p);
+      for(const {punti} of rami)if(punti[0][0]===p[0]&&punti[0][1]===p[1]){
+        via.push(...punti.slice(1),...punti.slice(0,-1).reverse());
+      }
+    }
+// --- citta-nuova-42b innesti-dopo fine ---
     const pista=circuitoPista(via);pista.id=0;
+// --- citta-nuova-42b doppio-senso inizio ---
+    if(mappa.attraversamenti42b)pista.doppiaSede42b=true;
+// --- citta-nuova-42b doppio-senso fine ---
     for(const p of mappa.piste32)terreno.nastro(p.punti,1.3,4);
     return {piste:[pista],disegni:[],rete32:mappa.piste32};
   }
@@ -61,6 +77,9 @@ export function intersezioniPista(rete,pista,zebre) {
     for(let i=0;i<tr.nPunti;i++){const x=tr.x[i],z=tr.z[i];if(x<tMinX)tMinX=x;if(x>tMaxX)tMaxX=x;if(z<tMinZ)tMinZ=z;if(z>tMaxZ)tMaxZ=z;}
     if(tMaxX<pMinX||tMinX>pMaxX||tMaxZ<pMinZ||tMinZ>pMaxZ)continue;
     let precedente=-100;
+// --- citta-nuova-42b deduplica-stato inizio ---
+    const incroci42b=pista.doppiaSede42b?[]:null;
+// --- citta-nuova-42b deduplica-stato fine ---
     for(let i=1;i<tr.nPunti;i++){
       const ax=tr.x[i-1],az=tr.z[i-1],tx1=tr.x[i],tz1=tr.z[i];
       const sx0=ax<tx1?ax:tx1,sx1=ax>tx1?ax:tx1,sz0=az<tz1?az:tz1,sz1=az>tz1?az:tz1;
@@ -79,7 +98,23 @@ export function intersezioniPista(rete,pista,zebre) {
         const j=cands[ci],bx=pista.x[j-1],bz=pista.z[j-1],ex=pista.x[j]-bx,ez=pista.z[j]-bz,den=dx*ez-dz*ex;
         if(Math.abs(den)<1e-8)continue;
         const u=((bx-ax)*ez-(bz-az)*ex)/den,v=((bx-ax)*dz-(bz-az)*dx)/den;if(u<0||u>1||v<0||v>1)continue;
+// --- citta-nuova-42b deduplica-prima inizio ---
+/*
+// --- citta-nuova-42b deduplica-prima fine ---
         const s=tr.s[i-1]+u*(tr.s[i]-tr.s[i-1]),sB=pista.s[j-1]+v*(pista.s[j]-pista.s[j-1]);if(Math.abs(s-precedente)<2)continue;precedente=s;
+// --- citta-nuova-42b deduplica-dopo inizio ---
+*/
+        const s=tr.s[i-1]+u*(tr.s[i]-tr.s[i-1]),sB=pista.s[j-1]+v*(pista.s[j]-pista.s[j-1]);
+        if(incroci42b){
+          // La stessa corsia auto incrocia entrambi i sensi della ciclabile a un metro
+          // di distanza. Un doppione è vicino anche lungo il circuito della bici.
+          if(incroci42b.some(p=>Math.abs(s-p.s)<2&&Math.abs(sB-p.sB)<2))continue;
+          incroci42b.push({s,sB});
+        }else{
+          if(Math.abs(s-precedente)<2)continue;
+          precedente=s;
+        }
+// --- citta-nuova-42b deduplica-dopo fine ---
         const z={id:'bici-'+pista.id+'-'+varchi31.length,attivi:[],inAttesa:[],corsie:[],sensori:[],riposo:0,hl:2,hw:2,usi:0,cx:ax+u*dx,cz:az+u*dz,pista,sB};
         const c={tratto:tr,sCentro:s,sStop:s-3.5,zebra:z};tr.zebre.push(c);z.corsie.push(c);varchi31.push(z);pista.varchiAuto.push(z);
       }

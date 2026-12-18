@@ -102,6 +102,9 @@ export function disegnaSegnaletica(C, merge, piano, linea, parent) {
     tile++;
 // --- citta-nuova-36 palina-dopo fine ---
 // --- citta-nuova-33 segnaletica-bus-terra inizio ---
+// --- citta-nuova-42 stalli-bus-apri inizio ---
+    if (!arguments[6]) {
+// --- citta-nuova-42 stalli-bus-apri fine ---
     // Segnaletica a terra "BUS" gialla e delimitazione stallo sulla corsia del bus (0 draw call extra: unita in terra).
     const bp = (u, v) => ({ x: f.bx + f.fx * u - f.fz * v, z: f.bz + f.fz * u + f.fx * v });
     const giallo = '#f4c430';
@@ -119,6 +122,9 @@ export function disegnaSegnaletica(C, merge, piano, linea, parent) {
       [[2.2, -0.65], [1.45, -0.65]], [[1.45, -0.65], [1.45, 0]], [[1.45, 0], [2.2, 0]], [[2.2, 0], [2.2, 0.65]], [[2.2, 0.65], [1.45, 0.65]]
     ];
     for (const [aL, bL] of segB) tratto(bp(aL[0], aL[1]), bp(bL[0], bL[1]), 0.18, giallo, terra, 0.194);
+// --- citta-nuova-42 stalli-bus-chiudi inizio ---
+    }
+// --- citta-nuova-42 stalli-bus-chiudi fine ---
 // --- citta-nuova-33 segnaletica-bus-terra fine ---
     if (f.ricarica) {
       // Colonna e armadio sul marciapiede; soltanto la traversa alta arriva sopra la corsia del bus.

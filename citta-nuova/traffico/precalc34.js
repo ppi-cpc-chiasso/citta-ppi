@@ -55,16 +55,36 @@ export function decodifica34(buffer,firma,profilo) {
 export async function preparaCache34({firma,profilo,base,cattura=false,leggi=fetch}) {
   const cache={firma,profilo,cattura,domande:new Map(),geometrie:new Map(),hit:0,miss:0,motivo:'ripiego',nativa:null};
   if(!cattura&&firma){
+// --- citta-nuova-42 scadenza-prima inizio ---
+/*
+// --- citta-nuova-42 scadenza-prima fine ---
     const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),4000);
+// --- citta-nuova-42 scadenza-dopo inizio ---
+*/
+    const abort=new AbortController();
+    let timer=setTimeout(()=>abort.abort(),4000);
+// --- citta-nuova-42 scadenza-dopo fine ---
     try{
       const m=await leggi(new URL('manifest.json',base),{signal:abort.signal,cache:'no-cache'});if(!m.ok)throw Error('manifest assente');
       const manifest=await m.json(),p=manifest.profili?.[profilo];
       if(!p||p.firma!==firma||!/^[-\w]+\.cln\.gz$/.test(p.file)||!globalThis.DecompressionStream)throw Error('profilo assente o diverso');
+// --- citta-nuova-42 scadenza-file inizio ---
+      // Il manifesto è piccolo. Il profilo occupa diversi MB sulla rete della scuola.
+      clearTimeout(timer);
+      timer=setTimeout(()=>abort.abort(),15000);
+// --- citta-nuova-42 scadenza-file fine ---
       const r=await leggi(new URL(p.file+'?v='+p.sha256,base),{signal:abort.signal});if(!r.ok)throw Error('file assente');
       const zip=await r.arrayBuffer();if(zip.byteLength>32e6||await firma34(new Uint8Array(zip))!==p.sha256)throw Error('integrità nativa');
       cache.nativa=decodifica34(await new Response(new Blob([zip]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),firma,profilo);
       cache.motivo='nativo';
+// --- citta-nuova-42 diagnostica-prima inizio ---
+/*
+// --- citta-nuova-42 diagnostica-prima fine ---
     }catch(e){cache.motivo='ripiego: '+e.message;}finally{clearTimeout(timer);}
+// --- citta-nuova-42 diagnostica-dopo inizio ---
+*/
+    }catch(e){cache.motivo='ripiego: '+(abort.signal.aborted?'scadenza precalcolo':e.message);}finally{clearTimeout(timer);}
+// --- citta-nuova-42 diagnostica-dopo fine ---
   }
 // --- citta-nuova-38 cache-dati inizio ---
   cache.dati38=new Map();cache.fasi38={};
