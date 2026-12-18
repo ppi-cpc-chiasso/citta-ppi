@@ -495,6 +495,20 @@ export function sistemaEdifici44(ctx) {
   const edifici = (ctx.edifici || []).filter((b) => b && b.tipo !== "esclusa14");
   const orig = new WeakMap();
   for (const b of edifici) orig.set(b, { cx: b.cx, cz: b.cz, hw: b.hw, hd: b.hd });
+  // Piazzole del compito 43: il centro della casa è scritto nel vialetto. Se la casa si sposta,
+  // l'audit la segna orfana. Resta ferma; il vicino, se può, chiude o apre la fessura.
+  const ancorePiazzola = [];
+  for (const [idx, q] of (ctx.lots || []).entries()) {
+    if (!q || q.tipo !== "casa" || !Number.isFinite(q.casa)) continue;
+    const casa = (ctx.paths || []).find((p) => p && p.posto === idx && p.casa === q.casa && Number.isFinite(p.cx) && Number.isFinite(p.cz));
+    if (casa) ancorePiazzola.push(casa);
+  }
+  const fermo = (b) => {
+    const o = orig.get(b);
+    if (!o) return false;
+    for (const p of ancorePiazzola) if (Math.hypot(o.cx - p.cx, o.cz - p.cz) < 0.01) return true;
+    return false;
+  };
   const lottiVicini = grigliaLotti(ctx.lots);
   const ambiente = {
     ospedale: ctx.ospedale || null,
@@ -518,7 +532,7 @@ export function sistemaEdifici44(ctx) {
   };
 
   const lecito = (b, primaPen, prima) => {
-    if (!MOBILE.has(b.tipo)) return false;
+    if (!MOBILE.has(b.tipo) || fermo(b)) return false;
     if (b.hw < 1.7 || b.hd < 1.7) return false;
     if (!territorioOk(b, prima)) return false;
     if (!penOk(b, primaPen, edifici)) return false;
@@ -526,7 +540,7 @@ export function sistemaEdifici44(ctx) {
   };
 
   const proponi = (b, vx, vz, avanza) => {
-    if (!MOBILE.has(b.tipo) || !Number.isFinite(avanza) || Math.abs(avanza) < 0.008) return 0;
+    if (!MOBILE.has(b.tipo) || fermo(b) || !Number.isFinite(avanza) || Math.abs(avanza) < 0.008) return 0;
     const prima = copia(b);
     const primaPen = penVicine(b, edifici);
     const tenta = (trasla) => {
@@ -551,8 +565,8 @@ export function sistemaEdifici44(ctx) {
     const ora = misura(c.a, c.b);
     const delta = ora.gap - target;
     if (Math.abs(delta) < 0.012) return !illegale(ora.gap, c.a, c.b);
-    const bloccoA = !MOBILE.has(c.a.tipo) || gia.has(c.a);
-    const bloccoB = !MOBILE.has(c.b.tipo) || gia.has(c.b);
+    const bloccoA = !MOBILE.has(c.a.tipo) || gia.has(c.a) || fermo(c.a);
+    const bloccoB = !MOBILE.has(c.b.tipo) || gia.has(c.b) || fermo(c.b);
     if (bloccoA && bloccoB) return false;
     const quota = bloccoA || bloccoB ? delta * scala : delta * scala * 0.5;
     if (!bloccoA) proponi(c.a, ora.vx, ora.vz, quota);
@@ -633,7 +647,10 @@ export function sistemaEdifici44(ctx) {
       if (Math.hypot(a.cx - b.cx, a.cz - b.cz) > mezzo(a) + mezzo(b) + 0.5) continue;
       const sat = separaSat(a, b);
       if (sat.penetrazione <= 0.03) continue;
-      const mobile = MOBILE.has(a.tipo) ? a : b;
+      const puoA = MOBILE.has(a.tipo) && !fermo(a);
+      const puoB = MOBILE.has(b.tipo) && !fermo(b);
+      if (!puoA && !puoB) continue;
+      const mobile = puoA ? a : b;
       const altro = mobile === a ? b : a;
       const verso = mobile === a ? sat : { vx: -sat.vx, vz: -sat.vz };
       const prima = copia(mobile);
@@ -686,12 +703,12 @@ export function sistemaEdifici44(ctx) {
         const delta = Math.max(-0.45, Math.min(0.45, deltaPieno));
         const sa = copia(c.a), sb = copia(c.b);
         let any = false;
-        if (MOBILE.has(c.a.tipo) && provaUnico(c.a, ora.vx, ora.vz, delta * 0.5)) any = true;
-        if (MOBILE.has(c.b.tipo) && provaUnico(c.b, -ora.vx, -ora.vz, delta * 0.5)) any = true;
+        if (MOBILE.has(c.a.tipo) && !fermo(c.a) && provaUnico(c.a, ora.vx, ora.vz, delta * 0.5)) any = true;
+        if (MOBILE.has(c.b.tipo) && !fermo(c.b) && provaUnico(c.b, -ora.vx, -ora.vz, delta * 0.5)) any = true;
         if (!any) {
           ripristina(c.a, sa); ripristina(c.b, sb);
-          if (MOBILE.has(c.a.tipo) && provaUnico(c.a, ora.vx, ora.vz, delta)) any = true;
-          else if (MOBILE.has(c.b.tipo) && provaUnico(c.b, -ora.vx, -ora.vz, delta)) any = true;
+          if (MOBILE.has(c.a.tipo) && !fermo(c.a) && provaUnico(c.a, ora.vx, ora.vz, delta)) any = true;
+          else if (MOBILE.has(c.b.tipo) && !fermo(c.b) && provaUnico(c.b, -ora.vx, -ora.vz, delta)) any = true;
         }
         const dopo = misura(c.a, c.b).gap;
         const chiusa = !illegale(dopo, c.a, c.b);
@@ -848,7 +865,7 @@ export function sistemaEdifici44(ctx) {
     az.bd.fx = Math.sin(b.rot || 0); az.bd.fz = Math.cos(b.rot || 0);
   }
 
-  return { passi, mossi, resti, geos, geosVuote, porteRuotate, percorsi, porteScoperte, caseTolte: 0 };
+  return { passi, mossi, resti, geos, geosVuote, porteRuotate, percorsi, porteScoperte, caseTolte: 0, piazzoleAncora: ancorePiazzola.length };
 }
 
 function postoAlbero(x, z, ctx) {
@@ -963,6 +980,20 @@ export function controlliTelaio44() {
   sistemaEdifici44({ ...ctx, edifici: [I, J], suAsfalto: (x) => x > 1.7 && x < 3.5 });
   const gP = misura(I, J);
   if (gP.gap < -0.05 || (gP.gap > 0.05 && gP.gap < 3)) err.push("case piccole, gap " + gP.gap);
+  // Casa con piazzola: centro e impronta restano. Il vicino chiude la fessura.
+  const K = piatto(-4.6, 0, 8, 6, 0);
+  const L = piatto(4.6, 0, 8, 6, 0);
+  const k0 = { cx: K.cx, cz: K.cz, hw: K.hw, hd: K.hd };
+  sistemaEdifici44({
+    ...ctx,
+    edifici: [K, L],
+    lots: [{ tipo: "casa", casa: 7, x: -4.6, z: -8, w: 2.6, d: 5.4, rot: 0 }],
+    paths: [{ casa: 7, cx: -4.6, cz: 0, posto: 0 }]
+  });
+  if (Math.abs(K.cx - k0.cx) > 1e-6 || Math.abs(K.cz - k0.cz) > 1e-6 || Math.abs(K.hw - k0.hw) > 1e-6 || Math.abs(K.hd - k0.hd) > 1e-6) err.push("casa con piazzola si è mossa");
+  const gK = misura(K, L);
+  if (gK.gap < -0.05 || (gK.gap > 0.05 && gK.gap < 3)) err.push("vincolo piazzola, gap " + gK.gap);
+  if (Math.abs(L.cx - 4.6) < 1e-4 && Math.abs(L.hw - 4) < 1e-4) err.push("il vicino della piazzola non ha corretto la fessura");
   return err;
 }
 
