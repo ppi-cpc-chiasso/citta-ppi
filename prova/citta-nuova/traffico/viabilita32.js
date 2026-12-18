@@ -62,8 +62,18 @@ export function preparaMappa32(m) {
 // Raccordo esatto fra cerchio esterno e bordo rettilineo del braccio: R=12 m.
 export function bocca32(n,s,r,mar=0) {
   const via=s.da===n.id?s.punti:s.punti.slice().reverse();
+// --- citta-nuova-42 tangente-prima inizio ---
+/*
+// --- citta-nuova-42 tangente-prima fine ---
   const q=via.find(p=>Math.hypot(p[0]-n.x,p[1]-n.z)>r+17)||via.at(-1);
   const a=Math.atan2(q[1]-n.z,q[0]-n.x),ux=Math.cos(a),uz=Math.sin(a),hw=s.larghezza/2+mar,R=12-mar;
+// --- citta-nuova-42 tangente-dopo inizio ---
+*/
+  const ridisegnata=arguments[4];
+  const q=ridisegnata?via[1]:via.find(p=>Math.hypot(p[0]-n.x,p[1]-n.z)>r+17)||via.at(-1);
+  const a=Math.atan2(q[1]-n.z,q[0]-n.x),ux=Math.cos(a),uz=Math.sin(a),hw=s.larghezza/2+mar;
+  const R=(ridisegnata?(n.mini35?5.5:s.corsie===2?8:12):12)-mar;
+// --- citta-nuova-42 tangente-dopo fine ---
   const cy=hw+R,cx=Math.sqrt((r+R)**2-cy*cy),end=cx+4,side=[];
   for(const sign of [-1,1]){
     const points=[[end,sign*hw],[cx,sign*hw]],tx=cx*r/(r+R),ty=sign*cy*r/(r+R);

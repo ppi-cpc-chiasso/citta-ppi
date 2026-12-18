@@ -68,14 +68,65 @@ export function fontiSuperfici35(m,rete){
  for(const n of m.nodi){
   if(n.tipo==='rotonda'){
    const r=n.raggio+2,ri=n.mini35?2.5:n.raggio*.58;
+// --- citta-nuova-42 raggio-prima inizio ---
+/*
+// --- citta-nuova-42 raggio-prima fine ---
    add(cerchio32(n.x,n.z,r,128),n.id,'rotonda');marciapiedi.push(cerchio32(n.x,n.z,r+2.6,128));
+// --- citta-nuova-42 raggio-dopo inizio ---
+*/
+   const bordo=n.mini35?r-1:r;
+   add(cerchio32(n.x,n.z,bordo,128),n.id,'rotonda');marciapiedi.push(cerchio32(n.x,n.z,bordo+2.6,128));
+// --- citta-nuova-42 raggio-dopo fine ---
    isole.push({id:n.id,x:n.x,z:n.z,r:ri,punti:cerchio32(n.x,n.z,ri,128)});
+// --- citta-nuova-42 bocche-prima inizio ---
+/*
+// --- citta-nuova-42 bocche-prima fine ---
    for(const s of m.strade)if(s.da===n.id||s.a===n.id){const b=bocca32(n,s,r);bocche.push(b);add(b.punti,n.id,'bocca');marciapiedi.push(bocca32(n,s,r+2.6,2.6).punti);}
+// --- citta-nuova-42 bocche-dopo inizio ---
+*/
+   for(const s of m.strade)if(s.da===n.id||s.a===n.id){
+     const b=bocca32(n,s,bordo,0,true);
+     bocche.push(b);add(b.punti,n.id,'bocca');
+     marciapiedi.push(bocca32(n,s,bordo+2.6,2.6,true).punti);
+   }
+// --- citta-nuova-42 bocche-dopo fine ---
    aree.push({id:n.id,x:n.x,z:n.z,r:r+16,tipo:'rotonda'});
   }else if(n.tipo==='incrocio'||n.tipo==='curva'){
    const pts=[];
    for(const t of rete.tratti)if(t.tipo===1&&t.nodoId===n.id)for(let i=0;i<t.nPunti;i+=Math.max(1,Math.floor(t.nPunti/30)))for(const l of [-6.4,6.4])for(const w of [-1.6,1.6])pts.push([t.x[i]+t.tx[i]*l-t.tz[i]*w,t.z[i]+t.tz[i]*l+t.tx[i]*w]);
+// --- citta-nuova-42 biforcazioni-prima inizio ---
+/*
+// --- citta-nuova-42 biforcazioni-prima fine ---
    if(pts.length){const p=convesso35(pts);add(p,n.id,'incrocio');marciapiedi.push(offset35(p,-2.4,true));aree.push({id:n.id,punti:offset35(p,-3,true),x:n.x,z:n.z,r:Math.max(Math.max(...p.map(q=>Math.hypot(q[0]-n.x,q[1]-n.z)))+3,...m.strade.filter(s=>s.da===n.id||s.a===n.id).map(s=>s.larghezza*1.6)),tipo:'incrocio'});}
+// --- citta-nuova-42 biforcazioni-dopo inizio ---
+*/
+   if(pts.length){
+     const p=convesso35(pts);
+     if(n.id==='j-mezzo'||n.id==='j-cres'){
+       // Unisci fasce spazzate dalle manovre. L'inviluppo convesso di tutti i bracci
+       // riempiva anche lo spazio fra le due strade in corrispondenza della biforcazione.
+       const fasce=[];
+       for(const t of rete.tratti)if(t.tipo===1&&t.nodoId===n.id){
+         let prima=null;
+         const passo=Math.max(1,Math.floor(t.nPunti/20));
+         for(let i=0;;i=Math.min(i+passo,t.nPunti-1)){
+           const sezione=sezione32([t.x[i],t.z[i],t.tx[i],t.tz[i]],6.4,1.6);
+           if(prima)fasce.push(convesso35([...prima,...sezione]));
+           prima=sezione;
+           if(i===t.nPunti-1)break;
+         }
+       }
+       for(const fascia of unione35(fasce,true).filter(r=>area35(r)>0)){
+         add(fascia,n.id,'incrocio');
+         marciapiedi.push(offset35(fascia,-2.4,true));
+       }
+     }else{
+       add(p,n.id,'incrocio');
+       marciapiedi.push(offset35(p,-2.4,true));
+     }
+     aree.push({id:n.id,punti:offset35(p,-3,true),x:n.x,z:n.z,r:Math.max(Math.max(...p.map(q=>Math.hypot(q[0]-n.x,q[1]-n.z)))+3,...m.strade.filter(s=>s.da===n.id||s.a===n.id).map(s=>s.larghezza*1.6)),tipo:'incrocio'});
+   }
+// --- citta-nuova-42 biforcazioni-dopo fine ---
    if(n.tipo==='curva')aree.push({id:n.id,x:n.x,z:n.z,r:Math.max(...m.strade.filter(s=>s.da===n.id||s.a===n.id).map(s=>s.larghezza))+3,tipo:'confluenza'});
   }
  }

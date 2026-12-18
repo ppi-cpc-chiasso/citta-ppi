@@ -59054,6 +59054,9 @@ preparaTagliDistanza125();
 creaRivaFronte();
 // INVERNO: materiali e punti esistono prima dei LOD e della compilazione, anche a nevicata spenta.
 if (INVERNO.attivo) preparaInverno();
+// --- citta-nuova-42 inverno-vecchio-apri inizio ---
+async function accessoriInvernoVecchia42() {
+// --- citta-nuova-42 inverno-vecchio-apri fine ---
 // INVERNO: dopo RNG/riduzioni della città, prima dei LOD e della precompilazione anche a spruzzi spenti.
 if (INVERNO.attivo) creaSpazzaneve();
 // INVERNO: cordoni di neve fra strada e marciapiede e mucchi agli angoli, dopo la pulizia delle strade.
@@ -59064,6 +59067,10 @@ if (INVERNO.attivo) {
   await preparaNatale();
   AVVIO.fine('Natale · addobbi e pattinatori');
 }
+// --- citta-nuova-42 inverno-vecchio-chiudi inizio ---
+}
+if (!CITTA_NUOVA && INVERNO.attivo) await accessoriInvernoVecchia42();
+// --- citta-nuova-42 inverno-vecchio-chiudi fine ---
 // AVVIO RAPIDO: cede il thread fra i gruppi di preparazione.
 if (performance.now() >= scadenzaAvvio) await pausaAvvio();
 await preparaDistanzaCitta();
@@ -59876,7 +59883,14 @@ function creaModelliParcheggi37() {
       [0.86, 0.28, -1.25]
     ];
     for (let i = 0; i < posRuote.length; i++) {
+// --- citta-nuova-42 appoggio-ruote-prima inizio ---
+/*
+// --- citta-nuova-42 appoggio-ruote-prima fine ---
       const r = new THREE.CylinderGeometry(0.28, 0.28, 0.22, 6);
+// --- citta-nuova-42 appoggio-ruote-dopo inizio ---
+*/
+      const r = new THREE.CylinderGeometry(0.28, 0.28, 0.22, 6, 1, false, Math.PI/6);
+// --- citta-nuova-42 appoggio-ruote-dopo fine ---
       r.rotateZ(Math.PI * 0.5);
       r.translate(posRuote[i][0], posRuote[i][1], posRuote[i][2]);
       parti.push(preparaColorata(THREE, r, 0x35393f));
@@ -60376,7 +60390,15 @@ function riservaParcheggi37(piano) {
   for(const q of piano.lots){
     const c=Math.cos(q.rot),sn=Math.sin(q.rot),rx=Math.abs(c)*q.w/2+Math.abs(sn)*q.d/2+2,rz=Math.abs(sn)*q.w/2+Math.abs(c)*q.d/2+2;
     indice(q.x-rx,q.x+rx,q.z-rz,q.z+rz,{q,c,sn});
+// --- citta-nuova-42 riserva-accesso-prima inizio ---
+/*
+// --- citta-nuova-42 riserva-accesso-prima fine ---
     const fronte=punto(q,0,q.d/2+(q.tipo==='autosilo'?3:0));nastro([fronte,[q.px+q.fx*(q.r-.2),q.pz+q.fz*(q.r-.2)]],q.tipo==='autosilo'?4.8:q.tipo==='raso'?5:2.6);
+// --- citta-nuova-42 riserva-accesso-dopo inizio ---
+*/
+    const fronte=punto(q,0,q.d/2+(q.tipo==='autosilo'?3:0));
+    nastro([fronte,[q.px+q.fx*(q.r-.48),q.pz+q.fz*(q.r-.48)]],q.tipo==='casa'?2.3:5);
+// --- citta-nuova-42 riserva-accesso-dopo fine ---
     if(q.tipo==='autosilo')for(const x of [-2.8,2.8])nastro([punto(q,x,q.d/2),fronte],2.4);
   }
   for(const p of piano.paths)nastro([p.porta,...p.punti],.6);
@@ -64704,6 +64726,18 @@ function creaNastroPolilinea(THREE, punti, larghezza, yQuota = 0.02, spessore = 
     const scala = i > 0 && i < punti.length-1 ? Math.min(2.1, 1/Math.max(.38, nx*-(b[1]-p[1])/l2+nz*(b[0]-p[0])/l2)) : 1;
     for (let lato=0; lato<2; lato++) { const d=(lato ? -1 : 1)*larghezza*.5*scala; bordi[lato].push([p[0]+nx*d,p[1]+nz*d]); }
   }
+// --- citta-nuova-42 nastro-lago inizio ---
+  if(arguments[5]){
+    const contorno=[...bordi[0], ...bordi[1].reverse()];
+    return accessi42.ritagliaNastroPedonale42(contorno,arguments[5]).map(([bordo,...fori])=>{
+      const shape=poligonoToShape(THREE,bordo);
+      shape.holes=fori.map(f=>poligonoToShape(THREE,f));
+      const g=new THREE.ExtrudeGeometry(shape,{depth:spessore,bevelEnabled:false,curveSegments:1});
+      g.rotateX(-Math.PI*.5);g.translate(0,yQuota,0);
+      return preparaGeo(THREE,g);
+    });
+  }
+// --- citta-nuova-42 nastro-lago fine ---
   const shape = poligonoToShape(THREE, [...bordi[0], ...bordi[1].reverse()]);
   const g = new THREE.ExtrudeGeometry(shape, {depth: spessore, bevelEnabled: false, curveSegments: 1});
   g.rotateX(-Math.PI*.5); g.translate(0,yQuota,0);
@@ -64756,7 +64790,13 @@ function creaGeometriaAlbero(THREE, specie, altezza = 5.5) {
   return parti;
 }
 
+// --- citta-nuova-42 base-nastro-lago inizio ---
+const nastroBaseLago42=creaNastroPolilinea;
+// --- citta-nuova-42 base-nastro-lago fine ---
 function creaLungolago(THREE, dati, opz = {}) {
+// --- citta-nuova-42 nastro-solo-pedonale inizio ---
+  const creaNastroPolilinea=(T,p,l,y,h)=>nastroBaseLago42(T,p,l,y,h,p===dati.lungolago?.pistaBici?null:piano32);
+// --- citta-nuova-42 nastro-solo-pedonale fine ---
 // --- citta-nuova-38 lago-leggi inizio ---
   const salvato38=leggiScena38('lungolago');
   if(salvato38){
@@ -65497,7 +65537,16 @@ function creaLungolago(THREE, dati, opz = {}) {
       const mz = (a[1] + b[1]) * 0.5 + perpZ * 2.15;
       const accessi=[...accessiPorto12,...(ll.passeggiataPenisole||[]).map(p=>p[0])];
       const varco=accessi.some(p=>distPuntoSegmento(p[0],p[1],a[0],a[1],b[0],b[1])<4);
+// --- citta-nuova-42 parapetto-prima inizio ---
+/*
+// --- citta-nuova-42 parapetto-prima fine ---
       if (!varco && !suStrada(mx, mz, 1.0)) {
+// --- citta-nuova-42 parapetto-dopo inizio ---
+*/
+      const bordoParapetto42=[[a[0]+perpX*2.15,a[1]+perpZ*2.15],[b[0]+perpX*2.15,b[1]+perpZ*2.15]];
+      const segmentiParapetto42=accessi42.troncaPercorsiPedonali42([bordoParapetto42],piano32,.23);
+      if (!varco && !suStrada(mx, mz, 1.0) && segmentiParapetto42[0]?.[0]===bordoParapetto42[0] && segmentiParapetto42[0]?.at(-1)===bordoParapetto42[1]) {
+// --- citta-nuova-42 parapetto-dopo fine ---
         addGeo(matPavimento, trasforma(THREE, new THREE.BoxGeometry(0.28, 0.65, segLen + 0.05), [mx, 0.35, mz], [0, ang, 0], [1, 1, 1], false));
         // Una fila stretta di cerchi segue il parapetto inclinato; un AABB dell'intero
         // segmento invaderebbe passeggiata e pista pur senza geometria in quel punto.
@@ -65981,6 +66030,10 @@ function creaLungolago(THREE, dati, opz = {}) {
 // --- citta-nuova-23 lago-userdata fine ---
   gruppo.userData.barche = posizioniBarche;
   gruppo.userData.lampioni = posizioniLampioni;
+// --- citta-nuova-42 percorsi-lago inizio ---
+  const percorsi42=accessi42.troncaPercorsiPedonali42(percorsiPedonali,piano32);
+  percorsiPedonali.splice(0,percorsiPedonali.length,...percorsi42);
+// --- citta-nuova-42 percorsi-lago fine ---
 // --- citta-nuova-38 lago-salva inizio ---
   salvaScena38('lungolago',gruppo,{solidi,percorsiPedonali,panchine,meta:posizioniAlberi.map(a=>metaAlberiLago23.get(a))});
 // --- citta-nuova-38 lago-salva fine ---
@@ -66414,6 +66467,10 @@ return {creaLungolago, creaCasualeDefault};
   viab35.preparaMappa35(mappa);
 // --- citta-nuova-35 mappa fine ---
   viab32.preparaMappa32(mappa);
+// --- citta-nuova-42 pianta inizio ---
+  const accessi42=await import(base32+"accessi42.js");
+  const pianta42=accessi42.piantaParcheggi42(bassa);
+// --- citta-nuova-42 pianta fine ---
 // --- citta-nuova-34 cache-carica inizio ---
   let cache34=null,cache34Attesa=Promise.resolve(null);
   try {
@@ -66430,7 +66487,15 @@ return {creaLungolago, creaCasualeDefault};
     const codice34=montaCittaNuova.toString()+[viab32,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
 // --- citta-nuova-35 firma-dopo inizio ---
 */
+// --- citta-nuova-42 firma-prima inizio ---
+/*
+// --- citta-nuova-42 firma-prima fine ---
     const codice34=montaCittaNuova.toString()+[viab32,viab35,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
+// --- citta-nuova-42 firma-dopo inizio ---
+*/
+    const segnali42=await import(base32+"segnaletica.js");
+    const codice34=montaCittaNuova.toString()+[viab32,viab35,accessi42,segnali42,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
+// --- citta-nuova-42 firma-dopo fine ---
 // --- citta-nuova-35 firma-dopo fine ---
     const firma=await native34.firma34(codice34+JSON.stringify([mappa,input34,profilo34,PRECALC_CODICE_VER]));
     // Scaricamento in parallelo a viabilità, strade e zebre. Si attende solo prima degli edifici.
@@ -67123,10 +67188,18 @@ return {creaLungolago, creaCasualeDefault};
   }
 // --- citta-nuova-35 superfici-dopo fine ---
 // --- citta-nuova-35 cordoli inizio ---
+// --- citta-nuova-42 cordoli-prima inizio ---
+/*
+// --- citta-nuova-42 cordoli-prima fine ---
   for(const p of piano32.bordo){
     const outside=viab35.offset35(p,-.16,true);
     posa(viab35.geometria35(THREE,[viab35.area35(p)>0?outside:p.slice().reverse()],[viab35.area35(p)>0?p:outside],.175),"marciapiede",matMarcia,null,false,true);
   }
+// --- citta-nuova-42 cordoli-dopo inizio ---
+*/
+  posa(geo38('cordoli42',()=>accessi42.cordoliAccessi42(THREE,piano32,pianta42.lots,mergeGeometries)),
+    "marciapiede",matMarcia,null,false,true);
+// --- citta-nuova-42 cordoli-dopo fine ---
   for(const n of piano32.isole)posa(anello(n.x,n.z,n.r,n.r+.22,.18,128),"marciapiede",matMarcia,null,false,true);
 // --- citta-nuova-35 cordoli fine ---
 // --- citta-nuova-31 asfalto-inviluppi-fine inizio ---
@@ -71595,7 +71668,14 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
         return ["tiglioViale", "latifoglia", "betulla"][idx % 3];
       }
       if (it.z > 190) {
+// --- citta-nuova-42 alberi-interni-prima inizio ---
+/*
+// --- citta-nuova-42 alberi-interni-prima fine ---
         return (idx % 5 === 0) ? "palma" : (idx % 3 === 0 ? "cipresso" : "pinoMarittimo");
+// --- citta-nuova-42 alberi-interni-dopo inizio ---
+*/
+        return idx % 3 === 0 ? "cipresso" : "pinoMarittimo";
+// --- citta-nuova-42 alberi-interni-dopo fine ---
       }
       return ["latifoglia", "betulla", "latifoglia", "cipresso", "betulla"][idx % 5];
     };
@@ -71906,7 +71986,15 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
   await cedi31(88, "Città nuova · giardini");
 // --- citta-nuova-31 cedi-dopo-alberi23 fine ---
 // --- citta-nuova-37 riserva-giardini inizio ---
+// --- citta-nuova-42 riserva-prima inizio ---
+/*
+// --- citta-nuova-42 riserva-prima fine ---
   const piano37=layoutParcheggi37(bassa),riserva37=riservaParcheggi37(piano37);
+// --- citta-nuova-42 riserva-dopo inizio ---
+*/
+  const panorama42=layoutParcheggi37(bassa).panorama.map(h=>accessi42.terminaSentiero42(h,piano32));
+  const piano37={...pianta42,panorama:panorama42},riserva37=riservaParcheggi37(piano37);
+// --- citta-nuova-42 riserva-dopo fine ---
 // --- citta-nuova-37 riserva-giardini fine ---
 // --- citta-nuova-26 montaggio inizio ---
 // --- citta-nuova-34 async-giardini26-prima inizio ---
@@ -72752,7 +72840,18 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
     let m;
     if(q.tipo==='autosilo'){
       m=modelli37.autosilo(THREE,{lung:q.w,larg:q.d,piani:3,casuale:rngDi('autosilo37'),merge:mergeGeometries});
+// --- citta-nuova-42 auto-silo-prima inizio ---
+/*
+// --- citta-nuova-42 auto-silo-prima fine ---
       const pose=modelli37.prendiAuto();for(const p of pose.filter((_,i)=>i%4===0).slice(0,5)){const w=punto37(q,p.x,p.z);auto37.push({...w,y:p.y+.18,rot:q.rot+p.rot,colore:p.colore});}
+// --- citta-nuova-42 auto-silo-dopo inizio ---
+*/
+      const pose=modelli37.prendiAuto();
+      for(const p of pose.filter(p=>p.y<9.6).slice(0,5)){
+        const w=punto37(q,p.x,p.z);
+        auto37.push({...w,y:p.y+.18,rot:q.rot+p.rot,colore:p.colore,lotto:i});
+      }
+// --- citta-nuova-42 auto-silo-dopo fine ---
       q.stalliReali=m.stalli;q.rampe=m.rampe;cacheSegnale37=m.gruppo.children.find(o=>o.material.map).material.map;
       registraSolidoRuotato(q.x,q.z,q.w,q.d,13.5,q.rot);
     }else{
@@ -72761,11 +72860,30 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
         ?modelli37.parcheggioRaso(THREE,{stalli:q.capacita,auto:0,casuale:rngDi('raso37-'+q.capacita),merge:mergeGeometries})
         :modelli37.postoAutoCasa(THREE,{tipo:'piazzola',casuale:rngDi('casa37'),merge:mergeGeometries}));
       m=cacheModelli37.get(key);
+// --- citta-nuova-42 centro-stallo-prima inizio ---
+/*
+// --- citta-nuova-42 centro-stallo-prima fine ---
       if(i%11===3&&auto37.length<19){const local=q.tipo==='raso'?{x:-(q.capacita-1)*1.25,z:-q.d/2+1.3+2.5}:{x:0,z:0},w=punto37(q,local.x,local.z);
+// --- citta-nuova-42 centro-stallo-dopo inizio ---
+*/
+      if(i%11===3&&auto37.length<19){
+        const local=q.tipo==='raso'?{x:-(q.capacita-1)*1.25,z:-q.d/2+3.95}:{x:0,z:0};
+        const w=punto37(q,local.x,local.z);
+// --- citta-nuova-42 centro-stallo-dopo fine ---
+// --- citta-nuova-42 auto-raso-prima inizio ---
+/*
+// --- citta-nuova-42 auto-raso-prima fine ---
         auto37.push({...w,y:.25,rot:q.rot,colore:[0xe27d60,0x6ba6b8,0xe8c170,0x85b378][i%4]});}
+// --- citta-nuova-42 auto-raso-dopo inizio ---
+*/
+        auto37.push({...w,y:q.tipo==='raso'?.24:.23,rot:q.rot,colore:[0xe27d60,0x6ba6b8,0xe8c170,0x85b378][i%4],lotto:i});}
+// --- citta-nuova-42 auto-raso-dopo fine ---
     }
     assorbi37(m,q.x,.18,q.z,q.rot,q.tipo==='casa'?q.w/3.8:1,q.tipo==='casa'?q.d/5.8:1);
     if(q.tipo==='autosilo')m.gruppo.children.forEach(o=>o.geometry.dispose());
+// --- citta-nuova-42 raccordo-prima inizio ---
+/*
+// --- citta-nuova-42 raccordo-prima fine ---
     const fronte=punto37(q,0,q.d/2+(q.tipo==='autosilo'?3:0)),strada=[q.px+q.fx*(q.r-.2),q.pz+q.fz*(q.r-.2)];
     const accesso=[[fronte.x,fronte.z],strada];q.accesso=accesso;
     vialetto37(accesso,q.tipo==='autosilo'?4.8:q.tipo==='raso'?5:2.6,'accesso');
@@ -72773,6 +72891,14 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
     if(q.tipo==='autosilo'){
       q.bocche=[-2.8,2.8].map(x=>{const p=punto37(q,x,q.d/2);const ramo=[[p.x,p.z],[fronte.x,fronte.z]];vialetto37(ramo,2.4,'accesso');return ramo;});
     }
+// --- citta-nuova-42 raccordo-dopo inizio ---
+*/
+    const fronte=punto37(q,0,q.d/2),strada=[q.px+q.fx*(q.r-.48),q.pz+q.fz*(q.r-.48)];
+    q.accesso=[[fronte.x,fronte.z],strada];
+    q.bocca=accessi42.boccaAccesso42(q);
+    parti37.opaco.push(accessi42.geometriaAccesso42(THREE,q));
+    registraNastro37(q.accesso,accessi42.larghezzaAccesso42(q),'accesso');
+// --- citta-nuova-42 raccordo-dopo fine ---
     piazzole37.push(q);
   }
   for(const p of piano37.paths)vialetto37([p.porta,...p.punti],.6);
@@ -73372,6 +73498,9 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
       "stile15-scogli", "stile15-rive", "stile15-vialetti", "stile15-case18",
       "stile15-montagne", "stile15-costa17", "stile15-scogli17"
     ]);
+// --- citta-nuova-42 manto-superfici inizio ---
+    for (const nome of ["lago-ghiaia", "lago-pavimento", "sanpietrini-fari", "stile15-vialetti"]) nomiNeve11.delete(nome);
+// --- citta-nuova-42 manto-superfici fine ---
     const cacheNeve11 = new Map();
     gruppo.traverse((o) => {
       if (!o || !o.isMesh || !o.material || Array.isArray(o.material)) return;
@@ -73850,7 +73979,14 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
       let informazioni36;
       const arredo09 = disegno09.disegnaSegnaletica(THREE,mergeGeometries,piano09,linea09,gruppo,
         (C,merge,linea,parent,box,tubo)=>informazioni36=creaInformazioni36(C,merge,linea,parent,box,tubo,
+// --- citta-nuova-42 segnaletica-prima inizio ---
+/*
+// --- citta-nuova-42 segnaletica-prima fine ---
           f=>bus09.prossimiPassaggi36(linea,servizi09.map(b=>({bus:b.c._ev,stato:b.servizio.stato})),f)));
+// --- citta-nuova-42 segnaletica-dopo inizio ---
+*/
+          f=>bus09.prossimiPassaggi36(linea,servizi09.map(b=>({bus:b.c._ev,stato:b.servizio.stato})),f)),true);
+// --- citta-nuova-42 segnaletica-dopo fine ---
       rapporto.arredo36.fermate=informazioni36.pannelli;
 // --- citta-nuova-36 informazioni-dopo fine ---
 // --- citta-nuova-32 segnali-ripristino inizio ---
@@ -75134,7 +75270,14 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
 // --- citta-nuova-34 fine-bilancio fine ---
   return rapporto;
 }
+// --- citta-nuova-42 inverno-ripiego-prima inizio ---
+/*
+// --- citta-nuova-42 inverno-ripiego-prima fine ---
 if (CITTA_NUOVA) await montaCittaNuova();
+// --- citta-nuova-42 inverno-ripiego-dopo inizio ---
+*/
+if (CITTA_NUOVA && !await montaCittaNuova() && INVERNO.attivo) await accessoriInvernoVecchia42();
+// --- citta-nuova-42 inverno-ripiego-dopo fine ---
 // --- citta-nuova-04 fine ---
 CARICAMENTO.aggiorna(90, "Preparazione shader e primo rendering");
 await pausaAvvio();
