@@ -75405,7 +75405,7 @@ if (new URLSearchParams(location.search).has("taratura")) (() => {
   const T = _0x2c0457, R = _0x869079, S = _0x51bee6, CAM = _0x3f79d1;
   const gl = R.getContext();
   const ext = R.capabilities.isWebGL2 ? gl.getExtension("EXT_disjoint_timer_query_webgl2") : null;
-  const ris = { versione: "48.1", quando: new Date().toISOString(), indirizzo: location.search, ua: navigator.userAgent,
+  const ris = { versione: "48.2", quando: new Date().toISOString(), indirizzo: location.search, ua: navigator.userAgent,
     core: navigator.hardwareConcurrency || 0, memoriaGB: navigator.deviceMemory || 0,
     schermo: [screen.width, screen.height, devicePixelRatio], finestra: [innerWidth, innerHeight], gpu: "", timerGpu: !!ext };
   try { const d = gl.getExtension("WEBGL_debug_renderer_info"); ris.gpu = d ? gl.getParameter(d.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); } catch (e) {}
@@ -75415,6 +75415,8 @@ if (new URLSearchParams(location.search).has("taratura")) (() => {
   box.append(st); document.body.append(box);
   const stato = t => { st.textContent = "Taratura · " + t; };
   stato("attendo che la città sia completa… non toccare il mouse.");
+  const rapida = qs.get("taratura") === "rapida"; // solo per la verifica sul Mac
+  const N = n => rapida ? Math.max(3, Math.round(n / 8)) : n;
   const raf = () => new Promise(r => requestAnimationFrame(r));
   const attesa = ms => new Promise(r => setTimeout(r, ms));
   const ord = a => [...a].sort((x, y) => x - y);
@@ -75493,8 +75495,9 @@ if (new URLSearchParams(location.search).has("taratura")) (() => {
   }
   async function frameNormali(n) {
     const t = []; let prima = await new Promise(r => requestAnimationFrame(r));
-    for (let i = 0; i < n; i++) { const ora = await new Promise(r => requestAnimationFrame(r)); t.push(ora - prima); prima = ora; }
-    return { media: +(t.reduce((a, b) => a + b, 0) / t.length).toFixed(2), mediana: med(t), p95: p95(t), sopra33: t.filter(x => x > 33.4).length, n };
+    const fine = performance.now() + 12000;
+    for (let i = 0; i < n && performance.now() < fine; i++) { const ora = await new Promise(r => requestAnimationFrame(r)); t.push(ora - prima); prima = ora; }
+    return { media: +(t.reduce((a, b) => a + b, 0) / Math.max(1, t.length)).toFixed(2), mediana: med(t), p95: p95(t), sopra33: t.filter(x => x > 33.4).length, n: t.length };
   }
   async function esegui() {
     const t0 = performance.now();
@@ -75505,7 +75508,7 @@ if (new URLSearchParams(location.search).has("taratura")) (() => {
     stato("città pronta, attendo che si assesti (10 s)…"); await attesa(10000);
     ris.avvio = (AVVIO.rapporto?.() || "").trim();
     stato("1/5 · fotogrammi normali (8 s)…");
-    ris.normali = await frameNormali(480);
+    ris.normali = await frameNormali(N(480));
     stato("2/5 · prove della CPU…"); await raf();
     ris.cpu = cpuBanco();
     const prOrig = R.getPixelRatio(); ris.pixelRatio = prOrig;
@@ -75522,7 +75525,7 @@ if (new URLSearchParams(location.search).has("taratura")) (() => {
       for (const pr of fattori) {
         stato(`3/5 · città, vista ${++i}/${Object.keys(viste).length * fattori.length}…`);
         R.setPixelRatio(pr); await raf();
-        ris.viste[nome]["pr" + pr.toFixed(2)] = await misuraRender(S, camera(pos, guarda), 24);
+        ris.viste[nome]["pr" + pr.toFixed(2)] = await misuraRender(S, camera(pos, guarda), N(24));
       }
     }
     R.setPixelRatio(prOrig); await raf();
@@ -75530,11 +75533,11 @@ if (new URLSearchParams(location.search).has("taratura")) (() => {
     ris.sintetiche = {};
     for (const tipo of ["disegni", "triangoli", "riempimento"]) {
       const sc = scenaSintetica(tipo);
-      ris.sintetiche[tipo] = await misuraRender(sc.s, sc.c, 24);
+      ris.sintetiche[tipo] = await misuraRender(sc.s, sc.c, N(24));
       sc.libera();
     }
     stato("5/5 · di nuovo fotogrammi normali (5 s)…");
-    ris.normaliDopo = await frameNormali(300);
+    ris.normaliDopo = await frameNormali(N(300));
     ris.perf = (document.querySelector("#perf pre")?.textContent || "").split("\n").slice(0, 26).join("\n");
     ris.durataS = +((performance.now() - t0) / 1000).toFixed(1);
     mostra();
