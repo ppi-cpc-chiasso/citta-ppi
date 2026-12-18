@@ -1,5 +1,6 @@
 // Compito 10: corsie bidirezionali in sede propria e collegamenti geometrici ai flussi auto.
 import { campionaTratto } from './rete.js';
+import {quotaPista51,QUOTA_PISTA} from './sottopassi51.js';
 function profilo(punti) { const s=[0];for(let i=1;i<punti.length;i++)s.push(s[i-1]+Math.hypot(punti[i][0]-punti[i-1][0],punti[i][1]-punti[i-1][1]));return {punti,s,lunghezza:s.at(-1)}; }
 function punto(p,s,out){let i=1;while(i<p.s.length-1&&p.s[i]<s)i++;const a=p.punti[i-1],b=p.punti[i],l=p.s[i]-p.s[i-1],u=Math.max(0,Math.min(1,(s-p.s[i-1])/l));out[0]=a[0]+(b[0]-a[0])*u;out[1]=a[1]+(b[1]-a[1])*u;out[2]=(b[0]-a[0])/l;out[3]=(b[1]-a[1])/l;return out;}
 export function circuitoPista(punti) {
@@ -37,10 +38,11 @@ export function preparaPiste(mappa,terreno) {
     }
 // --- citta-nuova-42b innesti-dopo fine ---
     const pista=circuitoPista(via);pista.id=0;
+    if(mappa.sottopassi51)pista.y51=Float32Array.from(pista.x,(x,i)=>quotaPista51(mappa.sottopassi51,x,pista.z[i]));
 // --- citta-nuova-42b doppio-senso inizio ---
     if(mappa.attraversamenti42b)pista.doppiaSede42b=true;
 // --- citta-nuova-42b doppio-senso fine ---
-    for(const p of mappa.piste32)terreno.nastro(p.punti,1.3,4);
+    for(const p of (mappa.sottopassi51?.sede||mappa.piste32.map(v=>v.punti)))terreno.nastro(p,1.3,4);
     return {piste:[pista],disegni:[],rete32:mappa.piste32};
   }
 // --- citta-nuova-32 piste fine ---
@@ -57,6 +59,14 @@ export function preparaPiste(mappa,terreno) {
   for(let i=0;i<piste.length;i++)piste[i].id=i;
   return {piste,disegni};
 }
+export function quotaCircuito51(pista,s) {
+  if(!pista.y51)return QUOTA_PISTA;
+  let i=pista.lutIdx[Math.floor(s/pista.lutPasso)]??pista.nPunti-2;
+  while(i<pista.nPunti-2&&pista.s[i+1]<s)i++;
+  const a=pista.s[i],b=pista.s[i+1];
+  return pista.y51[i]+(pista.y51[i+1]-pista.y51[i])*(b>a?(s-a)/(b-a):0);
+}
+
 export function intersezioniPista(rete,pista,zebre) {
 // --- citta-nuova-31 intersezioni-pista-griglia inizio ---
   const varchi31=[],camp31=new Float64Array(5);
@@ -105,6 +115,7 @@ export function intersezioniPista(rete,pista,zebre) {
 // --- citta-nuova-42b deduplica-dopo inizio ---
 */
         const s=tr.s[i-1]+u*(tr.s[i]-tr.s[i-1]),sB=pista.s[j-1]+v*(pista.s[j]-pista.s[j-1]);
+        if(pista.y51&&quotaCircuito51(pista,sB)<-1.8)continue;
         if(incroci42b){
           // La stessa corsia auto incrocia entrambi i sensi della ciclabile a un metro
           // di distanza. Un doppione è vicino anche lungo il circuito della bici.
@@ -120,7 +131,7 @@ export function intersezioniPista(rete,pista,zebre) {
       }
     }
   }
-  for(const z of zebre){let d=Infinity,s=0;for(let j=0;j<pista.nPunti;j++){const dd=Math.hypot(pista.x[j]-z.cx,pista.z[j]-z.cz);if(dd<d){d=dd;s=pista.s[j];}}if(d<z.hw+3.5){campionaTratto(pista,s,camp31);pista.zebre.push({zebra:z,sCentro:s,sStop:s-3});}}
+  for(const z of zebre){let d=Infinity,s=0;for(let j=0;j<pista.nPunti;j++){if(pista.y51?.[j]<-.65)continue;const dd=Math.hypot(pista.x[j]-z.cx,pista.z[j]-z.cz);if(dd<d){d=dd;s=pista.s[j];}}if(d<z.hw+3.5){campionaTratto(pista,s,camp31);pista.zebre.push({zebra:z,sCentro:s,sStop:s-3});}}
   varchi31.sort((a,b)=>a.sB-b.sB);
   const gruppi31=[];
   for(const z of varchi31){let g=gruppi31.at(-1);if(!g||z.sB-g.sOut>10){g={...z,sIn:z.sB,sOut:z.sB,corsie:[]};gruppi31.push(g);}g.sOut=Math.max(g.sOut,z.sB);for(const c of z.corsie){c.zebra=g;g.corsie.push(c);}}

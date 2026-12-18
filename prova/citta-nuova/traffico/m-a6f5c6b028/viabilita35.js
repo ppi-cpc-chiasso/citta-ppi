@@ -279,18 +279,19 @@ export function sovrapposti35(a,b,eps=1e-6){
 }
 export function segnaletica35(piano,m,p,zebre,arresti){
  const linee=[],triangoli=[],frecce=[],segni=[],grid=new Map(),celle=4;
+ const pisteSuperficie=m.sottopassi51?.sede||m.piste32.map(v=>v.punti);
  const cellKeys=pol=>{const x0=Math.floor(Math.min(...pol.map(q=>q[0]))/celle),x1=Math.floor(Math.max(...pol.map(q=>q[0]))/celle),z0=Math.floor(Math.min(...pol.map(q=>q[1]))/celle),z1=Math.floor(Math.max(...pol.map(q=>q[1]))/celle),out=[];for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++)out.push(x+','+z);return out;};
  const riserva=(pol,tipo,id,giunzione=false)=>{
   if(pol.some(([x,z])=>!p.contiene(x,z)||!giunzione&&incrocioSegni35(m,p,x,z,.3)))return false;
-  if(tipo!=='zebra'&&zebre.some(b=>pol.some(([x,z])=>Math.abs((x-b.cx)*b.tx+(z-b.cz)*b.tz)<b.hl+.5&&Math.abs((x-b.cx)*b.px+(z-b.cz)*b.pz)<b.hw+.2)))return false;
-  if(!['zebra','arresto'].includes(tipo)&&m.piste32.some(v=>pol.some(([x,z])=>distanza32(x,z,v.punti)<1.55)))return false;
+  if(!['zebra','arresto'].includes(tipo)&&zebre.some(b=>pol.some(([x,z])=>Math.abs((x-b.cx)*b.tx+(z-b.cz)*b.tz)<b.hl+.5&&Math.abs((x-b.cx)*b.px+(z-b.cz)*b.pz)<b.hw+.2)))return false;
+  if(!['zebra','arresto'].includes(tipo)&&pisteSuperficie.some(v=>pol.some(([x,z])=>distanza32(x,z,v)<1.55)))return false;
   const keys=cellKeys(pol),near=new Set(keys.flatMap(k=>grid.get(k)||[]));if([...near].some(s=>sovrapposti35(pol,s.punti)))return false;
   const rec={punti:pol,tipo,stradaId:id};segni.push(rec);for(const k of keys){if(!grid.has(k))grid.set(k,[]);grid.get(k).push(rec);}return true;
  };
  for(const b of zebre)riserva(rettangolo35(b.cx,b.cz,b.tx,b.tz,b.hl,b.hw-.3),'zebra',b.stradaId,true);
  for(let i=arresti.length-1;i>=0;i--){const s=arresti[i],fx=s.tx*s.dir,fz=s.tz*s.dir;
   // Arresti già disegnati dal blocco pagina: il loro inviluppo impedisce sovrapposizioni successive.
-  const pol=rettangolo35(s.x,s.z,fx,fz,.19,s.larg/2);riserva(pol,'arresto',s.stradaId,true);
+  const pol=s.punti35||rettangolo35(s.x,s.z,fx,fz,.19,s.larg/2);riserva(pol,'arresto',s.stradaId,true);
  }
  const linea=(a,b,w,tipo,id,giunzione=false)=>{const dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz);if(l<.005)return false;
   const pol=rettangolo35((a.x+b.x)/2,(a.z+b.z)/2,dx/l,dz/l,l/2,w/2);if(!riserva(pol,tipo,id,giunzione))return false;

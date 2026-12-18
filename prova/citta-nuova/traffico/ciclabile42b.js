@@ -18,10 +18,10 @@ function rettangolo(c,u0,u1,v0,v1){
 }
 
 export function varchiCordolo42b(m){
-  return (m.attraversamenti42b||[]).flatMap(c=>{
+  return (m.sottopassi51?.zebre||m.attraversamenti42b||[]).flatMap(c=>{
     const lato=c.hw+.8;
     const spostamento=c.versoZebra*distanzaZebra;
-    const intervalli=[[0,larghezzaPista42b/2],[spostamento,hlZebra]];
+    const intervalli=c.sottopasso51?[[spostamento,hlZebra]]:[[0,larghezzaPista42b/2],[spostamento,hlZebra]];
     return intervalli.map(([u,w])=>[rettangolo(c,u-w-.08,u+w+.08,-lato,lato)]);
   });
 }
@@ -155,13 +155,13 @@ export function deviaPiste42b(m){
 }
 
 export function affiancaZebre42b(m,zebre){
-  for(const c of m.attraversamenti42b||[]){
+  for(const c of m.sottopassi51?.zebre||m.attraversamenti42b||[]){
     const s=m.strade.find(s=>s.id===c.stradaId);
     const sDist=c.sDist+c.versoZebra*distanzaZebra;
     const [cx,cz]=scarto(c,c.versoZebra*distanzaZebra,0);
     const vicine=zebre.filter(z=>z.stradaId===s.id&&Math.hypot(z.cx-cx,z.cz-cz)<12);
     for(const z of vicine)zebre.splice(zebre.indexOf(z),1);
-    zebre.push({...c,cx,cz,sDist,nodoId:s.da,tipo:'incrocio',larg:s.larghezza,hl:hlZebra,y:.152,dirVersoNodo:0,bici42b:c.versoZebra});
+    zebre.push({...c,cx,cz,sDist,nodoId:s.da,tipo:'incrocio',larg:s.larghezza,hl:hlZebra,y:.152,dirVersoNodo:0,bici42b:c.sottopasso51?0:c.versoZebra});
   }
 }
 
@@ -185,7 +185,8 @@ export function disegnaPiste42b(T,merge,m,piano,materiale){
   const contorni=piano.bordo.filter(p=>area35(p)>0).map(p=>[p]);
   const vuoti=piano.holes;
   const asfalto=clip.difference(contorni,...vuoti.map(p=>[p]));
-  const nastri=m.piste32.map(v=>[nastro35(v.punti,larghezzaPista42b)]);
+  const sedePiste=m.sottopassi51?.sede||m.piste32.map(v=>v.punti);
+  const nastri=sedePiste.map(p=>[nastro35(p,larghezzaPista42b)]);
 // --- citta-nuova-46b triangolo-prima inizio ---
 /*
 // --- citta-nuova-46b triangolo-prima fine ---
@@ -209,8 +210,8 @@ export function disegnaPiste42b(T,merge,m,piano,materiale){
   aggiungi(sede,.130,red);
 // --- citta-nuova-46b triangolo-dopo fine ---
   // Il centro tratteggiato appartiene alla sola sede propria.
-  const mezzerie=m.piste32.flatMap(v=>v.punti.slice(1).flatMap((b,i)=>{
-    const a=v.punti[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  const mezzerie=sedePiste.flatMap(punti=>punti.slice(1).flatMap((b,i)=>{
+    const a=punti[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);
     return l<3?[]:Array.from({length:Math.floor(l/3)},(_,j)=>{
       const p=d=>a.map((x,k)=>x+(b[k]-x)*d/l);
       return [nastro35([p(3*j+.45),p(3*j+1.9)],.11)];
