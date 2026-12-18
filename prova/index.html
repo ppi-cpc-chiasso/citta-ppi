@@ -65803,19 +65803,40 @@ function creaLungolago(THREE, dati, opz = {}) {
       const boxA = aabbDi(pts, larghezza);
       impronte.push({ punti: pts, larghezza, radice: radice || "", nome, box: boxA });
     };
-    const doghe = (x, z0, z1, larg, neve) => {
-      const lung = z1 - z0, gap = 0.025, n = 4, pw = (larg - gap * (n - 1)) / n;
-      for (let i = 0; i < n; i++) {
-        const ox = -larg / 2 + pw / 2 + i * (pw + gap);
-        box("legno", pw, 0.06, lung, x + ox, 0.17, (z0 + z1) / 2, 0, 0, 0, { neve: neve, ruolo: "doghe" });
-      }
-      for (const s of [-1, 1]) box("legno", 0.16, 0.18, lung, x + s * (larg / 2 - 0.08), 0.1, (z0 + z1) / 2, 0, 0, 0, { ruolo: "trave" });
+    const passaggi = [];
+    const sezione = (x, z, y, w, nx = 1, nz = 0) => ({ x, z, y, w, nx, nz });
+    const nastro = (mat, sezioni, spessore, ruolo, neve = false, doghe = false) => {
+      pezzi.push({ tipo: "nastro", mat, sezioni, spessore, neve, doghe, ruolo });
     };
-    const pali = (x, z0, z1, larg, passo) => {
-      const h = 0.14 - (-1.15), y = (-1.15 + 0.14) / 2;
-      for (let z = z0 + 1.1; z < z1 - 0.6; z += passo) {
-        for (const s of [-1, 1]) cil("legno", 0.11, 0.09, h, x + s * (larg / 2 - 0.16), y, z, { ruolo: "palo", solido: 0.22 });
+    const profilo = (sezioni, lato, offset, y, w) => sezioni.map(p => ({
+      ...p, x: p.x + lato * (p.w / 2 - offset) * p.nx,
+      z: p.z + lato * (p.w / 2 - offset) * p.nz, y: p.y + y, w
+    }));
+    const tavolato = (nome, sezioni, { ringhiera = false, pali = false, cammino = true } = {}) => {
+      nastro("legno", sezioni, .08, nome, true, true);
+      const sezioniStruttura = sezioni.filter((_, i) => i % 2 === 0 || i === sezioni.length - 1);
+      const distanze = [0];
+      for (let i = 1; i < sezioniStruttura.length; i++) {
+        const a = sezioniStruttura[i - 1], b = sezioniStruttura[i];
+        distanze.push(distanze[i - 1] + Math.hypot(b.x - a.x, b.z - a.z));
       }
+      const lung = distanze.at(-1);
+      for (const lato of [-1, 1]) {
+        nastro("legno", profilo(sezioniStruttura, lato, .18, -.08, .18), .16, "trave");
+        if (!pali && !ringhiera) continue;
+        const punti = profilo(sezioniStruttura, lato, .15, 0, .09);
+        if (ringhiera) nastro("legno", profilo(sezioni, lato, .15, .91, .09), .08, "corrimano");
+        const coppie = Math.max(1, Math.round(lung / 3.5));
+        for (let j = 0; j < coppie; j++) {
+          const d = lung * (j + .5) / coppie;
+          const i = distanze.findIndex(v => v >= d);
+          const a = punti[i - 1], b = punti[i], t = (d - distanze[i - 1]) / (distanze[i] - distanze[i - 1]);
+          const x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t, y = a.y + (b.y - a.y) * t;
+          if (pali) cil("legno", .12, .10, y - .08 + 1.15, x, (y - .08 - 1.15) / 2, z, { ruolo: "palo" });
+          if (ringhiera) box("legno", .09, .87, .09, x, y + .435, z, 0, 0, 0, { ruolo: "montante" });
+        }
+      }
+      if (cammino) passaggi.push({ nome, sezioni, legno: true, ringhiera });
     };
     const quote = [];
     const nBarche = fattoreQualita >= 0.9 ? 6 : fattoreQualita >= 0.5 ? 4 : 3;
@@ -65829,38 +65850,35 @@ function creaLungolago(THREE, dati, opz = {}) {
       const pass = zSu(passLinea, def.x), costa = zSu(costaLinea, def.x);
       if (!pass || !costa) throw new Error("porto 46: riva assente");
       const nx = -Math.cos(pass.ang), nz = Math.sin(pass.ang);
-      const zBordo = pass.z + nz * 2.25 - 0.15;
+      const bordo = sezione(def.x + nx * 2.25, pass.z + nz * 2.25, .07, def.larg, nz, -nx);
+      const zBordo = bordo.z;
       const zFinePietra = costa.z + 1.15;
-      const zRampa = zFinePietra + 2.2;
-      const zDeck0 = zRampa, zDeck1 = zRampa + def.lung;
+      const zDeck0 = zFinePietra + 2.2, zDeck1 = zDeck0 + def.lung;
       quote.push({ id: def.id, zBordo, zCosta: costa.z, zDeck0, zDeck1, nx, nz });
-      const profPietra = Math.max(1.2, zFinePietra - zBordo);
-      box("pietra", def.larg + 0.9, 0.08, profPietra, def.x, 0.05, zBordo + profPietra / 2, 0, 0, 0, { neve: true, ruolo: "pietra" });
-      const rise = 0.11, run = 2.2, rx = -Math.atan2(rise, run);
-      box("legno", def.larg * 0.92, 0.08, Math.hypot(run, rise), def.x, 0.09 + rise / 2, zFinePietra + run / 2, rx, 0, 0, { neve: true, ruolo: "rampa" });
-      doghe(def.x, zDeck0, zDeck1, def.larg, true);
-      pali(def.x, zDeck0, zDeck1, def.larg, 6.5);
-      aggiungiImpronta([[def.x, zBordo], [def.x, zFinePietra]], def.larg + 0.9, "riva", "pietra-" + def.id);
+      const piede = sezione(def.x, zFinePietra, .09, def.larg);
+      const inizio = sezione(def.x, zDeck0, .20, def.larg);
+      const fine = sezione(def.x, zDeck1, .20, def.larg);
+      const nome = "raccordo-" + def.id;
+      nastro("pavimento", [bordo, piede], .12, nome, true);
+      passaggi.push({ nome, sezioni: [bordo, piede] });
+      tavolato("rampa-" + def.id, [piede, inizio], { ringhiera: true, pali: true });
+      tavolato("molo-" + def.id, [inizio, fine], { pali: true });
+      aggiungiImpronta([[bordo.x, zBordo], [def.x, zFinePietra]], def.larg, "riva", nome);
       aggiungiImpronta([[def.x, zFinePietra], [def.x, zDeck0]], def.larg, "", "rampa-" + def.id);
       aggiungiImpronta([[def.x, zDeck0], [def.x, zDeck1]], def.larg, "", "molo-" + def.id);
-      percorsi.push([[def.x, pass.z], [def.x, zDeck1]]);
-      escluse.push({ x0: def.x - (def.larg + 2.6) / 2, x1: def.x + (def.larg + 2.6) / 2, z0: zBordo - 0.4, z1: zFinePietra + 0.5 });
-      // Il varco del parapetto si apre sul punto della passeggiata, non sul bordo lago.
-      const cx = pass.a[0] + (pass.b[0] - pass.a[0]) * pass.u;
-      def.accesso = [cx, pass.z];
-      def.collegamento = [[cx, pass.z], [def.x, zFinePietra]];
-      def.zDeck0 = zDeck0; def.zDeck1 = zDeck1; def.zBordo = zBordo;
+      percorsi.push([[def.x, pass.z], [bordo.x, zBordo], [def.x, zFinePietra], [def.x, zDeck0], [def.x, zDeck1]]);
+      escluse.push(impronte.find(im => im.nome === nome).box);
+      def.accesso = [def.x, pass.z];
+      def.collegamento = [[def.x, pass.z], [bordo.x, zBordo], [def.x, zFinePietra]];
+      def.zDeck0 = zDeck0; def.zDeck1 = zDeck1;
       if (def.marina) {
         const zT0 = zDeck1, zT1 = zDeck1 + 3.4, zTc = (zT0 + zT1) / 2;
-        const gapT = 0.02, nT = 3, dT = (3.4 - gapT * (nT - 1)) / nT;
-        for (let i = 0; i < nT; i++) {
-          const oz = -1.7 + dT / 2 + i * (dT + gapT);
-          box("legno", 12.5, 0.06, dT, def.x, 0.17, zTc + oz, 0, 0, 0, { neve: true, ruolo: "testa" });
-        }
-        for (const s of [-1, 1]) box("legno", 0.14, 0.16, 3.4, def.x + s * 6.15, 0.1, zTc, 0, 0, 0, { ruolo: "trave" });
+        tavolato("testa-" + def.id, [
+          sezione(def.x, zT0, .20, 12.5), sezione(def.x, zT1, .20, 12.5)
+        ], { pali: true });
+        percorsi.push([[def.x - 5, zTc], [def.x, zTc], [def.x + 5, zTc]], [[def.x, zT0], [def.x, zTc]]);
         aggiungiImpronta([[def.x, zT0], [def.x, zT1]], 12.5, "", "testa-" + def.id);
         for (const s of [-1, 1]) {
-          cil("legno", 0.12, 0.1, 1.29, def.x + s * 5.6, -0.505, zT1 - 0.45, { ruolo: "palo", solido: 0.24 });
           // Salvagente sul bordo d'acqua della testata: paletto sul tavolato, anello verso il lago.
           // Il toro nasce nel piano XY e guarda ±Z, cioè l'acqua a prua della testata.
           const yTavola = 0.2, xAnello = def.x + s * 5.5;
@@ -65877,11 +65895,14 @@ function creaLungolago(THREE, dati, opz = {}) {
         for (let i = 0; i < frazioni.length; i++) {
           const zf = zDeck0 + frazioni[i] * def.lung;
           for (const s of [-1, 1]) {
-            const xc = def.x + s * (def.larg / 2 + 2.4);
-            box("legno", 4.8, 0.06, 1.15, xc, 0.17, zf, 0, 0, 0, { neve: true, ruolo: "finger" });
-            box("legno", 4.8, 0.12, 0.12, xc, 0.08, zf + s * 0, 0, 0, 0, { ruolo: "trave" });
-            cil("legno", 0.1, 0.08, 1.29, def.x + s * (def.larg / 2 + 4.35), -0.505, zf, { ruolo: "palo", solido: 0.2 });
-            aggiungiImpronta([[def.x + s * def.larg / 2, zf], [def.x + s * (def.larg / 2 + 4.8), zf]], 1.15, "", "finger");
+            const xBordo = def.x + s * def.larg / 2, xPunta = xBordo + s * 4.8;
+            const nomeFinger = "finger-" + def.id + "-" + i + "-" + s;
+            tavolato(nomeFinger, [
+              sezione(Math.min(xBordo, xPunta), zf, .20, 1.15, 0, -1),
+              sezione(Math.max(xBordo, xPunta), zf, .20, 1.15, 0, -1)
+            ], { pali: true });
+            aggiungiImpronta([[xBordo, zf], [xPunta, zf]], 1.15, "", nomeFinger);
+            percorsi.push([[def.x, zf], [xPunta - s * .45, zf]]);
           }
         }
         for (let i = 0; i < nBarche; i++) {
@@ -65901,7 +65922,9 @@ function creaLungolago(THREE, dati, opz = {}) {
     const zBoard = z0 + 22;
     const xBordo = xC - largC / 2;
     const platL = 8, platW = 2, xPlat = xBordo - platW / 2;
-    doghe(xPlat, zBoard - platL / 2, zBoard + platL / 2, platW, true);
+    tavolato("piattaforma", [
+      sezione(xPlat, zBoard - platL / 2, .20, platW), sezione(xPlat, zBoard + platL / 2, .20, platW)
+    ], { pali: true });
     aggiungiImpronta([[xPlat, zBoard - platL / 2], [xPlat, zBoard + platL / 2]], platW, "", "piattaforma");
     percorsi.push([[xC, zBoard], [xPlat, zBoard]]);
     // Pensilina: 4 pali e due falde in terracotta, panchina sotto, lontano dal varco ovest.
@@ -65921,20 +65944,20 @@ function creaLungolago(THREE, dati, opz = {}) {
     const ringhiera = (x, za, zb) => {
       if (zb - za < 0.45) return;
       const zc = (za + zb) / 2, len = zb - za;
-      box("legno", 0.07, 0.07, len, x, 0.55, zc, 0, 0, 0, { ruolo: "ringhiera" });
-      box("legno", 0.07, 0.07, len, x, 0.9, zc, 0, 0, 0, { ruolo: "ringhiera" });
-      for (let z = za + 0.35; z < zb - 0.2; z += 3.2) cil("legno", 0.04, 0.04, 0.78, x, 0.59, z, { ruolo: "ringhiera" });
+      box("legno", 0.09, 0.07, len, x, 0.55, zc, 0, 0, 0, { ruolo: "ringhiera" });
+      box("legno", 0.09, 0.08, len, x, 1.07, zc, 0, 0, 0, { ruolo: "ringhiera" });
+      for (let z = za + 0.35; z < zb - 0.2; z += 3.2) cil("legno", 0.045, 0.045, 0.87, x, 0.635, z, { ruolo: "ringhiera" });
     };
     const zA = zBoard - platL / 2, zB = zBoard + platL / 2;
-    ringhiera(xC + largC / 2 - 0.1, z0, z1);
-    ringhiera(xC - largC / 2 + 0.1, z0, zA);
-    ringhiera(xC - largC / 2 + 0.1, zB, z1);
+    ringhiera(xC + largC / 2 - .15, z0, z1);
+    ringhiera(xC - largC / 2 + .15, z0, zA);
+    ringhiera(xC - largC / 2 + .15, zB, z1);
     ringhiera(xPlat - platW / 2 + 0.1, zA, zBoard - 1.3);
     ringhiera(xPlat - platW / 2 + 0.1, zBoard + 1.3, zB);
     // Ritorni corti fra il molo e il bordo esterno della piattaforma.
     for (const z of [zA, zB]) {
       box("legno", platW, 0.07, 0.07, xPlat, 0.55, z, 0, 0, 0, { ruolo: "ringhiera" });
-      box("legno", platW, 0.07, 0.07, xPlat, 0.9, z, 0, 0, 0, { ruolo: "ringhiera" });
+      box("legno", platW, 0.08, 0.09, xPlat, 1.07, z, 0, 0, 0, { ruolo: "ringhiera" });
     }
     for (let z = z0 + 6; z < z1 - 4; z += 11) {
       cil("metallo", 0.06, 0.07, 1.15, xC + largC / 2 - 0.4, 0.2 + 0.575, z, { ruolo: "lampione", solido: 0.12 });
@@ -65943,7 +65966,7 @@ function creaLungolago(THREE, dati, opz = {}) {
     // Battello a ovest della piattaforma: 1,4 m d'acqua fra scafo e legno. Attacco locale -X, prua ruotata di PI.
     const xScafoEst = xPlat - platW / 2 - 1.4;
     const approdo = { x: xScafoEst - 2.16, z: zBoard, pontile: "centro", pausa: 18 };
-    const piedePasserella = { x: xPlat - platW / 2 + 0.45, y: 0.22 };
+    const piedePasserella = { x: xPlat - platW / 2 + 0.45, y: 0.235 };
     let piazza = null, casa = null, vialetto = null;
     const isolaOk = isolotto && isolotto.length >= 3;
     if (isolaOk) {
@@ -65969,47 +65992,27 @@ function creaLungolago(THREE, dati, opz = {}) {
       };
       piazza = prova(4.3) || prova(3.3);
       if (!piazza) throw new Error("porto 46: piazzetta fuori dall'isolotto");
-      const arcoInizio = [xC, z1];
-      const arcoFine = piazza.c;
-      const mx = (arcoInizio[0] + arcoFine[0]) / 2, mz = (arcoInizio[1] + arcoFine[1]) / 2;
-      let px = -(arcoFine[1] - arcoInizio[1]), pz = arcoFine[0] - arcoInizio[0];
-      const pl = Math.hypot(px, pz) || 1; px /= pl; pz /= pl;
-      if (px < 0) { px = -px; pz = -pz; }
-      const ctl = [mx + px * 3.2, mz + pz * 3.2];
-      const bez = (u) => {
-        const a = 1 - u;
-        return [a * a * arcoInizio[0] + 2 * a * u * ctl[0] + u * u * arcoFine[0], a * a * arcoInizio[1] + 2 * a * u * ctl[1] + u * u * arcoFine[1]];
-      };
-      const yArco = (u) => 0.22 + 0.85 * Math.sin(Math.PI * u);
-      const campioniArco = [];
-      for (let i = 0; i <= 6; i++) campioniArco.push(bez(i / 6));
-      for (let i = 0; i < 6; i++) {
-        const u0 = i / 6, u1 = (i + 1) / 6, p0 = bez(u0), p1 = bez(u1);
-        const dx = p1[0] - p0[0], dz = p1[1] - p0[1], len = Math.hypot(dx, dz) || 1;
-        const fx = dx / len, fz = dz / len, ry = Math.atan2(fx, fz);
-        const yc = (yArco(u0) + yArco(u1)) / 2;
-        box("legno", 2.2, 0.08, len + 0.08, (p0[0] + p1[0]) / 2, yc, (p0[1] + p1[1]) / 2, 0, ry, 0, { neve: true, ruolo: "arco" });
-        const sx = fz, sz = -fx;
-        for (const lato of [-1, 1]) {
-          const ox = sx * lato * 0.95, oz = sz * lato * 0.95;
-          box("legno", 0.07, 0.07, len, (p0[0] + p1[0]) / 2 + ox, yc + 0.38, (p0[1] + p1[1]) / 2 + oz, 0, ry, 0, { ruolo: "ringhiera" });
-          box("legno", 0.07, 0.07, len, (p0[0] + p1[0]) / 2 + ox, yc + 0.68, (p0[1] + p1[1]) / 2 + oz, 0, ry, 0, { ruolo: "ringhiera" });
-        }
+      const { c, R } = piazza;
+      const largArco = 3.2;
+      // Bézier con tangente al molo e al raccordo in pietra dell'isolotto.
+      const P0 = [xC, z1], P1 = [xC, z1 + 6], P2 = [c[0] - ux * 5, c[1] - uz * 5];
+      const sezioniArco = [];
+      for (let i = 0; i <= 20; i++) {
+        const t = i / 20, u = 1 - t;
+        const punto = k => u ** 3 * P0[k] + 3 * u * u * t * P1[k] + 3 * u * t * t * P2[k] + t ** 3 * c[k];
+        const tangente = k => u * u * (P1[k] - P0[k]) + 2 * u * t * (P2[k] - P1[k]) + t * t * (c[k] - P2[k]);
+        const dx = tangente(0), dz = tangente(1), l = Math.hypot(dx, dz);
+        sezioniArco.push(sezione(punto(0), punto(1), .20, largArco, dz / l, -dx / l));
       }
-      for (const u of [0.25, 0.5, 0.75]) {
-        const p = bez(u), y = yArco(u), h = y - (-1.15);
-        cil("legno", 0.1, 0.08, h, p[0], (-1.15 + y) / 2, p[1], { ruolo: "paloArco" });
-      }
-      aggiungiImpronta(campioniArco, 2.2, "", "arco");
+      tavolato("arco", sezioniArco, { pali: true, ringhiera: true });
+      const campioniArco = sezioniArco.map(p => [p.x, p.z]);
+      aggiungiImpronta(campioniArco, largArco, "", "arco");
       percorsi.push(campioniArco);
-      const R = piazza.R, c = piazza.c;
-      const poliPiazza = [];
-      for (let k = 0; k <= 16; k++) {
-        const th = Math.PI * k / 16;
-        poliPiazza.push([c[0] + tx * Math.cos(th) * R + ux * Math.sin(th) * R, c[1] + tz * Math.cos(th) * R + uz * Math.sin(th) * R]);
+      // Il parapetto del molo chiude gli spigoli lasciando libero l'imbocco.
+      for (const lato of [-1, 1]) {
+        const da = lato * (largArco / 2 - .15), a = lato * (largC / 2 - .15);
+        box("legno", Math.abs(a - da), .08, .09, xC + (a + da) / 2, 1.07, z1, 0, 0, 0, { ruolo: "corrimano" });
       }
-      pezzi.push({ tipo: "superficie", mat: "pietra", punti: poliPiazza, y: 0.16, neve: true, ruolo: "piazza" });
-      aggiungiImpronta([c, [c[0] + ux * R * 0.7, c[1] + uz * R * 0.7]], R * 2, "isola", "piazza");
       pezzi.push({ tipo: "superficie", mat: "sabbia", punti: isolotto, y: 0.025, ruolo: "sabbia" });
       pezzi.push({ tipo: "gonna", mat: "sabbia", punti: isolotto, yAlto: 0.025, yBasso: -0.55, fuori: 1.7, ruolo: "gonna" });
       const prato = isolotto.map((p) => [ii.cx + (p[0] - ii.cx) * 0.7, ii.cz + (p[1] - ii.cz) * 0.7]);
@@ -66037,11 +66040,19 @@ function creaLungolago(THREE, dati, opz = {}) {
       box("pietra", 0.55, 0.55, 0.06, hx + (-fz) * 1.72, 1.45, hz + fx * 1.72, 0, ryCasa, 0, { ruolo: "finestra" });
       box("pietra", 0.55, 0.55, 0.06, hx - (-fz) * 1.72, 1.45, hz - fx * 1.72, 0, ryCasa, 0, { ruolo: "finestra" });
       const porta = [hx + fx * 1.7, hz + fz * 1.7];
-      vialetto = [c, porta];
-      const vdx = porta[0] - c[0], vdz = porta[1] - c[1], vlen = Math.hypot(vdx, vdz) || 1;
-      box("ghiaia", 1.35, 0.04, vlen, (c[0] + porta[0]) / 2, 0.125, (c[1] + porta[1]) / 2, 0, Math.atan2(vdx, vdz), 0, { neve: true, ruolo: "vialetto" });
-      aggiungiImpronta(vialetto, 1.35, "isola", "vialetto");
-      percorsi.push(vialetto);
+      const sbarco = [c[0] + ux * 3.3, c[1] + uz * 3.3];
+      const sezioneSbarco = sezione(...sbarco, .145, largArco, uz, -ux);
+      const raccordo = [sezioniArco.at(-1), sezioneSbarco];
+      nastro("pavimento", raccordo, .12, "sbarco-isola", true);
+      passaggi.push({ nome: "sbarco-isola", sezioni: raccordo });
+      aggiungiImpronta([c, sbarco], largArco, "isola", "sbarco-isola");
+      vialetto = [sbarco, porta];
+      const vdx = porta[0] - sbarco[0], vdz = porta[1] - sbarco[1], vlen = Math.hypot(vdx, vdz);
+      const sezioniVialetto = [sezioneSbarco, sezione(...porta, .145, 1.35, vdz / vlen, -vdx / vlen)];
+      nastro("pavimento", sezioniVialetto, .045, "vialetto", true);
+      passaggi.push({ nome: "vialetto", sezioni: sezioniVialetto });
+      aggiungiImpronta(vialetto, largArco, "isola", "vialetto");
+      percorsi.push([c, ...vialetto]);
       const latoP = -vdz / vlen, latoQ = vdx / vlen;
       const meta = [(c[0] + porta[0]) / 2 + latoP * 2.1, (c[1] + porta[1]) / 2 + latoQ * 2.1];
       if (dentro(meta[0], meta[1], isolotto)) {
@@ -66074,7 +66085,7 @@ function creaLungolago(THREE, dati, opz = {}) {
         const x = p[0] + vx / vl * 1.15, z = p[1] + vz / vl * 1.15;
         if (Math.hypot(x - c[0], z - c[1]) < R + 2.2) continue;
         if (distLinea(x, z, vialetto) < 2.2) continue;
-        if (distLinea(x, z, campioniArco) < 2.4) continue;
+        if (distLinea(x, z, campioniArco) < largArco / 2 + 1.4) continue;
         // Altezza sotto 0,4: restano arredo, non diventano solidi di cammino.
         pezzi.push({ tipo: "ico", mat: "scogli", r: 0.32, sx: 1.15, sy: 0.58, sz: 0.9, x, y: -0.02, z, ruolo: "masso" });
       }
@@ -66122,8 +66133,14 @@ function creaLungolago(THREE, dati, opz = {}) {
       if (percorsi.some((tr) => distLinea(p.x, p.z, tr) < 1.05)) massiSuApprodi++;
     }
     const conteggi = { massiSuApprodi, barcheDentro, battelloVsIsola, pezziIsolati, gapBattelloIsola: gapIsola, nomiIsolati };
+    const fasceMassi = [...impronte, { punti: passLinea, larghezza: 4.5 }];
+    for (let i = pezzi.length - 1; i >= 0; i--) {
+      const p = pezzi[i];
+      if (p.ruolo === "masso" && fasceMassi.some(f =>
+        distLinea(p.x, p.z, f.punti) < f.larghezza / 2 + 1 + p.r * Math.max(p.sx, p.sz))) pezzi.splice(i, 1);
+    }
     return {
-      pezzi, impronte, percorsi, escluse, barche, alberi, approdo, piedePasserella, conteggi, quote, casa,
+      pezzi, impronte, percorsi, passaggi, escluse, barche, alberi, approdo, piedePasserella, conteggi, quote, casa,
       accessi: schede.map((s) => s.accesso), collegamenti: schede.map((s) => s.collegamento)
     };
   }
@@ -66163,10 +66180,47 @@ function creaLungolago(THREE, dati, opz = {}) {
     if (p.tipo === "ico") return trasforma(THREE, new THREE.IcosahedronGeometry(p.r, 0), [p.x, p.y, p.z], [0, p.ry || 0, 0], [p.sx || 1, p.sy || 1, p.sz || 1], true);
     if (p.tipo === "superficie") return superficie13(p.punti, p.y);
     if (p.tipo === "gonna") return gonna46(p.punti, p.yAlto, p.yBasso, p.fuori);
+    if (p.tipo === "nastro") return geoNastroPorto46c(p);
     return null;
+  }
+  function geoNastroPorto46c(p, neve = false) {
+    const pos = [], colori = [];
+    const spessore = neve ? .03 : p.spessore, rialzo = neve ? .03 : 0;
+    const colore = !neve && p.mat === "legno";
+    const sezione = ({x,z,y,w,nx,nz}) => [
+      [x-nx*w/2,y+rialzo,z-nz*w/2], [x+nx*w/2,y+rialzo,z+nz*w/2]
+    ];
+    const sotto = ([x,y,z]) => [x,y-spessore,z];
+    const quad = (a,b,c,d,tono = 1) => {
+      pos.push(...a,...b,...c,...a,...c,...d);
+      if (colore) for (let i=0;i<18;i++) colori.push(tono);
+    };
+    const interpola = (a,b,t) => a.map((v,i) => v+(b[i]-v)*t);
+    let doga = 0;
+    for (let i=1;i<p.sezioni.length;i++) {
+      const a = p.sezioni[i-1], b = p.sezioni[i];
+      const [as,ad] = sezione(a), [bs,bd] = sezione(b);
+      const n = p.doghe && !neve ? Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.54) : 1;
+      for (let j=0;j<n;j++) {
+        // Il colore disegna la giunzione fra le doghe senza incidere il piano.
+        const da=j/n, fino=(j+1)/n, tono=p.doghe&&!neve ? [.85,1,.91,.96][doga++%4] : 1;
+        quad(interpola(as,bs,da),interpola(as,bs,fino),interpola(ad,bd,fino),interpola(ad,bd,da),tono);
+      }
+      quad(sotto(as),sotto(bs),bs,as);
+      quad(sotto(ad),ad,bd,sotto(bd));
+      quad(sotto(as),sotto(ad),sotto(bd),sotto(bs));
+      if (i===1) quad(sotto(as),as,ad,sotto(ad));
+      if (i===p.sezioni.length-1) quad(sotto(bs),sotto(bd),bd,bs);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    if (colore) g.setAttribute("color", new THREE.Float32BufferAttribute(colori, 3));
+    g.computeVertexNormals();
+    return g;
   }
   function nevePorto46(p) {
     if (!p.neve) return null;
+    if (p.tipo === "nastro") return geoNastroPorto46c(p, true);
     if (p.tipo === "box") return trasforma(THREE, new THREE.BoxGeometry(p.w * 0.98, 0.04, p.d * 0.98), [p.x, p.y + p.h / 2 + 0.02, p.z], [p.rx || 0, p.ry || 0, p.rz || 0]);
     if (p.tipo === "superficie") return superficie13(p.punti, p.y + 0.03);
     return null;
@@ -66174,11 +66228,12 @@ function creaLungolago(THREE, dati, opz = {}) {
   function costruisciPorto46() {
     const L = layoutPorto46(dati, isolotto, fattoreQualita);
     const matDi = {
-      legno: matLegno, pietra: matFaroBianco, ghiaia: matGhiaia, sabbia: matSabbia, prato: matPrato,
+      legno: matLegno, pavimento: matPavimento, pietra: matFaroBianco, sabbia: matSabbia, prato: matPrato,
       metallo: matMetallo, rosso: matFaroRosso, lanterna: matLanterna, pastello: matColoriPastello,
       chiome: matChiome, scogli: matScogli
     };
     let tris = 0;
+    matLegno.vertexColors = true;
     const metti = (mat, geo) => {
       if (!geo || !mat) return;
       tris += geo.getAttribute("position").count / 3;
@@ -66201,7 +66256,9 @@ function creaLungolago(THREE, dati, opz = {}) {
     if (L.casa) solidi.push({ x: L.casa.x, z: L.casa.z, r: 2.1, top: L.casa.top, tipo: "casa" });
     gruppo.userData.porto46 = {
       impronte: L.impronte, barche: L.barche, approdo: L.approdo, piedePasserella: L.piedePasserella,
-      escluse: L.escluse, percorsi: L.percorsi, conteggi: L.conteggi, quote: L.quote, triangoliNuovi: tris
+      escluse: L.escluse, percorsi: L.percorsi, passaggi: L.passaggi,
+      massiLocali: L.pezzi.filter(p => p.ruolo === "masso").map(p => ({ x: p.x, z: p.z, sx: p.r * p.sx, sz: p.r * p.sz })),
+      conteggi: L.conteggi, quote: L.quote, triangoliNuovi: tris
     };
   }
 
@@ -66611,9 +66668,16 @@ function creaLungolago(THREE, dati, opz = {}) {
     laghetti: zoneVerdi.filter(z => {const i=infoPoligono(z.punti);return z.tipo === "parco" && i.area>350 && !suStrada(i.cx,i.cz,3.6);}).length};
 // --- citta-nuova-15 conteggi-lago fine ---
   // --- AGGIUNTA GEOMETRIE FISSE UNITE PER MATERIALE ---
+  const coloreLegno46c = g => {
+    if (matLegno.vertexColors && !g.hasAttribute("color")) {
+      g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3));
+    }
+    return g;
+  };
   const meshNeve12 = [];
   for (const [mat, lista] of geoPool.entries()) {
     if (!lista || lista.length === 0) continue;
+    if (mat === matLegno) lista.forEach(coloreLegno46c);
     const unita = lista.length === 1
       ? lista[0]
       : mergeGeometries(lista, false);
@@ -66644,7 +66708,7 @@ function creaLungolago(THREE, dati, opz = {}) {
 
   // 2. Panchine
   if (posizioniPanchine.length > 0) {
-    const panInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1.7, 0.5, 0.55), matLegno, posizioniPanchine.length);
+    const panInst = new THREE.InstancedMesh(coloreLegno46c(new THREE.BoxGeometry(1.7, 0.5, 0.55)), matLegno, posizioniPanchine.length);
     panInst.castShadow = true;
     panInst.receiveShadow = true;
     posizioniPanchine.forEach((p, idx) => {
@@ -66714,7 +66778,7 @@ function creaLungolago(THREE, dati, opz = {}) {
   }
 
   if (posizioniSdraio.length > 0) {
-    const sdrInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.75, 0.22, 1.6), matLegno, posizioniSdraio.length);
+    const sdrInst = new THREE.InstancedMesh(coloreLegno46c(new THREE.BoxGeometry(0.75, 0.22, 1.6)), matLegno, posizioniSdraio.length);
     sdrInst.castShadow = true;
     posizioniSdraio.forEach((s, idx) => {
       dummy.position.set(s.x, 0.14, s.z);
@@ -70512,6 +70576,18 @@ return {creaLungolago, creaCasualeDefault};
   function* passiTerreno29_34(T) {
 // --- citta-nuova-34 maschera-generatore fine ---
     terreno29=T;
+// --- citta-nuova-46 celle-porto inizio ---
+    // Il grafo usa una griglia da 1 m: campiona l'intera superficie del porto,
+    // compresi i giunti, al posto del solo nastro stretto sull'asse del percorso.
+    for (const f of fascePorto46c) {
+      const i0=Math.floor((f.x0-T.x0)/T.passo), i1=Math.floor((f.x1-T.x0)/T.passo);
+      const j0=Math.floor((f.z0-T.z0)/T.passo), j1=Math.floor((f.z1-T.z0)/T.passo);
+      for (let j=j0;j<=j1;j++) for (let i=i0;i<=i1;i++) {
+        const x=T.x0+(i+.5)*T.passo, z=T.z0+(j+.5)*T.passo, k=T.indice(x,z);
+        if (k>=0 && quotaFascia46c(f,x,z)!=null) T.dati[k]=(T.dati[k]&~32)|64;
+      }
+    }
+// --- citta-nuova-46 celle-porto fine ---
     const cammina=T.cammina;
     T.cammina=(x,z)=>cammina(x,z)&&!(tipoSuolo29(x,z,.29)&(1|4));
 // --- citta-nuova-31 terreno-maschera inizio ---
@@ -70866,6 +70942,37 @@ return {creaLungolago, creaCasualeDefault};
 // --- citta-nuova-14 opzioni fine ---
     inverno:typeof INVERNO!=="undefined"&&INVERNO.attivo,merge:mergeGeometries,occupato:occupatoLago12
   });
+// --- citta-nuova-46 navigazione-porto inizio ---
+  const porto46c = lago12.gruppo.userData.porto46;
+  const fascePorto46c = (porto46c?.passaggi || []).flatMap(({sezioni}) => sezioni.slice(1).map((b,i) => {
+    const bordo = (p,lato) => [p.x+p.nx*p.w*lato/2,p.z+p.nz*p.w*lato/2,p.y];
+    const a = sezioni[i], as = bordo(a,-1), ad = bordo(a,1), bs = bordo(b,-1), bd = bordo(b,1);
+    const punti = [as,ad,bs,bd];
+    return {
+      x0:Math.min(...punti.map(p=>p[0])), x1:Math.max(...punti.map(p=>p[0])),
+      z0:Math.min(...punti.map(p=>p[1])), z1:Math.max(...punti.map(p=>p[1])),
+      triangoli:[[as,bs,bd],[as,bd,ad]]
+    };
+  }));
+  const inPorto46c = (x,z) => porto46c?.passaggi?.length && x>=-26 && x<=52 && z>=186 && z<=290;
+  function quotaFascia46c(f,x,z) {
+    if (x<f.x0-1e-7 || x>f.x1+1e-7 || z<f.z0-1e-7 || z>f.z1+1e-7) return;
+    for (const [a,b,c] of f.triangoli) {
+      const bx=b[0]-a[0], bz=b[1]-a[1], cx=c[0]-a[0], cz=c[1]-a[1];
+      const dx=x-a[0], dz=z-a[1], det=bx*cz-bz*cx;
+      const u=(dx*cz-dz*cx)/det, v=(bx*dz-bz*dx)/det;
+      if (u>=-1e-7 && v>=-1e-7 && u+v<=1+1e-7) return a[2]+u*(b[2]-a[2])+v*(c[2]-a[2]);
+    }
+  }
+  function quotaPorto46c(x,z) {
+    if (!inPorto46c(x,z)) return;
+    for (const f of fascePorto46c) {
+      const y=quotaFascia46c(f,x,z);
+      if (y!=null) return y;
+    }
+    if (distanzaVia12(x,z,mappa.lungolago.passeggiata)<=2.25) return .07;
+  }
+// --- citta-nuova-46 navigazione-porto fine ---
 // --- citta-nuova-51 sottopassi inizio ---
   mod51.incidiLungolago51(THREE,lago12.gruppo,scavi51);
   mod51.percorsi51(THREE,scavi51,lago12,g=>posa(g,"marciapiede",matMarcia,null,false,true));
@@ -72494,12 +72601,17 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
 // --- citta-nuova-45 scogli inizio ---
   // La scogliera 32 seguiva anche la corda fra gli attacchi, terra da entrambi i lati.
   const scogli45=riva45.scogliAcqua45(mappa,{stagni:stile15.liste.laghetti||[],zebre:zebreDati,piste:mappa.piste32});
-  // Unione 45a+46 (Claude): niente massi sui raccordi in pietra e sui percorsi del porto 46.
-  {const p46=lago12.gruppo.userData.porto46;
-   if(p46){const dSeg=(px,pz,ax,az,bx,bz)=>{const dx=bx-ax,dz=bz-az,l2=dx*dx+dz*dz||1;let u=((px-ax)*dx+(pz-az)*dz)/l2;u=Math.max(0,Math.min(1,u));return Math.hypot(px-(ax+u*dx),pz-(az+u*dz));};
-    for(let i=scogli45.length-1;i>=0;i--){const q=scogli45[i];
-     const fuori=(p46.escluse||[]).some(e=>q.x>=e.x0&&q.x<=e.x1&&q.z>=e.z0&&q.z<=e.z1)||(p46.percorsi||[]).some(tr=>{for(let k=1;k<tr.length;k++)if(dSeg(q.x,q.z,tr[k-1][0],tr[k-1][1],tr[k][0],tr[k][1])<1.6)return true;return false;});
-     if(fuori)scogli45.splice(i,1);}}}
+  // Un metro libero oltre il bordo, misurato fino alla sagoma del masso.
+// --- citta-nuova-46 scogli45-porto inizio ---
+  if (porto46c) {
+    const fasce = [...porto46c.impronte, { punti:mappa.lungolago.passeggiata, larghezza:4.5 }];
+    for (let i=scogli45.length-1;i>=0;i--) {
+      const q=scogli45[i], r=Math.max(q.sx,q.sz)/.91;
+      if (fasce.some(f=>distanzaVia12(q.x,q.z,f.punti)<f.larghezza/2+1+r)
+          || porto46c.escluse.some(b=>q.x>=b.x0&&q.x<=b.x1&&q.z>=b.z0&&q.z<=b.z1)) scogli45.splice(i,1);
+    }
+  }
+// --- citta-nuova-46 scogli45-porto fine ---
   stile15.liste.scogli.length=0;stile15.liste.scogli17.length=0;
   scogli32.splice(0,Infinity,...scogli45);
   lago12.gruppo.userData.scogli23.splice(0,Infinity,...scogli45);
@@ -75822,6 +75934,18 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
         avvolgiDisegnaCN();
         const quotaPrima10=_0x11cc15;
         _0x11cc15=(x,z)=>M.terreno.leggi(x,z)&(2|16|64)?M.terreno.quota(x,z):quotaPrima10(x,z);
+// --- citta-nuova-46 camminata-porto inizio ---
+        const quotaPrima46c = M.terreno.quota, quotaCamera46c = _0x11cc15, bloccaPrima46c = _0x3d28e6;
+        M.terreno.quota = (x,z) => quotaPorto46c(x,z) ?? quotaPrima46c(x,z);
+        _0x11cc15 = (x,z) => quotaPorto46c(x,z) ?? quotaCamera46c(x,z);
+        _0x3d28e6 = (x,z) => {
+          if (!inPorto46c(x,z)) return bloccaPrima46c(x,z);
+          const sulPiano = [[.26,0],[-.26,0],[0,.26],[0,-.26]].every(([dx,dz]) =>
+            quotaPorto46c(x+dx,z+dz)!=null || inTerra(x+dx,z+dz));
+          return !sulPiano || solidoQui(x,z);
+        };
+        if (DEBUG) window.__blocca = _0x3d28e6;
+// --- citta-nuova-46 camminata-porto fine ---
         rapporto.mobilita=M;
         rapporto.persone10={passanti:assegnati10.size,bici:ciclisti10.size,lungolago:pedoniPrima10};
         if(DEBUG)window.__TERRENO_MAP=M.terreno;
