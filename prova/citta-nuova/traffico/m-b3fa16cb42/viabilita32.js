@@ -13,6 +13,7 @@ import {passiCompilaRotonde34} from './rotonde.js';
 import {compilaReteStradale, campionaTratto} from './rete.js';
 import {compilaIncroci, costruisciAdiacenzeGrafo} from './incroci.js';
 import {compilaRotonde} from './rotonde.js';
+import {puntoVia} from './segnaletica.js';
 // --- citta-nuova-35 import-piano inizio ---
 import {compilaPiano35} from './viabilita35.js';
 // --- citta-nuova-35 import-piano fine ---
@@ -102,7 +103,8 @@ export function bocca32(n,s,r,mar=0) {
   const a=Math.atan2(q[1]-n.z,q[0]-n.x),ux=Math.cos(a),uz=Math.sin(a),hw=s.larghezza/2+mar;
   const R=(ridisegnata?(n.id==='j-arco'?11:n.mini35?5.5:s.corsie===2?8:12):12)-mar;
 // --- citta-nuova-42 tangente-dopo fine ---
-  const cy=hw+R,cx=Math.sqrt((r+R)**2-cy*cy),end=cx+4,side=[];
+  const raccordoArco=ridisegnata&&n.id==='j-arco';
+  const cy=hw+R,cx=Math.sqrt((r+R)**2-cy*cy),end=cx+(raccordoArco ? .5 : 4),side=[];
   for(const sign of [-1,1]){
     const points=[[end,sign*hw],[cx,sign*hw]],tx=cx*r/(r+R),ty=sign*cy*r/(r+R);
     const a0=-sign*Math.PI/2,a1=Math.atan2(ty-sign*cy,tx-cx);
@@ -110,8 +112,15 @@ export function bocca32(n,s,r,mar=0) {
     for(let i=1;i<=32;i++){const t=a0+delta*i/32;points.push([cx+R*Math.cos(t),sign*cy+R*Math.sin(t)]);}
     side.push(points);
   }
-  const local=[...side[0],...side[1].reverse()];
-  return {nodo:n.id,strada:s.id,R,cx,cy,asse:a,punti:local.map(([x,z])=>[n.x+ux*x-uz*z,n.z+uz*x+ux*z])};
+  const lati=side.map((points,i)=>points.map(([x,z],j)=>{
+    // Chiudi il raccordo sul ciglio vero: viale-ovest-2 curva prima del punto di tangenza.
+    if(raccordoArco&&j===0){
+      const {x:px,z:pz}=puntoVia(via,end,i===0?-hw:hw);
+      return [px,pz];
+    }
+    return [n.x+ux*x-uz*z,n.z+uz*x+ux*z];
+  }));
+  return {nodo:n.id,strada:s.id,R,cx,cy,asse:a,punti:[...lati[0],...lati[1].reverse()]};
 }
 export function compilaViabilita32(m) {
 // --- citta-nuova-34 viabilita-generatore inizio ---

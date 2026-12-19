@@ -647,5 +647,67 @@ export function preparaBivi49(m) {
   m.bivi49 = { scelte: [] };
   sistemaRotondaArco(m);
   sistemaBivi(m);
+// --- citta-nuova-56 rotonda-mezzo inizio ---
+  if (!globalThis.__SENZA56) { sistemaRotondaMezzo(m); sistemaRotondaMed(m); }  // j-est: sistemaRotondaEst da completare (ll-4 non si innesta)
+// --- citta-nuova-56 rotonda-mezzo fine ---
   return m;
 }
+
+// --- citta-nuova-56 rotonda-mezzo-funzione inizio ---
+// 19.12 (richiesta utente): a j-mezzo (86;88) via-mezzo usciva verso sud e dopo 17 m piegava a ovest
+// parallela a via-trasv-1: fra i due rami restava una macchia d'asfalto. Il nodo diventa una rotatoria
+// e via-mezzo esce verso sud-sud-ovest con una curva ampia fino al suo tracciato di prima.
+function sistemaRotondaMezzo(m) {
+  const n = nodo(m, 'j-mezzo');
+  if (!n || n.tipo === 'rotonda') return;
+  if (!riesci56(m, n, 'via-mezzo', [[-2, -30], [-20, -38]], 60)) return;
+  n.tipo = 'rotonda';
+  n.raggio = 16;
+  n.isolaVerde = true;
+  n.rotonda56 = true;
+  m.bivi49.scelte.push({ nodo: 'j-mezzo', scelta: 'rotonda', raggio: 16, x: n.x, z: n.z });
+}
+// --- citta-nuova-56 rotonda-mezzo-funzione fine ---
+
+// --- citta-nuova-56 rotonda-med inizio ---
+// 19.12 (richiesta utente): j-med (-128;-72) era l'incrocio con più asfalto (1073 m²) fra quattro rami
+// a 56°: diventa una rotatoria. Le scelte T di sistemaBivi su j-med restano registrate ma il nodo è ora un anello.
+function riesci56(m, n, id, interni, oltre) {
+  const v = strada(m, id);
+  if (!v) return false;
+  const dritta = v.da === n.id;
+  const pts = dritta ? v.punti.slice() : v.punti.slice().reverse();
+  const k = pts.findIndex((p) => Math.hypot(p[0] - n.x, p[1] - n.z) > oltre);
+  if (k < 0) return false;
+  // Si smussano solo i punti di controllo; da pts[k+6] in poi il tracciato vecchio resta com'è.
+  const j = Math.min(k + 6, pts.length - 1);
+  const testa = percorsoSmussato([[n.x, n.z], ...interni.map(([dx, dz]) => [n.x + dx, n.z + dz]), pts[k], pts[j]], 12);
+  if (!testa) return false;
+  const nuovi = [...testa.slice(0, -1), ...pts.slice(j)];
+  v.punti = dritta ? nuovi : nuovi.reverse();
+  return true;
+}
+function sistemaRotondaMed(m) {
+  const n = nodo(m, 'j-med');
+  if (!n || n.tipo === 'rotonda') return;
+  // diag-nw e arco-med-2 uscivano a 20° l'una dall'altra con un uncino: ora a -10° e -65°; anche arco-med-1 esce dritto verso l'anello.
+  if (!riesci56(m, n, 'diag-nw', [[20, 0], [36, -8]], 46)) return;
+  if (!riesci56(m, n, 'arco-med-2', [[8, -22], [28, -36]], 50)) return;
+  if (!riesci56(m, n, 'arco-med-1', [[-20, 8]], 40)) return;
+  n.tipo = 'rotonda';
+  n.raggio = 16;
+  n.isolaVerde = true;
+  n.rotonda56 = true;
+  m.bivi49.scelte.push({ nodo: 'j-med', scelta: 'rotonda', raggio: 16, x: n.x, z: n.z });
+}
+// 19.12 (richiesta utente): j-est (176;140), sotto r-est, era una piazza d'asfalto a quattro rami: diventa una rotatoria.
+function sistemaRotondaEst(m) {
+  const n = nodo(m, 'j-est');
+  if (!n || n.tipo === 'rotonda') return;
+  n.tipo = 'rotonda';
+  n.raggio = 12;
+  n.isolaVerde = true;
+  n.rotonda56 = true;
+  m.bivi49.scelte.push({ nodo: 'j-est', scelta: 'rotonda', raggio: 12, x: n.x, z: n.z });
+}
+// --- citta-nuova-56 rotonda-med fine ---

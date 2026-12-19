@@ -54,25 +54,43 @@ export function preparaPali(piano, linea, { viabilita, postoLibero = () => true,
   for (const supporti of gruppi) {
     const [s] = supporti;
     let posto = s;
-    if (viabilita && s.y51 == null) {
-      const libero = (x, z) => pali.every(p => distanza(p, { x, z }) >= 6) && !inZebra(x, z, zebre, .1) &&
-        postoLibero(x, z, .14);
+    const trovaPosto = (ref, paliEsistenti) => {
+      const libero = (x, z) => paliEsistenti.every(p => !stessoBraccio(p, ref) || distanza(p, { x, z }) >= 6) &&
+        !inZebra(x, z, zebre, .1) && postoLibero(x, z, .14);
       // Il contorno unito coincide con il ciglio visibile, anche sui raccordi dei nodi.
-      cerca: for (const vicino of [true, false]) {
+      for (const vicino of [true, false]) {
         for (const u of [0, ...passi.map(d => -d), ...passi]) for (const v of traversi) {
-          const x = s.x + s.fx * u - s.fz * v, z = s.z + s.fz * u + s.fx * v;
+          const x = ref.x + ref.fx * u - ref.fz * v, z = ref.z + ref.fz * u + ref.fx * v;
           if (!libero(x, z)) continue;
           if (vicino && !cigli.some(p => {
             const d = distanza32(x, z, p);
             return d >= .5 && d <= .75;
           })) continue;
           if (vicino && cigli.some(p => distanza32(x, z, p) < .5)) continue;
-          posto = { ...s, x, z };
-          break cerca;
+          return { ...ref, x, z };
         }
       }
+      return null;
+    };
+    if (viabilita && s.y51 == null) {
+      const trovato = trovaPosto(s, pali);
+      if (trovato) posto = trovato;
     }
-    pali.push({ ...posto, supporti, base: s.y51 ?? (s.tipo === 'fermata' ? .18 : .119), fine: 0 });
+    const basePalo = { ...posto, supporti, base: s.y51 ?? (s.tipo === 'fermata' ? .18 : .119), fine: 0 };
+    // Separa attraversamento51 su un palo dedicato vicino alle strisce solo se resta a >= 6 m dagli altri pali dello stesso braccio.
+    const pedoni = viabilita && s.y51 == null && supporti.length > 1
+      ? supporti.filter(x => x.tipo === 'attraversamento51') : [];
+    if (pedoni.length) {
+      const pRef = pedoni[0];
+      const postoPedoni = trovaPosto(pRef, [...pali, basePalo]);
+      if (postoPedoni) {
+        basePalo.supporti = supporti.filter(x => x.tipo !== 'attraversamento51');
+        pali.push(basePalo);
+        pali.push({ ...postoPedoni, supporti: pedoni, base: pRef.y51 ?? .119, fine: 0 });
+        continue;
+      }
+    }
+    pali.push(basePalo);
   }
   return pali;
 }
@@ -136,7 +154,7 @@ export function disegnaSegnaletica(C, merge, piano, linea, parent, informazioni,
     tratto(simbolo(p, 0, 0.45), simbolo(p, 0.65, 0), 0.065, '#fff4c8', terra, 0.12);
     tratto(simbolo(p, 0.65, 0), simbolo(p, -0.65, 0), 0.065, '#fff4c8', terra, 0.12);
   }
-  const rPalo = .055, spessore = .03, distanzaFaccia = .095;
+  const rPalo = .055, spessore = .03, distanzaFaccia = .095, gapVerticale = .08;
   const perPalo = new Map();
   let tile = 0;
   for (const palo of pali) {
@@ -188,9 +206,10 @@ export function disegnaSegnaletica(C, merge, piano, linea, parent, informazioni,
     const testo = s.nome || '';
     ctx.font = 'bold 30px sans-serif';
     const w = triangolo ? .8 : tipo === 'rotonda' ? .66 : disco ? .6 :
-      nomeVia ? Math.max(.65, Math.min(.9, (misura(testo) + 28) * .22 / 64)) : tipo === 'attraversamento51' ? .57 : .67;
-    const h = triangolo ? w * Math.sqrt(3) / 2 : disco ? w : nomeVia ? .22 :
+      nomeVia ? Math.max(.75, Math.min(.85, (misura(testo) + 28) * .20 / 64)) : tipo === 'attraversamento51' ? .57 : .67;
+    const h = triangolo ? w * Math.sqrt(3) / 2 : disco ? w : nomeVia ? .20 :
       tipo === 'attraversamento51' ? .56 : tipo === 'fermata' ? .42 : .28;
+    const spessoreTab = nomeVia ? .035 : spessore;
     const scala = Math.min(252 / w, 124 / h), tw = w * scala, th = h * scala;
     const u = i % colonne * 256 + 128, v = Math.floor(i / colonne) * 128 + 64;
     const colore = triangolo ? '#c9232d' : disco || tipo === 'attraversamento51' ? '#175c9f' :
@@ -275,19 +294,30 @@ export function disegnaSegnaletica(C, merge, piano, linea, parent, informazioni,
     const nx = Math.sin(ry), nz = Math.cos(ry), y = sotto + h / 2;
     // Il nome sporge a bandiera, con l'attacco vicino all'estremità interna.
     const braccio = nomeVia ? Math.min(.35, w / 2 - .09) : 0;
-    const x = palo.x + nx * (distanzaFaccia - spessore / 2) + nz * braccio;
-    const z = palo.z + nz * (distanzaFaccia - spessore / 2) - nx * braccio;
+    const x = palo.x + nx * (distanzaFaccia - spessoreTab / 2) + nz * braccio;
+    const z = palo.z + nz * (distanzaFaccia - spessoreTab / 2) - nx * braccio;
     const pos = geo.attributes.position, uv = geo.attributes.uv;
     for (let k = 0; k < uv.count; k++) {
       uv.setXY(k, (u + pos.getX(k) * scala) / tela.width, 1 - (v - pos.getY(k) * scala) / tela.height);
     }
+    if (nomeVia) {
+      // Targa nome via bifacciale: usa la stessa cella dell'atlante su entrambi i lati, senza DoubleSide.
+      const retroUV = retro.attributes.uv, retroPos = retro.attributes.position;
+      for (let k = 0; k < retroUV.count; k++) {
+        retroUV.setXY(k, (u - retroPos.getX(k) * scala) / tela.width, 1 - (v - retroPos.getY(k) * scala) / tela.height);
+      }
+      retro.rotateY(ry);
+      retro.translate(x - nx * spessoreTab / 2, y, z - nz * spessoreTab / 2);
+      targhe.push(retro);
+    } else {
+      aggiungi(retro, opache, '#a9b0b3', x - nx * spessoreTab / 2, y, z - nz * spessoreTab / 2, ry);
+    }
     geo.rotateY(ry);
-    geo.translate(x + nx * spessore / 2, y, z + nz * spessore / 2);
+    geo.translate(x + nx * spessoreTab / 2, y, z + nz * spessoreTab / 2);
     targhe.push(geo);
-    aggiungi(retro, opache, '#a9b0b3', x - nx * spessore / 2, y, z - nz * spessore / 2, ry);
     const lati = [];
     for (let k = 0; k < punti.length; k++) {
-      const [ax, ay] = punti[k], [bx, by] = punti[(k + 1) % punti.length], n = spessore / 2;
+      const [ax, ay] = punti[k], [bx, by] = punti[(k + 1) % punti.length], n = spessoreTab / 2;
       lati.push(ax, ay, -n, bx, by, -n, bx, by, n, ax, ay, -n, bx, by, n, ax, ay, n);
     }
     const bordo = new C.BufferGeometry();
@@ -297,7 +327,7 @@ export function disegnaSegnaletica(C, merge, piano, linea, parent, informazioni,
     for (const dy of [-.23, .23]) {
       box(palo.x + nx * .048, y + h * dy, palo.z + nz * .048, .05, .05, .05, '#404952', ry);
     }
-    cartelli.push({ palo, tipo, x, y, z, ry, w, h, spessore, testoLargo });
+    cartelli.push({ palo, tipo, x, y, z, ry, w, h, spessore: spessoreTab, testoLargo });
     return h;
   }
   for (const palo of pali) {
@@ -309,7 +339,7 @@ export function disegnaSegnaletica(C, merge, piano, linea, parent, informazioni,
     if (fermata) sotto += .94;
     // Dal basso verso l'alto, prima gli avvisi e poi il segnale principale.
     for (const { s, i } of sulPalo.filter(v => v.s.tipo !== 'nome').reverse()) {
-      sotto += targa(s, palo, i, sotto) + .12;
+      sotto += targa(s, palo, i, sotto) + gapVerticale;
     }
     if (segnale) {
       palo.lanterna = sotto - .02 + .625;
@@ -322,8 +352,8 @@ export function disegnaSegnaletica(C, merge, piano, linea, parent, informazioni,
       }
       sotto += 1.35;
     }
-    for (const { s, i } of sulPalo.filter(v => v.s.tipo === 'nome')) sotto += targa(s, palo, i, sotto) + .12;
-    palo.fine = sotto - .16;
+    for (const { s, i } of sulPalo.filter(v => v.s.tipo === 'nome')) sotto += targa(s, palo, i, sotto) + gapVerticale;
+    palo.fine = sotto - gapVerticale + .04;
     if (fermata) {
       // Il palo finisce nel collare sotto il display; il collo regge la targa.
       // Il sostegno degli altri segnali, se presenti, riparte sopra la targa.

@@ -407,7 +407,7 @@ export function compilaReteStradale(mappa) {
     if(mappa.viabilita32){nodo.viabilita32=true;nodo.piazzola32=n.piazzola32;}
 // --- citta-nuova-32 nodo fine ---
 // --- citta-nuova-35 nodi inizio ---
-    if(mappa.viabilita35){nodo.viabilita35=true;nodo.mini35=n.mini35;nodo.isola35=n.isola35;nodo.curva49c=n.curva49c;}
+    if(mappa.viabilita35){nodo.viabilita35=true;nodo.mini35=n.mini35;nodo.isola35=n.isola35;nodo.curva49c=n.curva49c;nodo.rotonda56=n.rotonda56;}
 // --- citta-nuova-35 nodi fine ---
     nodi.push(nodo);
     nodiMap.set(nodo.id, nodo);
