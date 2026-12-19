@@ -912,6 +912,8 @@ function calendarioNeve(data) {
 // INVERNO: neve a terra 0..1. Dopo il primo giorno è sempre piena; il 14.12 cresce con i secondi di nevicata (piena dopo 1 ora).
 function mantoNeve(ora = new Date(), tempo = performance.now()) {
   const d = dataInverno(ora), forza = PARAMETRI_INVERNO.get("neve");
+  // METEO (19.12.2026, richiesta dell'utente): senza neve vera a Chiasso niente neve a terra.
+  if (forza !== "1" && !METEO.fallito) return METEO.manto;
   if (!primoGiornoNeve(d)) return 1;
   const trascorso = Math.max(0, (tempo - INVERNO.avvio) / 1000);
   if (forza === "1") return Math.min(1, trascorso / 3600);
@@ -1030,7 +1032,7 @@ INVERNO.cuoci = [];
 // METEO (19.12.2026): tempo vero di Chiasso dai dati aperti di MeteoSvizzera, stazione Stabio (SBO, a 6 km;
 // riserva Lugano LUG). Valori ogni 10 minuti: se cade qualcosa sotto 1,5 °C nevica, sopra piove; niente dati = calendario.
 // ?meteo=0 lo spegne; ?neve=0/1 restano per le prove.
-const METEO = { ok: false, temp: null, mm: 0, prima: 0, liv: 0, txt: "", stazione: "" };
+const METEO = { ok: false, fallito: PARAMETRI_INVERNO.get("meteo") === "0", temp: null, mm: 0, prima: 0, liv: 0, manto: 0, txt: "", stazione: "" };
 async function leggiMeteo() {
   if (PARAMETRI_INVERNO.get("meteo") === "0") return;
   try {
@@ -1047,7 +1049,7 @@ async function leggiMeteo() {
     METEO.mm = num(c, "rre150z0") || 0; METEO.temp = temp; METEO.stazione = c[0]; METEO.ok = true;
     METEO.txt = Math.round(temp) + " °C" + (cadeMeteo() > 0 ? (temp <= 1.5 ? " · neve" : " · pioggia") : "");
     if (typeof pulsanteSole === "function" && typeof SOLE !== "undefined") pulsanteSole();
-  } catch (e) { console.warn("Meteo MeteoSvizzera non disponibile:", e); }
+  } catch (e) { console.warn("Meteo MeteoSvizzera non disponibile:", e); if (!METEO.ok) METEO.fallito = true; }
 }
 // Millimetri negli ultimi 10 minuti, con mezza coda del rilevamento precedente per non smettere di colpo.
 function cadeMeteo() { return Math.max(METEO.mm, METEO.prima * 0.5); }
@@ -1063,7 +1065,12 @@ function nevica(ora = new Date(), tempo = performance.now()) {
   if (!INVERNO.attivo || INVERNO.avvio === undefined || PARAMETRI_INVERNO.get("neve") === "0") return 0;
   const trascorso = Math.max(0, (tempo - INVERNO.avvio) / 1000);
   if (PARAMETRI_INVERNO.get("neve") === "1") return rampaNeve(trascorso);
-  if (METEO.ok) { const l = livelloMeteo(); return METEO.temp <= 1.5 ? l : 0; }
+  if (METEO.ok) {
+    const l = livelloMeteo(), neve = METEO.temp <= 1.5 ? l : 0;
+    // METEO: la neve a terra si forma solo nevicando davvero (piena dopo ~30 min di neve fitta).
+    METEO.manto = Math.min(1, METEO.manto + neve * 0.25 / 1800);
+    return neve;
+  }
   const d = dataInverno(ora), giorno = d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate();
   if (INVERNO.giorno !== giorno) { INVERNO.giorno = giorno; INVERNO.calendario = calendarioNeve(d); }
   const secondo = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds() + d.getMilliseconds() / 1000;
