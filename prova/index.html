@@ -67278,23 +67278,23 @@ return {creaLungolago, creaCasualeDefault};
   const errori = [];
 // --- citta-nuova-32 mappa inizio ---
   const base32 = typeof window !== "undefined" && window.__TRAFFICO_BASE ? window.__TRAFFICO_BASE : new URL("prova/citta-nuova/traffico/", document.baseURI).href;
-  const viab32 = await import(base32 + "m-6b709eb5da/viabilita32.js");
+  const viab32 = await import(base32 + "m-05b21632be/viabilita32.js");
 // --- citta-nuova-45 import inizio ---
-  const riva45 = await import(base32 + "m-6b709eb5da/riva45.js");
+  const riva45 = await import(base32 + "m-05b21632be/riva45.js");
 // --- citta-nuova-45 import fine ---
 // --- citta-nuova-35 mappa inizio ---
-  const viab35 = await import(base32 + "m-6b709eb5da/viabilita35.js");
+  const viab35 = await import(base32 + "m-05b21632be/viabilita35.js");
   viab35.preparaMappa35(mappa);
 // --- citta-nuova-35 mappa fine ---
   viab32.preparaMappa32(mappa);
 // --- citta-nuova-51 sottopassi inizio ---
-  const mod51=await import(base32 + "m-6b709eb5da/sottopassi51.js");
+  const mod51=await import(base32 + "m-05b21632be/sottopassi51.js");
   const scavi51=mod51.preparaSottopassi51(mappa);
 // --- citta-nuova-51 sottopassi fine ---
 // --- citta-nuova-42 pianta inizio ---
-  const accessi42=await import(base32 + "m-6b709eb5da/accessi42.js");
+  const accessi42=await import(base32 + "m-05b21632be/accessi42.js");
 // --- citta-nuova-50 palazzi inizio ---
-  const mod50 = await import(base32 + "m-6b709eb5da/palazzi50.js");
+  const mod50 = await import(base32 + "m-05b21632be/palazzi50.js");
 // --- citta-nuova-50 palazzi fine ---
 // --- citta-nuova-43 pianta-prima inizio ---
 /*
@@ -67309,13 +67309,13 @@ return {creaLungolago, creaCasualeDefault};
 // --- citta-nuova-34 cache-carica inizio ---
   let cache34=null,cache34Attesa=Promise.resolve(null);
   try {
-    const native34=await import(base32 + "m-6b709eb5da/precalc34.js");
+    const native34=await import(base32 + "m-05b21632be/precalc34.js");
     const mese34=(typeof dataInverno==="function"?dataInverno():new Date()).getMonth();
     const stagione34=mese34>=8&&mese34<=10?"autunno":"estate";
     const inv34=typeof INVERNO!=="undefined"&&INVERNO.attivo;
     const profilo34=(bassa?"bassa":_0x5bbe6d)+"-"+(inv34?"inverno":stagione34);
     const input34=aziende.map(a=>[a.name,a.type,a.sign,a.color,a.fg,a.icon,a.esterna,a.place]);
-    const moduli34=await Promise.all([import(base32 + "m-6b709eb5da/rete.js"),import(base32 + "m-6b709eb5da/incroci.js"),import(base32 + "m-6b709eb5da/rotonde.js")]);
+    const moduli34=await Promise.all([import(base32 + "m-05b21632be/rete.js"),import(base32 + "m-05b21632be/incroci.js"),import(base32 + "m-05b21632be/rotonde.js")]);
 // --- citta-nuova-35 firma-prima inizio ---
 /*
 // --- citta-nuova-35 firma-prima fine ---
@@ -67328,21 +67328,21 @@ return {creaLungolago, creaCasualeDefault};
     const codice34=montaCittaNuova.toString()+[viab32,viab35,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
 // --- citta-nuova-42 firma-dopo inizio ---
 */
-    const segnali42=await import(base32 + "m-6b709eb5da/segnaletica.js");
+    const segnali42=await import(base32 + "m-05b21632be/segnaletica.js");
 // --- citta-nuova-42b firma-prima inizio ---
 /*
 // --- citta-nuova-42b firma-prima fine ---
     const codice34=montaCittaNuova.toString()+[viab32,viab35,accessi42,segnali42,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
 // --- citta-nuova-42b firma-dopo inizio ---
 */
-    const mobilita42b=await import(base32 + "m-6b709eb5da/piste-mobilita.js");
+    const mobilita42b=await import(base32 + "m-05b21632be/piste-mobilita.js");
 // --- citta-nuova-45 firma-prima inizio ---
 /*
 // --- citta-nuova-45 firma-prima fine ---
     const codice34=montaCittaNuova.toString()+[viab32,viab35,accessi42,segnali42,mobilita42b,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
 // --- citta-nuova-45 firma-dopo inizio ---
 */
-    const arredo09=await import(base32 + "m-6b709eb5da/arredo-segnaletica.js");
+    const arredo09=await import(base32 + "m-05b21632be/arredo-segnaletica.js");
     const codice34=montaCittaNuova.toString()+[viab32,viab35,accessi42,segnali42,mobilita42b,riva45,mod51,arredo09,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
 // --- citta-nuova-45 firma-dopo fine ---
 // --- citta-nuova-42b firma-dopo fine ---
@@ -68546,7 +68546,7 @@ return {creaLungolago, creaCasualeDefault};
   // Prima degli arredi: nessun albero, lampione o panca verrà creato nello spazio di attesa.
   const baseRiserva09 = typeof window !== "undefined" && window.__TRAFFICO_BASE ? window.__TRAFFICO_BASE : new URL("prova/citta-nuova/traffico/", document.baseURI).href;
   const [reteRis09, incRis09, rotRis09, busRis09] = await Promise.all([
-    import(baseRiserva09 + "m-6b709eb5da/rete.js"), import(baseRiserva09 + "m-6b709eb5da/incroci.js"), import(baseRiserva09 + "m-6b709eb5da/rotonde.js"), import(baseRiserva09 + "m-6b709eb5da/servizio-bus.js")
+    import(baseRiserva09 + "m-05b21632be/rete.js"), import(baseRiserva09 + "m-05b21632be/incroci.js"), import(baseRiserva09 + "m-05b21632be/rotonde.js"), import(baseRiserva09 + "m-05b21632be/servizio-bus.js")
   ]);
 // --- citta-nuova-34 rete-fermate-prima inizio ---
 /*
@@ -68688,6 +68688,8 @@ return {creaLungolago, creaCasualeDefault};
   };
   for (const n of mappa.nodi || []) {
     if (n.tipo !== "rotonda") continue;
+    // Le due rotatorie a corsia unica sul ramo Olivo hanno solo i segni di ingresso.
+    if (mappa.viabilita35 && (n.id === "j-arco" || n.id === "fine-olivo")) continue;
     const info = isole.get(n.id);
     const r = (info.rStrada0 + info.rStrada1) * 0.5;
     for (let i = 0; i < 18; i++) {
@@ -70269,7 +70271,7 @@ return {creaLungolago, creaCasualeDefault};
 
 // --- citta-nuova-44 sistema inizio ---
   {
-    const mod44 = await import(base32 + "m-6b709eb5da/edifici44.js");
+    const mod44 = await import(base32 + "m-05b21632be/edifici44.js");
     // Distanza al bordo della carreggiata vera (griglia di piano32), non all'asse.
     // Prova d'asfalto veloce ed esatta (griglia di celle): prima 31 s di avvio sul Mac.
     const suAsf44 = piano32.__rapido44 || (piano32.__rapido44 = mod44.contieneRapido44(piano32));
@@ -70469,7 +70471,7 @@ return {creaLungolago, creaCasualeDefault};
 // --- citta-nuova-20 montaggio inizio ---
   // Riserve della sede ciclabile realmente libera: la fascia teorica passa anche dentro le aziende.
   const [{compilaTerreno:terrenoPiazze20},{preparaPiste:pistePiazze20}] = await Promise.all([
-    import(baseRiserva09 + "m-6b709eb5da/pedoni-bici.js"),import(baseRiserva09 + "m-6b709eb5da/piste-mobilita.js")]);
+    import(baseRiserva09 + "m-05b21632be/pedoni-bici.js"),import(baseRiserva09 + "m-05b21632be/piste-mobilita.js")]);
 // --- citta-nuova-38 terreno-piazze-prima inizio ---
 /*
 // --- citta-nuova-38 terreno-piazze-prima fine ---
@@ -72702,7 +72704,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
 // --- citta-nuova-45 alberi-sorgente fine ---
 // --- citta-nuova-44 alberi inizio ---
     {
-      const mod44 = await import(base32 + "m-6b709eb5da/edifici44.js");
+      const mod44 = await import(base32 + "m-05b21632be/edifici44.js");
       const suAsf44 = piano32.__rapido44 || (piano32.__rapido44 = mod44.contieneRapido44(piano32));
       const distBordo44 = (x, z) => {
         if (suAsf44(x, z)) return 0;
@@ -74911,10 +74913,10 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
           ? new URL("prova/citta-nuova/traffico/", document.baseURI).href
           : "./prova/citta-nuova/traffico/";
       const [reteMod, incMod, rotMod, motMod] = await Promise.all([
-        import(baseTraffico + "m-6b709eb5da/rete.js"),
-        import(baseTraffico + "m-6b709eb5da/incroci.js"),
-        import(baseTraffico + "m-6b709eb5da/rotonde.js"),
-        import(baseTraffico + "m-6b709eb5da/motore.js")
+        import(baseTraffico + "m-05b21632be/rete.js"),
+        import(baseTraffico + "m-05b21632be/incroci.js"),
+        import(baseTraffico + "m-05b21632be/rotonde.js"),
+        import(baseTraffico + "m-05b21632be/motore.js")
       ]);
 // --- citta-nuova-34 rete-traffico-prima inizio ---
 /*
@@ -74949,7 +74951,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
       await cedi34();
 // --- citta-nuova-34 motore-pausa fine ---
       const [segnali09, bus09, disegno09] = await Promise.all([
-        import(baseTraffico + "m-6b709eb5da/segnaletica.js"), import(baseTraffico + "m-6b709eb5da/servizio-bus.js"), import(baseTraffico + "m-6b709eb5da/arredo-segnaletica.js")
+        import(baseTraffico + "m-05b21632be/segnaletica.js"), import(baseTraffico + "m-05b21632be/servizio-bus.js"), import(baseTraffico + "m-05b21632be/arredo-segnaletica.js")
       ]);
       const liberoArredo09 = (x, z, r) => inTerra(x, z)
         && !solidiNuoviBox.some(b => x + r > b.x0 && x - r < b.x1 && z + r > b.z0 && z - r < b.z1)
@@ -75685,7 +75687,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
       // --- citta-nuova-10 inizio ---
       let mobilita10 = null, aggiornaMobilita10 = () => {}, posaMobilita10 = () => {};
       if (typeof _0x229859 !== "undefined" && Array.isArray(_0x229859)) {
-        const mod10 = await import(baseTraffico + "m-6b709eb5da/pedoni-bici.js");
+        const mod10 = await import(baseTraffico + "m-05b21632be/pedoni-bici.js");
         const ingombri10 = {
           box: solidiNuoviBox, ruotati: solidiPedoniRuotati10,
           cer: [...solidiNuoviCer, ...posLampioni.map(p => ({...p,r:.22})),
@@ -76182,7 +76184,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
   }
   // --- citta-nuova-06 fine ---
 // --- citta-nuova-41 vetrine inizio ---
-  const modInterni41=await import(base32 + "m-6b709eb5da/interni41.js");
+  const modInterni41=await import(base32 + "m-05b21632be/interni41.js");
   const hide41={value:bassa||QA.i<=1?1:0};
   INT.sagomeQualita.push(hide41);
   const interni41=modInterni41.creaInterni41(THREE,{

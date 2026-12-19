@@ -13,6 +13,7 @@ import {passiCompilaRotonde34} from './rotonde.js';
 import {compilaReteStradale, campionaTratto} from './rete.js';
 import {compilaIncroci, costruisciAdiacenzeGrafo} from './incroci.js';
 import {compilaRotonde} from './rotonde.js';
+import {puntoVia} from './segnaletica.js';
 // --- citta-nuova-35 import-piano inizio ---
 import {compilaPiano35} from './viabilita35.js';
 // --- citta-nuova-35 import-piano fine ---
@@ -102,7 +103,8 @@ export function bocca32(n,s,r,mar=0) {
   const a=Math.atan2(q[1]-n.z,q[0]-n.x),ux=Math.cos(a),uz=Math.sin(a),hw=s.larghezza/2+mar;
   const R=(ridisegnata?(n.id==='j-arco'?11:n.mini35?5.5:s.corsie===2?8:12):12)-mar;
 // --- citta-nuova-42 tangente-dopo fine ---
-  const cy=hw+R,cx=Math.sqrt((r+R)**2-cy*cy),end=cx+4,side=[];
+  const raccordoArco=ridisegnata&&n.id==='j-arco';
+  const cy=hw+R,cx=Math.sqrt((r+R)**2-cy*cy),end=cx+(raccordoArco ? .5 : 4),side=[];
   for(const sign of [-1,1]){
     const points=[[end,sign*hw],[cx,sign*hw]],tx=cx*r/(r+R),ty=sign*cy*r/(r+R);
     const a0=-sign*Math.PI/2,a1=Math.atan2(ty-sign*cy,tx-cx);
@@ -110,8 +112,15 @@ export function bocca32(n,s,r,mar=0) {
     for(let i=1;i<=32;i++){const t=a0+delta*i/32;points.push([cx+R*Math.cos(t),sign*cy+R*Math.sin(t)]);}
     side.push(points);
   }
-  const local=[...side[0],...side[1].reverse()];
-  return {nodo:n.id,strada:s.id,R,cx,cy,asse:a,punti:local.map(([x,z])=>[n.x+ux*x-uz*z,n.z+uz*x+ux*z])};
+  const lati=side.map((points,i)=>points.map(([x,z],j)=>{
+    // Chiudi il raccordo sul ciglio vero: viale-ovest-2 curva prima del punto di tangenza.
+    if(raccordoArco&&j===0){
+      const {x:px,z:pz}=puntoVia(via,end,i===0?-hw:hw);
+      return [px,pz];
+    }
+    return [n.x+ux*x-uz*z,n.z+uz*x+ux*z];
+  }));
+  return {nodo:n.id,strada:s.id,R,cx,cy,asse:a,punti:[...lati[0],...lati[1].reverse()]};
 }
 export function compilaViabilita32(m) {
 // --- citta-nuova-34 viabilita-generatore inizio ---
@@ -353,7 +362,7 @@ export function scogliera32(m) {
 
 // Semafori: tutti i pali, lanterne e lenti sono istanze dello stesso cubo.
 // L'emissione è un attributo per istanza, così il palo resta opaco e le lenti emettono luce.
-export function creaSemafori32(T,motore,piano,parent,viabilita,zebre) {
+export function creaSemafori32(T,motore,piano,parent,viabilita,zebre,pali=[]) {
   const signals=[];const rete=motore.stat.rete,q=new Float64Array(5);
   for(const sem of motore.stat.semafori){
     const n=rete.nodi[sem.inc.nodoIdx];
@@ -366,6 +375,8 @@ export function creaSemafori32(T,motore,piano,parent,viabilita,zebre) {
         if(!viabilita.contiene(x,z,.3)){pos={x,z,fx:q[2],fz:q[3]};break;}
       }
       if(!pos){campionaTratto(esterna,0,q);const off=strada.larghezza/2-(esterna.offset32??2)+2;pos={x:q[0]-q[3]*off,z:q[1]+q[2]*off,fx:q[2],fz:q[3]};}
+      const palo=pali.find(p=>p.supporti.some(v=>v.tipo==='semaforo'&&v.nodoId===n.id&&v.stradaId===tr.stradaId&&v.senso===tr.senso));
+      if(palo)pos={...pos,x:palo.x,z:palo.z,base:palo.base,fine:palo.fine,lanterna:palo.lanterna,paloCondiviso:!!palo.tratti};
       signals.push({...pos,semaforo:sem,stradaId:tr.stradaId,nodoId:n.id});
     }
   }
@@ -375,8 +386,11 @@ export function creaSemafori32(T,motore,piano,parent,viabilita,zebre) {
   mesh.material.onBeforeCompile=sh=>{sh.vertexShader='attribute vec3 emissione32; varying vec3 vEmissione32;\n'+sh.vertexShader;sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvEmissione32=emissione32;');sh.fragmentShader='varying vec3 vEmissione32;\n'+sh.fragmentShader;sh.fragmentShader=sh.fragmentShader.replace('vec3 totalEmissiveRadiance = emissive;','vec3 totalEmissiveRadiance = emissive * vEmissione32;');};
   mesh.material.customProgramCacheKey=()=> 'semafori32-v1';const obj=new T.Object3D(),col=new T.Color();
   for(let i=0;i<signals.length;i++)for(let k=0;k<5;k++){
-    const sig=signals[i];obj.rotation.set(0,Math.atan2(-sig.fx,-sig.fz),0);obj.position.set(sig.x-(k>1?sig.fx*.17:0),k===0?1.5:k===1?3:3.37-(k-2)*.34,sig.z-(k>1?sig.fz*.17:0));
-    obj.scale.set(k===0?.10:k===1?.42:.24,k===0?3:k===1?1.25:.24,k===0?.10:k===1?.3:.07);obj.updateMatrix();mesh.setMatrixAt(i*5+k,obj.matrix);mesh.setColorAt(i*5+k,col.set(k<2?'#38434a':'#171e22'));
+    const sig=signals[i],base=sig.base??0,fine=sig.fine??3,lanterna=sig.lanterna??3;
+    obj.rotation.set(0,Math.atan2(-sig.fx,-sig.fz),0);
+    obj.position.set(sig.x-(k>1?sig.fx*.17:0),k===0?(base+fine)/2:k===1?lanterna:lanterna+.37-(k-2)*.34,sig.z-(k>1?sig.fz*.17:0));
+    obj.scale.set(k===0?.10:k===1?.42:.24,k===0?(sig.paloCondiviso?0:fine-base):k===1?1.25:.24,k===0?.10:k===1?.3:.07);
+    obj.updateMatrix();mesh.setMatrixAt(i*5+k,obj.matrix);mesh.setColorAt(i*5+k,col.set(k<2?'#38434a':'#171e22'));
   }
   parent.add(mesh);let previous='';
   const aggiorna=()=>{const key=motore.stat.semafori.map(s=>s.fase+':'+s.stato).join(',');if(key===previous)return;previous=key;

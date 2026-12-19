@@ -376,6 +376,21 @@ export function filtraZebre35(m,p,zebre){
  zebre.splice(0,zebre.length,...valide);
 }
 const rettangolo35=(x,z,fx,fz,l,w)=>[[-l,-w],[l,-w],[l,w],[-l,w]].map(([u,v])=>[x+fx*u-fz*v,z+fz*u+fx*v]);
+const raccordoEst54=19;
+const semiIsolaEst54=d=>Math.max(0,Math.min(1,(d-18)/3,(30-d)/5));
+function sezioniGuida54(punti){
+ const lato=offset35(punti,1), cum=[0];
+ for(let i=1;i<punti.length;i++)cum.push(cum.at(-1)+Math.hypot(punti[i][0]-punti[i-1][0],punti[i][1]-punti[i-1][1]));
+ return (d,off)=>{
+  let i=1;
+  while(i<cum.length-1&&d>cum[i])i++;
+  const t=(d-cum[i-1])/(cum[i]-cum[i-1]);
+  return punti[i-1].map((a,k)=>{
+   const x=a+off*(lato[i-1][k]-a), b=punti[i][k], y=b+off*(lato[i][k]-b);
+   return x+(y-x)*t;
+  });
+ };
+}
 export function sovrapposti35(a,b,eps=1e-6){
  for(const p of [a,b])for(let i=0;i<p.length;i++){const q=p[i],r=p[(i+1)%p.length],nx=q[1]-r[1],nz=r[0]-q[0],l=Math.hypot(nx,nz)||1;let alo=Infinity,ahi=-Infinity,blo=Infinity,bhi=-Infinity;
   for(const v of a){const t=(v[0]*nx+v[1]*nz)/l;alo=Math.min(alo,t);ahi=Math.max(ahi,t);}for(const v of b){const t=(v[0]*nx+v[1]*nz)/l;blo=Math.min(blo,t);bhi=Math.max(bhi,t);}if(Math.min(ahi,bhi)-Math.max(alo,blo)<=eps)return false;
@@ -405,35 +420,77 @@ export function segnaletica35(piano,m,p,zebre,arresti){
  for(const n of m.nodi.filter(n=>n.tipo==='rotonda'))for(const s of m.strade.filter(s=>s.da===n.id||s.a===n.id)){
   const pts=s.da===n.id?s.punti:s.punti.slice().reverse(),hw=s.larghezza/2;
   const arco=n.id==='j-arco';
-  for(let off=arco?1.4:.65;off<hw-.35;off+=1.05){
+  for(let off=arco?1.45:.65;off<hw-.35;off+=arco?1.1:1.05){
    // La base di ogni dente è tangente al cerchio e la punta è rivolta a chi arriva.
-   const dist=arco?Math.sqrt((n.raggio+1.15)**2-off**2):n.raggio+8.5;
-   const c=puntoVia(pts,dist);
+   const c=puntoVia(pts,n.raggio+8.5);
    const pol=arco?(()=>{
-    const r=n.raggio+1.15, theta=Math.atan2(c.z-n.z,c.x-n.x)-Math.asin(off/r);
-    return [[-.45,.32],[-.45,-.32],[.45,0]].map(([dr,dv])=>{
-     const a=theta+dv/r;
-     return [n.x+(r+dr)*Math.cos(a),n.z+(r+dr)*Math.sin(a)];
-    });
+    const asse=Math.atan2(pts[1][1]-n.z,pts[1][0]-n.x);
+    const r=n.raggio+.12, a=asse-Math.asin(off/r);
+    const x=n.x+r*Math.cos(a),z=n.z+r*Math.sin(a);
+    return [[x-.32*Math.sin(a),z+.32*Math.cos(a)],
+            [x+.32*Math.sin(a),z-.32*Math.cos(a)],
+            [x+.85*Math.cos(a),z+.85*Math.sin(a)]];
    })():[[-.45,off-.32],[-.45,off+.32],[.45,off]].map(([u,v])=>[c.x+c.fx*u+c.fz*v,c.z+c.fz*u-c.fx*v]);
    if(riserva(pol,'precedenza35',s.id,true))triangoli.push({punti:pol,nodoId:n.id,stradaId:s.id});}
  }
  // Una freccia per corsia in arrivo: si riserva l'intera impronta, non solo il centro.
  for(const t of p.rete.tratti.filter(t=>t.tipo===0)){
   const s=m.strade.find(s=>s.id===t.stradaId),node=p.rete.nodi[t.nodoA];if(!node||node.tipo==='curva')continue;
-  const target=node.tipo==='rotonda'?node.raggio+20:30,L=lunghezzaVia(s.punti);
-  for(const delta of [0,...Array.from({length:22},(_,i)=>[i+1,-i-1]).flat()]){
+  // Sul viale curvo le frecce precedono di cinque metri l'apertura del ciglio.
+  const confluenza=node.id==='j-est'&&s.id==='viale-est-1';
+  const target=confluenza?raccordoEst54+5:node.tipo==='rotonda'?node.raggio+20:30,L=lunghezzaVia(s.punti);
+  const deltaPossibili=confluenza?[0,1,-1]:[0,...Array.from({length:22},(_,i)=>[i+1,-i-1]).flat()];
+  for(const delta of deltaPossibili){
    const fromStart=t.senso===1?L-target-delta:target+delta;
    if(fromStart<9||fromStart>L-9)continue;
-   const c=puntoVia(s.punti,fromStart,t.senso*(t.offset32||2)),fx=c.fx*t.senso,fz=c.fz*t.senso;
-   const pol=rettangolo35(c.x,c.z,fx,fz,1.9,.8);
-   if(!riserva(pol,'freccia35',s.id))continue;
+   const off=confluenza?semiIsolaEst54(target+delta)+3.4*(t.indiceCorsia+.5):t.offset32||2;
+   const c=puntoVia(s.punti,fromStart,t.senso*off),fx=c.fx*t.senso,fz=c.fz*t.senso;
+   const pol=rettangolo35(c.x,c.z,fx,fz,1.9,confluenza?1.35:.8);
+   if(!riserva(pol,'freccia35',s.id,confluenza))continue;
    const dirs=node.tipo==='rotonda'?[0]:[...new Set(p.rete.tratti.filter(v=>v.tipo===1&&v.ingressoId===t.id).map(v=>v.freccia))];
-   frecce.push({trattoId:t.id,x:c.x,z:c.z,fx,fz,direzioni:dirs.length===1?dirs:[0],punti35:pol});break;
+   frecce.push({trattoId:t.id,x:c.x,z:c.z,fx,fz,direzioni:confluenza?dirs.sort((a,b)=>a-b):dirs.length===1?dirs:[0],punti35:pol});break;
   }
  }
  for(const s of m.strade){const L=lunghezzaVia(s.punti),nA=m.nodi.find(n=>n.id===s.da),nB=m.nodi.find(n=>n.id===s.a);
   const vicinaAlNodo=d=>Math.min(nA?.tipo==='curva'?Infinity:d,nB?.tipo==='curva'?Infinity:L-d)<45;
+  const nodoGuida=[nA,nB].find(n=>n?.id==='j-arco'||n?.id==='j-est');
+  let fineGuida=0;
+  if(nodoGuida){
+   const diretta=nodoGuida===nA, punti=diretta?s.punti:s.punti.slice().reverse();
+   const arco=nodoGuida.id==='j-arco', ramoDestro=s.id==='ll-4';
+   const inizio=arco?18:s.id==='viale-est-1'?raccordoEst54:16;
+   fineGuida=Math.min(L,arco?(s.id==='viale-ovest-3'?27:32):ramoDestro?56:45);
+   const fase=(d,a,b)=>Math.max(0,Math.min(1,(d-a)/(b-a)));
+   const semiIsola=d=>arco ? .875*(1-fase(d,23,29)):
+    s.id==='viale-est-1'?semiIsolaEst54(d):
+    ramoDestro?fase(d,17,19)*(1-fase(d,23,25)):0;
+   const sezione=sezioniGuida54(punti), corsia=ramoDestro?3.3:3.4;
+   // Ogni intervallo comprende zebra, arresti e 1,75 m oltre le facce esterne.
+   const vuoti=ramoDestro?zebre.filter(z=>z.stradaId===s.id&&z.stopLinee?.length===2).map(z=>{
+    const stop=z.stopLinee.map(a=>a.sDist);
+    return [Math.min(...stop)-1.975,Math.max(...stop)+1.975];
+   }):[];
+   const dopoZebre=vuoti.length?Math.max(...vuoti.map(v=>v[1])):Infinity;
+   const sezioni=[inizio,fineGuida,...vuoti.flat(),dopoZebre+2.5];
+   for(let d=inizio+.5;d<fineGuida;d+=.5)sezioni.push(d);
+   const tagli=[...new Set(sezioni.filter(d=>d>=inizio&&d<=fineGuida))].sort((a,b)=>a-b);
+   for(let i=1;i<tagli.length;i++){
+    const d=tagli[i-1],e=tagli[i],centro=(d+e)/2;
+    const pausa=vuoti.some(([a,b])=>centro>a&&centro<b)||centro>dopoZebre+2.5;
+    for(const lato of [-1,1]){
+     const traccia=(base,tipo,w,oltre=base)=>{
+      const off=u=>semiIsola(u)+base+(oltre-base)*fase(u,fineGuida-3,fineGuida);
+      const a=lato*off(d),b=lato*off(e);
+      const pol=[sezione(d,a-w/2),sezione(e,b-w/2),sezione(e,b+w/2),sezione(d,a+w/2)];
+      if(riserva(pol,tipo,s.id,true))linee.push({larghezza:w,tipo,stradaId:s.id,y:.207,punti35:pol,curva49c:true});
+     };
+     traccia(s.corsie>=4?corsia*2:corsia,'margine35',.1,s.larghezza/2-.35);
+     if(pausa)continue;
+     if(s.corsie>=4)traccia(corsia,'corsia35',.12,3.75);
+     if(semiIsola(centro)>.06||lato===1)traccia(0,centro>=dopoZebre?'mezzeria-tratteggiata35':'mezzeria-continua35',.12);
+    }
+   }
+  }
   if(s.curva49c){
    // Ogni segmento condivide la sezione con il successivo. Al giunto tra le due vie
    // si usa lo stesso vertice a bisettrice del cordolo, anche per i margini.
@@ -468,6 +525,7 @@ export function segnaletica35(piano,m,p,zebre,arresti){
    }
   }
   for(let d=.5;d<L-.5;d+=.5){const close=vicinaAlNodo(d);
+   if(nodoGuida&&(nodoGuida===nA?d:L-d)<fineGuida+.25)continue;
    const offsets=[[-s.larghezza/2+.35,'margine35'],[s.larghezza/2-.35,'margine35']];
    if(close||Math.floor(d/3)%2===0)offsets.push([0,close?'mezzeria-continua35':'mezzeria-tratteggiata35']);
    if(s.corsie>=4&&Math.floor(d/3)%2===0)offsets.push([-3.75,'corsia35'],[3.75,'corsia35']);
