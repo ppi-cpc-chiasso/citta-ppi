@@ -1027,10 +1027,43 @@ function coloreSciarpa(seme, kind) {
 INVERNO.abiti = {};
 INVERNO.fuori = [];
 INVERNO.cuoci = [];
+// METEO (19.12.2026): tempo vero di Chiasso dai dati aperti di MeteoSvizzera, stazione Stabio (SBO, a 6 km;
+// riserva Lugano LUG). Valori ogni 10 minuti: se cade qualcosa sotto 1,5 °C nevica, sopra piove; niente dati = calendario.
+// ?meteo=0 lo spegne; ?neve=0/1 restano per le prove.
+const METEO = { ok: false, temp: null, mm: 0, prima: 0, liv: 0, txt: "", stazione: "" };
+async function leggiMeteo() {
+  if (PARAMETRI_INVERNO.get("meteo") === "0") return;
+  try {
+    const r = await fetch("https://data.geo.admin.ch/ch.meteoschweiz.messwerte-aktuell/VQHA80.csv", { cache: "no-cache" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const righe = (await r.text()).split(/\r?\n/), testa = righe[0].split(";");
+    const riga = id => righe.find(l => l.startsWith(id + ";"))?.split(";");
+    const num = (c, k) => { const v = parseFloat(c?.[testa.indexOf(k)]); return Number.isFinite(v) ? v : null; };
+    let c = riga("SBO");
+    if (num(c, "tre200s0") === null) c = riga("LUG");
+    const temp = num(c, "tre200s0");
+    if (temp === null) throw new Error("stazione senza dati");
+    METEO.prima = METEO.ok ? METEO.mm : 0;
+    METEO.mm = num(c, "rre150z0") || 0; METEO.temp = temp; METEO.stazione = c[0]; METEO.ok = true;
+    METEO.txt = Math.round(temp) + " °C" + (cadeMeteo() > 0 ? (temp <= 1.5 ? " · neve" : " · pioggia") : "");
+    if (typeof pulsanteSole === "function" && typeof SOLE !== "undefined") pulsanteSole();
+  } catch (e) { console.warn("Meteo MeteoSvizzera non disponibile:", e); }
+}
+// Millimetri negli ultimi 10 minuti, con mezza coda del rilevamento precedente per non smettere di colpo.
+function cadeMeteo() { return Math.max(METEO.mm, METEO.prima * 0.5); }
+// Intensità 0..1 che segue il dato in ~15 s (nevica() è chiamata ogni 250 ms).
+function livelloMeteo() {
+  const mm = cadeMeteo(), meta = mm > 0 ? Math.min(1, 0.35 + mm / 0.8) : 0;
+  METEO.liv += (meta - METEO.liv) * 0.02;
+  return METEO.liv < 0.002 ? 0 : METEO.liv;
+}
+function pioggiaMeteo() { return METEO.ok && METEO.temp > 1.5 ? METEO.liv : 0; }
+leggiMeteo(); setInterval(leggiMeteo, 600000);
 function nevica(ora = new Date(), tempo = performance.now()) {
   if (!INVERNO.attivo || INVERNO.avvio === undefined || PARAMETRI_INVERNO.get("neve") === "0") return 0;
   const trascorso = Math.max(0, (tempo - INVERNO.avvio) / 1000);
   if (PARAMETRI_INVERNO.get("neve") === "1") return rampaNeve(trascorso);
+  if (METEO.ok) { const l = livelloMeteo(); return METEO.temp <= 1.5 ? l : 0; }
   const d = dataInverno(ora), giorno = d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate();
   if (INVERNO.giorno !== giorno) { INVERNO.giorno = giorno; INVERNO.calendario = calendarioNeve(d); }
   const secondo = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds() + d.getMilliseconds() / 1000;
@@ -1323,7 +1356,7 @@ const INTEGRATA = !LEGGERA && !_0x44f4a0 && !Q_SCELTA && /Intel|Iris|UHD/i.test(
 const DEBUG = /[?&]debug\b/.test(location.search);
 // --- citta-nuova-04 flag ---
 // Città nuova (compito 04): nessun effetto se l'indirizzo non contiene ?citta=nuova.
-const CITTA_NUOVA = !/[?&]citta=vecchia\b/.test(location.search);
+const CITTA_NUOVA = /[?&]citta=nuova\b/.test(location.search);
 // --- citta-nuova-40 elenco-leggibile inizio ---
 if(CITTA_NUOVA){
   document.body.classList.add("citta-nuova40");
@@ -1713,7 +1746,7 @@ function nebbiaMorbida() {
   NEBBIA.t = ora;
   if (Math.abs(QA.fogK - NEBBIA.k) < 0.002) { if (NEBBIA.k === QA.fogK) return; NEBBIA.k = QA.fogK; }
   else NEBBIA.k += (QA.fogK - NEBBIA.k) * (1 - Math.exp(-dt / 1.0));
-  const n = INVERNO.attivo ? INVERNO.intensita || 0 : 0;
+  const n = INVERNO.attivo ? Math.max(INVERNO.intensita || 0, pioggiaMeteo() * 0.6) : 0;
   _0x51bee6.fog.near = 240 * (0.45 + 0.55 * NEBBIA.k) * (1 - n * 0.22);
   _0x51bee6.fog.far = 1150 * (0.35 + 0.65 * NEBBIA.k) * (1 - n * 0.30);
   const lontano = Math.max(1200, Math.min(1550, _0x51bee6.fog.far * 1.25));
@@ -31185,7 +31218,8 @@ function obiettivoSole() {
 }
 function pulsanteSole() {
   const b = _0x119acb("#bNight");
-  const oraInfo = SOLE.giornoTxt ? SOLE.giornoTxt + " " + SOLE.txt : SOLE.txt;
+  // METEO: temperatura e pioggia/neve di Chiasso accanto all'ora.
+  const oraInfo = (SOLE.giornoTxt ? SOLE.giornoTxt + " " + SOLE.txt : SOLE.txt) + (METEO.txt ? " · " + METEO.txt : "");
   const pref = SOLE.forza === "giorno" ? "Giorno" : SOLE.forza === "notte" ? "Notte" : "Auto";
   const testo = pref + (oraInfo ? '<span class="lg"> · ' + oraInfo + '</span>' : "");
   if (b.innerHTML !== testo) b.innerHTML = testo;
@@ -38448,7 +38482,7 @@ function preparaInverno() {
   geo.setAttribute("aSeme", new C.BufferAttribute(semi, 2));
   I.u = {
     uTempo: { value: 0 }, uCentro: { value: new C.Vector3() }, uDensita: { value: 0 },
-    uScala: { value: 1 }, uNotte: { value: 0 },
+    uScala: { value: 1 }, uNotte: { value: 0 }, uPioggia: { value: 0 },
     uLampioni: { value: Array.from({ length: 6 }, () => new C.Vector3(1e6, 0, 1e6)) },
     ...C.UniformsUtils.clone(C.UniformsLib.fog)
   };
@@ -38459,20 +38493,21 @@ function preparaInverno() {
       #include <fog_pars_vertex>
       #include <logdepthbuf_pars_vertex>
       attribute vec2 aSeme;
-      uniform float uTempo, uScala, uDensita, uNotte;
+      uniform float uTempo, uScala, uDensita, uNotte, uPioggia;
       uniform vec3 uCentro, uLampioni[6];
       varying float vNeveAlpha, vNeveLuce;
       void main() {
         vec3 p = position;
-        p.x += uTempo * 0.32 + sin(uTempo * 0.45 + aSeme.y * 30.0) * 0.75;
-        p.z += sin(uTempo * 0.31 + aSeme.x * 24.0) * 0.65;
-        p.y -= uTempo * (0.65 + aSeme.y * 0.65);
+        float sv = 1.0 - uPioggia;
+        p.x += (uTempo * 0.32 + sin(uTempo * 0.45 + aSeme.y * 30.0) * 0.75) * sv;
+        p.z += sin(uTempo * 0.31 + aSeme.x * 24.0) * 0.65 * sv;
+        p.y -= uTempo * mix(0.65 + aSeme.y * 0.65, 7.0 + aSeme.y * 3.0, uPioggia);
         // INVERNO (revisione): volume 36×24×36 m intorno alla telecamera, così i fiocchi vicini sono fitti.
         vec3 locale = mod(p - uCentro + vec3(18.0, 12.0, 18.0), vec3(36.0, 24.0, 36.0)) - vec3(18.0, 12.0, 18.0);
         vec3 mondo = locale + uCentro;
         vec4 mvPosition = viewMatrix * vec4(mondo, 1.0);
         gl_Position = projectionMatrix * mvPosition;
-        gl_PointSize = clamp((0.09 + aSeme.y * 0.06) * uScala / max(1.0, -mvPosition.z), 1.6, 6.0);
+        gl_PointSize = clamp(mix(0.09 + aSeme.y * 0.06, 0.42, uPioggia) * uScala / max(1.0, -mvPosition.z), 1.6, mix(6.0, 14.0, uPioggia));
         float bordo = (1.0 - smoothstep(11.0, 17.6, length(locale.xz))) * (1.0 - smoothstep(7.5, 11.8, abs(locale.y)));
         // INVERNO (fluido): i fiocchi a meno di 1,5 m spariscono: attraversavano lo schermo a scatti.
         vNeveAlpha = bordo * smoothstep(aSeme.x, aSeme.x + 0.06, uDensita * 1.06) * smoothstep(0.8, 1.8, -mvPosition.z);
@@ -38489,14 +38524,17 @@ function preparaInverno() {
       #include <common>
       #include <fog_pars_fragment>
       #include <logdepthbuf_pars_fragment>
-      uniform float uNotte;
+      uniform float uNotte, uPioggia;
       varying float vNeveAlpha, vNeveLuce;
       void main() {
         #include <logdepthbuf_fragment>
-        float r = length(gl_PointCoord - 0.5);
-        float alpha = (1.0 - smoothstep(0.24, 0.5, r)) * vNeveAlpha * 0.9;
+        vec2 q = gl_PointCoord - 0.5;
+        float tondo = (1.0 - smoothstep(0.24, 0.5, length(q))) * 0.9;
+        // METEO: goccia = tratto verticale sottile.
+        float goccia = (1.0 - smoothstep(0.025, 0.07, abs(q.x))) * (1.0 - smoothstep(0.3, 0.5, abs(q.y))) * 0.5;
+        float alpha = mix(tondo, goccia, uPioggia) * vNeveAlpha;
         if (alpha < 0.004) discard;
-        vec3 colore = mix(vec3(0.94, 0.97, 1.0), vec3(0.48, 0.60, 0.78), uNotte);
+        vec3 colore = mix(mix(vec3(0.94, 0.97, 1.0), vec3(0.48, 0.60, 0.78), uNotte), mix(vec3(0.74, 0.80, 0.88), vec3(0.38, 0.46, 0.60), uNotte), uPioggia);
         colore += vec3(0.50, 0.40, 0.24) * vNeveLuce * uNotte;
         gl_FragColor = vec4(colore, alpha);
         #include <tonemapping_fragment>
@@ -38524,11 +38562,13 @@ function aggiornaInverno(tempo) {
   if (tempo - I.ultimaData >= 250) { I.ultimaData = tempo; I.intensita = nevica(new Date(), tempo); I.manto.value = mantoNeve(new Date(), tempo);
     aggiornaAbitiNeve();
     if (I.cumuli) { I.cumuli.scale.y = Math.max(0.001, I.manto.value); I.cumuli.visible = I.manto.value > 0.05; } }
-  I.punti.visible = I.intensita > 0.001;
+  const pioggia = pioggiaMeteo();
+  I.punti.visible = I.intensita > 0.001 || pioggia > 0.001;
   if (!I.punti.visible) return;
   const u = I.u, cam = _0x3f79d1.position;
   u.uTempo.value = (tempo - I.avvio) / 1000; u.uCentro.value.copy(cam);
-  u.uDensita.value = I.intensita; u.uNotte.value = _0x3c5d3b;
+  // METEO: le stesse particelle diventano gocce quando piove.
+  u.uDensita.value = Math.max(I.intensita, pioggia); u.uPioggia.value = pioggia > I.intensita ? 1 : 0; u.uNotte.value = _0x3c5d3b;
   u.uScala.value = innerHeight * QA.pr * 0.5;
   I.punti.geometry.setDrawRange(0, Math.round(I.numero * Math.max(0.4, Math.min(1, QA.carico))));
   if (_0x3c5d3b > 0.01 && tempo - I.ultimeLuci >= 500) {
