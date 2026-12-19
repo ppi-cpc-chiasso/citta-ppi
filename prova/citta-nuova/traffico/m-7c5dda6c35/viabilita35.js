@@ -53,7 +53,7 @@ export function nastro35(p,w){return [...offset35(p,-w/2),...offset35(p,w/2).rev
 export function nastroStrada35(m,s,w){
  const p=s.punti,out=nastro35(p,w),n=p.length;
  for(const [i,id] of [[0,s.da],[n-1,s.a]]){
-  const node=m.nodi.find(v=>v.id===id);if(node?.tipo!=='curva'||!node.id.startsWith('faro-'))continue;
+  const node=m.nodi.find(v=>v.id===id);if(node?.tipo!=='curva'||!(node.curva49c||node.id.startsWith('faro-')))continue;
   const other=m.strade.filter(v=>v!==s&&(v.da===id||v.a===id));if(other.length!==1)continue;
   const o=other[0],v=o.da===id?o.punti[1]:o.punti.at(-2),c=p[i],a=i===0?v:p[i-1],b=i===0?p[1]:v;
   const dx=c[0]-a[0],dz=c[1]-a[1],ex=b[0]-c[0],ez=b[1]-c[1],l=Math.hypot(dx,dz),k=Math.hypot(ex,ez);
@@ -72,6 +72,68 @@ function goccia49(n,s){
  if(area35(pts)<0)pts.reverse();
  return pts;
 }
+// I raccordi dell'ospedale sono archi tangenti ai due cigli, tracciati
+// fra bracci consecutivi. Sul lato quasi diritto basta chiudere il giunto dei due nastri.
+export function raccordiValle52(n, rami) {
+ const lati=rami.map(s=>{
+  const q=s.da===n.id?s.punti[1]:s.punti.at(-2);
+  const a=Math.atan2(q[1]-n.z,q[0]-n.x);
+  return {id:s.id, a, w:s.larghezza/2, x:Math.cos(a), z:Math.sin(a)};
+ }).sort((a,b)=>a.a-b.a);
+ const R=8, raccordi=[];
+ for(const [i,a] of lati.entries()){
+  const b=lati[(i+1)%lati.length], delta=(b.a-a.a+2*Math.PI)%(2*Math.PI);
+  if(delta>=Math.PI){
+   const bordoA=[n.x-a.z*a.w,n.z+a.x*a.w];
+   const bordoB=[n.x+b.z*b.w,n.z-b.x*b.w];
+   raccordi.push({punti:[
+    [n.x,n.z], [bordoA[0]+a.x*.2,bordoA[1]+a.z*.2], [bordoB[0]+b.x*.2,bordoB[1]+b.z*.2]
+   ],tangenti:{}});
+   continue;
+  }
+  const d=(a.w*Math.cos(delta)+b.w)/Math.sin(delta);
+  const vertice=[n.x+a.x*d-a.z*a.w,n.z+a.z*d+a.x*a.w];
+  const t=R/Math.tan(delta/2);
+  const cx=vertice[0]+a.x*t-a.z*R, cz=vertice[1]+a.z*t+a.x*R;
+  const arco=Array.from({length:17},(_,j)=>{
+   const ang=a.a-Math.PI/2-(Math.PI-delta)*j/16;
+   return [cx+R*Math.cos(ang),cz+R*Math.sin(ang)];
+  });
+  const punti=[[vertice[0]-.05*(a.x+b.x),vertice[1]-.05*(a.z+b.z)],...arco];
+  raccordi.push({punti, tangenti:{
+   [a.id]:d+t,[b.id]:(b.w*Math.cos(delta)+a.w)/Math.sin(delta)+t
+  }});
+ }
+ return raccordi;
+}
+export function svoltaBusEst52(t,rete){
+ const ingresso=rete.tratti[t.ingressoId], uscita=rete.tratti[t.uscitaId];
+ // Linea 1 dal lungolago alla corsia esterna del viale.
+ return ingresso?.stradaId==='ll-3'&&uscita?.stradaId==='viale-est-1'
+   && uscita.indiceCorsia===uscita.corsiePerSenso-1;
+}
+function corsieEst52(n,rete){
+ const fasce=[];
+ for(const t of rete.tratti.filter(t=>t.tipo===1&&t.nodoId===n.id)){
+  let prima;
+  const bus=svoltaBusEst52(t,rete);
+  const passo=bus?1:Math.max(1,Math.floor(t.nPunti/28));
+  for(let i=0;;i=Math.min(i+passo,t.nPunti-1)){
+   const sezione=sezione32([t.x[i],t.z[i],t.tx[i],t.tz[i]],bus?6.15:.5,bus?1.75:2);
+   if(prima)fasce.push(convesso35([...prima,...sezione]));
+   if(i===t.nPunti-1)break;
+   prima=sezione;
+  }
+ }
+ return unione35(fasce,true).filter(p=>area35(p)>0);
+}
+function isolaRamo52(n,s,inizio,fine,semi){
+ const punti=s.da===n.id?s.punti:s.punti.slice().reverse();
+ const c=puntoVia(punti,inizio), b=puntoVia(punti,inizio+1), e=puntoVia(punti,fine);
+ return {id:n.id+':'+s.id,r:0,punti:[
+  [c.x,c.z],[b.x-b.fz*semi,b.z+b.fx*semi],[e.x,e.z],[b.x+b.fz*semi,b.z-b.fx*semi]
+ ]};
+}
 export function fontiSuperfici35(m,rete){
  const asfalto=[],marciapiedi=[],isole=[],aree=[],bocche=[];
  const add=(p,id,tipo)=>{if(area35(p)<0)p=p.slice().reverse();asfalto.push({punti:p,id,tipo});};
@@ -85,7 +147,7 @@ export function fontiSuperfici35(m,rete){
    add(cerchio32(n.x,n.z,r,128),n.id,'rotonda');marciapiedi.push(cerchio32(n.x,n.z,r+2.6,128));
 // --- citta-nuova-42 raggio-dopo inizio ---
 */
-   const bordo=n.mini35?r-1:r;
+   const bordo=n.id==='j-arco'?n.raggio:n.mini35?r-1:r;
    add(cerchio32(n.x,n.z,bordo,128),n.id,'rotonda');marciapiedi.push(cerchio32(n.x,n.z,bordo+2.6,128));
 // --- citta-nuova-42 raggio-dopo fine ---
 // --- citta-nuova-42b isole-prima inizio ---
@@ -95,10 +157,13 @@ export function fontiSuperfici35(m,rete){
 // --- citta-nuova-42b isole-dopo inizio ---
 */
    // L'anello di marcia resta alla stessa quota e sullo stesso asse.
-   const rIsola=n.mini35?5:n.id==='x-diag'?20:ri;
+   const rIsola=n.id==='j-arco'?n.raggio-6:n.mini35?5:n.id==='x-diag'?20:ri;
    isole.push({id:n.id,x:n.x,z:n.z,r:rIsola,punti:cerchio32(n.x,n.z,rIsola,128)});
    // r:0: il cerchio non va ridisegnato sul centro, il buco è il poligono.
-   if(n.gocce49)for(const s of m.strade)if(s.da===n.id||s.a===n.id){const g=goccia49(n,s);if(g)isole.push({id:n.id+':'+s.id,x:n.x,z:n.z,r:0,punti:g,goccia:true});}
+   if(n.gocce49)for(const s of m.strade)if(s.da===n.id||s.a===n.id){
+    if(n.id==='j-arco')isole.push(isolaRamo52(n,s,bordo+1,bordo+6,.875));
+    else {const g=goccia49(n,s);if(g)isole.push({id:n.id+':'+s.id,x:n.x,z:n.z,r:0,punti:g,goccia:true});}
+   }
 // --- citta-nuova-42b isole-dopo fine ---
 // --- citta-nuova-42 bocche-prima inizio ---
 /*
@@ -113,7 +178,7 @@ export function fontiSuperfici35(m,rete){
    }
 // --- citta-nuova-42 bocche-dopo fine ---
    aree.push({id:n.id,x:n.x,z:n.z,r:r+16,tipo:'rotonda'});
-  }else if(n.tipo==='incrocio'||n.tipo==='curva'){
+  }else if(n.tipo==='incrocio'||n.tipo==='curva'&&!n.curva49c){
    const pts=[];
    for(const t of rete.tratti)if(t.tipo===1&&t.nodoId===n.id)for(let i=0;i<t.nPunti;i+=Math.max(1,Math.floor(t.nPunti/30)))for(const l of [-6.4,6.4])for(const w of [-1.6,1.6])pts.push([t.x[i]+t.tx[i]*l-t.tz[i]*w,t.z[i]+t.tz[i]*l+t.tx[i]*w]);
 // --- citta-nuova-42 biforcazioni-prima inizio ---
@@ -130,9 +195,22 @@ export function fontiSuperfici35(m,rete){
      if(n.id==='j-mezzo'||n.id==='j-cres'){
 // --- citta-nuova-42b piazza-dopo inizio ---
 */
-     const piazze=['j-est','j-med','j-valle','anello-ovest','anello-est'];
+     const piazze=['j-med','anello-ovest','anello-est'];
      // Il convesso dei bracci era la macchia: l'asfalto resta solo sulle corsie spazzate.
-     if(n.tipo==='incrocio'){
+     if(n.id==='j-est'||n.id==='j-valle'){
+       const rami=m.strade.filter(s=>s.da===n.id||s.a===n.id);
+       const raccordi=n.id==='j-est'?corsieEst52(n,rete):raccordiValle52(n,rami).map(r=>r.punti);
+       for(const fascia of raccordi){
+         const p=area35(fascia)>0?fascia:fascia.slice().reverse();
+         add(p,n.id,'incrocio');
+       }
+       // Conserva il sedime pedonale negli spazi liberati fra i rami.
+       marciapiedi.push(offset35(p,-2.4,true));
+       if(n.id==='j-est')for(const id of ['viale-est-1','ll-4']){
+         const via=rami.find(s=>s.id===id), inizio=id==='ll-4'?18:20;
+         isole.push(isolaRamo52(n,via,inizio,inizio+5,1));
+       }
+     }else if(n.tipo==='incrocio'){
        // Gli spazi fra i bracci mantengono il perimetro pedonale e una superficie pavimentata.
        if(piazze.includes(n.id))marciapiedi.push(offset35(p,-2.4,true));
 // --- citta-nuova-42b piazza-dopo fine ---
@@ -268,11 +346,21 @@ function incrocioSegni35(m,p,x,z,extra=0){
 export function filtraZebre35(m,p,zebre){
  const valide=[];
  const valida=b=>{
-  if(incrocioSegni35(m,p,b.cx,b.cz,b.hl))return false;
+  if(!b.ospedale52&&incrocioSegni35(m,p,b.cx,b.cz,b.hl))return false;
   for(const u of [-b.hl,0,b.hl])for(const v of [-b.hw+.2,0,b.hw-.2])if(!p.contiene(b.cx+b.tx*u+b.px*v,b.cz+b.tz*u+b.pz*v))return false;
   for(const sign of [-1,1])for(const u of [-b.hl,0,b.hl])if(!p.sulMarciapiede(b.cx+b.tx*u+b.px*(b.hw+1)*sign,b.cz+b.tz*u+b.pz*(b.hw+1)*sign))return false;
   return !valide.some(v=>Math.hypot(v.cx-b.cx,v.cz-b.cz)<12);
  };
+ const valle=m.nodi.find(n=>n.id==='j-valle'), collina=m.strade.find(s=>s.id==='via-collina-o'&&s.a==='j-valle');
+ if(valle&&collina){
+  const rami=m.strade.filter(s=>s.da===valle.id||s.a===valle.id);
+  const ciglio=Math.max(...raccordiValle52(valle,rami).map(r=>r.tangenti[collina.id]||0));
+  const sDist=lunghezzaVia(collina.punti)-ciglio-4.5, c=puntoVia(collina.punti,sDist);
+  const z={stradaId:collina.id,nodoId:valle.id,tipo:valle.tipo,sDist,cx:c.x,cz:c.z,
+   tx:c.fx,tz:c.fz,px:-c.fz,pz:c.fx,hw:collina.larghezza/2,hl:1.5,larg:collina.larghezza,
+   y:.152,dirVersoNodo:1,ospedale52:true};
+  if(valida(z))valide.push(z);
+ }
  for(const b of zebre)if(valida(b))valide.push(b);
  for(const n of m.nodi.filter(n=>n.tipo==='rotonda'||n.tipo==='incrocio'))for(const s of m.strade.filter(s=>s.da===n.id||s.a===n.id)){
   if(valide.some(b=>b.stradaId===s.id&&Math.hypot(b.cx-n.x,b.cz-n.z)<65))continue;
@@ -315,8 +403,19 @@ export function segnaletica35(piano,m,p,zebre,arresti){
  };
  // Ogni braccio ha denti triangolari bianchi, rivolti verso chi arriva.
  for(const n of m.nodi.filter(n=>n.tipo==='rotonda'))for(const s of m.strade.filter(s=>s.da===n.id||s.a===n.id)){
-  const pts=s.da===n.id?s.punti:s.punti.slice().reverse(),c=puntoVia(pts,n.raggio+8.5),hw=s.larghezza/2;
-  for(let off=.65;off<hw-.35;off+=1.05){const pol=[[-.45,off-.32],[-.45,off+.32],[.45,off]].map(([u,v])=>[c.x+c.fx*u+c.fz*v,c.z+c.fz*u-c.fx*v]);
+  const pts=s.da===n.id?s.punti:s.punti.slice().reverse(),hw=s.larghezza/2;
+  const arco=n.id==='j-arco';
+  for(let off=arco?1.4:.65;off<hw-.35;off+=1.05){
+   // La base di ogni dente è tangente al cerchio e la punta è rivolta a chi arriva.
+   const dist=arco?Math.sqrt((n.raggio+1.15)**2-off**2):n.raggio+8.5;
+   const c=puntoVia(pts,dist);
+   const pol=arco?(()=>{
+    const r=n.raggio+1.15, theta=Math.atan2(c.z-n.z,c.x-n.x)-Math.asin(off/r);
+    return [[-.45,.32],[-.45,-.32],[.45,0]].map(([dr,dv])=>{
+     const a=theta+dv/r;
+     return [n.x+(r+dr)*Math.cos(a),n.z+(r+dr)*Math.sin(a)];
+    });
+   })():[[-.45,off-.32],[-.45,off+.32],[.45,off]].map(([u,v])=>[c.x+c.fx*u+c.fz*v,c.z+c.fz*u-c.fx*v]);
    if(riserva(pol,'precedenza35',s.id,true))triangoli.push({punti:pol,nodoId:n.id,stradaId:s.id});}
  }
  // Una freccia per corsia in arrivo: si riserva l'intera impronta, non solo il centro.
@@ -334,7 +433,41 @@ export function segnaletica35(piano,m,p,zebre,arresti){
   }
  }
  for(const s of m.strade){const L=lunghezzaVia(s.punti),nA=m.nodi.find(n=>n.id===s.da),nB=m.nodi.find(n=>n.id===s.a);
-  for(let d=.5;d<L-.5;d+=.5){const close=Math.min(nA?.tipo==='curva'?Infinity:d,nB?.tipo==='curva'?Infinity:L-d)<45;
+  const vicinaAlNodo=d=>Math.min(nA?.tipo==='curva'?Infinity:d,nB?.tipo==='curva'?Infinity:L-d)<45;
+  if(s.curva49c){
+   // Ogni segmento condivide la sezione con il successivo. Al giunto tra le due vie
+   // si usa lo stesso vertice a bisettrice del cordolo, anche per i margini.
+   for(const off of [-s.larghezza/2+.35,0,s.larghezza/2-.35]){
+    const basso=nastroStrada35(m,s,-2*(off-.06));
+    const alto=nastroStrada35(m,s,-2*(off+.06));
+    let acc=0;
+    for(let i=1;i<s.punti.length;i++){
+     const a=s.punti[i-1],b=s.punti[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);
+     const passi=Math.ceil(l/.5);
+     const interpola=(p,t)=>p[i-1].map((v,k)=>v+(p[i][k]-v)*t);
+     for(let j=0;j<passi;j++){
+      const u=j/passi,v=(j+1)/passi,d=acc+l*(u+v)/2;
+      const continua=(s.curva49c.daNodo?d:L-d)<=s.curva49c.continua||vicinaAlNodo(d);
+      if(off===0&&!continua&&Math.floor(d/3)%2!==0)continue;
+      const tipo=off!==0?'margine35':continua?'mezzeria-continua35':'mezzeria-tratteggiata35';
+      const pol=[interpola(basso,u),interpola(basso,v),interpola(alto,v),interpola(alto,u)];
+      if(riserva(pol,tipo,s.id))linee.push({larghezza:.12,tipo,stradaId:s.id,y:.207,punti35:pol,curva49c:true});
+     }
+     acc+=l;
+    }
+   }
+   continue;
+  }
+  const zebraOspedale=zebre.find(z=>z.ospedale52&&z.stradaId===s.id);
+  if(zebraOspedale){
+   // La mezzeria raggiunge ogni arresto sul lato esterno dell'attraversamento.
+   for(const dir of [-1,1]){
+    const arrivo=zebraOspedale.sDist+dir*(zebraOspedale.hl+1.725+.225);
+    for(let d=0;d<12;d+=.5)
+     linea(puntoVia(s.punti,arrivo+dir*d),puntoVia(s.punti,arrivo+dir*(d+.5)),.16,'mezzeria-continua35',s.id,true);
+   }
+  }
+  for(let d=.5;d<L-.5;d+=.5){const close=vicinaAlNodo(d);
    const offsets=[[-s.larghezza/2+.35,'margine35'],[s.larghezza/2-.35,'margine35']];
    if(close||Math.floor(d/3)%2===0)offsets.push([0,close?'mezzeria-continua35':'mezzeria-tratteggiata35']);
    if(s.corsie>=4&&Math.floor(d/3)%2===0)offsets.push([-3.75,'corsia35'],[3.75,'corsia35']);

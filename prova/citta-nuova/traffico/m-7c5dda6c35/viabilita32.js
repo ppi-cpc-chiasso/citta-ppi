@@ -18,6 +18,7 @@ import {compilaPiano35} from './viabilita35.js';
 // --- citta-nuova-35 import-piano fine ---
 import {preparaBivi49} from './bivi49.js';
 import {preparaOspedale49b} from './ospedale49b.js';
+import {preparaCurve49c} from './curve49c.js';
 
 export function cerchio32(x,z,r,n=96) {
   return Array.from({length:n},(_,i)=>[x+r*Math.cos(i*2*Math.PI/n),z+r*Math.sin(i*2*Math.PI/n)]);
@@ -83,6 +84,7 @@ export function preparaMappa32(m) {
   if(m.viabilita39)preparaBivi49(m);
   // Via continua davanti all'ospedale: dopo i bivi, così la curva non viene riscritta.
   preparaOspedale49b(m);
+  if(m.viabilita39)preparaCurve49c(m);
   return m;
 }
 // Raccordo esatto fra cerchio esterno e bordo rettilineo del braccio: R=12 m.
@@ -98,7 +100,7 @@ export function bocca32(n,s,r,mar=0) {
   const ridisegnata=arguments[4];
   const q=ridisegnata?via[1]:via.find(p=>Math.hypot(p[0]-n.x,p[1]-n.z)>r+17)||via.at(-1);
   const a=Math.atan2(q[1]-n.z,q[0]-n.x),ux=Math.cos(a),uz=Math.sin(a),hw=s.larghezza/2+mar;
-  const R=(ridisegnata?(n.mini35?5.5:s.corsie===2?8:12):12)-mar;
+  const R=(ridisegnata?(n.id==='j-arco'?11:n.mini35?5.5:s.corsie===2?8:12):12)-mar;
 // --- citta-nuova-42 tangente-dopo fine ---
   const cy=hw+R,cx=Math.sqrt((r+R)**2-cy*cy),end=cx+4,side=[];
   for(const sign of [-1,1]){

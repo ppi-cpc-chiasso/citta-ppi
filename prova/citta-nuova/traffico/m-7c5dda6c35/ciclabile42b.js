@@ -6,7 +6,7 @@ import {piazzeCiclabile45} from './riva45.js';
 import {area35,geometria35,nastro35} from './viabilita35.js';
 import clip from './poligoni39.js';
 
-export const larghezzaPista42b=2.6;
+export const larghezzaPista42b=2.5;
 const distanzaZebra=3.1;
 const hlZebra=1.5;
 
@@ -109,9 +109,11 @@ export function deviaPiste42b(m){
 // --- citta-nuova-45 bivio-dopo fine ---
   const main=m.piste32[0].punti;
   const continua=main.filter(p=>p[0]>-169&&p[0]<152);
+  // Sul lato del gomito il tracciato resta in sede propria, con curve tangenti da 20 m.
+  const trattoOvest = [main[0],[-327,93],[-310,113],[-291,128],[-272,141],[-252,154],[-241,156],[-207,156],ovest];
   const vie=[
     {id:'lago',punti:[
-      ...via42b([main[0],[-327,93],[-310,113],[-291,128],[-272,141],[-252,154],[-241,156],[-207,156],ovest]),
+      ...raccordoCiclabile43(trattoOvest,20),
 // --- citta-nuova-45 tracciato-prima inizio ---
 /*
 // --- citta-nuova-45 tracciato-prima fine ---

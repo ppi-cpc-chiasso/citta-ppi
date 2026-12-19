@@ -100,7 +100,7 @@ export function bocca32(n,s,r,mar=0) {
   const ridisegnata=arguments[4];
   const q=ridisegnata?via[1]:via.find(p=>Math.hypot(p[0]-n.x,p[1]-n.z)>r+17)||via.at(-1);
   const a=Math.atan2(q[1]-n.z,q[0]-n.x),ux=Math.cos(a),uz=Math.sin(a),hw=s.larghezza/2+mar;
-  const R=(ridisegnata?(n.mini35?5.5:s.corsie===2?8:12):12)-mar;
+  const R=(ridisegnata?(n.id==='j-arco'?11:n.mini35?5.5:s.corsie===2?8:12):12)-mar;
 // --- citta-nuova-42 tangente-dopo fine ---
   const cy=hw+R,cx=Math.sqrt((r+R)**2-cy*cy),end=cx+4,side=[];
   for(const sign of [-1,1]){

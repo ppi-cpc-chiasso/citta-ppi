@@ -23,7 +23,15 @@ export function disegnaSegnaletica(C, merge, piano, linea, parent) {
       aggiungi(geo, lista, colore, x, y, z, ry);
     } else box(x, y, z, w, 0.18, l, colore, ry, lista);
   };
-  for (const l of piano.linee) tratto(l.a, l.b, l.larghezza, l.tipo === "bici" ? "#fff4c8" : "#f5f1de", terra, l.y || 0.19);
+  for (const l of piano.linee) {
+    if (l.curva49c) {
+      const geo = new C.BufferGeometry();
+      geo.setAttribute('position', new C.Float32BufferAttribute(l.punti35.flatMap(([x,z]) => [x,l.y,z]), 3));
+      geo.setIndex([0,2,1,0,3,2]);
+      geo.computeVertexNormals();
+      aggiungi(geo, terra, '#ffffff', 0, 0, 0);
+    } else tratto(l.a, l.b, l.larghezza, l.tipo === "bici" ? "#fff4c8" : "#f5f1de", terra, l.y || 0.19);
+  }
 // --- citta-nuova-35 triangoli inizio ---
   for(const t of piano.triangoli35||[]){const geo=new C.BufferGeometry();geo.setAttribute('position',new C.Float32BufferAttribute(t.punti.flatMap(p=>[p[0],.207,p[1]]),3));geo.setIndex([0,2,1]);geo.computeVertexNormals();aggiungi(geo,terra,'#ffffff',0,0,0);}
 // --- citta-nuova-35 triangoli fine ---
