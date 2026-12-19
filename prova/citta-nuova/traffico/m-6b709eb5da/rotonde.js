@@ -215,7 +215,7 @@ export function* passiCompilaRotonde34(rete) {
 // --- citta-nuova-39 raccordi-coerenti-dopo fine ---
 // --- citta-nuova-35 raccordo-mini fine ---
     const rEsterno = nodo.raggio || 16;
-    const rCorsia = Math.max(6.5, rEsterno - 2.5);
+    const rCorsia = nodo.id==='j-arco'?rEsterno-3:Math.max(6.5, rEsterno - 2.5);
 
     const ramiMap = new Map();
     for (const idIn of nodo.trattiEntranti) {
@@ -282,8 +282,7 @@ export function* passiCompilaRotonde34(rete) {
             const a=dir<0?[outerIn.x[k],outerIn.z[k],outerIn.tx[k],outerIn.tz[k]]:q,b=dir<0?q:[outerOut.x[0],outerOut.z[0],outerOut.tx[0],outerOut.tz[0]];
             try{const g=raccordo32(a,b,VELOCITA_RACCORDO,11,evita);if(!best||g.lunghezza<best.l)best={theta,l:g.lunghezza};}catch{}
           }
-          // Corda di 45 m fra j-arco e r-ovest: il trim non può superare l'80% e le corsie restano a 18 m.
-          // Il raccordo da 11 m non entra. Con viabilita35 il theta lo riscrive il blocco sotto, a raggio 4,5.
+          // Sulla corda di 45 m il blocco sotto cerca tangenti con raggi distinti ai due estremi.
           const cordaCorta=rete.viabilita35&&r.stradaId==='viale-ovest-3'&&(nodo.id==='j-arco'||nodo.id==='r-ovest');
           if(!best){if(!cordaCorta)throw new Error('Rotonda 32 senza raccordo '+nodo.id);}
           else if(dir<0)r.thetaIngresso=best.theta;else r.thetaUscita=best.theta;
@@ -298,9 +297,9 @@ export function* passiCompilaRotonde34(rete) {
         const R=nodo.mini35?4.5:11,halfL=nodo.mini35?2.7:6.3,halfW=nodo.mini35?1.1:1.6,isola=nodo.isola35??nodo.raggio*.58;
 // --- citta-nuova-39 raggio-raccordi-dopo inizio ---
 */
-        // Stessa corda: raggio 4,5, come le mini-rotonde. Il probe dell'isola resta quello largo.
+        // La corda corta riserva più spazio a j-arco, dove l'ingresso richiede 10 m.
         const cordaCorta=r.stradaId==='viale-ovest-3'&&(nodo.id==='j-arco'||nodo.id==='r-ovest');
-        const R=nodo.mini35||cordaCorta?4.5:rete.viabilita39&&['j-ovest','j-centro','x-diag','r-ne'].includes(nodo.id)?8:11,halfL=nodo.mini35?2.7:6.3,halfW=nodo.mini35?1.1:1.6,isola=nodo.isola35??nodo.raggio*.58;
+        const R=nodo.id==='j-arco'?(cordaCorta?10:11):nodo.mini35||cordaCorta?4.5:rete.viabilita39&&['j-ovest','j-centro','x-diag','r-ne'].includes(nodo.id)?8:11,halfL=nodo.mini35?2.7:6.3,halfW=nodo.mini35?1.1:1.6,isola=nodo.isola35??nodo.raggio*.58;
 // --- citta-nuova-39 raggio-raccordi-dopo fine ---
         const evita=(x,z,tx,tz)=>{for(const l of [-halfL,0,halfL])for(const w of [-halfW,halfW])if(Math.hypot(x+tx*l-tz*w-nodo.x,z+tz*l+tx*w-nodo.z)<isola+.22)return true;return false;};
         for(const dir of [-1,1]){let best=null;
@@ -420,8 +419,9 @@ export function* passiCompilaRotonde34(rete) {
     yield; _usa33Rotonde=!!rete.viabilita32;
 // --- citta-nuova-34 pausa-compilaRotonde-1 fine ---
       const r = rami[i];
-      // Stesso raggio scelto per i theta: sulla corda di 45 m il raccordo da 11 m non esiste.
-      const raggioRaccordo = r.stradaId==='viale-ovest-3'&&(nodo.id==='j-arco'||nodo.id==='r-ovest')?4.5:11;
+      // Stesso raggio usato per scegliere le tangenti.
+      const cordaCorta = r.stradaId==='viale-ovest-3';
+      const raggioRaccordo = nodo.id==='j-arco'?(cordaCorta?10:11):cordaCorta&&nodo.id==='r-ovest'?4.5:11;
       const pAnelloInX = nodo.x + rCorsia * Math.cos(r.thetaIngresso);
       const pAnelloInZ = nodo.z + rCorsia * Math.sin(r.thetaIngresso);
       const tAnelloInX = Math.sin(r.thetaIngresso);

@@ -281,7 +281,7 @@ function accorciaPolilineaAiNodi(punti, nodoInizio, nodoFine, larghezzaStrada, a
 // --- citta-nuova-32 trim inizio ---
   if(nodoInizio?.viabilita32||nodoFine?.viabilita32){
     const length=punti.slice(1).reduce((s,p,i)=>s+Math.hypot(p[0]-punti[i][0],p[1]-punti[i][1]),0);
-    const trim=n=>n?.tipo==='rotonda'?(n.raggio||16)+10:n?.tipo==='incrocio'?(n.id==='j-est'?29:n.id==='j-med'?20:n.id==='j-centro'?20:['j-ovest','j-spina','j-arco','j-diag','anello-ovest','anello-est'].includes(n.id)?10:larghezzaStrada>=14?15:11):0;
+    const trim=n=>n?.tipo==='rotonda'?(n.raggio||16)+10:n?.tipo==='incrocio'?(n.id==='j-est'?16:n.id==='j-med'?20:n.id==='j-centro'?20:['j-ovest','j-spina','j-arco','j-diag','anello-ovest','anello-est'].includes(n.id)?10:larghezzaStrada>=14?15:11):0;
 // --- citta-nuova-35 trim-curve-prima inizio ---
 /*
 // --- citta-nuova-35 trim-curve-prima fine ---
@@ -290,7 +290,11 @@ function accorciaPolilineaAiNodi(punti, nodoInizio, nodoFine, larghezzaStrada, a
 */
     // Lascia spazio al raccordo fra i due semianelli: gli offset terminali prima si incrociavano.
     const trim35=n=>n?.viabilita35&&n.tipo==='curva'&&(n.curva49c||n.id.startsWith('faro-'))?2:trim(n);
-    let a=trim35(nodoInizio),b=trim35(nodoFine);const k=Math.min(1,length*.8/(a+b||1));a*=k;b*=k;
+    // La corda fra le due rotatorie lascia 5 m rettilinei e dà più spazio all'innesto di j-arco.
+    const traArcoEOvest=nodoInizio?.id==='j-arco'&&nodoFine?.id==='r-ovest'
+      ||nodoFine?.id==='j-arco'&&nodoInizio?.id==='r-ovest';
+    const taglio=n=>traArcoEOvest?(n.id==='j-arco'?21.5:18.5):trim35(n);
+    let a=taglio(nodoInizio),b=taglio(nodoFine);const k=traArcoEOvest?1:Math.min(1,length*.8/(a+b||1));a*=k;b*=k;
 // --- citta-nuova-35 trim-curve-dopo fine ---
     const out=[];let d=0;for(let i=1;i<punti.length;i++){
       const p=punti[i-1],q=punti[i],l=Math.hypot(q[0]-p[0],q[1]-p[1]);
