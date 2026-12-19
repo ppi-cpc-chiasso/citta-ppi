@@ -6,6 +6,7 @@ import poligoni39 from './poligoni39.js';
 // Gli inviluppi dei veicoli sono controlli, mai tasselli di asfalto.
 import {cerchio32,bocca32,dentro32,distanza32,sezione32} from './viabilita32.js';
 import {puntoVia,lunghezzaVia} from './segnaletica.js';
+import {pianoSegnaletica56} from './segnaletica56.js';
 
 export function preparaMappa35(m) {
   if(m.viabilita35)return m;
@@ -433,6 +434,49 @@ export function segnaletica35(piano,m,p,zebre,arresti){
    })():[[-.45,off-.32],[-.45,off+.32],[.45,off]].map(([u,v])=>[c.x+c.fx*u+c.fz*v,c.z+c.fz*u-c.fx*v]);
    if(riserva(pol,'precedenza35',s.id,true))triangoli.push({punti:pol,nodoId:n.id,stradaId:s.id});}
  }
+ // --- citta-nuova-56 precedenza-incroci inizio ---
+ // Incroci senza semaforo: denti di precedenza (modulo segnaletica56 di Gemini) sui rami secondari.
+ if(!globalThis.__SENZA56){
+  const conSemaforo56=new Set(['j-est','j-est-n','j-valle','j-cres','j-tasca']); // stessi nodi di motore.js (semafori-citta)
+  const incroci56=m.nodi.filter(n=>n.tipo==='incrocio'&&!conSemaforo56.has(n.id)).map(n=>{
+   const strade=m.strade.filter(s=>s.da===n.id||s.a===n.id);
+   const rami=strade.map(s=>{const pts=s.da===n.id?s.punti:s.punti.slice().reverse(),altre=strade.filter(o=>o!==s);
+    const larghe=altre.length?Math.max(...altre.map(o=>o.larghezza/2)):4;
+    // Bocca: oltre la zebra del ramo, altrimenti appena fuori dalla carreggiata trasversale.
+    const zb=zebre.filter(z=>z.stradaId===s.id&&Math.hypot(z.cx-n.x,z.cz-n.z)<larghe+12).map(z=>Math.hypot(z.cx-n.x,z.cz-n.z)+Math.max(z.hl,z.hw)+.4);
+    const d0=Math.max(larghe+1,...zb),b=puntoVia(pts,d0);
+    return {strada:s.id,bx:b.x,bz:b.z,dx:b.fx,dz:b.fz,larghezza:s.larghezza,corsiePerSenso:1,zebra:false,lunghezza:lunghezzaVia(pts)-d0};});
+   for(const r of rami)r.principale=rami.some(o=>o!==r&&r.dx*o.dx+r.dz*o.dz<-.8);
+   return {id:n.id,x:n.x,z:n.z,semaforo:false,rami};});
+  const piano56=pianoSegnaletica56(incroci56);
+  for(const t of piano56.triangoli){const c=Math.cos(t.ang),sn=Math.sin(t.ang),w=(lx,lz)=>[t.x+lx*c+lz*sn,t.z-lx*sn+lz*c];
+   // Stessa misura dei denti delle rotonde (0,64 × 0,9 m), punta verso chi arriva.
+   const pol=[w(-.32,-.45),w(.32,-.45),w(0,.45)]; // stesso verso dei denti delle rotonde (faccia verso l'alto)
+   const n=incroci56.find(i=>i.rami.some(r=>Math.hypot(r.bx-t.x,r.bz-t.z)<10));
+   if(riserva(pol,'precedenza35',n?.rami.find(r=>Math.hypot(r.bx-t.x,r.bz-t.z)<10)?.strada,true))triangoli.push({punti:pol,nodoId:n?.id,stradaId:null,incrocio56:true});}
+  globalThis.__PIANO_SEGN56=piano56;
+  // Linee d'arresto (0,45 m) sui rami con semaforo che non ne hanno già una dalla zebra:
+  // entrano in `arresti`, così collegaArresti32 ferma le auto proprio sulla striscia.
+  const rami56=[],d056=(strade,s)=>{const altre=strade.filter(o=>o!==s);return (altre.length?Math.max(...altre.map(o=>o.larghezza/2)):4)+1;};
+  for(const n of m.nodi.filter(n=>conSemaforo56.has(n.id))){const strade=m.strade.filter(s=>s.da===n.id||s.a===n.id);
+   for(const s of strade){const pts=s.da===n.id?s.punti:s.punti.slice().reverse(),altre=strade.filter(o=>o!==s);
+    if(arresti.some(a=>a.stradaId===s.id&&a.versoNodo===true&&a.tx*a.dir*(n.x-a.x)+a.tz*a.dir*(n.z-a.z)>0&&Math.hypot(a.x-n.x,a.z-n.z)<52))continue; // c'è già la linea della zebra prima dell'incrocio: niente doppioni
+    const larghe=altre.length?Math.max(...altre.map(o=>o.larghezza/2)):4;
+    rami56.push({n,s,pts,d0:larghe+1});}}
+  for(const {n,s,pts,d0} of rami56){const hw=s.larghezza/2;
+   for(let extra=0;extra<=8;extra+=.5){const d=d0+1.5+extra,c=puntoVia(pts,d);
+    // Asse -> ciglio destro di chi arriva (verso il nodo la destra è (fz,-fx) rispetto alla direzione uscente).
+    const rx=c.fz,rz=-c.fx,mid={x:c.x+rx*hw/2,z:c.z+rz*hw/2};
+    const pol=rettangolo35(mid.x,mid.z,rx,rz,hw/2-.05,.225);
+    if(!riserva(pol,'arresto',s.id,true))continue;
+    const dir=1,fx=-c.fx,fz=-c.fz; // tx*dir punta verso il nodo
+    linee.push({larghezza:.45,tipo:'arresto56',stradaId:s.id,y:.207,punti35:pol,curva49c:true});
+    arresti.push({x:mid.x,z:mid.z,tx:fx,tz:fz,dir,larg:hw,stradaId:s.id,spessore:.45,punti35:pol,versoNodo:true,semaforo56:n.id});
+    break;}
+   if(!arresti.some(a=>a.semaforo56===n.id&&a.stradaId===s.id))console.warn('Segnaletica 56: linea d\'arresto non posata',n.id,s.id);
+  }
+ }
+ // --- citta-nuova-56 precedenza-incroci fine ---
  // Una freccia per corsia in arrivo: si riserva l'intera impronta, non solo il centro.
  for(const t of p.rete.tratti.filter(t=>t.tipo===0)){
   const s=m.strade.find(s=>s.id===t.stradaId),node=p.rete.nodi[t.nodoA];if(!node||node.tipo==='curva')continue;

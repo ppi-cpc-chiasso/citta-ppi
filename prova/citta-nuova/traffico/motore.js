@@ -121,7 +121,11 @@ function preparaSemafori(mot) {
     inc.semaforo = null;
     if (inc.tipo !== 'incrocio') continue;
 // --- citta-nuova-35 no-semafori-vicini inizio ---
-    if(rete.viabilita35){const n=rete.nodi[inc.nodoIdx];if(rete.nodi.some(r=>r.tipo==='rotonda'&&Math.hypot(n.x-r.x,n.z-r.z)<r.raggio+52))continue;}
+// --- citta-nuova-56 semafori-citta inizio ---
+    // Semafori anche sugli incroci urbani a 42-67 m dalle rotonde (richiesta 19.12.2026).
+    const semaforo56=rete.viabilita32&&!globalThis.__SENZA56&&['j-est','j-est-n','j-valle','j-cres','j-tasca'].includes(rete.nodi[inc.nodoIdx]?.id);
+// --- citta-nuova-56 semafori-citta fine ---
+    if(rete.viabilita35&&!semaforo56){const n=rete.nodi[inc.nodoIdx];if(rete.nodi.some(r=>r.tipo==='rotonda'&&Math.hypot(n.x-r.x,n.z-r.z)<r.raggio+52))continue;}
 // --- citta-nuova-35 no-semafori-vicini fine ---
 
     const stradeGrandi = new Set();
@@ -136,7 +140,7 @@ function preparaSemafori(mot) {
 // --- citta-nuova-32 semafori-grandi fine ---
     if (stradeGrandi.size < 2) continue;
 // --- citta-nuova-32 semafori-grandi-fine inizio ---
-    }else if(!ingressi.some(t=>t.corsiePerSenso>=2))continue;
+    }else if(!semaforo56&&!ingressi.some(t=>t.corsiePerSenso>=2))continue;
 // --- citta-nuova-32 semafori-grandi-fine fine ---
 
     const approcci = [];
