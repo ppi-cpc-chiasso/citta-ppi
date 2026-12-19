@@ -211,11 +211,11 @@ export function* passiCompilaRotonde34(rete) {
     const raccordo32=(a,b,v,R,evita)=>raccordoBase35(a,b,v,nodo.mini35?4.5:R,nodo.mini35?(x,z,tx,tz)=>{for(const l of [-2.7,0,2.7])for(const w of [-1.1,1.1])if(Math.hypot(x+tx*l-tz*w-nodo.x,z+tz*l+tx*w-nodo.z)<nodo.isola35+.22)return true;return false;}:evita);
 // --- citta-nuova-39 raccordi-coerenti-dopo inizio ---
 */
-    const raccordo32=(a,b,v,R,evita)=>raccordoBase35(a,b,v,nodo.mini35?4.5:rete.viabilita39&&['j-ovest','j-centro','x-diag','r-ne'].includes(nodo.id)?8:R,nodo.mini35?(x,z,tx,tz)=>{for(const l of [-2.7,0,2.7])for(const w of [-1.1,1.1])if(Math.hypot(x+tx*l-tz*w-nodo.x,z+tz*l+tx*w-nodo.z)<nodo.isola35+.22)return true;return false;}:evita);
+    const raccordo32=(a,b,v,R,evita)=>raccordoBase35(a,b,v,nodo.mini35?4.5:rete.viabilita39&&(['j-ovest','j-centro','x-diag','r-ne'].includes(nodo.id)||nodo.rotonda56)?8:R,nodo.mini35?(x,z,tx,tz)=>{for(const l of [-2.7,0,2.7])for(const w of [-1.1,1.1])if(Math.hypot(x+tx*l-tz*w-nodo.x,z+tz*l+tx*w-nodo.z)<nodo.isola35+.22)return true;return false;}:evita);
 // --- citta-nuova-39 raccordi-coerenti-dopo fine ---
 // --- citta-nuova-35 raccordo-mini fine ---
     const rEsterno = nodo.raggio || 16;
-    const rCorsia = Math.max(6.5, rEsterno - 2.5);
+    const rCorsia = nodo.id==='j-arco'?rEsterno-3:Math.max(6.5, rEsterno - 2.5);
 
     const ramiMap = new Map();
     for (const idIn of nodo.trattiEntranti) {
@@ -282,8 +282,10 @@ export function* passiCompilaRotonde34(rete) {
             const a=dir<0?[outerIn.x[k],outerIn.z[k],outerIn.tx[k],outerIn.tz[k]]:q,b=dir<0?q:[outerOut.x[0],outerOut.z[0],outerOut.tx[0],outerOut.tz[0]];
             try{const g=raccordo32(a,b,VELOCITA_RACCORDO,11,evita);if(!best||g.lunghezza<best.l)best={theta,l:g.lunghezza};}catch{}
           }
-          if(!best)throw new Error('Rotonda 32 senza raccordo '+nodo.id);
-          if(dir<0)r.thetaIngresso=best.theta;else r.thetaUscita=best.theta;
+          // Sulla corda di 45 m il blocco sotto cerca tangenti con raggi distinti ai due estremi.
+          const cordaCorta=rete.viabilita35&&r.stradaId==='viale-ovest-3'&&(nodo.id==='j-arco'||nodo.id==='r-ovest');
+          if(!best){if(!cordaCorta&&!nodo.rotonda56)throw new Error('Rotonda 32 senza raccordo '+nodo.id);}
+          else if(dir<0)r.thetaIngresso=best.theta;else r.thetaUscita=best.theta;
         }
       }
 // --- citta-nuova-32 tangenti-rotonda fine ---
@@ -295,7 +297,9 @@ export function* passiCompilaRotonde34(rete) {
         const R=nodo.mini35?4.5:11,halfL=nodo.mini35?2.7:6.3,halfW=nodo.mini35?1.1:1.6,isola=nodo.isola35??nodo.raggio*.58;
 // --- citta-nuova-39 raggio-raccordi-dopo inizio ---
 */
-        const R=nodo.mini35?4.5:rete.viabilita39&&['j-ovest','j-centro','x-diag','r-ne'].includes(nodo.id)?8:11,halfL=nodo.mini35?2.7:6.3,halfW=nodo.mini35?1.1:1.6,isola=nodo.isola35??nodo.raggio*.58;
+        // La corda corta riserva più spazio a j-arco, dove l'ingresso richiede 10 m.
+        const cordaCorta=r.stradaId==='viale-ovest-3'&&(nodo.id==='j-arco'||nodo.id==='r-ovest');
+        const R=nodo.id==='j-arco'?(cordaCorta?10:11):nodo.mini35||cordaCorta||nodo.rotonda56?4.5:rete.viabilita39&&(['j-ovest','j-centro','x-diag','r-ne'].includes(nodo.id)||nodo.rotonda56)?8:11,halfL=nodo.mini35?2.7:6.3,halfW=nodo.mini35?1.1:1.6,isola=nodo.isola35??nodo.raggio*.58;
 // --- citta-nuova-39 raggio-raccordi-dopo fine ---
         const evita=(x,z,tx,tz)=>{for(const l of [-halfL,0,halfL])for(const w of [-halfW,halfW])if(Math.hypot(x+tx*l-tz*w-nodo.x,z+tz*l+tx*w-nodo.z)<isola+.22)return true;return false;};
         for(const dir of [-1,1]){let best=null;
@@ -306,7 +310,7 @@ export function* passiCompilaRotonde34(rete) {
 // --- citta-nuova-39 settori-dopo inizio ---
 */
           for(let k=rete.viabilita39?1:7;k<=24;k++){
-            if(rete.viabilita39&&['j-ovest','j-centro','x-diag','r-ne'].includes(nodo.id)&&kRami>1&&k*.05>gaps[dir<0?i:(i+kRami-1)%kRami]*.48)continue;
+            if(rete.viabilita39&&(['j-ovest','j-centro','x-diag','r-ne'].includes(nodo.id)||nodo.rotonda56)&&kRami>1&&k*.05>gaps[dir<0?i:(i+kRami-1)%kRami]*.48)continue;
 // --- citta-nuova-39 settori-dopo fine ---
             const theta=normalizzaAngolo2Pi(r.angoloRamo+dir*k*.05),q=[nodo.x+rCorsia*Math.cos(theta),nodo.z+rCorsia*Math.sin(theta),Math.sin(theta),-Math.cos(theta)];let costo=0,ok=true;
             for(const lane of dir<0?r.entranti:r.uscenti){const j=dir<0?lane.nPunti-1:0,p=[lane.x[j],lane.z[j],lane.tx[j],lane.tz[j]];
@@ -415,6 +419,9 @@ export function* passiCompilaRotonde34(rete) {
     yield; _usa33Rotonde=!!rete.viabilita32;
 // --- citta-nuova-34 pausa-compilaRotonde-1 fine ---
       const r = rami[i];
+      // Stesso raggio usato per scegliere le tangenti.
+      const cordaCorta = r.stradaId==='viale-ovest-3';
+      const raggioRaccordo = nodo.id==='j-arco'?(cordaCorta?10:11):cordaCorta&&nodo.id==='r-ovest'?4.5:11;
       const pAnelloInX = nodo.x + rCorsia * Math.cos(r.thetaIngresso);
       const pAnelloInZ = nodo.z + rCorsia * Math.sin(r.thetaIngresso);
       const tAnelloInX = Math.sin(r.thetaIngresso);
@@ -438,7 +445,7 @@ export function* passiCompilaRotonde34(rete) {
           0.32
         );
 // --- citta-nuova-32 curve-ingresso inizio ---
-        if(rete.viabilita32)Object.assign(geomIn,raccordo32([inLn.x[nP-1],inLn.z[nP-1],inLn.tx[nP-1],inLn.tz[nP-1]],[pAnelloInX,pAnelloInZ,tAnelloInX,tAnelloInZ],VELOCITA_RACCORDO,11,(x,z,tx,tz)=>{
+        if(rete.viabilita32)Object.assign(geomIn,raccordo32([inLn.x[nP-1],inLn.z[nP-1],inLn.tx[nP-1],inLn.tz[nP-1]],[pAnelloInX,pAnelloInZ,tAnelloInX,tAnelloInZ],VELOCITA_RACCORDO,raggioRaccordo,(x,z,tx,tz)=>{
           for(const l of [-6.2,0,6.2])for(const w of [-1.5,1.5])if(Math.hypot(x+tx*l-tz*w-nodo.x,z+tz*l+tx*w-nodo.z)<nodo.raggio*.58+.22)return true;return false;
         }));
 // --- citta-nuova-32 curve-ingresso fine ---
@@ -491,7 +498,7 @@ export function* passiCompilaRotonde34(rete) {
           0.32
         );
 // --- citta-nuova-32 curve-uscita inizio ---
-        if(rete.viabilita32)Object.assign(geomOut,raccordo32([pAnelloOutX,pAnelloOutZ,tAnelloOutX,tAnelloOutZ],[outLn.x[0],outLn.z[0],outLn.tx[0],outLn.tz[0]],VELOCITA_RACCORDO,11,(x,z,tx,tz)=>{
+        if(rete.viabilita32)Object.assign(geomOut,raccordo32([pAnelloOutX,pAnelloOutZ,tAnelloOutX,tAnelloOutZ],[outLn.x[0],outLn.z[0],outLn.tx[0],outLn.tz[0]],VELOCITA_RACCORDO,raggioRaccordo,(x,z,tx,tz)=>{
           for(const l of [-6.2,0,6.2])for(const w of [-1.5,1.5])if(Math.hypot(x+tx*l-tz*w-nodo.x,z+tz*l+tx*w-nodo.z)<nodo.raggio*.58+.22)return true;return false;
         }));
 // --- citta-nuova-32 curve-uscita fine ---

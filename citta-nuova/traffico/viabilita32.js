@@ -13,9 +13,13 @@ import {passiCompilaRotonde34} from './rotonde.js';
 import {compilaReteStradale, campionaTratto} from './rete.js';
 import {compilaIncroci, costruisciAdiacenzeGrafo} from './incroci.js';
 import {compilaRotonde} from './rotonde.js';
+import {puntoVia} from './segnaletica.js';
 // --- citta-nuova-35 import-piano inizio ---
 import {compilaPiano35} from './viabilita35.js';
 // --- citta-nuova-35 import-piano fine ---
+import {preparaBivi49} from './bivi49.js';
+import {preparaOspedale49b} from './ospedale49b.js';
+import {preparaCurve49c} from './curve49c.js';
 
 export function cerchio32(x,z,r,n=96) {
   return Array.from({length:n},(_,i)=>[x+r*Math.cos(i*2*Math.PI/n),z+r*Math.sin(i*2*Math.PI/n)]);
@@ -51,8 +55,21 @@ export function preparaMappa32(m) {
 // --- citta-nuova-35 larghezze inizio ---
   if(m.viabilita35)for(const s of m.strade)s.larghezza=s.corsie>=4?16.5:8.8;
 // --- citta-nuova-35 larghezze fine ---
-  // Il collegamento dell'ospedale usa il capolinea esistente, interamente a terra.
+  // Impronta iniziale dell'ospedale: preparaOspedale49b la sostituisce con la via passante.
   m.ospedale32={x:-294,z:20,w:26,d:16,piani:4,accesso:[[-328,42],[-314,42],[-310,34],[-294,34]]};
+// --- citta-nuova-43 ospedale-mappa inizio ---
+  const osp=m.ospedale32;
+  osp.servizio43={
+    strada:[[-321.5,42],[-266.7,42]],
+    prontoSoccorso:[[-303,41],[-303,34]],
+    zebra:{x:-269.7,z0:38.5,z1:45.5},
+    cammino:[
+      [[-271.4,56.7,.24],[-269.7,56.7,.24],[-269.7,53.7,.136],[-269.7,46.1,.136],[-269.7,45.5,.153]],
+      [[-269.7,38.5,.153],[-269.7,37.9,.136],[-269.7,34,.136]],
+      [[-269.7,34,.136],[-294,34,.136],[-294,28.01,.2]]
+    ]
+  };
+// --- citta-nuova-43 ospedale-mappa fine ---
   // Una rete continua sul lago. I frammenti dei viali vengono soppressi, non chiusi a circuito.
   // I due rami già previsti sulle penisole si innestano sul punto più vicino della dorsale.
   const main=m.lungolago.pistaBici;
@@ -64,6 +81,11 @@ export function preparaMappa32(m) {
 // --- citta-nuova-42b itinerario inizio ---
   if(m.viabilita39)deviaPiste42b(m);
 // --- citta-nuova-42b itinerario fine ---
+  // Dopo lo smoothing: la rotatoria e i T non vengono più raddrizzati.
+  if(m.viabilita39)preparaBivi49(m);
+  // Via continua davanti all'ospedale: dopo i bivi, così la curva non viene riscritta.
+  preparaOspedale49b(m);
+  if(m.viabilita39)preparaCurve49c(m);
   return m;
 }
 // Raccordo esatto fra cerchio esterno e bordo rettilineo del braccio: R=12 m.
@@ -79,9 +101,10 @@ export function bocca32(n,s,r,mar=0) {
   const ridisegnata=arguments[4];
   const q=ridisegnata?via[1]:via.find(p=>Math.hypot(p[0]-n.x,p[1]-n.z)>r+17)||via.at(-1);
   const a=Math.atan2(q[1]-n.z,q[0]-n.x),ux=Math.cos(a),uz=Math.sin(a),hw=s.larghezza/2+mar;
-  const R=(ridisegnata?(n.mini35?5.5:s.corsie===2?8:12):12)-mar;
+  const R=(ridisegnata?(n.id==='j-arco'?11:n.mini35?5.5:s.corsie===2?8:12):12)-mar;
 // --- citta-nuova-42 tangente-dopo fine ---
-  const cy=hw+R,cx=Math.sqrt((r+R)**2-cy*cy),end=cx+4,side=[];
+  const raccordoArco=ridisegnata&&n.id==='j-arco';
+  const cy=hw+R,cx=Math.sqrt((r+R)**2-cy*cy),end=cx+(raccordoArco ? .5 : 4),side=[];
   for(const sign of [-1,1]){
     const points=[[end,sign*hw],[cx,sign*hw]],tx=cx*r/(r+R),ty=sign*cy*r/(r+R);
     const a0=-sign*Math.PI/2,a1=Math.atan2(ty-sign*cy,tx-cx);
@@ -89,8 +112,15 @@ export function bocca32(n,s,r,mar=0) {
     for(let i=1;i<=32;i++){const t=a0+delta*i/32;points.push([cx+R*Math.cos(t),sign*cy+R*Math.sin(t)]);}
     side.push(points);
   }
-  const local=[...side[0],...side[1].reverse()];
-  return {nodo:n.id,strada:s.id,R,cx,cy,asse:a,punti:local.map(([x,z])=>[n.x+ux*x-uz*z,n.z+uz*x+ux*z])};
+  const lati=side.map((points,i)=>points.map(([x,z],j)=>{
+    // Chiudi il raccordo sul ciglio vero: viale-ovest-2 curva prima del punto di tangenza.
+    if(raccordoArco&&j===0){
+      const {x:px,z:pz}=puntoVia(via,end,i===0?-hw:hw);
+      return [px,pz];
+    }
+    return [n.x+ux*x-uz*z,n.z+uz*x+ux*z];
+  }));
+  return {nodo:n.id,strada:s.id,R,cx,cy,asse:a,punti:[...lati[0],...lati[1].reverse()]};
 }
 export function compilaViabilita32(m) {
 // --- citta-nuova-34 viabilita-generatore inizio ---
@@ -305,7 +335,14 @@ export function creaOspedale32(T,merge,h,materiale) {
   box(-7.76,1.2,11.8,.08,.25,.9,'#c83239');box(-7.75,1.2,11.8,.09,.9,.25,'#c83239');
   for(const x of [-10.2,-7.8])for(const z of [10.5,13.5])box(x,.45,z,.18,.55,.55,'#303940');
   // Sei stalli bianchi sul parcheggio, tutti nel medesimo buffer a colori.
+// --- citta-nuova-43 ospedale-stalli-prima inizio ---
+/*
+// --- citta-nuova-43 ospedale-stalli-prima fine ---
   for(let i=0;i<=6;i++)box(-1+i*2.7,.18,18,.09,.02,4.7,'#f5f4ed');
+// --- citta-nuova-43 ospedale-stalli-dopo inizio ---
+*/
+  // Gli stalli sono nel lotto pubblico, separato dal piazzale del pronto soccorso.
+// --- citta-nuova-43 ospedale-stalli-dopo fine ---
   const geo=merge(parts,false);for(const p of parts)p.dispose();const mesh=new T.Mesh(geo,materiale({vertexColors:true,roughness:.86}));mesh.castShadow=true;mesh.receiveShadow=true;gruppo.add(mesh);
   return {gruppo,disegni:1,triangoli:geo.attributes.position.count/3,finestre,piani:4,x:h.x,z:h.z};
 }
@@ -325,7 +362,7 @@ export function scogliera32(m) {
 
 // Semafori: tutti i pali, lanterne e lenti sono istanze dello stesso cubo.
 // L'emissione è un attributo per istanza, così il palo resta opaco e le lenti emettono luce.
-export function creaSemafori32(T,motore,piano,parent,viabilita,zebre) {
+export function creaSemafori32(T,motore,piano,parent,viabilita,zebre,pali=[]) {
   const signals=[];const rete=motore.stat.rete,q=new Float64Array(5);
   for(const sem of motore.stat.semafori){
     const n=rete.nodi[sem.inc.nodoIdx];
@@ -338,6 +375,8 @@ export function creaSemafori32(T,motore,piano,parent,viabilita,zebre) {
         if(!viabilita.contiene(x,z,.3)){pos={x,z,fx:q[2],fz:q[3]};break;}
       }
       if(!pos){campionaTratto(esterna,0,q);const off=strada.larghezza/2-(esterna.offset32??2)+2;pos={x:q[0]-q[3]*off,z:q[1]+q[2]*off,fx:q[2],fz:q[3]};}
+      const palo=pali.find(p=>p.supporti.some(v=>v.tipo==='semaforo'&&v.nodoId===n.id&&v.stradaId===tr.stradaId&&v.senso===tr.senso));
+      if(palo)pos={...pos,x:palo.x,z:palo.z,base:palo.base,fine:palo.fine,lanterna:palo.lanterna,paloCondiviso:!!palo.tratti};
       signals.push({...pos,semaforo:sem,stradaId:tr.stradaId,nodoId:n.id});
     }
   }
@@ -347,8 +386,11 @@ export function creaSemafori32(T,motore,piano,parent,viabilita,zebre) {
   mesh.material.onBeforeCompile=sh=>{sh.vertexShader='attribute vec3 emissione32; varying vec3 vEmissione32;\n'+sh.vertexShader;sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvEmissione32=emissione32;');sh.fragmentShader='varying vec3 vEmissione32;\n'+sh.fragmentShader;sh.fragmentShader=sh.fragmentShader.replace('vec3 totalEmissiveRadiance = emissive;','vec3 totalEmissiveRadiance = emissive * vEmissione32;');};
   mesh.material.customProgramCacheKey=()=> 'semafori32-v1';const obj=new T.Object3D(),col=new T.Color();
   for(let i=0;i<signals.length;i++)for(let k=0;k<5;k++){
-    const sig=signals[i];obj.rotation.set(0,Math.atan2(-sig.fx,-sig.fz),0);obj.position.set(sig.x-(k>1?sig.fx*.17:0),k===0?1.5:k===1?3:3.37-(k-2)*.34,sig.z-(k>1?sig.fz*.17:0));
-    obj.scale.set(k===0?.10:k===1?.42:.24,k===0?3:k===1?1.25:.24,k===0?.10:k===1?.3:.07);obj.updateMatrix();mesh.setMatrixAt(i*5+k,obj.matrix);mesh.setColorAt(i*5+k,col.set(k<2?'#38434a':'#171e22'));
+    const sig=signals[i],base=sig.base??0,fine=sig.fine??3,lanterna=sig.lanterna??3;
+    obj.rotation.set(0,Math.atan2(-sig.fx,-sig.fz),0);
+    obj.position.set(sig.x-(k>1?sig.fx*.17:0),k===0?(base+fine)/2:k===1?lanterna:lanterna+.37-(k-2)*.34,sig.z-(k>1?sig.fz*.17:0));
+    obj.scale.set(k===0?.10:k===1?.42:.24,k===0?(sig.paloCondiviso?0:fine-base):k===1?1.25:.24,k===0?.10:k===1?.3:.07);
+    obj.updateMatrix();mesh.setMatrixAt(i*5+k,obj.matrix);mesh.setColorAt(i*5+k,col.set(k<2?'#38434a':'#171e22'));
   }
   parent.add(mesh);let previous='';
   const aggiorna=()=>{const key=motore.stat.semafori.map(s=>s.fase+':'+s.stato).join(',');if(key===previous)return;previous=key;
@@ -363,8 +405,10 @@ export function collegaArresti32(motore,linee,zebre) {
   const rete=motore.stat.rete;
   for(const tr of rete.tratti){if(tr.tipo!==0)continue;const sem=rete.incroci.find(i=>i.nodoIdx===tr.nodoA)?.semaforo;if(!sem)continue;
     let best=null,d=Infinity;
-    for(const st of linee){if(st.tx*st.dir*tr.tx.at(-1)+st.tz*st.dir*tr.tz.at(-1)<.5)continue;
-      for(let i=0;i<tr.nPunti;i++){const dd=Math.hypot(st.x-tr.x[i],st.z-tr.z[i]);if(tr.lunghezza-tr.s[i]<40&&dd<d){d=dd;best=tr.s[i];}}}
+    // citta-nuova-56: la linea del semaforo vicino all'incrocio vale più di quella della zebra lontana.
+    for(const solo56 of [true,false]){if(best!=null&&d<5)break;best=null;d=Infinity;
+    for(const st of linee){if(solo56!==!!st.semaforo56)continue;if(st.versoNodo===false)continue;if(st.tx*st.dir*tr.tx.at(-1)+st.tz*st.dir*tr.tz.at(-1)<.5)continue;
+      for(let i=0;i<tr.nPunti;i++){const dd=Math.hypot(st.x-tr.x[i],st.z-tr.z[i]);if(tr.lunghezza-tr.s[i]<40&&dd<(solo56?st.larg:d)&&dd<d){d=dd;best=tr.s[i];}}}}
     if(best!=null&&d<5){tr.stopSemaforo32=best;tr.sSicuroAuto=Math.min(tr.sSicuroAuto,best-2.2);tr.sSicuroBus=Math.min(tr.sSicuroBus,best-6);}
     else{const fallback=Math.max(0,tr.lunghezza-.5);tr.stopSemaforo32=fallback;}
   }

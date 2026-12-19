@@ -1356,7 +1356,7 @@ if(CITTA_NUOVA){budgetAvvio=2;scadenzaAvvio=performance.now()+budgetAvvio;}
 // --- citta-nuova-34 bilancio-intel fine ---
 // PRECALC (fase 1, 14.12.2026): geometrie ferme/ritagli/LOD precalcolati offline, attivabili solo con ?precalc.
 // Nessun dato privato (nomi, loghi, insegne, dati.json) nei file; impronta solo su codice + layout lotti.
-const PRECALC_CODICE_VER = "2026-12-15-baia";
+const PRECALC_CODICE_VER = "2026-12-19-ritocchi52";
 const PRECALC = (() => {
   const sp = new URLSearchParams(location.search);
   // 14.12 sera: acceso di default su PC e Mac; spento su telefoni/iPad, in Leggera e con ?precalc=0.
@@ -12562,9 +12562,9 @@ function creaAcque36(T, merge, posizioni, parent) {
 }
 // --- citta-nuova-36 fontane-condivise fine ---
 // --- citta-nuova-36 informazioni-condivise inizio ---
-function creaInformazioni36(T,merge,linea,parent,box,tubo,previsioni) {
+function creaInformazioni36(T,merge,linea,parent,box,tubo,previsioni,pali,cartelli) {
   const elenco=linea.fermate.map(f=>({...f,righe:f.nome.split(' · ')})), n=elenco.length;
-  const cart=texCartelliFermate(elenco), cv=document.createElement('canvas'), scala36=(_0x5bbe6d==='bassa'||LEGGERA) ? .5 : 1;cv.width=512*scala36;cv.height=1024*n*scala36;
+  const larghezzeTesto=[], cart=texCartelliFermate(elenco,larghezzeTesto), cv=document.createElement('canvas'), scala36=(_0x5bbe6d==='bassa'||LEGGERA) ? .5 : 1;cv.width=512*scala36;cv.height=1024*n*scala36;
   const ctx=cv.getContext('2d');ctx.scale(scala36,scala36);
   const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.generateMipmaps=false;tex.minFilter=T.LinearFilter;
   const cartGeo=[],dispGeo=[], pannelli=[];
@@ -12574,14 +12574,17 @@ function creaInformazioni36(T,merge,linea,parent,box,tubo,previsioni) {
     geo.rotateY(ry);geo.translate(x,y,z);lista.push(geo);
   };
   elenco.forEach((f,i)=>{
-    const ry=Math.atan2(-f.fz,f.fx),x=f.x+f.fx*3,z=f.z+f.fz*3;
-    // Riusa palo e pensilina esistenti; cornici nel medesimo lotto opaco del 09.
-    box(x,2.65,z,.092,.82,.66,'#1d2126',ry);
-    box(x,1.73,z,.11,.42,.68,'#20252b',ry);
+    const palo=pali.find(p=>p.supporti.some(s=>s.tipo==='fermata'&&s.id===f.id));
+    const ry=Math.atan2(-f.fz,f.fx),{x,z,base}=palo;
+    const yCartello=base+2.22+.41,yDisplay=base+1.71;
+    // Il sostegno finisce nel collare sotto il display; il collo arriva alla piastra gialla.
+    box(x,yCartello,z,.03,.82,.66,'#a9b0b3',ry);
+    box(x,yDisplay,z,.11,.42,.68,'#20252b',ry);
+    cartelli.push({palo,tipo:'fermata',x,y:yCartello,z,ry:ry+Math.PI/2,w:.66,h:.82,spessore:.03,testoLargo:larghezzeTesto[i]*.66});
     for(const lato of [-1,1]){
       const ny=ry+lato*Math.PI/2,nx=Math.sin(ny),nz=Math.cos(ny);
-      faccia(.62,.78,x+nx*.049,2.65,z+nz*.049,ny,(i+.005)/n,.005,(i+.995)/n,.995,cartGeo);
-      faccia(.64,.32,x+nx*.058,1.73,z+nz*.058,ny,0,1-(i*1024+256)/(1024*n),1,1-i/n,dispGeo);
+      faccia(.66,.82,x+nx*.016,yCartello,z+nz*.016,ny,(i+.005)/n,.005,(i+.995)/n,.995,cartGeo);
+      faccia(.64,.32,x+nx*.058,yDisplay,z+nz*.058,ny,0,1-(i*1024+256)/(1024*n),1,1-i/n,dispGeo);
     }
     // Foglio orari nella pensilina, rivolto verso chi attende sul marciapiede.
     const px=f.x-f.fx*1.7-f.fz*.55,pz=f.z-f.fz*1.7+f.fx*.55,front=ry+Math.PI;
@@ -18408,6 +18411,9 @@ function puntoSuPenisolaBaia(x, z, margine = 0) {
 }
 
 function puntoSuMoloBaia(x, z, margine = 0) {
+// --- citta-nuova-46 baia-piede inizio ---
+  if (LUNGOLAGO_BAIA.saltaPorticciolo) return false;
+// --- citta-nuova-46 baia-piede fine ---
   const M = LUNGOLAGO_BAIA.moloArco;
   const hw = M.hw + margine;
   if (Math.abs(x - M.xRad) <= hw && z >= 151.5 && z <= M.cz + 0.5) return true;
@@ -18441,9 +18447,15 @@ function suLungolagoBaia(x, z, margine = -0.35) {
   const D = LUNGOLAGO_BAIA.padiglioneDeck;
   if (x >= D.x0 - margine && x <= D.x1 + margine && z >= D.z0 - margine && z <= D.z1 + margine) return true;
   if (puntoSuMoloBaia(x, z, margine)) return true;
+// --- citta-nuova-46 baia-cammino-apri inizio ---
+  if (!LUNGOLAGO_BAIA.saltaPorticciolo) {
+// --- citta-nuova-46 baia-cammino-apri fine ---
   for (const pm of LUNGOLAGO_BAIA.pontiliMarina) {
     if (Math.abs(x - pm.x) <= pm.hw + margine && z >= pm.z0 - 0.4 && z <= pm.z1 + margine) return true;
   }
+// --- citta-nuova-46 baia-cammino-chiudi inizio ---
+  }
+// --- citta-nuova-46 baia-cammino-chiudi fine ---
   for (const pp of LUNGOLAGO_BAIA.pontiliPenisole) {
     const xA = Math.min(pp.x0, pp.x1), xB = Math.max(pp.x0, pp.x1);
     if (x >= xA - 0.6 && x <= xB + 0.6 && Math.abs(z - pp.z) <= pp.hw + margine) return true;
@@ -18461,9 +18473,15 @@ function quotaLungolagoBaia(x, z) {
     return PS.y0 + (PS.y1 - PS.y0) * t;
   }
   if (puntoSuMoloBaia(x, z, 0.2)) return LUNGOLAGO_BAIA.moloArco.y;
+// --- citta-nuova-46 baia-quota-apri inizio ---
+  if (!LUNGOLAGO_BAIA.saltaPorticciolo) {
+// --- citta-nuova-46 baia-quota-apri fine ---
   for (const pm of LUNGOLAGO_BAIA.pontiliMarina) {
     if (Math.abs(x - pm.x) <= pm.hw + 0.2 && z >= pm.z0 && z <= pm.z1 + 0.2) return pm.y;
   }
+// --- citta-nuova-46 baia-quota-chiudi inizio ---
+  }
+// --- citta-nuova-46 baia-quota-chiudi fine ---
   for (const pp of LUNGOLAGO_BAIA.pontiliPenisole) {
     const xA = Math.min(pp.x0, pp.x1), xB = Math.max(pp.x0, pp.x1);
     if (x >= xA - 0.2 && x <= xB + 0.2 && Math.abs(z - pp.z) <= pp.hw + 0.2) return pp.y;
@@ -18487,6 +18505,10 @@ function creaLungolagoBaia() {
   LUNGOLAGO_BAIA.pronto = true;
   const C = _0x2c0457;
   const B = LUNGOLAGO_BAIA;
+// --- citta-nuova-46 baia-salta inizio ---
+  // Il porticciolo rosa della baia copriva i pontili veri del porto. Restano penisole, faro e padiglione.
+  B.saltaPorticciolo = true;
+// --- citta-nuova-46 baia-salta fine ---
   const rnd = casualeBaia(20261215);
   const gruppo = new C.Group();
   gruppo.name = "Lungolago baia";
@@ -18660,6 +18682,9 @@ function creaLungolagoBaia() {
     [54.1, 57.9],    // Ponte Ristorante Al Ponte (preesistente)
     [83.8, 102.2]    // Scalinata accesso spiaggia sabbiosa NE
   ];
+// --- citta-nuova-46 baia-varchi inizio ---
+  if (B.saltaPorticciolo) varchiCentrali.splice(0, 4);
+// --- citta-nuova-46 baia-varchi fine ---
   const inVarcoCentrale = x => varchiCentrali.some(([a, b]) => x >= a && x <= b);
   const inRadicePenisola = x => B.penisole.some(p => x >= p.xRadMin && x <= p.xRadMax);
 
@@ -19022,6 +19047,9 @@ function creaLungolagoBaia() {
 
   // 7. PORTICCIOLO AMPLIATO DENTRO LA BAIA: MOLO A MEZZALUNA + 3 PONTILI + 3 PONTILI PENISOLE
   const M = B.moloArco;
+// --- citta-nuova-46 baia-molo-apri inizio ---
+  if (!B.saltaPorticciolo) {
+// --- citta-nuova-46 baia-molo-apri fine ---
   const nArc = 28;
   const puntiMolo = [[M.xRad, 151.8], [M.xRad, 158.0], [M.xRad, M.cz]];
   for (let i = 1; i <= nArc; i++) {
@@ -19100,6 +19128,9 @@ function creaLungolagoBaia() {
       }
     }
   }
+// --- citta-nuova-46 baia-molo-chiudi inizio ---
+  }
+// --- citta-nuova-46 baia-molo-chiudi fine ---
 
   // 3 pontili in legno lungo le coste interne delle penisole (Circolo Velico + Levante)
   for (const pp of B.pontiliPenisole) {
@@ -19336,6 +19367,9 @@ function creaLungolagoBaia() {
 
   // InstancedMesh 3/3: 14 Barche a vela (12 nel porticciolo + 2 al Circolo Velico) in 1 solo disegno!
   const pp0 = B.pontiliPenisole[0], pp1 = B.pontiliPenisole[1], pp2 = B.pontiliPenisole[2];
+// --- citta-nuova-46 baia-vele-prima inizio ---
+/*
+// --- citta-nuova-46 baia-vele-prima fine ---
   const velePos = [
     [-55.2, 160.2, 0.06, "#f5f4ef"], [-55.2, 169.8, -0.05, "#dbe4ee"], [-55.2, 179.4, 0.04, "#f0e8da"],
     [-44.8, 160.6, -0.04, "#e6eef5"], [-44.8, 170.2, 0.08, "#f7f5f0"], [-44.8, 179.6, -0.06, "#dce6e4"],
@@ -19346,6 +19380,21 @@ function creaLungolagoBaia() {
     [pp0.x0 + 11.5, pp0.z - 3.0, Math.PI * 0.5 + 0.05, "#f5f4ef"],
     [pp0.x0 + 12.2, pp0.z + 3.0, Math.PI * 0.5 - 0.06, "#e3ecf5"]
   ];
+// --- citta-nuova-46 baia-vele-dopo inizio ---
+*/
+  const velePos = B.saltaPorticciolo ? [
+    [pp0.x0 + 11.5, pp0.z - 3.0, Math.PI * 0.5 + 0.05, "#f5f4ef"],
+    [pp0.x0 + 12.2, pp0.z + 3.0, Math.PI * 0.5 - 0.06, "#e3ecf5"]
+  ] : [
+    [-55.2, 160.2, 0.06, "#f5f4ef"], [-55.2, 169.8, -0.05, "#dbe4ee"], [-55.2, 179.4, 0.04, "#f0e8da"],
+    [-44.8, 160.6, -0.04, "#e6eef5"], [-44.8, 170.2, 0.08, "#f7f5f0"], [-44.8, 179.6, -0.06, "#dce6e4"],
+    [-31.2, 160.5, 0.05, "#f4f2ec"], [-31.2, 170.0, -0.04, "#e5eaf2"], [-31.2, 179.8, 0.06, "#f2e6d6"],
+    [-20.8, 160.8, -0.05, "#edf2f7"], [-20.8, 170.4, 0.04, "#f5f3ed"],
+    [-9.2, 160.4, 0.07, "#e2ebf2"],
+    [pp0.x0 + 11.5, pp0.z - 3.0, Math.PI * 0.5 + 0.05, "#f5f4ef"],
+    [pp0.x0 + 12.2, pp0.z + 3.0, Math.PI * 0.5 - 0.06, "#e3ecf5"]
+  ];
+// --- citta-nuova-46 baia-vele-dopo fine ---
   const gVelaUnica = unisciVC([
     [creaScafo(5.8, 1.95, 0.72, 0.38), "#eef1f5"],
     [new C.BoxGeometry(1.25, 0.44, 2.35).translate(0, 0.92, -0.15), "#fbf9f4"],
@@ -19401,6 +19450,9 @@ function creaLungolagoBaia() {
     [-46.5, 195.0, -1.25, "#2f7b7a"],
     [-19.0, 199.2, -1.62, "#f0ebe1"]
   ];
+// --- citta-nuova-46 baia-moto-apri inizio ---
+  if (!B.saltaPorticciolo)
+// --- citta-nuova-46 baia-moto-apri fine ---
   for (const [bx, bz, ba, col] of motoPos) aggiungiMotoscafo(bx, bz, ba, col);
 
   const aggiungiRemi = (bx, bz, ba, col) => {
@@ -19447,6 +19499,9 @@ function creaLungolagoBaia() {
           const sdBeach = dX > 0 ? -Math.hypot(dX, Math.max(0, -sSp)) : sSp;
           if (sdBeach > sd) sd = sdBeach;
         }
+// --- citta-nuova-46 baia-maschera-apri inizio ---
+        if (!B.saltaPorticciolo)
+// --- citta-nuova-46 baia-maschera-apri fine ---
         if (x >= M.xRad - 6 && x <= M.cx + M.rx + 6 && z >= 151.0 && z <= M.cz + M.rz + 6) {
           const dRad = Math.hypot(Math.max(0, Math.abs(x - M.xRad) - M.hw), Math.max(0, 151.5 - z, z - M.cz));
           const ang = Math.atan2((z - M.cz) / M.rz, (x - M.cx) / M.rx);
@@ -34358,7 +34413,7 @@ function calcolaArriviFermata(fermata, listaBus = null, opz = null) {
   return { stato: "attivo", righe, durataGiro, vMedia };
 }
 // Atlante unico per i cartelli gialli stile svizzero (1 sola texture e 1 sola draw call per tutte le paline).
-function texCartelliFermate(elenco) {
+function texCartelliFermate(elenco,larghezzeTesto) {
   const n = elenco.length;
   const bassa = _0x5bbe6d === "bassa";
   const tw = bassa ? 256 : 320;
@@ -34405,6 +34460,7 @@ function texCartelliFermate(elenco) {
       dim -= 2;
       ctx.font = "800 " + dim + "px " + fontFam;
     }
+    if (larghezzeTesto) larghezzeTesto[idx] = Math.max(...righe.map(r=>ctx.measureText(r).width)) / tw;
     const inter = dim * 1.16;
     const y0 = 286 * s - (righe.length - 1) * inter / 2;
     righe.forEach((r, ri) => ctx.fillText(r, ox + tw / 2, y0 + ri * inter));
@@ -37889,6 +37945,9 @@ function disegnaSfondoMini107() {
       _0x24af01.fill();
     }
     // Molo curvo a mezzaluna del porticciolo
+// --- citta-nuova-46 baia-mini-apri inizio ---
+    if (!LUNGOLAGO_BAIA.saltaPorticciolo) {
+// --- citta-nuova-46 baia-mini-apri fine ---
     if (LUNGOLAGO_BAIA.moloPunti.length > 1) {
       _0x24af01.strokeStyle = "#d6a488";
       _0x24af01.lineWidth = Math.max(2, 4.0 * _0x26111c);
@@ -37905,6 +37964,9 @@ function disegnaSfondoMini107() {
       const [sx, sy] = _0x7e2462(pm.x - pm.hw, pm.z0);
       _0x24af01.fillRect(sx, sy, pm.hw * 2 * _0x26111c, (pm.z1 - pm.z0) * _0x26111c);
     }
+// --- citta-nuova-46 baia-mini-chiudi inizio ---
+    }
+// --- citta-nuova-46 baia-mini-chiudi fine ---
     for (const pp of LUNGOLAGO_BAIA.pontiliPenisole) {
       const xA = Math.min(pp.x0, pp.x1), xB = Math.max(pp.x0, pp.x1);
       const [sx, sy] = _0x7e2462(xA, pp.z - pp.hw);
@@ -60069,9 +60131,16 @@ function creaModelliParcheggi37() {
     const zInsegna = larg * 0.5 + 0.24;
     const hInsegna = Math.min(hTot * 0.72, 6.2);
     aggiungiBox(THREE, solido, 1.9, hInsegna, 0.24, xInsegna, hTot - hInsegna * 0.5 + 0.4, zInsegna - 0.12, colBlu, 0, 0, 0);
+// --- citta-nuova-43 insegna-autosilo-prima inizio ---
+/*
+// --- citta-nuova-43 insegna-autosilo-prima fine ---
     const pFronte = new THREE.PlaneGeometry(1.75, 1.75);
     pFronte.translate(xInsegna, hTot - 1.1, zInsegna + 0.02);
     segnale.push(preparaTesturizzata(THREE, pFronte));
+// --- citta-nuova-43 insegna-autosilo-dopo inizio ---
+*/
+    aggiungiLetteraP43(THREE,solido,xInsegna,hTot-1.1,zInsegna+.02,1.75);
+// --- citta-nuova-43 insegna-autosilo-dopo fine ---
 
     // Casottino e sbarre di ingresso/uscita sul lato +z
     const zIngresso = larg * 0.5 - 0.8;
@@ -60099,6 +60168,15 @@ function creaModelliParcheggi37() {
   /**
    * 2. parcheggioRaso(THREE, { stalli = 10, fila = 1|2, larg = 2.5, prof = 5, auto = 0.6, casuale, merge })
    */
+// --- citta-nuova-43 insegna-lotto inizio ---
+  function aggiungiLetteraP43(THREE, solido, x, y, z, lato) {
+    // Il bianco è colorato per vertice, come il supporto blu del cartello.
+    for (const [u,v,w,h] of [[-.20,0,.10,.62],[0,.26,.40,.10],[.19,.12,.10,.28],[0,-.02,.40,.10]]) {
+      const lettera=new THREE.PlaneGeometry(w*lato,h*lato).translate(x+u*lato,y+v*lato,z);
+      solido.push(preparaColorata(THREE,lettera,0xffffff));
+    }
+  }
+// --- citta-nuova-43 insegna-lotto fine ---
   function parcheggioRaso(THREE, opz) {
     const opts = opz || {};
     const stalliTot = Math.max(2, Math.floor(opts.stalli || 10));
@@ -60113,8 +60191,18 @@ function creaModelliParcheggi37() {
     const vetro = [];
     const segnale = [];
 
+// --- citta-nuova-43 corsia-prima inizio ---
+/*
+// --- citta-nuova-43 corsia-prima fine ---
     const stalliPerFila = Math.ceil(stalliTot / numFile);
     const corsiaManovra = 5.6;
+// --- citta-nuova-43 corsia-dopo inizio ---
+*/
+    const varco = numFile === 2 && opts.varco;
+    const stalliPerFila = Math.ceil((stalliTot + (varco ? 4 : 0)) / numFile);
+    // Le testate degli stalli occupano .15 e .20 m della larghezza nominale.
+    const corsiaManovra = 6 + .15 + .20;
+// --- citta-nuova-43 corsia-dopo fine ---
     const bordoVerde = 1.3;
     const lung = stalliPerFila * largStallo + 2.4;
     const larg = numFile * profStallo + corsiaManovra + bordoVerde;
@@ -60131,9 +60219,39 @@ function creaModelliParcheggi37() {
     for (let a = 0; a < nAlberi; a++) {
       const frac = nAlberi > 1 ? a / (nAlberi - 1) : 0.5;
       const ax = -lung * 0.36 + frac * (lung * 0.72);
+// --- citta-nuova-43 chiome-aiuola-prima inizio ---
+/*
+// --- citta-nuova-43 chiome-aiuola-prima fine ---
       aggiungiAlberello(THREE, solido, ax, 0.18, zVerde, 0.85 + rng() * 0.2);
+// --- citta-nuova-43 chiome-aiuola-dopo inizio ---
+*/
+      const t=rng();
+      aggiungiAlberello(THREE, solido, ax, 0.18, zVerde, opts.siepe ? .65 + t*.10 : .85 + t*.2);
+// --- citta-nuova-43 chiome-aiuola-dopo fine ---
     }
 
+// --- citta-nuova-43 bordi-parcheggio inizio ---
+    if (opts.siepe) {
+      // La siepe resta nella fascia verde. Le estremità della fila lasciano libere le uscite a piedi.
+      aggiungiBox(THREE, solido, lung - .24, .47, .65, 0, .415, zVerde, 0x557a3c, 0, 0, 0);
+      // Il passaggio sul fianco è a centro corsia, libero da siepi e cordoli.
+      const centroCorsia = numFile===2 ? 0 : larg/2-2.5;
+      for (const lato of [-1,1]) {
+        for (const [a,b] of [[-larg/2+bordoVerde,centroCorsia-1.3],[centroCorsia+1.3,larg/2-.65]]) {
+          if (b<=a) continue;
+          const x=lato*(lung/2-.27), z=(a+b)/2;
+          aggiungiBox(THREE,solido,.54,.14,b-a,x,.07,z,0x7ba863,0,0,0);
+          aggiungiBox(THREE,solido,.44,.39,b-a,x,.335,z,0x557a3c,0,0,0);
+        }
+      }
+      const x = 0, z = larg / 2 - .7;
+      aggiungiBox(THREE, solido, .13, .012, 1, x, .066, z, 0xf6f5f0, 0, 0, 0);
+      for (const lato of [-1, 1]) {
+        aggiungiBox(THREE, solido, .12, .012, .48, lato * .13, .067, z - .33,
+          0xf6f5f0, 0, lato * .7, 0);
+      }
+    }
+// --- citta-nuova-43 bordi-parcheggio fine ---
     // Stalli e auto
     const xStart = -((stalliPerFila - 1) * largStallo) * 0.5;
     let creati = 0;
@@ -60144,6 +60262,9 @@ function creaModelliParcheggi37() {
       const rotAuto = f === 0 ? 0 : Math.PI;
 
       for (let s = 0; s < stalliPerFila && creati < stalliTot; s++) {
+// --- citta-nuova-43 varco-stalli inizio ---
+        if (varco && f === 1 && Math.abs(xStart + s * largStallo) < 4.9) continue;
+// --- citta-nuova-43 varco-stalli fine ---
         creati++;
         const sx = xStart + s * largStallo;
         // Striscia sinistra + finale
@@ -60164,9 +60285,16 @@ function creaModelliParcheggi37() {
     const zPalo = larg * 0.5 - 0.55;
     aggiungiCilindro(THREE, solido, 0.05, 0.05, 2.4, 6, xPalo, 1.2, zPalo, 0x6f7780, 0, 0, 0);
     aggiungiBox(THREE, solido, 0.66, 0.66, 0.06, xPalo, 2.2, zPalo, 0x1f5fbf, 0, 0, 0);
+// --- citta-nuova-43 insegna-raso-prima inizio ---
+/*
+// --- citta-nuova-43 insegna-raso-prima fine ---
     const pCartello = new THREE.PlaneGeometry(0.62, 0.62);
     pCartello.translate(xPalo, 2.2, zPalo + 0.036);
     segnale.push(preparaTesturizzata(THREE, pCartello));
+// --- citta-nuova-43 insegna-raso-dopo inizio ---
+*/
+    aggiungiLetteraP43(THREE,solido,xPalo,2.2,zPalo+.036,.62);
+// --- citta-nuova-43 insegna-raso-dopo fine ---
 
     // Parcometro sul lato opposto dell'ingresso
     const xParc = lung * 0.5 - 0.7;
@@ -60209,9 +60337,18 @@ function creaModelliParcheggi37() {
       // Porta basculante colorata verso +z
       aggiungiBox(THREE, solido, 2.7, 2.15, 0.12, 0, 1.09, lz * 0.5 + 0.02, colPorta, 0, 0, 0);
       // Tetto a falda in tinta terracotta
+// --- citta-nuova-43 gronda-prima inizio ---
+/*
+// --- citta-nuova-43 gronda-prima fine ---
       const tetto = new THREE.ConeGeometry(Math.hypot(lx, lz) * 0.56, 1.15, 4);
       tetto.rotateY(Math.PI * 0.25);
       tetto.scale(lx / lz * 1.15, 1.0, 1.0);
+// --- citta-nuova-43 gronda-dopo inizio ---
+*/
+      const tetto = new THREE.ConeGeometry(Math.SQRT1_2, 1.15, 4);
+      tetto.rotateY(Math.PI * 0.25);
+      tetto.scale(lx + .8, 1, lz + .8);
+// --- citta-nuova-43 gronda-dopo fine ---
       tetto.translate(0, 2.65 + 0.575, 0);
       solido.push(preparaColorata(THREE, tetto, 0xc9735b));
 
@@ -60397,7 +60534,14 @@ function riservaParcheggi37(piano) {
 // --- citta-nuova-42 riserva-accesso-dopo inizio ---
 */
     const fronte=punto(q,0,q.d/2+(q.tipo==='autosilo'?3:0));
+// --- citta-nuova-43 riserva-passo-prima inizio ---
+/*
+// --- citta-nuova-43 riserva-passo-prima fine ---
     nastro([fronte,[q.px+q.fx*(q.r-.48),q.pz+q.fz*(q.r-.48)]],q.tipo==='casa'?2.3:5);
+// --- citta-nuova-43 riserva-passo-dopo inizio ---
+*/
+    nastro([fronte,[q.px+q.fx*(q.r-.22),q.pz+q.fz*(q.r-.22)]],q.tipo==='casa'?2.3:6);
+// --- citta-nuova-43 riserva-passo-dopo fine ---
 // --- citta-nuova-42 riserva-accesso-dopo fine ---
     if(q.tipo==='autosilo')for(const x of [-2.8,2.8])nastro([punto(q,x,q.d/2),fronte],2.4);
   }
@@ -62052,6 +62196,9 @@ function alberoViale(THREE, opz = {}) {
       [0, poppa.yChiglia, poppa.z],
       colScafo
     );
+// --- citta-nuova-43 normali-poppa-prima inizio ---
+/*
+// --- citta-nuova-43 normali-poppa-prima fine ---
     aggiungiQuad(
       [-poppa.w * 0.85, yFasciaBasso, poppa.z],
       [poppa.w * 0.85, yFasciaBasso, poppa.z],
@@ -62066,6 +62213,23 @@ function alberoViale(THREE, opz = {}) {
       [-poppa.w, poppa.yBordo, poppa.z],
       colScafo
     );
+// --- citta-nuova-43 normali-poppa-dopo inizio ---
+*/
+    aggiungiQuad(
+      [poppa.w * 0.85, yFasciaBasso, poppa.z],
+      [-poppa.w * 0.85, yFasciaBasso, poppa.z],
+      [-poppa.w * 0.95, yFasciaAlto, poppa.z],
+      [poppa.w * 0.95, yFasciaAlto, poppa.z],
+      colFascia
+    );
+    aggiungiQuad(
+      [poppa.w * 0.95, yFasciaAlto, poppa.z],
+      [-poppa.w * 0.95, yFasciaAlto, poppa.z],
+      [-poppa.w, poppa.yBordo, poppa.z],
+      [poppa.w, poppa.yBordo, poppa.z],
+      colScafo
+    );
+// --- citta-nuova-43 normali-poppa-dopo fine ---
 
     return unisci(THREE, parti);
   }
@@ -63959,15 +64123,38 @@ function alberoViale(THREE, opz = {}) {
     aggiungiCilindro(THREE, parti, raggio * 0.85, raggio * 0.85, 0.08, 12, 0, 0.04, 0, 0x6ec5db, 0, 0, 0, true);
     aggiungiCilindro(THREE, parti, raggio * 0.84, raggio * 0.84, 0.28, 12, 0, 0.16, 0, 0x56b9d4, 0, 0, 0, true);
 
+// --- citta-nuova-43 acqua-piscinetta-prima inizio ---
+/*
+// --- citta-nuova-43 acqua-piscinetta-prima fine ---
     // Toro principale a 6x12 (144 tri)
     const anelloAzzurro = new THREE.TorusGeometry(raggio * 0.9, 0.14, 6, 12);
+// --- citta-nuova-43 acqua-piscinetta-dopo inizio ---
+*/
+    // Disco d'acqua sotto il bordo, esteso fino alla parete interna.
+    const acqua = new THREE.CircleGeometry(raggio * .85, 12);
+    acqua.rotateX(-Math.PI / 2);
+    acqua.translate(0, .29, 0);
+    parti.push(colora(THREE, acqua, 0x59b8d5));
+    acqua.dispose();
+
+    // Toro principale a 6x10 (120 triangoli).
+    const anelloAzzurro = new THREE.TorusGeometry(raggio * 0.9, 0.14, 6, 10);
+// --- citta-nuova-43 acqua-piscinetta-dopo fine ---
     anelloAzzurro.rotateX(Math.PI / 2);
     anelloAzzurro.translate(0, 0.22, 0);
     parti.push(colora(THREE, anelloAzzurro, 0x72c6de));
     anelloAzzurro.dispose();
 
+// --- citta-nuova-43 triangoli-piscinetta-prima inizio ---
+/*
+// --- citta-nuova-43 triangoli-piscinetta-prima fine ---
     // Toro bordo superiore a 4x10 (80 tri) -> totale 248 tri <= 250
     const bordoBianco = new THREE.TorusGeometry(raggio * 0.9, 0.08, 4, 10);
+// --- citta-nuova-43 triangoli-piscinetta-dopo inizio ---
+*/
+    // Bordo 4x8 (64 triangoli). Totale: 48 + 12 + 120 + 64 = 244.
+    const bordoBianco = new THREE.TorusGeometry(raggio * 0.9, 0.08, 4, 8);
+// --- citta-nuova-43 triangoli-piscinetta-dopo fine ---
     bordoBianco.rotateX(Math.PI / 2);
     bordoBianco.translate(0, 0.36, 0);
     parti.push(colora(THREE, bordoBianco, 0xf7f6f2));
@@ -65113,6 +65300,9 @@ function creaLungolago(THREE, dati, opz = {}) {
       addGeo(matAcquaFontana, trasforma(THREE, new THREE.CylinderGeometry(3.2, 3.2, 0.12, 12), [info.cx, 0.11, info.cz], [0, 0, 0], [1, 1, 1], false));
 // --- citta-nuova-13 quota-fontane fine ---
       addGeo(matPavimento, trasforma(THREE, new THREE.TorusGeometry(3.25, 0.25, 6, 14), [info.cx, 0.15, info.cz], [Math.PI * 0.5, 0, 0], [1, 1, 1], false));
+// --- citta-nuova-51 sottopassi inizio ---
+      mod51.bordoVasca51(THREE,dati.sottopassi51,info.cx,info.cz,g=>addGeo(matPavimento,g));
+// --- citta-nuova-51 sottopassi fine ---
     }
 
     // Giochi per bambini in un parco
@@ -65320,15 +65510,26 @@ function creaLungolago(THREE, dati, opz = {}) {
 
   // --- 3. ISOLOTTO: BOSCO FITTO, SPIAGGETTA, PONTILE, CASETTA E PONTE ---
   const isolotto = Array.isArray(dati.isolotto) ? dati.isolotto : [];
+  let isoInfo46 = null;
   if (isolotto.length >= 3) {
     const isoInfo = infoPoligono(isolotto);
+    isoInfo46 = isoInfo;
 // --- citta-nuova-13 quota-isolotto inizio ---
+// --- citta-nuova-46 iso-suolo-prima inizio ---
+/*
+// --- citta-nuova-46 iso-suolo-prima fine ---
     addGeo(matPrato, superficie13(isolotto, 0.045));
     riva13(isolotto);
+// --- citta-nuova-46 iso-suolo-dopo inizio ---
+*/
+// --- citta-nuova-46 iso-suolo-dopo fine ---
 // --- citta-nuova-13 quota-isolotto fine ---
 
 
     // Bosco fitto sull'isolotto
+// --- citta-nuova-46 iso-bosco-prima inizio ---
+/*
+// --- citta-nuova-46 iso-bosco-prima fine ---
     const nAlberiIso = Math.max(6, Math.round(18 * fattoreQualita));
     for (let i = 0; i < nAlberiIso; i++) {
       const ang = (i / nAlberiIso) * Math.PI * 2 + rand() * 0.4;
@@ -65343,7 +65544,24 @@ function creaLungolago(THREE, dati, opz = {}) {
         solidi.push({ x: ix, z: iz, r: 0.4, top: posizioniAlberi[posizioniAlberi.length-1].h, tipo: "albero" });
       }
     }
+// --- citta-nuova-46 iso-bosco-dopo inizio ---
+*/
+    // Stessi estratti del bosco fitto, sul contorno di prima: le spiagge più avanti non si spostano.
+    const isoRand46 = [[48.54,282.23],[47.06,284.53],[44.53,286.31],[41.06,287.46],[36.84,287.94],[32.07,287.73],[27.01,286.82],[21.89,285.27],[16.97,283.16],[12.51,280.59],[8.73,277.68],[5.81,274.59],[3.9,271.48],[3.1,268.49],[3.46,265.77],[4.94,263.47],[7.47,261.69],[10.94,260.54],[15.16,260.06],[19.93,260.27],[24.99,261.18],[30.11,262.73],[35.03,264.84],[39.49,267.41],[43.27,270.32],[46.19,273.41],[48.1,276.52],[48.9,279.51]];
+    const infoRand46 = infoPoligono(isoRand46);
+    const nAlberiIso = Math.max(6, Math.round(18 * fattoreQualita));
+    for (let i = 0; i < nAlberiIso; i++) {
+      const ang = (i / nAlberiIso) * Math.PI * 2 + rand() * 0.4;
+      const rad = 0.25 + rand() * 0.55;
+      const ix = infoRand46.cx + Math.cos(ang) * (infoRand46.larghezza * 0.42) * rad;
+      const iz = infoRand46.cz + Math.sin(ang) * (infoRand46.profondita * 0.42) * rad;
+      if (puntoInPoligono(ix, iz, isoRand46)) rand();
+    }
+// --- citta-nuova-46 iso-bosco-dopo fine ---
 
+// --- citta-nuova-46 iso-casa-prima inizio ---
+/*
+// --- citta-nuova-46 iso-casa-prima fine ---
     // Casetta sull'isolotto
     const cxIso = isoInfo.cx - 3.5;
     const czIso = isoInfo.cz - 1.5;
@@ -65359,14 +65577,23 @@ function creaLungolago(THREE, dati, opz = {}) {
     const pEndX = isoInfo.minX - 5.5, pEndZ = isoInfo.cz;
     const nastroPontIso = creaNastroPolilinea(THREE, [[pStartX, pStartZ], [pEndX, pEndZ]], 1.8, 0.15, 0.14);
     for (const g of nastroPontIso) addGeo(matLegno, g);
+// --- citta-nuova-46 iso-casa-dopo inizio ---
+*/
+// --- citta-nuova-46 iso-casa-dopo fine ---
   }
 
   // Ponte pedonale verso l'isolotto
   for (const ponte of (dati.ponti || [])) {
     if (ponte.punti && ponte.punti.length >= 2) {
+// --- citta-nuova-46 ponte-prima inizio ---
+/*
+// --- citta-nuova-46 ponte-prima fine ---
       const nastroPonte = creaNastroPolilinea(THREE, ponte.punti, 2.4, 0.06, 0.04);
       for (const g of nastroPonte) addGeo(matLegno, g);
       percorsiPedonali.push(ponte.punti);
+// --- citta-nuova-46 ponte-dopo inizio ---
+*/
+// --- citta-nuova-46 ponte-dopo fine ---
     }
   }
 
@@ -65408,6 +65635,9 @@ function creaLungolago(THREE, dati, opz = {}) {
   };
   if (opz.arredo36) {
     gruppo.userData.legno36=legno36;
+// --- citta-nuova-46 tavolato-prima inizio ---
+/*
+// --- citta-nuova-46 tavolato-prima fine ---
     if(dati.porto?.banchina?.length>1)tavolato36(dati.porto.banchina,3.2);
     for(const p of dati.porto?.pontili||[])if(p.punti?.length>1)tavolato36(p.punti,p.larghezza||4);
     for(const p of dati.ponti||[])if(p.punti?.length>1)tavolato36(p.punti,2.4,.115);
@@ -65415,15 +65645,24 @@ function creaLungolago(THREE, dati, opz = {}) {
     const mat=new (bLago?THREE.MeshLambertMaterial:THREE.MeshStandardMaterial)({vertexColors:true,roughness:.9});
     const unita=opz.merge(partiLegno36,false);partiLegno36.forEach(g=>g.dispose());
     const mesh=new THREE.Mesh(unita,mat);mesh.name='36: banchina e pontili in legno';mesh.receiveShadow=true;gruppo.add(mesh);
+// --- citta-nuova-46 tavolato-dopo inizio ---
+*/
+// --- citta-nuova-46 tavolato-dopo fine ---
   }
 // --- citta-nuova-36 legno-funzione fine ---
   const porto = dati.porto || {};
   const pontili = Array.isArray(porto.pontili) ? porto.pontili : [];
   const posizioniBarche = [];
+// --- citta-nuova-46 banchina-prima inizio ---
+/*
+// --- citta-nuova-46 banchina-prima fine ---
   if(porto.banchina?.length>=2){
     for(const g of creaNastroPolilinea(THREE,porto.banchina,3.2,.075,.04))addGeo(matPavimento,g);
     percorsiPedonali.push(porto.banchina);
   }
+// --- citta-nuova-46 banchina-dopo inizio ---
+*/
+// --- citta-nuova-46 banchina-dopo fine ---
   for(const pont of pontili){
     const p=pont.punti?.[0],via=dati.lungolago?.passeggiata;if(!p||!via?.length)continue;
     let vicino=via[0],d=Infinity;
@@ -65431,11 +65670,20 @@ function creaLungolago(THREE, dati, opz = {}) {
       const a=via[i-1],b=via[i],dx=b[0]-a[0],dz=b[1]-a[1],u=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/(dx*dx+dz*dz||1)));
       const q=[a[0]+u*dx,a[1]+u*dz],dd=Math.hypot(q[0]-p[0],q[1]-p[1]);if(dd<d){d=dd;vicino=q;}
     }
+// --- citta-nuova-46 accesso-prima inizio ---
+/*
+// --- citta-nuova-46 accesso-prima fine ---
     const accesso=[vicino,p];accessiPorto12.push(vicino);collegamentiPorto12.push(accesso);
     for(const g of creaNastroPolilinea(THREE,accesso,2.4,.06,.04))addGeo(matLegno,g);
     percorsiPedonali.push(accesso);
+// --- citta-nuova-46 accesso-dopo inizio ---
+*/
+// --- citta-nuova-46 accesso-dopo fine ---
   }
 
+// --- citta-nuova-46 pontili-prima inizio ---
+/*
+// --- citta-nuova-46 pontili-prima fine ---
   for (const pont of pontili) {
     if (!pont.punti || pont.punti.length < 2) continue;
     const larg = pont.larghezza || 4;
@@ -65485,6 +65733,541 @@ function creaLungolago(THREE, dati, opz = {}) {
     addGeo(matColoriPastello, trasforma(THREE, new THREE.BoxGeometry(0.65, 0.65, 7.5), [gruX, 5.4, gruZ + 2.2], [0.42, 0, 0], [1, 1, 1], false));
     solidi.push({ x: gruX, z: gruZ, r: 1.5, top: 7.3 });
   }
+// --- citta-nuova-46 pontili-dopo inizio ---
+*/
+// --- citta-nuova-46 layout-fn inizio ---
+  // Geometria del porto: sola matematica, senza THREE. I pali seguono +Z (il lago è a z crescente).
+  // rotazione Y = atan2(dx, dz) allinea il +Z locale di un box al segmento.
+  function layoutPorto46(dati, isolotto, fattoreQualita) {
+    const pezzi = [], impronte = [], percorsi = [], escluse = [], barche = [], alberi = [];
+    const passLinea = dati.lungolago && dati.lungolago.passeggiata;
+    const costaLinea = dati.costa;
+    const dentro = (x, z, poli) => {
+      let si = false;
+      for (let i = 0, j = poli.length - 1; i < poli.length; j = i++) {
+        const yi = poli[i][1] > z, yj = poli[j][1] > z;
+        if (yi !== yj && x < (poli[j][0] - poli[i][0]) * (z - poli[i][1]) / (poli[j][1] - poli[i][1]) + poli[i][0]) si = !si;
+      }
+      return si;
+    };
+    const info = (poli) => {
+      let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity, sx = 0, sz = 0;
+      for (const p of poli) {
+        if (p[0] < minX) minX = p[0]; if (p[0] > maxX) maxX = p[0];
+        if (p[1] < minZ) minZ = p[1]; if (p[1] > maxZ) maxZ = p[1];
+        sx += p[0]; sz += p[1];
+      }
+      return { minX, maxX, minZ, maxZ, cx: sx / poli.length, cz: sz / poli.length };
+    };
+    const zSu = (linea, x) => {
+      let best = null;
+      for (let i = 1; i < linea.length; i++) {
+        const a = linea[i - 1], b = linea[i], dx = b[0] - a[0];
+        if (Math.abs(dx) < 1e-4) continue;
+        const u = (x - a[0]) / dx;
+        if (u < -0.08 || u > 1.08) continue;
+        const uu = Math.max(0, Math.min(1, u));
+        const pen = Math.abs(u - uu);
+        if (!best || pen < best.pen - 1e-6) best = { z: a[1] + (b[1] - a[1]) * uu, a, b, u: uu, pen, ang: Math.atan2(dx, b[1] - a[1]) };
+      }
+      return best;
+    };
+    const distSeg = (px, pz, ax, az, bx, bz) => {
+      const dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz || 1;
+      let u = ((px - ax) * dx + (pz - az) * dz) / l2;
+      u = Math.max(0, Math.min(1, u));
+      return Math.hypot(px - (ax + u * dx), pz - (az + u * dz));
+    };
+    const distLinea = (x, z, pts) => {
+      let d = Infinity;
+      for (let i = 1; i < pts.length; i++) d = Math.min(d, distSeg(x, z, pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1]));
+      return d;
+    };
+    const distPoli = (x, z, poli) => {
+      let d = Infinity;
+      for (let i = 0; i < poli.length; i++) {
+        const a = poli[i], b = poli[(i + 1) % poli.length];
+        d = Math.min(d, distSeg(x, z, a[0], a[1], b[0], b[1]));
+      }
+      return dentro(x, z, poli) ? 0 : d;
+    };
+    const box = (mat, w, h, d, x, y, z, rx, ry, rz, extra) => {
+      pezzi.push(Object.assign({ tipo: "box", mat, w, h, d, x, y, z, rx: rx || 0, ry: ry || 0, rz: rz || 0 }, extra || {}));
+    };
+    const cil = (mat, r0, r1, h, x, y, z, extra) => {
+      pezzi.push(Object.assign({ tipo: "cil", mat, r0, r1, h, n: 5, x, y, z }, extra || {}));
+    };
+    const aabbDi = (pts, w) => {
+      let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+      for (const p of pts) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < z0) z0 = p[1]; if (p[1] > z1) z1 = p[1]; }
+      const h = w * 0.5;
+      return { x0: x0 - h, x1: x1 + h, z0: z0 - h, z1: z1 + h };
+    };
+    const aggiungiImpronta = (pts, larghezza, radice, nome) => {
+      const boxA = aabbDi(pts, larghezza);
+      impronte.push({ punti: pts, larghezza, radice: radice || "", nome, box: boxA });
+    };
+    const passaggi = [];
+    const sezione = (x, z, y, w, nx = 1, nz = 0) => ({ x, z, y, w, nx, nz });
+    const nastro = (mat, sezioni, spessore, ruolo, neve = false, doghe = false) => {
+      pezzi.push({ tipo: "nastro", mat, sezioni, spessore, neve, doghe, ruolo });
+    };
+    const profilo = (sezioni, lato, offset, y, w) => sezioni.map(p => ({
+      ...p, x: p.x + lato * (p.w / 2 - offset) * p.nx,
+      z: p.z + lato * (p.w / 2 - offset) * p.nz, y: p.y + y, w
+    }));
+    const tavolato = (nome, sezioni, { ringhiera = false, pali = false, cammino = true } = {}) => {
+      nastro("legno", sezioni, .08, nome, true, true);
+      const sezioniStruttura = sezioni.filter((_, i) => i % 2 === 0 || i === sezioni.length - 1);
+      const distanze = [0];
+      for (let i = 1; i < sezioniStruttura.length; i++) {
+        const a = sezioniStruttura[i - 1], b = sezioniStruttura[i];
+        distanze.push(distanze[i - 1] + Math.hypot(b.x - a.x, b.z - a.z));
+      }
+      const lung = distanze.at(-1);
+      for (const lato of [-1, 1]) {
+        nastro("legno", profilo(sezioniStruttura, lato, .18, -.08, .18), .16, "trave");
+        if (!pali && !ringhiera) continue;
+        const punti = profilo(sezioniStruttura, lato, .15, 0, .09);
+        if (ringhiera) nastro("legno", profilo(sezioni, lato, .15, .91, .09), .08, "corrimano");
+        const coppie = Math.max(1, Math.round(lung / 3.5));
+        for (let j = 0; j < coppie; j++) {
+          const d = lung * (j + .5) / coppie;
+          const i = distanze.findIndex(v => v >= d);
+          const a = punti[i - 1], b = punti[i], t = (d - distanze[i - 1]) / (distanze[i] - distanze[i - 1]);
+          const x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t, y = a.y + (b.y - a.y) * t;
+          if (pali) cil("legno", .12, .10, y - .08 + 1.15, x, (y - .08 - 1.15) / 2, z, { ruolo: "palo" });
+          if (ringhiera) box("legno", .09, .87, .09, x, y + .435, z, 0, 0, 0, { ruolo: "montante" });
+        }
+      }
+      if (cammino) passaggi.push({ nome, sezioni, legno: true, ringhiera });
+    };
+    const quote = [];
+    const nBarche = fattoreQualita >= 0.9 ? 6 : fattoreQualita >= 0.5 ? 4 : 3;
+    const schede = [
+      { id: "ovest", x: -16, lung: 34, larg: 3.6, marina: true },
+      { id: "centro", x: 10, lung: 44, larg: 5.4, marina: false },
+      { id: "est", x: 34, lung: 34, larg: 3.6, marina: true }
+    ];
+    let centro = null;
+    for (const def of schede) {
+      const pass = zSu(passLinea, def.x), costa = zSu(costaLinea, def.x);
+      if (!pass || !costa) throw new Error("porto 46: riva assente");
+      const nx = -Math.cos(pass.ang), nz = Math.sin(pass.ang);
+      const bordo = sezione(def.x + nx * 2.25, pass.z + nz * 2.25, .07, def.larg, nz, -nx);
+      const zBordo = bordo.z;
+      const zFinePietra = costa.z + 1.15;
+      const zDeck0 = zFinePietra + 2.2, zDeck1 = zDeck0 + def.lung;
+      quote.push({ id: def.id, zBordo, zCosta: costa.z, zDeck0, zDeck1, nx, nz });
+      const piede = sezione(def.x, zFinePietra, .09, def.larg);
+      const inizio = sezione(def.x, zDeck0, .20, def.larg);
+      const fine = sezione(def.x, zDeck1, .20, def.larg);
+      const nome = "raccordo-" + def.id;
+      nastro("pavimento", [bordo, piede], .12, nome, true);
+      passaggi.push({ nome, sezioni: [bordo, piede] });
+      tavolato("rampa-" + def.id, [piede, inizio], { ringhiera: true, pali: true });
+      tavolato("molo-" + def.id, [inizio, fine], { pali: true });
+      aggiungiImpronta([[bordo.x, zBordo], [def.x, zFinePietra]], def.larg, "riva", nome);
+      aggiungiImpronta([[def.x, zFinePietra], [def.x, zDeck0]], def.larg, "", "rampa-" + def.id);
+      aggiungiImpronta([[def.x, zDeck0], [def.x, zDeck1]], def.larg, "", "molo-" + def.id);
+      percorsi.push([[def.x, pass.z], [bordo.x, zBordo], [def.x, zFinePietra], [def.x, zDeck0], [def.x, zDeck1]]);
+      escluse.push(impronte.find(im => im.nome === nome).box);
+      def.accesso = [def.x, pass.z];
+      def.collegamento = [[def.x, pass.z], [bordo.x, zBordo], [def.x, zFinePietra]];
+      def.zDeck0 = zDeck0; def.zDeck1 = zDeck1;
+      if (def.marina) {
+        const zT0 = zDeck1, zT1 = zDeck1 + 3.4, zTc = (zT0 + zT1) / 2;
+        tavolato("testa-" + def.id, [
+          sezione(def.x, zT0, .20, 12.5), sezione(def.x, zT1, .20, 12.5)
+        ], { pali: true });
+        percorsi.push([[def.x - 5, zTc], [def.x, zTc], [def.x + 5, zTc]], [[def.x, zT0], [def.x, zTc]]);
+        aggiungiImpronta([[def.x, zT0], [def.x, zT1]], 12.5, "", "testa-" + def.id);
+        for (const s of [-1, 1]) {
+          // Salvagente sul bordo d'acqua della testata: paletto sul tavolato, anello verso il lago.
+          // Il toro nasce nel piano XY e guarda ±Z, cioè l'acqua a prua della testata.
+          const yTavola = 0.2, xAnello = def.x + s * 5.5;
+          cil("metallo", 0.04, 0.04, 0.62, xAnello, yTavola + 0.31, zT1 - 0.09, { ruolo: "salvagente", solido: 0.1 });
+          pezzi.push({ tipo: "toro", mat: "pietra", r: 0.34, tubo: 0.06, x: xAnello, y: yTavola + 0.4, z: zT1, rx: 0, ry: 0, ruolo: "salvagente" });
+          pezzi.push({ tipo: "toro", mat: "rosso", r: 0.2, tubo: 0.045, x: xAnello, y: yTavola + 0.4, z: zT1, rx: 0, ry: 0, ruolo: "salvagente" });
+          // Bitta circa 0,25 m di diametro e 0,35 m, appoggiata sul tavolato.
+          cil("metallo", 0.105, 0.125, 0.35, def.x + s * 4.2, yTavola + 0.175, zTc, { ruolo: "bitta", solido: 0.16 });
+          cil("metallo", 0.105, 0.125, 0.35, def.x + s * 2.2, yTavola + 0.175, zT0 + 0.55, { ruolo: "bitta", solido: 0.16 });
+        }
+        const frazioni = [0.22, 0.46, 0.7];
+        const slot = [];
+        for (const f of frazioni) for (const s of [1, -1]) slot.push({ f, s });
+        for (let i = 0; i < frazioni.length; i++) {
+          const zf = zDeck0 + frazioni[i] * def.lung;
+          for (const s of [-1, 1]) {
+            const xBordo = def.x + s * def.larg / 2, xPunta = xBordo + s * 4.8;
+            const nomeFinger = "finger-" + def.id + "-" + i + "-" + s;
+            tavolato(nomeFinger, [
+              sezione(Math.min(xBordo, xPunta), zf, .20, 1.15, 0, -1),
+              sezione(Math.max(xBordo, xPunta), zf, .20, 1.15, 0, -1)
+            ], { pali: true });
+            aggiungiImpronta([[xBordo, zf], [xPunta, zf]], 1.15, "", nomeFinger);
+            percorsi.push([[def.x, zf], [xPunta - s * .45, zf]]);
+          }
+        }
+        for (let i = 0; i < nBarche; i++) {
+          const s = slot[i].s, zf = zDeck0 + slot[i].f * def.lung;
+          const tipo = i % 2 === 0 ? "vela" : "motore";
+          const lungB = tipo === "vela" ? 7 * 0.63 : 6 * 0.7;
+          const largB = tipo === "vela" ? 7 * 0.36 * 0.63 : 6 * 0.38 * 0.7;
+          barche.push({
+            x: def.x + s * (def.larg / 2 + 2.8), z: zf + 1.9,
+            lung: lungB, larg: largB, rot: s > 0 ? Math.PI / 2 : -Math.PI / 2, tipo
+          });
+        }
+      }
+      if (def.id === "centro") centro = def;
+    }
+    const xC = centro.x, largC = centro.larg, z0 = centro.zDeck0, z1 = centro.zDeck1;
+    const zBoard = z0 + 22;
+    const xBordo = xC - largC / 2;
+    const platL = 8, platW = 2, xPlat = xBordo - platW / 2;
+    tavolato("piattaforma", [
+      sezione(xPlat, zBoard - platL / 2, .20, platW), sezione(xPlat, zBoard + platL / 2, .20, platW)
+    ], { pali: true });
+    aggiungiImpronta([[xPlat, zBoard - platL / 2], [xPlat, zBoard + platL / 2]], platW, "", "piattaforma");
+    percorsi.push([[xC, zBoard], [xPlat, zBoard]]);
+    // Pensilina: 4 pali e due falde in terracotta, panchina sotto, lontano dal varco ovest.
+    const yPal = 0.2 + 1.15;
+    for (const sx of [-0.7, 0.7]) for (const sz of [-3.1, 3.1]) {
+      cil("metallo", 0.07, 0.08, 2.3, xPlat + sx, 0.2 + 1.15, zBoard + sz, { ruolo: "pensilina", solido: 0.12 });
+    }
+    for (const s of [-1, 1]) {
+      box("rosso", platW * 0.62, 0.07, platL + 0.3, xPlat + s * 0.42, 2.62, zBoard, 0, 0, s > 0 ? -0.42 : 0.42, { neve: true, ruolo: "tetto" });
+    }
+    box("legno", 1.5, 0.08, 0.42, xPlat + 0.25, 0.68, zBoard + 1.4, 0, 0, 0, { ruolo: "panchina" });
+    box("legno", 1.5, 0.08, 0.1, xPlat + 0.25, 0.46, zBoard + 1.55, 0, 0, 0, { ruolo: "panchina" });
+    box("legno", 0.08, 0.4, 0.42, xPlat - 0.4, 0.42, zBoard + 1.4, 0, 0, 0, { ruolo: "panchina" });
+    box("legno", 0.08, 0.4, 0.42, xPlat + 0.9, 0.42, zBoard + 1.4, 0, 0, 0, { ruolo: "panchina" });
+    cil("metallo", 0.105, 0.125, 0.35, xC - 1.3, 0.375, zBoard - 3.2, { ruolo: "bitta", solido: 0.16 });
+    cil("metallo", 0.105, 0.125, 0.35, xC - 1.3, 0.375, zBoard + 3.2, { ruolo: "bitta", solido: 0.16 });
+    const ringhiera = (x, za, zb) => {
+      if (zb - za < 0.45) return;
+      const zc = (za + zb) / 2, len = zb - za;
+      box("legno", 0.09, 0.07, len, x, 0.55, zc, 0, 0, 0, { ruolo: "ringhiera" });
+      box("legno", 0.09, 0.08, len, x, 1.07, zc, 0, 0, 0, { ruolo: "ringhiera" });
+      for (let z = za + 0.35; z < zb - 0.2; z += 3.2) cil("legno", 0.045, 0.045, 0.87, x, 0.635, z, { ruolo: "ringhiera" });
+    };
+    const zA = zBoard - platL / 2, zB = zBoard + platL / 2;
+    ringhiera(xC + largC / 2 - .15, z0, z1);
+    ringhiera(xC - largC / 2 + .15, z0, zA);
+    ringhiera(xC - largC / 2 + .15, zB, z1);
+    ringhiera(xPlat - platW / 2 + 0.1, zA, zBoard - 1.3);
+    ringhiera(xPlat - platW / 2 + 0.1, zBoard + 1.3, zB);
+    // Ritorni corti fra il molo e il bordo esterno della piattaforma.
+    for (const z of [zA, zB]) {
+      box("legno", platW, 0.07, 0.07, xPlat, 0.55, z, 0, 0, 0, { ruolo: "ringhiera" });
+      box("legno", platW, 0.08, 0.09, xPlat, 1.07, z, 0, 0, 0, { ruolo: "ringhiera" });
+    }
+    for (let z = z0 + 6; z < z1 - 4; z += 11) {
+      cil("metallo", 0.06, 0.07, 1.15, xC + largC / 2 - 0.4, 0.2 + 0.575, z, { ruolo: "lampione", solido: 0.12 });
+      pezzi.push({ tipo: "sfera", mat: "lanterna", r: 0.13, x: xC + largC / 2 - 0.4, y: 0.2 + 1.2, z, ruolo: "lampione" });
+    }
+    // Battello a ovest della piattaforma: 1,4 m d'acqua fra scafo e legno. Attacco locale -X, prua ruotata di PI.
+    const xScafoEst = xPlat - platW / 2 - 1.4;
+    const approdo = { x: xScafoEst - 2.16, z: zBoard, pontile: "centro", pausa: 18 };
+    const piedePasserella = { x: xPlat - platW / 2 + 0.45, y: 0.235 };
+    let piazza = null, casa = null, vialetto = null;
+    const isolaOk = isolotto && isolotto.length >= 3;
+    if (isolaOk) {
+      const ii = info(isolotto);
+      let punta = isolotto[0];
+      for (const p of isolotto) if (p[1] < punta[1]) punta = p;
+      let ux = ii.cx - punta[0], uz = ii.cz - punta[1];
+      const ul = Math.hypot(ux, uz) || 1; ux /= ul; uz /= ul;
+      const tx = -uz, tz = ux;
+      const prova = (R) => {
+        for (let d = R + 0.8; d < 18; d += 0.3) {
+          const c = [punta[0] + ux * d, punta[1] + uz * d];
+          let ok = true;
+          for (let k = 0; k <= 18 && ok; k++) {
+            const th = Math.PI * k / 18;
+            const x = c[0] + tx * Math.cos(th) * R + ux * Math.sin(th) * R;
+            const z = c[1] + tz * Math.cos(th) * R + uz * Math.sin(th) * R;
+            if (!dentro(x, z, isolotto)) ok = false;
+          }
+          if (ok) return { c, R, ux, uz, tx, tz };
+        }
+        return null;
+      };
+      piazza = prova(4.3) || prova(3.3);
+      if (!piazza) throw new Error("porto 46: piazzetta fuori dall'isolotto");
+      const { c, R } = piazza;
+      const largArco = 3.2;
+      // Bézier con tangente al molo e al raccordo in pietra dell'isolotto.
+      const P0 = [xC, z1], P1 = [xC, z1 + 6], P2 = [c[0] - ux * 5, c[1] - uz * 5];
+      const sezioniArco = [];
+      for (let i = 0; i <= 20; i++) {
+        const t = i / 20, u = 1 - t;
+        const punto = k => u ** 3 * P0[k] + 3 * u * u * t * P1[k] + 3 * u * t * t * P2[k] + t ** 3 * c[k];
+        const tangente = k => u * u * (P1[k] - P0[k]) + 2 * u * t * (P2[k] - P1[k]) + t * t * (c[k] - P2[k]);
+        const dx = tangente(0), dz = tangente(1), l = Math.hypot(dx, dz);
+        sezioniArco.push(sezione(punto(0), punto(1), .20, largArco, dz / l, -dx / l));
+      }
+      tavolato("arco", sezioniArco, { pali: true, ringhiera: true });
+      const campioniArco = sezioniArco.map(p => [p.x, p.z]);
+      aggiungiImpronta(campioniArco, largArco, "", "arco");
+      percorsi.push(campioniArco);
+      // Il parapetto del molo chiude gli spigoli lasciando libero l'imbocco.
+      for (const lato of [-1, 1]) {
+        const da = lato * (largArco / 2 - .15), a = lato * (largC / 2 - .15);
+        box("legno", Math.abs(a - da), .08, .09, xC + (a + da) / 2, 1.07, z1, 0, 0, 0, { ruolo: "corrimano" });
+      }
+      pezzi.push({ tipo: "superficie", mat: "sabbia", punti: isolotto, y: 0.025, ruolo: "sabbia" });
+      pezzi.push({ tipo: "gonna", mat: "sabbia", punti: isolotto, yAlto: 0.025, yBasso: -0.55, fuori: 1.7, ruolo: "gonna" });
+      const prato = isolotto.map((p) => [ii.cx + (p[0] - ii.cx) * 0.7, ii.cz + (p[1] - ii.cz) * 0.7]);
+      pezzi.push({ tipo: "superficie", mat: "prato", punti: prato, y: 0.1, neve: true, ruolo: "prato" });
+      let hx = c[0] + ux * 12, hz = c[1] + uz * 12;
+      for (let k = 0; k < 10; k++) {
+        const angoli = [[1.8, 1.6], [1.8, -1.6], [-1.8, 1.6], [-1.8, -1.6]];
+        const fx = c[0] - hx, fz = c[1] - hz, fl = Math.hypot(fx, fz) || 1;
+        const fxx = fx / fl, fzz = fz / fl, rx = -fzz, rz = fxx;
+        const ok = angoli.every(([a, b]) => dentro(hx + fxx * a + rx * b, hz + fzz * a + rz * b, isolotto));
+        if (ok && distPoli(hx, hz, isolotto) > 3) break;
+        hx = ii.cx + (hx - ii.cx) * 0.86; hz = ii.cz + (hz - ii.cz) * 0.86;
+      }
+      const fdx = c[0] - hx, fdz = c[1] - hz, fl = Math.hypot(fdx, fdz) || 1;
+      const fx = fdx / fl, fz = fdz / fl, ryCasa = Math.atan2(fx, fz);
+      casa = { x: hx, z: hz, top: 4.3 };
+      box("pastello", 3.4, 2.4, 3.0, hx, 0.1 + 1.2, hz, 0, ryCasa, 0, { ruolo: "casa" });
+      // Falda intorno all'asse locale Z (il colmo): dopo la yaw, rz inclina verso ±X.
+      const latoTetto = (s, rz) => {
+        const ox = (-fz) * s * 0.72, oz = fx * s * 0.72;
+        box("rosso", 2.05, 0.1, 3.5, hx + ox, 3.05, hz + oz, 0, ryCasa, rz, { neve: true, ruolo: "tetto" });
+      };
+      latoTetto(1, -0.5); latoTetto(-1, 0.5);
+      box("legno", 0.7, 1.3, 0.08, hx + fx * 1.52, 0.8, hz + fz * 1.52, 0, ryCasa, 0, { ruolo: "porta" });
+      box("pietra", 0.55, 0.55, 0.06, hx + (-fz) * 1.72, 1.45, hz + fx * 1.72, 0, ryCasa, 0, { ruolo: "finestra" });
+      box("pietra", 0.55, 0.55, 0.06, hx - (-fz) * 1.72, 1.45, hz - fx * 1.72, 0, ryCasa, 0, { ruolo: "finestra" });
+      const porta = [hx + fx * 1.7, hz + fz * 1.7];
+      const sbarco = [c[0] + ux * 3.3, c[1] + uz * 3.3];
+      const sezioneSbarco = sezione(...sbarco, .145, largArco, uz, -ux);
+      const raccordo = [sezioniArco.at(-1), sezioneSbarco];
+      nastro("pavimento", raccordo, .12, "sbarco-isola", true);
+      passaggi.push({ nome: "sbarco-isola", sezioni: raccordo });
+      aggiungiImpronta([c, sbarco], largArco, "isola", "sbarco-isola");
+      vialetto = [sbarco, porta];
+      const vdx = porta[0] - sbarco[0], vdz = porta[1] - sbarco[1], vlen = Math.hypot(vdx, vdz);
+      const sezioniVialetto = [sezioneSbarco, sezione(...porta, .145, 1.35, vdz / vlen, -vdx / vlen)];
+      nastro("pavimento", sezioniVialetto, .045, "vialetto", true);
+      passaggi.push({ nome: "vialetto", sezioni: sezioniVialetto });
+      aggiungiImpronta(vialetto, largArco, "isola", "vialetto");
+      percorsi.push([c, ...vialetto]);
+      const latoP = -vdz / vlen, latoQ = vdx / vlen;
+      const meta = [(c[0] + porta[0]) / 2 + latoP * 2.1, (c[1] + porta[1]) / 2 + latoQ * 2.1];
+      if (dentro(meta[0], meta[1], isolotto)) {
+        box("legno", 1.5, 0.08, 0.42, meta[0], 0.52, meta[1], 0, Math.atan2(vdx, vdz), 0, { ruolo: "panchina" });
+        box("legno", 0.1, 0.38, 0.42, meta[0] - latoP * 0.55, 0.3, meta[1] - latoQ * 0.55, 0, Math.atan2(vdx, vdz), 0, { ruolo: "panchina" });
+      }
+      const meta2 = [hx - fx * 2.4 + (-fz) * 2.3, hz - fz * 2.4 + fx * 2.3];
+      if (dentro(meta2[0], meta2[1], isolotto)) {
+        box("legno", 1.5, 0.08, 0.42, meta2[0], 0.52, meta2[1], 0, ryCasa, 0, { ruolo: "panchina" });
+      }
+      const scarti = [[6.2, 3.4], [-6.4, 2.6], [4.4, -5.2], [-3.6, -5.6], [7.5, -1.2], [-7.2, -1.4], [2.2, 6.8], [-2.4, 6.4]];
+      let nAlberi = 0, nCespugli = 0;
+      for (const [a, b] of scarti) {
+        const x = hx + (-fz) * a + fx * b, z = hz + fx * a + fz * b;
+        if (!dentro(x, z, prato)) continue;
+        if (distLinea(x, z, vialetto) < 3.1) continue;
+        if (Math.hypot(x - hx, z - hz) < 3.3) continue;
+        if (Math.hypot(x - c[0], z - c[1]) < R + 1.2) continue;
+        if (nAlberi < 4) {
+          alberi.push({ x, z, h: nAlberi % 2 ? 4.4 : 5.1, specie: nAlberi % 2 ? "conifera" : "latifoglia" });
+          nAlberi++;
+        } else if (nCespugli < 5) {
+          pezzi.push({ tipo: "ico", mat: "chiome", r: 0.42, sx: 1, sy: 0.75, sz: 1, x, y: 0.42, z, ruolo: "cespuglio" });
+          nCespugli++;
+        }
+      }
+      for (let i = 0; i < isolotto.length; i += 3) {
+        const p = isolotto[i];
+        const vx = ii.cx - p[0], vz = ii.cz - p[1], vl = Math.hypot(vx, vz) || 1;
+        const x = p[0] + vx / vl * 1.15, z = p[1] + vz / vl * 1.15;
+        if (Math.hypot(x - c[0], z - c[1]) < R + 2.2) continue;
+        if (distLinea(x, z, vialetto) < 2.2) continue;
+        if (distLinea(x, z, campioniArco) < largArco / 2 + 1.4) continue;
+        // Altezza sotto 0,4: restano arredo, non diventano solidi di cammino.
+        pezzi.push({ tipo: "ico", mat: "scogli", r: 0.32, sx: 1.15, sy: 0.58, sz: 0.9, x, y: -0.02, z, ruolo: "masso" });
+      }
+    }
+    const tocca = (a, b, m) => a.x0 - m <= b.x1 && a.x1 + m >= b.x0 && a.z0 - m <= b.z1 && a.z1 + m >= b.z0;
+    const parent = impronte.map((_, i) => i);
+    const trova = (i) => parent[i] === i ? i : (parent[i] = trova(parent[i]));
+    for (let i = 0; i < impronte.length; i++) for (let j = i + 1; j < impronte.length; j++) {
+      if (tocca(impronte[i].box, impronte[j].box, 0.35)) parent[trova(i)] = trova(j);
+    }
+    const radici = new Map();
+    impronte.forEach((im, i) => {
+      const r = trova(i);
+      if (!radici.has(r)) radici.set(r, "");
+      if (im.radice) radici.set(r, radici.get(r) || im.radice);
+    });
+    let pezziIsolati = 0;
+    const nomiIsolati = [];
+    for (const [r, nome] of radici) if (!nome) { pezziIsolati++; nomiIsolati.push(impronte[r].nome); }
+    const aabbBarca = (b) => {
+      const hx = b.lung / 2, hz = b.larg / 2;
+      return { x0: b.x - hx, x1: b.x + hx, z0: b.z - hz, z1: b.z + hz };
+    };
+    let barcheDentro = 0;
+    for (let i = 0; i < barche.length; i++) {
+      const a = aabbBarca(barche[i]);
+      for (const im of impronte) if (tocca(a, im.box, -0.15)) barcheDentro++;
+      for (let j = i + 1; j < barche.length; j++) if (tocca(a, aabbBarca(barche[j]), -0.2)) barcheDentro++;
+    }
+    const scafo = { x0: approdo.x - 2.16, x1: approdo.x + 2.16, z0: approdo.z - 9, z1: approdo.z + 9 };
+    let gapIsola = Infinity, battelloVsIsola = 0;
+    if (isolaOk) {
+      for (let i = 0; i <= 8; i++) for (let j = 0; j <= 4; j++) {
+        const x = scafo.x0 + (scafo.x1 - scafo.x0) * i / 8, z = scafo.z0 + (scafo.z1 - scafo.z0) * j / 4;
+        gapIsola = Math.min(gapIsola, distPoli(x, z, isolotto));
+      }
+      if (gapIsola < 1) battelloVsIsola = 1;
+      for (const p of impronte.find(im => im.nome === "arco").punti) {
+        if (p[0] > scafo.x0 - 1 && p[0] < scafo.x1 + 1 && p[1] > scafo.z0 - 1 && p[1] < scafo.z1 + 1) battelloVsIsola = 1;
+      }
+    }
+    let massiSuApprodi = 0;
+    for (const p of pezzi) if (p.ruolo === "masso") {
+      if (escluse.some((b) => p.x >= b.x0 && p.x <= b.x1 && p.z >= b.z0 && p.z <= b.z1)) massiSuApprodi++;
+      if (percorsi.some((tr) => distLinea(p.x, p.z, tr) < 1.05)) massiSuApprodi++;
+    }
+    const conteggi = { massiSuApprodi, barcheDentro, battelloVsIsola, pezziIsolati, gapBattelloIsola: gapIsola, nomiIsolati };
+    const fasceMassi = [...impronte, { punti: passLinea, larghezza: 4.5 }];
+    for (let i = pezzi.length - 1; i >= 0; i--) {
+      const p = pezzi[i];
+      if (p.ruolo === "masso" && fasceMassi.some(f =>
+        distLinea(p.x, p.z, f.punti) < f.larghezza / 2 + 1 + p.r * Math.max(p.sx, p.sz))) pezzi.splice(i, 1);
+    }
+    return {
+      pezzi, impronte, percorsi, passaggi, escluse, barche, alberi, approdo, piedePasserella, conteggi, quote, casa,
+      accessi: schede.map((s) => s.accesso), collegamenti: schede.map((s) => s.collegamento)
+    };
+  }
+// --- citta-nuova-46 layout-fn fine ---
+  // Gonna di sabbia in pendenza: niente pareti verticali e niente cunei a icosaedro.
+  function gonna46(punti, yAlto, yBasso, fuori) {
+    let cx = 0, cz = 0;
+    for (const p of punti) { cx += p[0]; cz += p[1]; }
+    cx /= punti.length; cz /= punti.length;
+    const pos = [];
+    const faccia = (a, ya, b, yb, c, yc) => {
+      const abx = b[0] - a[0], abz = b[1] - a[1], acx = c[0] - a[0], acz = c[1] - a[1];
+      const ny = abx * acz - abz * acx;
+      const tri = ny >= 0 ? [[a, ya], [b, yb], [c, yc]] : [[a, ya], [c, yc], [b, yb]];
+      for (const t of tri) pos.push(t[0][0], t[1], t[0][1]);
+    };
+    for (let i = 0; i < punti.length; i++) {
+      const a = punti[i], b = punti[(i + 1) % punti.length];
+      let nx = b[1] - a[1], nz = a[0] - b[0];
+      const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l;
+      const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
+      if ((mx - cx) * nx + (mz - cz) * nz < 0) { nx = -nx; nz = -nz; }
+      const a2 = [a[0] + nx * fuori, a[1] + nz * fuori], b2 = [b[0] + nx * fuori, b[1] + nz * fuori];
+      faccia(a, yAlto, b, yAlto, b2, yBasso);
+      faccia(a, yAlto, b2, yBasso, a2, yBasso);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.computeVertexNormals();
+    return g;
+  }
+  function geoPorto46(p) {
+    if (p.tipo === "box") return trasforma(THREE, new THREE.BoxGeometry(p.w, p.h, p.d), [p.x, p.y, p.z], [p.rx || 0, p.ry || 0, p.rz || 0]);
+    if (p.tipo === "cil") return trasforma(THREE, new THREE.CylinderGeometry(p.r0, p.r1, p.h, p.n || 5), [p.x, p.y, p.z], [0, p.ry || 0, 0]);
+    if (p.tipo === "toro") return trasforma(THREE, new THREE.TorusGeometry(p.r, p.tubo, 4, 8), [p.x, p.y, p.z], [p.rx || 0, p.ry || 0, 0]);
+    if (p.tipo === "sfera") return trasforma(THREE, new THREE.SphereGeometry(p.r, 6, 4), [p.x, p.y, p.z], [0, 0, 0]);
+    if (p.tipo === "ico") return trasforma(THREE, new THREE.IcosahedronGeometry(p.r, 0), [p.x, p.y, p.z], [0, p.ry || 0, 0], [p.sx || 1, p.sy || 1, p.sz || 1], true);
+    if (p.tipo === "superficie") return superficie13(p.punti, p.y);
+    if (p.tipo === "gonna") return gonna46(p.punti, p.yAlto, p.yBasso, p.fuori);
+    if (p.tipo === "nastro") return geoNastroPorto46c(p);
+    return null;
+  }
+  function geoNastroPorto46c(p, neve = false) {
+    const pos = [], colori = [];
+    const spessore = neve ? .03 : p.spessore, rialzo = neve ? .03 : 0;
+    const colore = !neve && p.mat === "legno";
+    const sezione = ({x,z,y,w,nx,nz}) => [
+      [x-nx*w/2,y+rialzo,z-nz*w/2], [x+nx*w/2,y+rialzo,z+nz*w/2]
+    ];
+    const sotto = ([x,y,z]) => [x,y-spessore,z];
+    const quad = (a,b,c,d,tono = 1) => {
+      pos.push(...a,...b,...c,...a,...c,...d);
+      if (colore) for (let i=0;i<18;i++) colori.push(tono);
+    };
+    const interpola = (a,b,t) => a.map((v,i) => v+(b[i]-v)*t);
+    let doga = 0;
+    for (let i=1;i<p.sezioni.length;i++) {
+      const a = p.sezioni[i-1], b = p.sezioni[i];
+      const [as,ad] = sezione(a), [bs,bd] = sezione(b);
+      const n = p.doghe && !neve ? Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.54) : 1;
+      for (let j=0;j<n;j++) {
+        // Il colore disegna la giunzione fra le doghe senza incidere il piano.
+        const da=j/n, fino=(j+1)/n, tono=p.doghe&&!neve ? [.85,1,.91,.96][doga++%4] : 1;
+        quad(interpola(as,bs,da),interpola(as,bs,fino),interpola(ad,bd,fino),interpola(ad,bd,da),tono);
+      }
+      quad(sotto(as),sotto(bs),bs,as);
+      quad(sotto(ad),ad,bd,sotto(bd));
+      quad(sotto(as),sotto(ad),sotto(bd),sotto(bs));
+      if (i===1) quad(sotto(as),as,ad,sotto(ad));
+      if (i===p.sezioni.length-1) quad(sotto(bs),sotto(bd),bd,bs);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    if (colore) g.setAttribute("color", new THREE.Float32BufferAttribute(colori, 3));
+    g.computeVertexNormals();
+    return g;
+  }
+  function nevePorto46(p) {
+    if (!p.neve) return null;
+    if (p.tipo === "nastro") return geoNastroPorto46c(p, true);
+    if (p.tipo === "box") return trasforma(THREE, new THREE.BoxGeometry(p.w * 0.98, 0.04, p.d * 0.98), [p.x, p.y + p.h / 2 + 0.02, p.z], [p.rx || 0, p.ry || 0, p.rz || 0]);
+    if (p.tipo === "superficie") return superficie13(p.punti, p.y + 0.03);
+    return null;
+  }
+  function costruisciPorto46() {
+    const L = layoutPorto46(dati, isolotto, fattoreQualita);
+    const matDi = {
+      legno: matLegno, pavimento: matPavimento, pietra: matFaroBianco, sabbia: matSabbia, prato: matPrato,
+      metallo: matMetallo, rosso: matFaroRosso, lanterna: matLanterna, pastello: matColoriPastello,
+      chiome: matChiome, scogli: matScogli
+    };
+    let tris = 0;
+    matLegno.vertexColors = true;
+    const metti = (mat, geo) => {
+      if (!geo || !mat) return;
+      tris += geo.getAttribute("position").count / 3;
+      addGeo(mat, geo);
+    };
+    for (const p of L.pezzi) {
+      metti(matDi[p.mat], geoPorto46(p));
+      if (p.solido) solidi.push({ x: p.x, z: p.z, r: p.solido, top: (p.y || 0) + (p.h || 1) * 0.5, tipo: p.ruolo || "porto" });
+      // Neve solo sulle superfici segnate: mai sui pali e mai sull'acqua.
+      if (inverno) metti(matNeve, nevePorto46(p));
+    }
+    for (const a of L.accessi) accessiPorto12.push(a);
+    for (const c of L.collegamenti) collegamentiPorto12.push(c);
+    for (const b of L.barche) posizioniBarche.push({ x: b.x, z: b.z, rotY: b.rot, tipo: b.tipo });
+    for (const a of L.alberi) {
+      posizioniAlberi.push(a);
+      metaAlberiLago23.set(posizioniAlberi[posizioniAlberi.length - 1], "lago-isolotto");
+      solidi.push({ x: a.x, z: a.z, r: 0.4, top: a.h, tipo: "albero" });
+    }
+    if (L.casa) solidi.push({ x: L.casa.x, z: L.casa.z, r: 2.1, top: L.casa.top, tipo: "casa" });
+    gruppo.userData.porto46 = {
+      impronte: L.impronte, barche: L.barche, approdo: L.approdo, piedePasserella: L.piedePasserella,
+      escluse: L.escluse, percorsi: L.percorsi, passaggi: L.passaggi,
+      massiLocali: L.pezzi.filter(p => p.ruolo === "masso").map(p => ({ x: p.x, z: p.z, sx: p.r * p.sx, sz: p.r * p.sz })),
+      conteggi: L.conteggi, quote: L.quote, triangoliNuovi: tris
+    };
+  }
+
+  costruisciPorto46();
+// --- citta-nuova-46 pontili-dopo fine ---
 
   // --- 5. SPIAGGE: SABBIA, OMBRELLONI CHIUSI D'INVERNO, SDRAIO D'ESTATE, CABINE COLORATE ---
   const spiagge = Array.isArray(dati.spiagge) ? dati.spiagge : [];
@@ -65545,7 +66328,10 @@ function creaLungolago(THREE, dati, opz = {}) {
 */
       const bordoParapetto42=[[a[0]+perpX*2.15,a[1]+perpZ*2.15],[b[0]+perpX*2.15,b[1]+perpZ*2.15]];
       const segmentiParapetto42=accessi42.troncaPercorsiPedonali42([bordoParapetto42],piano32,.23);
-      if (!varco && !suStrada(mx, mz, 1.0) && segmentiParapetto42[0]?.[0]===bordoParapetto42[0] && segmentiParapetto42[0]?.at(-1)===bordoParapetto42[1]) {
+// --- citta-nuova-51 sottopassi inizio ---
+      const libero51=mod51.parapettoLibero51(dati.sottopassi51,bordoParapetto42);
+// --- citta-nuova-51 sottopassi fine ---
+      if (libero51 && !varco && !suStrada(mx, mz, 1.0) && segmentiParapetto42[0]?.[0]===bordoParapetto42[0] && segmentiParapetto42[0]?.at(-1)===bordoParapetto42[1]) {
 // --- citta-nuova-42 parapetto-dopo fine ---
         addGeo(matPavimento, trasforma(THREE, new THREE.BoxGeometry(0.28, 0.65, segLen + 0.05), [mx, 0.35, mz], [0, ang, 0], [1, 1, 1], false));
         // Una fila stretta di cerchi segue il parapetto inclinato; un AABB dell'intero
@@ -65583,7 +66369,10 @@ function creaLungolago(THREE, dati, opz = {}) {
     }
   }
 
-  if (Array.isArray(ll.pistaBici) && ll.pistaBici.length >= 2) {
+// --- citta-nuova-51 sottopassi inizio ---
+  // La sede, compresa la mezzeria, è già disegnata dalla viabilità 42b.
+  if (!dati.sottopassi51 && Array.isArray(ll.pistaBici) && ll.pistaBici.length >= 2) {
+// --- citta-nuova-51 sottopassi fine ---
     const nastroBici = creaNastroPolilinea(THREE, ll.pistaBici, 2.6, 0.032, 0.035);
     for (const g of nastroBici) addGeo(matPistaBici, g);
     // Linea bianca centrale della pista ciclabile
@@ -65883,9 +66672,16 @@ function creaLungolago(THREE, dati, opz = {}) {
     laghetti: zoneVerdi.filter(z => {const i=infoPoligono(z.punti);return z.tipo === "parco" && i.area>350 && !suStrada(i.cx,i.cz,3.6);}).length};
 // --- citta-nuova-15 conteggi-lago fine ---
   // --- AGGIUNTA GEOMETRIE FISSE UNITE PER MATERIALE ---
+  const coloreLegno46c = g => {
+    if (matLegno.vertexColors && !g.hasAttribute("color")) {
+      g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3));
+    }
+    return g;
+  };
   const meshNeve12 = [];
   for (const [mat, lista] of geoPool.entries()) {
     if (!lista || lista.length === 0) continue;
+    if (mat === matLegno) lista.forEach(coloreLegno46c);
     const unita = lista.length === 1
       ? lista[0]
       : mergeGeometries(lista, false);
@@ -65916,7 +66712,7 @@ function creaLungolago(THREE, dati, opz = {}) {
 
   // 2. Panchine
   if (posizioniPanchine.length > 0) {
-    const panInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1.7, 0.5, 0.55), matLegno, posizioniPanchine.length);
+    const panInst = new THREE.InstancedMesh(coloreLegno46c(new THREE.BoxGeometry(1.7, 0.5, 0.55)), matLegno, posizioniPanchine.length);
     panInst.castShadow = true;
     panInst.receiveShadow = true;
     posizioniPanchine.forEach((p, idx) => {
@@ -65986,7 +66782,7 @@ function creaLungolago(THREE, dati, opz = {}) {
   }
 
   if (posizioniSdraio.length > 0) {
-    const sdrInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.75, 0.22, 1.6), matLegno, posizioniSdraio.length);
+    const sdrInst = new THREE.InstancedMesh(coloreLegno46c(new THREE.BoxGeometry(0.75, 0.22, 1.6)), matLegno, posizioniSdraio.length);
     sdrInst.castShadow = true;
     posizioniSdraio.forEach((s, idx) => {
       dummy.position.set(s.x, 0.14, s.z);
@@ -66276,10 +67072,17 @@ return {creaLungolago, creaCasualeDefault};
       const basePietra = new THREE.CylinderGeometry(10.8, 11.1, 0.36, segPod);
       basePietra.translate(0, 0.18, 0.3);
       const partiTronchi = [], partiChiome = [];
+// --- citta-nuova-45 alberi-vela-prima inizio ---
+/*
+// --- citta-nuova-45 alberi-vela-prima fine ---
       for (const [ax, az] of [[-7.6, 5.4], [7.6, 5.4], [-7.4, -5.0], [7.4, -5.0]]) {
         const tr = new THREE.CylinderGeometry(0.14, 0.2, 1.1, 5); tr.translate(ax, 0.9, az); partiTronchi.push(tr);
         const ch = new THREE.IcosahedronGeometry(1.05, 0); ch.translate(ax, 2.0, az); partiChiome.push(ch);
       }
+// --- citta-nuova-45 alberi-vela-dopo inizio ---
+*/
+      // Il podio della vela resta libero: niente alberi sull'impronta della torre.
+// --- citta-nuova-45 alberi-vela-dopo fine ---
       return {
         parti: {
           vetro: [daPos(posVetro)],
@@ -66355,8 +67158,15 @@ return {creaLungolago, creaCasualeDefault};
       const partiAiuole = [], partiTronchi = [], partiChiome = [];
       for (const [ax, az] of [[-6.8, 4.4], [6.8, 4.4], [6.8, -4.4], [-6.8, -4.4]]) {
         const aiu = new THREE.BoxGeometry(2.6, 0.35, 1.8); aiu.translate(ax, 0.62, az); partiAiuole.push(aiu);
+// --- citta-nuova-45 alberi-elica-prima inizio ---
+/*
+// --- citta-nuova-45 alberi-elica-prima fine ---
         const tr = new THREE.CylinderGeometry(0.13, 0.18, 1.0, 5); tr.translate(ax, 1.3, az); partiTronchi.push(tr);
         const ch = new THREE.IcosahedronGeometry(0.95, 0); ch.translate(ax, 2.3, az); partiChiome.push(ch);
+// --- citta-nuova-45 alberi-elica-dopo inizio ---
+*/
+        // L'aiuola sul basamento resta; il fusto e la chioma no.
+// --- citta-nuova-45 alberi-elica-dopo fine ---
       }
       return {
         parti: {
@@ -66420,12 +67230,19 @@ return {creaLungolago, creaCasualeDefault};
       partiRosa.push(parGeo);
       // Alberelli sulla terrazza del 3° piano
       const partiTronchi = [], partiChiome = [];
+// --- citta-nuova-45 alberi-terrazze-prima inizio ---
+/*
+// --- citta-nuova-45 alberi-terrazze-prima fine ---
       const yT = altBase + 0.35;
       for (const [ax, az, cono] of [[-9.4, 3.4, true], [-9.0, -3.2, false], [9.4, 3.2, false], [9.0, -3.5, true], [0, 8.0, true], [-5.2, 6.8, false]]) {
         const tr = new THREE.CylinderGeometry(0.15, 0.2, 1.05, 5); tr.translate(ax, yT + 0.52, az); partiTronchi.push(tr);
         const ch = cono ? new THREE.ConeGeometry(1.1, 2.3, 6) : new THREE.IcosahedronGeometry(1.08, 0);
         ch.translate(ax, yT + (cono ? 1.95 : 1.75), az); partiChiome.push(ch);
       }
+// --- citta-nuova-45 alberi-terrazze-dopo inizio ---
+*/
+      // Terrazza del cilindro libera: nessun albero sul parapetto né sul basamento.
+// --- citta-nuova-45 alberi-terrazze-dopo fine ---
       return {
         parti: {
           vetro: [fondiGeo(partiVetro)],
@@ -66461,26 +67278,72 @@ return {creaLungolago, creaCasualeDefault};
   const errori = [];
 // --- citta-nuova-32 mappa inizio ---
   const base32 = typeof window !== "undefined" && window.__TRAFFICO_BASE ? window.__TRAFFICO_BASE : new URL("citta-nuova/traffico/", document.baseURI).href;
-  const viab32 = await import(base32 + "viabilita32.js");
+  const viab32 = await import(base32 + "m-8153677f39/viabilita32.js");
+// --- citta-nuova-45 import inizio ---
+  const riva45 = await import(base32 + "m-8153677f39/riva45.js");
+// --- citta-nuova-45 import fine ---
 // --- citta-nuova-35 mappa inizio ---
-  const viab35 = await import(base32 + "viabilita35.js");
+  const viab35 = await import(base32 + "m-8153677f39/viabilita35.js");
   viab35.preparaMappa35(mappa);
 // --- citta-nuova-35 mappa fine ---
   viab32.preparaMappa32(mappa);
+// --- citta-nuova-51 sottopassi inizio ---
+  const mod51=await import(base32 + "m-8153677f39/sottopassi51.js");
+  const scavi51=mod51.preparaSottopassi51(mappa);
+// --- citta-nuova-51 sottopassi fine ---
 // --- citta-nuova-42 pianta inizio ---
-  const accessi42=await import(base32+"accessi42.js");
+  const accessi42=await import(base32 + "m-8153677f39/accessi42.js");
+// --- citta-nuova-50 palazzi inizio ---
+  const mod50 = await import(base32 + "m-8153677f39/palazzi50.js");
+// --- citta-nuova-50 palazzi fine ---
+// --- citta-nuova-43 pianta-prima inizio ---
+/*
+// --- citta-nuova-43 pianta-prima fine ---
   const pianta42=accessi42.piantaParcheggi42(bassa);
+// --- citta-nuova-43 pianta-dopo inizio ---
+*/
+  const pianta42=accessi42.piantaParcheggi42(bassa, true);
+  const riserva43=accessi42.riservaAccessi43(pianta42.lots, mappa.ospedale32);
+// --- citta-nuova-56 vialetti inizio ---
+  // Vialetti dritti dalla porta: uscita perpendicolare alla facciata e al massimo una svolta a 90° (Gemini, 19.12).
+  if(!globalThis.__SENZA56&&!(typeof location!=="undefined"&&/[?&]senza56\b/.test(location.search))){
+    const mod56=await import(base32 + "m-8153677f39/vialetti56.js");
+    pianta42.paths=mod56.raddrizzaVialettiSicuro56(pianta42.paths);
+  }
+  // P+R della stazione: il parcheggio a raso piccolo su via-nord diventa Park & Rail da 28 posti (Gemini, compito 8).
+  if(!globalThis.__SENZA56&&!(typeof location!=="undefined"&&/[?&]senza56\b/.test(location.search))){
+    const pr56=await import(base32 + "m-8153677f39/pr56.js");
+    // Nella città nuova (compito 43) il vecchio parcheggio di via-nord non c'è più: il P+R si aggiunge in fondo
+    // all'elenco (gli indici dei posti già assegnati non cambiano), sul prato a ovest della strada d'accesso.
+    // Ciglio ovest misurato sulle corsie della rete (asse x≈-13,8 a z=-167, carreggiata 7 m).
+    // Ingresso al centro del lotto tra la zebra di via-nord e la mini-rotatoria fine-nord: lo spazio è 17,8 m,
+    // le regole del compito 43 ne chiedono 18 (10 + 8). Ingresso a metà: 9,9 m e 7,9 m (eccezione accettata
+    // nel controllo passiVicini). Ci stanno 16 stalli (2 file da 8) senza toccare la rotatoria.
+    const s56=7.88,px56=-17.28+0.173785*s56+0.984784*4.4,pz56=-167.6-0.984784*s56+0.173785*4.4; // px = ciglio - r·f, come gli altri lotti
+    const base56={px:px56,pz:pz56,fx:-0.984784,fz:-0.173785,rot:1.396124,via:"via-nord",r:4.4,mar:2.4,
+      x:px56-0.984784*15.625,z:pz56-0.173785*15.625,w:20,d:17.65,extra:0,tipo:"raso",capacita:10,capacitaPR56:16};
+    const i56=pianta42.lots.findIndex(q=>q.via==="via-nord"&&q.tipo==="raso");
+    const piano56=pr56.pianoPR56(i56>=0?pianta42.lots[i56]:base56);
+    if(i56>=0)pianta42.lots[i56]=piano56.lotto;else pianta42.lots.push(piano56.lotto);
+    globalThis.__PR56=piano56;
+    // La rotatoria j-mezzo porta una zebra a (52,8;81,4): il parcheggio di via-trasv-1 arretra lungo la via, lontano dall'anello.
+    const t56=pianta42.lots.find(q=>q.via==="via-trasv-1"&&q.tipo==="raso");
+    if(t56){let tx=-t56.fz,tz=t56.fx;if(tx*(52.8-t56.px)+tz*(81.4-t56.pz)>0){tx=-tx;tz=-tz;}
+      const d56=globalThis.__SPOSTA_T56??8;t56.px+=tx*d56;t56.pz+=tz*d56;t56.x+=tx*d56;t56.z+=tz*d56;}
+  }
+// --- citta-nuova-56 vialetti fine ---
+// --- citta-nuova-43 pianta-dopo fine ---
 // --- citta-nuova-42 pianta fine ---
 // --- citta-nuova-34 cache-carica inizio ---
   let cache34=null,cache34Attesa=Promise.resolve(null);
   try {
-    const native34=await import(base32+"precalc34.js");
+    const native34=await import(base32 + "m-8153677f39/precalc34.js");
     const mese34=(typeof dataInverno==="function"?dataInverno():new Date()).getMonth();
     const stagione34=mese34>=8&&mese34<=10?"autunno":"estate";
     const inv34=typeof INVERNO!=="undefined"&&INVERNO.attivo;
     const profilo34=(bassa?"bassa":_0x5bbe6d)+"-"+(inv34?"inverno":stagione34);
     const input34=aziende.map(a=>[a.name,a.type,a.sign,a.color,a.fg,a.icon,a.esterna,a.place]);
-    const moduli34=await Promise.all([import(base32+"rete.js"),import(base32+"incroci.js"),import(base32+"rotonde.js")]);
+    const moduli34=await Promise.all([import(base32 + "m-8153677f39/rete.js"),import(base32 + "m-8153677f39/incroci.js"),import(base32 + "m-8153677f39/rotonde.js")]);
 // --- citta-nuova-35 firma-prima inizio ---
 /*
 // --- citta-nuova-35 firma-prima fine ---
@@ -66493,15 +67356,23 @@ return {creaLungolago, creaCasualeDefault};
     const codice34=montaCittaNuova.toString()+[viab32,viab35,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
 // --- citta-nuova-42 firma-dopo inizio ---
 */
-    const segnali42=await import(base32+"segnaletica.js");
+    const segnali42=await import(base32 + "m-8153677f39/segnaletica.js");
 // --- citta-nuova-42b firma-prima inizio ---
 /*
 // --- citta-nuova-42b firma-prima fine ---
     const codice34=montaCittaNuova.toString()+[viab32,viab35,accessi42,segnali42,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
 // --- citta-nuova-42b firma-dopo inizio ---
 */
-    const mobilita42b=await import(base32+"piste-mobilita.js");
+    const mobilita42b=await import(base32 + "m-8153677f39/piste-mobilita.js");
+// --- citta-nuova-45 firma-prima inizio ---
+/*
+// --- citta-nuova-45 firma-prima fine ---
     const codice34=montaCittaNuova.toString()+[viab32,viab35,accessi42,segnali42,mobilita42b,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
+// --- citta-nuova-45 firma-dopo inizio ---
+*/
+    const arredo09=await import(base32 + "m-8153677f39/arredo-segnaletica.js");
+    const codice34=montaCittaNuova.toString()+[viab32,viab35,accessi42,segnali42,mobilita42b,riva45,mod51,arredo09,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
+// --- citta-nuova-45 firma-dopo fine ---
 // --- citta-nuova-42b firma-dopo fine ---
 // --- citta-nuova-42 firma-dopo fine ---
 // --- citta-nuova-35 firma-dopo fine ---
@@ -66568,6 +67439,9 @@ return {creaLungolago, creaCasualeDefault};
 // --- citta-nuova-38 rete-dopo inizio ---
 */
   const piano32=await viab32.compilaViabilitaAsync34(mappa,cedi34,cache34);
+// --- citta-nuova-51 sottopassi inizio ---
+  mod51.preparaScavi51(scavi51,piano32,mappa);
+// --- citta-nuova-51 sottopassi fine ---
 // --- citta-nuova-38 rete-dopo fine ---
 // --- citta-nuova-34 viabilita-async-dopo fine ---
 // --- citta-nuova-32 mappa fine ---
@@ -66616,14 +67490,20 @@ return {creaLungolago, creaCasualeDefault};
   const COLORI_CASA = [0xf3e0c4, 0xf0c2b0, 0xf7e7a8, 0xf4c9d4, 0xd5e4c4, 0xc9d8ea, 0xf0d0b0, 0xe7dcc8];
   const PASTELLI = COLORI_CASA.map((c, i) => materiale("muro-" + i, c));
   const secchi = new Map();
+// --- citta-nuova-51 sottopassi inizio ---
+  const tagliaMarcia51=g=>scavi51?mod51.tagliaSuperficie51(THREE,g,scavi51.aperto,scavi51.limiti,.09,.18):g;
+// --- citta-nuova-51 sottopassi fine ---
   const posa = (geom, nome, mat, matrice, cast, receive) => {
     if (!geom) return;
+// --- citta-nuova-51 sottopassi inizio ---
+    if(nome==="marciapiede"&&!matrice)geom=tagliaMarcia51(geom);
+// --- citta-nuova-51 sottopassi fine ---
 // --- citta-nuova-34 posa-modello inizio ---
     if (modelliBox34.size && geom.type === "BoxGeometry") {
       let base = espanse34.get(geom);
       if (!base) { base=geom.index?geom.toNonIndexed():geom.clone(); espanse34.set(geom,base); }
       const g34=base.clone(); if(matrice)g34.applyMatrix4(matrice);
-      for(const k of Object.keys(g34.attributes))if(k!=="position"&&k!=="normal")g34.deleteAttribute(k);
+      for(const k of Object.keys(g34.attributes))if(k!=="position"&&k!=="normal"&&!(k==="color"&&mat?.vertexColors))g34.deleteAttribute(k);
       let sec34=secchi.get(nome); if(!sec34)secchi.set(nome,sec34={mat,cast:!!cast,receive:receive!==false,parti:[]});
       sec34.parti.push(g34); return;
     }
@@ -66631,7 +67511,7 @@ return {creaLungolago, creaCasualeDefault};
     const g = geom.index ? geom.toNonIndexed() : geom.clone();
     if (matrice) g.applyMatrix4(matrice);
     for (const k of Object.keys(g.attributes)) {
-      if (k !== "position" && k !== "normal") g.deleteAttribute(k);
+      if (k !== "position" && k !== "normal" && !(k === "color" && mat?.vertexColors)) g.deleteAttribute(k);
     }
     if (!g.getAttribute("normal")) g.computeVertexNormals();
     let s = secchi.get(nome);
@@ -66822,13 +67702,13 @@ return {creaLungolago, creaCasualeDefault};
   const isole = new Map();
   for (const n of mappa.nodi || []) {
     if (n.tipo !== "rotonda") continue;
-    const rIsola = Math.max(6, n.raggio * 0.58);
+    const rIsola = n.id==="j-arco"?n.raggio-6:Math.max(6, n.raggio * 0.58);
     const rStrada0 = rIsola + 0.7;
     const rStrada1 = rStrada0 + 7.2;
     const rMarcia = rStrada1 + 2.6;
     isole.set(n.id, { rIsola, rStrada0, rStrada1, rMarcia });
 // --- citta-nuova-32 raggi inizio ---
-    isole.set(n.id, {rIsola, rStrada0:rIsola+.22, rStrada1:n.raggio+2, rMarcia:n.raggio+4.6});
+    isole.set(n.id, {rIsola, rStrada0:rIsola+.22, rStrada1:n.id==="j-arco"?n.raggio:n.raggio+2, rMarcia:n.id==="j-arco"?n.raggio+2.6:n.raggio+4.6});
 // --- citta-nuova-35 isole-mini inizio ---
     if(n.mini35)isole.set(n.id,{rIsola:2.5,rStrada0:2.72,rStrada1:10,rMarcia:12.6});
 // --- citta-nuova-35 isole-mini fine ---
@@ -67191,6 +68071,7 @@ return {creaLungolago, creaCasualeDefault};
     posa(viab35.geometria35(THREE,piano32.bordo,piano32.isole.map(n=>n.punti),.152),"asfalto",matAsfalto,null,false,true);
     posa(viab35.geometria35(THREE,[...piano32.mar,...piano32.bordo.map(p=>p.slice().reverse())],[],.119),"marciapiede",matMarcia,null,false,true);
     for(const n of piano32.isole){
+      if(!n.r){ posa(geomSuolo(n.punti,.182),"marciapiede",matMarcia,null,false,true); continue; }
       const g=new THREE.CircleGeometry(n.r,128);g.rotateX(-Math.PI/2);g.translate(n.x,.182,n.z);posa(g,"erba",matErba,null,false,true);
     }
   }
@@ -67212,11 +68093,19 @@ return {creaLungolago, creaCasualeDefault};
     "marciapiede",matMarcia,null,false,true);
 // --- citta-nuova-42b cordoli-dopo inizio ---
 */
+// --- citta-nuova-43 cordolo-ospedale-prima inizio ---
+/*
+// --- citta-nuova-43 cordolo-ospedale-prima fine ---
   posa(geo38('cordoli42',()=>accessi42.cordoliAccessi42(THREE,piano32,pianta42.lots,mergeGeometries,viab32.varchiCordolo42b(mappa))),
+// --- citta-nuova-43 cordolo-ospedale-dopo inizio ---
+*/
+  posa(geo38('cordoli42',()=>accessi42.cordoliAccessi42(THREE,piano32,pianta42.lots,mergeGeometries,
+    [...viab32.varchiCordolo42b(mappa),...accessi42.varchiOspedale43(mappa.ospedale32)])),
+// --- citta-nuova-43 cordolo-ospedale-dopo fine ---
     "marciapiede",matMarcia,null,false,true);
 // --- citta-nuova-42b cordoli-dopo fine ---
 // --- citta-nuova-42 cordoli-dopo fine ---
-  for(const n of piano32.isole)posa(anello(n.x,n.z,n.r,n.r+.22,.18,128),"marciapiede",matMarcia,null,false,true);
+  for(const n of piano32.isole)if(n.r)posa(anello(n.x,n.z,n.r,n.r+.22,.18,128),"marciapiede",matMarcia,null,false,true);
 // --- citta-nuova-35 cordoli fine ---
 // --- citta-nuova-31 asfalto-inviluppi-fine inizio ---
   for (let i = 0; i < invRipristina31.length; i++) invRipristina31[i].disegna = true;
@@ -67521,33 +68410,11 @@ return {creaLungolago, creaCasualeDefault};
       const off = nBarre > 1 ? -(span - 0.54) * 0.5 + i * passoB : 0;
       box("strisce", matStrisce, 0.54, 0.024, HL_ZEBRA * 2, zb.cx + zb.px * off, yStr, zb.cz + zb.pz * off, rot, false);
     }
-    const sensiArresto = zb.dirVersoNodo === 0 ? [1, -1] : [zb.dirVersoNodo];
-    zb.stopLinee = [];
-    for (const dir of sensiArresto) {
-      // Veicolo che avanza lungo (tx*dir, tz*dir) tiene la destra su (-tz*dir, tx*dir) = (px*dir, pz*dir).
-// --- citta-nuova-42b arresti-prima inizio ---
-/*
-// --- citta-nuova-42b arresti-prima fine ---
-      const dStop = HL_ZEBRA + 1.5 + 0.19;
-// --- citta-nuova-42b arresti-dopo inizio ---
-*/
-      const dStop = (zb.bici42b===dir ? 3.1+1.3 : HL_ZEBRA) + 1.5 + 0.19;
-// --- citta-nuova-42b arresti-dopo fine ---
-      const sx = zb.cx - zb.tx * dir * dStop + zb.px * dir * (zb.larg * 0.25);
-      const sz = zb.cz - zb.tz * dir * dStop + zb.pz * dir * (zb.larg * 0.25);
-// --- citta-nuova-35 arresti-validi inizio ---
-      if(!viab35.validaArresto35(piano32,{x:sx,z:sz,tx:zb.tx,tz:zb.tz,dir,larg:zb.larg*.45}))continue;
-// --- citta-nuova-35 arresti-validi fine ---
-      if (!inAltraCarreggiataZ(sx, sz, zb.stradaId, 0.4)) {
-        box("strisce", matStrisce, zb.larg * 0.45, 0.024, 0.38, sx, yStr, sz, rot, false);
-        const st = { x: sx, z: sz, tx: zb.tx, tz: zb.tz, larg: zb.larg * 0.45, dir };
-// --- citta-nuova-35 arresti-identita inizio ---
-        st.stradaId=zb.stradaId;st.punti35=viab35.improntaArresto35(st);
-// --- citta-nuova-35 arresti-identita fine ---
-        zb.stopLinee.push(st);
-        lineeArresto.push(st);
-      }
-    }
+// --- citta-nuova-51 sottopassi inizio ---
+    zb.stopLinee=mod51.arresti51(THREE,mappa,piano32,zb,yStr+.013,
+      g=>posa(g,"strisce",matStrisce,null,false,true));
+    lineeArresto.push(...zb.stopLinee);
+// --- citta-nuova-51 sottopassi fine ---
     zoneZebre.push({
       cx: zb.cx,
       cz: zb.cz,
@@ -67617,6 +68484,9 @@ return {creaLungolago, creaCasualeDefault};
   const inZonaStradale = (x, z, rObj = 0, consentiIsolaRotonda = false, ignoraFermate09 = false) => {
 // --- citta-nuova-34 strade-indice inizio ---
     return (() => {
+// --- citta-nuova-51 sottopassi inizio ---
+    if(mod51.riserva51(scavi51,x,z,rObj))return true;
+// --- citta-nuova-51 sottopassi fine ---
     if(piano32.contiene(x,z,rObj+.35))return true;
     if(!consentiIsolaRotonda&&mappa.nodi.some(n=>n.tipo==="rotonda"&&Math.hypot(x-n.x,z-n.z)<n.raggio+8+rObj))return true;
     if(mappa.piste32.some(p=>viab32.distanza32(x,z,p.punti)<1.7+rObj))return true;
@@ -67704,7 +68574,7 @@ return {creaLungolago, creaCasualeDefault};
   // Prima degli arredi: nessun albero, lampione o panca verrà creato nello spazio di attesa.
   const baseRiserva09 = typeof window !== "undefined" && window.__TRAFFICO_BASE ? window.__TRAFFICO_BASE : new URL("citta-nuova/traffico/", document.baseURI).href;
   const [reteRis09, incRis09, rotRis09, busRis09] = await Promise.all([
-    import(baseRiserva09 + "rete.js"), import(baseRiserva09 + "incroci.js"), import(baseRiserva09 + "rotonde.js"), import(baseRiserva09 + "servizio-bus.js")
+    import(baseRiserva09 + "m-8153677f39/rete.js"), import(baseRiserva09 + "m-8153677f39/incroci.js"), import(baseRiserva09 + "m-8153677f39/rotonde.js"), import(baseRiserva09 + "m-8153677f39/servizio-bus.js")
   ]);
 // --- citta-nuova-34 rete-fermate-prima inizio ---
 /*
@@ -67846,6 +68716,8 @@ return {creaLungolago, creaCasualeDefault};
   };
   for (const n of mappa.nodi || []) {
     if (n.tipo !== "rotonda") continue;
+    // Le due rotatorie a corsia unica sul ramo Olivo hanno solo i segni di ingresso.
+    if (mappa.viabilita35 && (n.id === "j-arco" || n.id === "fine-olivo")) continue;
     const info = isole.get(n.id);
     const r = (info.rStrada0 + info.rStrada1) * 0.5;
     for (let i = 0; i < 18; i++) {
@@ -67860,9 +68732,16 @@ return {creaLungolago, creaCasualeDefault};
 // --- citta-nuova-12 passeggiata fine ---
 
   // Arredo lungo le vie: alberi in InstancedMesh, lampioni e panchine di Gemini uniti per materiale.
-  const assorbi = (gruppo) => {
+  const arrediFissi50 = [], ingombroArredo50 = new THREE.Box3();
+  const assorbi = (gruppo, tipo) => {
     if (!gruppo) return;
     gruppo.updateMatrixWorld(true);
+    if (tipo) {
+      // Registra il singolo arredo prima di unire le geometrie per materiale.
+      const { min, max } = ingombroArredo50.setFromObject(gruppo);
+      arrediFissi50.push({ nome: tipo, cx: (min.x + max.x) / 2, cz: (min.z + max.z) / 2,
+        hw: (max.x - min.x) / 2, hd: (max.z - min.z) / 2, cs: 1, sn: 0 });
+    }
     gruppo.traverse((o) => {
       if (!o.isMesh || !o.geometry) return;
       const nome = (o.material && o.material.name) || (o.name || "arredo");
@@ -67948,13 +68827,24 @@ return {creaLungolago, creaCasualeDefault};
 // --- citta-nuova-34 pausa-3 fine ---
       if (vicinoNodo(p.x, p.z, 11)) continue;
       for (const lato of [-1, 1]) {
-        const dist = d.larg * 0.5 + Math.min(d.mar * 0.48, 1.7);
+        const davantiOspedale = ["via-collina-o","via-valle-1","arco-esterno"].includes(d.s.id)
+          && Math.hypot(p.x+268,p.z+6)<34;
+        const dist = d.larg * 0.5 + (davantiOspedale ? .7 : Math.min(d.mar * 0.48, 1.7));
+// --- citta-nuova-43 filari-lampioni-prima inizio ---
+/*
+// --- citta-nuova-43 filari-lampioni-prima fine ---
         const x = p.x + p.px * dist * lato, z = p.z + p.pz * dist * lato;
         if (!inTerra(x, z) || inZonaStradale(x, z, 0.2)) continue;
+// --- citta-nuova-43 filari-lampioni-dopo inizio ---
+*/
+        const origine = [p.x + p.px * dist * lato, p.z + p.pz * dist * lato];
+        if (!inTerra(...origine) || inZonaStradale(...origine, 0.2)) continue;
+        const [x,z] = accessi42.spostaLampione43(origine,p.tx,p.tz,riserva43,piano32,inTerra);
+// --- citta-nuova-43 filari-lampioni-dopo fine ---
         const palo = prova(() => ARREDO.lampione(THREE, { merge: mergeGeometries }));
         if (!palo) continue;
         palo.position.set(x, 0.16, z);
-        assorbi(palo);
+        assorbi(palo, 'lampione');
         posLampioni.push({ x, z });
         nLampioni++;
       }
@@ -67979,7 +68869,7 @@ return {creaLungolago, creaCasualeDefault};
           const dir = new THREE.Vector3(0, 0, 1).applyQuaternion(panca.quaternion);
           panchinaVersoStrada = dir.x * (-p.px * lato) + dir.z * (-p.pz * lato) > 0.98;
         }
-        assorbi(panca);
+        assorbi(panca, 'panchina');
         posPanchine.push({ x, z });
         nPanchine++;
       }
@@ -67999,7 +68889,8 @@ return {creaLungolago, creaCasualeDefault};
 // --- citta-nuova-20 rotonde fine ---
   for (const zona of zone) {
 // --- citta-nuova-12 fontane inizio ---
-    if (!zona.fontana || zona.tipo === "parco") continue;
+    // Il lotto est è verde e non ha un accesso pedonale alla fontana.
+    if (!zona.fontana || zona.tipo === "parco" || zona.id === "piazza-est") continue;
 // --- citta-nuova-12 fontane fine ---
     const [x, z] = centroide(zona.punti);
     if (!dentro(x, z, zona.punti) || !libero(x, z, 3) || inZonaStradale(x, z, 4.2)) continue;
@@ -68069,6 +68960,9 @@ return {creaLungolago, creaCasualeDefault};
     const oz = Math.max(0, Math.abs(lz) - obb.hd);
     return Math.hypot(ox, oz);
   };
+  const lottiParcheggio11 = pianta42.lots.map(q => ({
+    cx: q.x, cz: q.z, hw: q.w / 2, hd: q.d / 2, cs: Math.cos(q.rot || 0), sn: Math.sin(q.rot || 0)
+  }));
   const campioniOBB11 = (cx, cz, hw, hd, cs, sn) => {
     const out = [[cx, cz]];
     for (const [lx, lz] of [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd], [0, -hd], [0, hd], [-hw, 0], [hw, 0]]) {
@@ -68086,10 +68980,15 @@ return {creaLungolago, creaCasualeDefault};
     const hw = w * 0.5, hd = d * 0.5;
     const cs = Math.cos(rot || 0), sn = Math.sin(rot || 0);
     const obb = { cx, cz, hw, hd, cs, sn };
+    if (lottiParcheggio11.some(lotto => satOBB11(obb, lotto, 0))) return false;
 // --- citta-nuova-32 edifici inizio ---
     for(const n of mappa.nodi)if(n.tipo==="rotonda"&&distPuntoOBB11(n.x,n.z,obb)<n.raggio+8)return false;
     const camp32=campioniOBB11(cx,cz,hw,hd,cs,sn);
     if(camp32.some(([x,z])=>piano32.contiene(x,z,.6)))return false;
+// --- citta-nuova-56 case-rotonde inizio ---
+    // Vicino alle rotonde nuove le strade sono state ridisegnate: le case restano dietro al marciapiede (3 m).
+    if(!globalThis.__SENZA56&&mappa.nodi.some(n=>n.rotonda56&&Math.hypot(n.x-cx,n.z-cz)<75)&&camp32.some(([x,z])=>piano32.contiene(x,z,3)))return false;
+// --- citta-nuova-56 case-rotonde fine ---
     const h32=mappa.ospedale32;
     if(Math.abs(cx-h32.x)<hw+21&&Math.abs(cz-h32.z)<hd+13)return false;
 // --- citta-nuova-32 edifici fine ---
@@ -68916,6 +69815,9 @@ return {creaLungolago, creaCasualeDefault};
     else if (rt < 0.76) topY = tettoMansarda11(posto.x, posto.z, w, prof, h, posto.rot, COLORI_TETTO_ARDESIA[Math.floor(rnd() * COLORI_TETTO_ARDESIA.length)]);
     else topY = tettoPiano11(posto.x, posto.z, w, prof, h, posto.rot, 0x9aa4b0);
     aggiungiOBB11(posto.x, posto.z, w, prof, posto.rot, "palazzo");
+// --- citta-nuova-50 palazzi inizio ---
+    mod50.registraPalazzo50(edificiOBB11.at(-1), h, porte.at(-1));
+// --- citta-nuova-50 palazzi fine ---
     registraSolidoRuotato(posto.x, posto.z, w, prof, topY - 0.2, posto.rot);
     occupa(posto.x, posto.z, Math.hypot(w, prof) * 0.5 + 0.5);
     impronte.push({ x: posto.x, z: posto.z });
@@ -69399,6 +70301,44 @@ return {creaLungolago, creaCasualeDefault};
   }
   // --- citta-nuova-11 stadio-pulito fine ---
 
+// --- citta-nuova-44 sistema inizio ---
+  {
+    const mod44 = await import(base32 + "m-8153677f39/edifici44.js");
+    // Distanza al bordo della carreggiata vera (griglia di piano32), non all'asse.
+    // Prova d'asfalto veloce ed esatta (griglia di celle): prima 31 s di avvio sul Mac.
+    const suAsf44 = piano32.__rapido44 || (piano32.__rapido44 = mod44.contieneRapido44(piano32));
+    const distBordo44 = (x, z) => {
+      if (suAsf44(x, z)) return 0;
+      let best = 12;
+      for (let a = 0; a < 20; a++) {
+        const dx = Math.cos(a * Math.PI / 10), dz = Math.sin(a * Math.PI / 10);
+        for (let r = 0.4; r <= 10; r += 0.4) {
+          if (suAsf44(x + dx * r, z + dz * r)) { if (r < best) best = r; break; }
+        }
+      }
+      return best;
+    };
+    const ll44 = mappa.lungolago || {};
+    const stats44 = mod44.sistemaEdifici44({
+      edifici: edificiOBB11,
+      geos: [geosCasa, geosPalazzo, geosTetti11, geosTende11, geosVetrine11],
+      porte, siepi, prati, balconi: edificiBalconi33,
+      lotti: lottiAziende, aziende: elencoAziende,
+      solidiCer: solidiNuoviCer, solidiRot: solidiPedoniRuotati10,
+      paths: pianta42.paths, lots: pianta42.lots,
+      ospedale: mappa.ospedale32,
+      suAsfalto: (x, z) => piano32.contiene(x, z),
+      suPista: (x, z) => segPista10.some((s) => distSeg(x, z, s).d < 1.35),
+      inTerra, distBordo: distBordo44,
+      passeggiata: ll44.passeggiata || null,
+      passeggiate: ll44.passeggiataPenisole || [],
+      piazze: mappa.piazze45 || []
+    });
+    if (typeof window !== "undefined") window.__ED44 = stats44;
+    console.info("Città nuova 44 · edifici", stats44.passi, stats44.mossi, stats44.porteRuotate, stats44.percorsi, stats44.resti.length);
+  }
+// --- citta-nuova-44 sistema fine ---
+
   // Prati tra le case: restavano vuoti nella vista dall'alto. Non toglie lotti, nasce dove la casa non arriva.
   let nQuartiere = 0;
   for (const zona of zone) {
@@ -69563,7 +70503,7 @@ return {creaLungolago, creaCasualeDefault};
 // --- citta-nuova-20 montaggio inizio ---
   // Riserve della sede ciclabile realmente libera: la fascia teorica passa anche dentro le aziende.
   const [{compilaTerreno:terrenoPiazze20},{preparaPiste:pistePiazze20}] = await Promise.all([
-    import(baseRiserva09+"pedoni-bici.js"),import(baseRiserva09+"piste-mobilita.js")]);
+    import(baseRiserva09 + "m-8153677f39/pedoni-bici.js"),import(baseRiserva09 + "m-8153677f39/piste-mobilita.js")]);
 // --- citta-nuova-38 terreno-piazze-prima inizio ---
 /*
 // --- citta-nuova-38 terreno-piazze-prima fine ---
@@ -69609,7 +70549,10 @@ return {creaLungolago, creaCasualeDefault};
   for(const n of mappa.nodi)if(isole.has(n.id)) {
     const r=isole.get(n.id);indicizza29({x:n.x,z:n.z,r:r.rStrada1,r0:r.rStrada0,tipo:"rotonda"},n.x-r.rStrada1,n.z-r.rStrada1,n.x+r.rStrada1,n.z+r.rStrada1);
   }
-  const piste29 = [...pisteLibere20, mappa.lungolago?.pistaBici||[], ...(mappa.lungolago?.pistaBiciPenisole||[])];
+// --- citta-nuova-51 sottopassi inizio ---
+  const piste29=[...pisteLibere20,...(scavi51?.sede||
+    [mappa.lungolago?.pistaBici||[],...(mappa.lungolago?.pistaBiciPenisole||[])])];
+// --- citta-nuova-51 sottopassi fine ---
   for(const via of piste29)via29(via,1.1,"pista");
   for(const b of zoneZebre) {
     const r=b.hl+b.hw+3.5;indicizza29({...b,tipo:"zebra"},b.cx-r,b.cz-r,b.cx+r,b.cz+r);
@@ -69687,6 +70630,18 @@ return {creaLungolago, creaCasualeDefault};
   function* passiTerreno29_34(T) {
 // --- citta-nuova-34 maschera-generatore fine ---
     terreno29=T;
+// --- citta-nuova-46 celle-porto inizio ---
+    // Il grafo usa una griglia da 1 m: campiona l'intera superficie del porto,
+    // compresi i giunti, al posto del solo nastro stretto sull'asse del percorso.
+    for (const f of fascePorto46c) {
+      const i0=Math.floor((f.x0-T.x0)/T.passo), i1=Math.floor((f.x1-T.x0)/T.passo);
+      const j0=Math.floor((f.z0-T.z0)/T.passo), j1=Math.floor((f.z1-T.z0)/T.passo);
+      for (let j=j0;j<=j1;j++) for (let i=i0;i<=i1;i++) {
+        const x=T.x0+(i+.5)*T.passo, z=T.z0+(j+.5)*T.passo, k=T.indice(x,z);
+        if (k>=0 && quotaFascia46c(f,x,z)!=null) T.dati[k]=(T.dati[k]&~32)|64;
+      }
+    }
+// --- citta-nuova-46 celle-porto fine ---
     const cammina=T.cammina;
     T.cammina=(x,z)=>cammina(x,z)&&!(tipoSuolo29(x,z,.29)&(1|4));
 // --- citta-nuova-31 terreno-maschera inizio ---
@@ -69916,6 +70871,10 @@ return {creaLungolago, creaCasualeDefault};
         await cedi34();
 // --- citta-nuova-34 piazze-reticolo-pausa fine ---
         if(!Array.from({length:24},(_,k)=>k*Math.PI/12).every(t=>dentro(x+Math.cos(t)*r,z+Math.sin(t)*r,a.zona.punti))||inZonaStradale(x,z,r)||inPiazzale14(x,z,r))continue;
+// --- citta-nuova-56 giardino-fuori-parcheggi inizio ---
+        // 19.12: il giardino col laghetto finiva sopra il parcheggio di ll-3 (100;144).
+        if(!globalThis.__SENZA56&&riserva43(x,z,r+1))continue;
+// --- citta-nuova-56 giardino-fuori-parcheggi fine ---
         if(!modello.solidi.every(q=>libero20(x+q.x*scala,z+q.z*scala,q.r*scala)))continue;
         aggiungi20("giardinoLaghetto",{x,z,raggio:r,zona:a.zona.id,y:.16,scala},{raggio:12},modello);
         riserve.push({x,z,r:r+.15});nuovoOstacolo20({x,z,r:r+.15});
@@ -70041,6 +71000,41 @@ return {creaLungolago, creaCasualeDefault};
 // --- citta-nuova-14 opzioni fine ---
     inverno:typeof INVERNO!=="undefined"&&INVERNO.attivo,merge:mergeGeometries,occupato:occupatoLago12
   });
+// --- citta-nuova-46 navigazione-porto inizio ---
+  const porto46c = lago12.gruppo.userData.porto46;
+  const fascePorto46c = (porto46c?.passaggi || []).flatMap(({sezioni}) => sezioni.slice(1).map((b,i) => {
+    const bordo = (p,lato) => [p.x+p.nx*p.w*lato/2,p.z+p.nz*p.w*lato/2,p.y];
+    const a = sezioni[i], as = bordo(a,-1), ad = bordo(a,1), bs = bordo(b,-1), bd = bordo(b,1);
+    const punti = [as,ad,bs,bd];
+    return {
+      x0:Math.min(...punti.map(p=>p[0])), x1:Math.max(...punti.map(p=>p[0])),
+      z0:Math.min(...punti.map(p=>p[1])), z1:Math.max(...punti.map(p=>p[1])),
+      triangoli:[[as,bs,bd],[as,bd,ad]]
+    };
+  }));
+  const inPorto46c = (x,z) => porto46c?.passaggi?.length && x>=-26 && x<=52 && z>=186 && z<=290;
+  function quotaFascia46c(f,x,z) {
+    if (x<f.x0-1e-7 || x>f.x1+1e-7 || z<f.z0-1e-7 || z>f.z1+1e-7) return;
+    for (const [a,b,c] of f.triangoli) {
+      const bx=b[0]-a[0], bz=b[1]-a[1], cx=c[0]-a[0], cz=c[1]-a[1];
+      const dx=x-a[0], dz=z-a[1], det=bx*cz-bz*cx;
+      const u=(dx*cz-dz*cx)/det, v=(bx*dz-bz*dx)/det;
+      if (u>=-1e-7 && v>=-1e-7 && u+v<=1+1e-7) return a[2]+u*(b[2]-a[2])+v*(c[2]-a[2]);
+    }
+  }
+  function quotaPorto46c(x,z) {
+    if (!inPorto46c(x,z)) return;
+    for (const f of fascePorto46c) {
+      const y=quotaFascia46c(f,x,z);
+      if (y!=null) return y;
+    }
+    if (distanzaVia12(x,z,mappa.lungolago.passeggiata)<=2.25) return .07;
+  }
+// --- citta-nuova-46 navigazione-porto fine ---
+// --- citta-nuova-51 sottopassi inizio ---
+  mod51.incidiLungolago51(THREE,lago12.gruppo,scavi51);
+  mod51.percorsi51(THREE,scavi51,lago12,g=>posa(g,"marciapiede",matMarcia,null,false,true));
+// --- citta-nuova-51 sottopassi fine ---
 // --- citta-nuova-22 montaggio inizio ---
 // --- citta-nuova-34 async-barche22-prima inizio ---
 /*
@@ -70071,8 +71065,14 @@ return {creaLungolago, creaCasualeDefault};
       {punti:datiLago12.porto?.banchina || [],larghezza:3.2}];
     const iso = datiLago12.isolotto || [];
     if(iso.length) {
+// --- citta-nuova-46 stub-prima inizio ---
+/*
+// --- citta-nuova-46 stub-prima fine ---
       const x = Math.min(...iso.map(p=>p[0])), z = iso.reduce((s,p)=>s+p[1],0)/iso.length;
       pontili.push({punti:[[x+1,z],[x-5.5,z]],larghezza:1.8});
+// --- citta-nuova-46 stub-dopo inizio ---
+*/
+// --- citta-nuova-46 stub-dopo fine ---
     }
     function inAcqua(x,z,margine=0) {
       // L'acqua LAGO12 è il piano 1400 m; la sponda opposta inizia oltre z=442.
@@ -70084,6 +71084,10 @@ return {creaLungolago, creaCasualeDefault};
         if(margine>0) for(let i=0;i<p.length;i++) if(distanzaVia12(x,z,[p[i],p[(i+1)%p.length]])<margine) return false;
       }
       for(const p of pontili) if(distanzaVia12(x,z,p.punti)<(p.larghezza||4)/2+margine) return false;
+// --- citta-nuova-46 impronte inizio ---
+      const impronte46=lago12.gruppo.userData.porto46?.impronte;
+      if(impronte46) for(const p of impronte46) if(p.punti&&distanzaVia12(x,z,p.punti)<(p.larghezza||4)/2+margine) return false;
+// --- citta-nuova-46 impronte fine ---
       for(const f of datiLago12.fari || []) if(Math.hypot(x-f.x,z-f.z)<1.8+margine) return false;
       return true;
     }
@@ -70095,9 +71099,18 @@ return {creaLungolago, creaCasualeDefault};
     }
     // Nessuna estrazione o modifica delle pose originali di LAGO12.
     lago12.gruppo.userData.barche.forEach((b,i) => {
+// --- citta-nuova-46 tipo-barca-prima inizio ---
+/*
+// --- citta-nuova-46 tipo-barca-prima fine ---
       let tipo=["barcaVela","motoscafo","barcaRemi"][i%3];
       if(inverno && tipo==="barcaRemi") tipo="motoscafo";
       aggiungi(tipo,b.x,b.z,b.rotY,tipo==="barcaVela"?.63:tipo==="motoscafo"?.70:1);
+// --- citta-nuova-46 tipo-barca-dopo inizio ---
+*/
+      let tipo=b.tipo==="vela"?"barcaVela":b.tipo==="motore"?"motoscafo":["barcaVela","motoscafo","barcaRemi"][i%3];
+      if(inverno && tipo==="barcaRemi") tipo="motoscafo";
+      aggiungi(tipo,b.x,b.z,b.rotY,tipo==="barcaVela"?.63:tipo==="motoscafo"?.70:1);
+// --- citta-nuova-46 tipo-barca-dopo fine ---
     });
     for(const [i,c] of [[-238,300,16],[246,299,18],[-24,353,16],[62,364,15],[-323,283,14],[314,325,18]].entries()) {
       const tipo=i<4?"barcaVela":"motoscafo", fase=rng()*Math.PI*2;
@@ -70111,7 +71124,15 @@ return {creaLungolago, creaCasualeDefault};
       const len=p=>p.punti.slice(1).reduce((n,q,i)=>n+Math.hypot(q[0]-p.punti[i][0],q[1]-p.punti[i][1]),0);
       return len(b)-len(a);
     })[0];
+// --- citta-nuova-46 battello-prima inizio ---
+/*
+// --- citta-nuova-46 battello-prima fine ---
     const approdo = {x:2.6,z:226,pontile:lungo?.id,pausa:18};
+// --- citta-nuova-46 battello-dopo inizio ---
+*/
+    const porto46=lago12.gruppo.userData.porto46;
+    const approdo = porto46?.approdo ? {x:porto46.approdo.x,z:porto46.approdo.z,pontile:lungo?.id,pausa:18} : {x:2.6,z:226,pontile:lungo?.id,pausa:18};
+// --- citta-nuova-46 battello-dopo fine ---
     const D=[approdo.x,approdo.z];
     const curve = [
       [D,[2.6,251],[-15,282],[-50,300]],
@@ -70122,6 +71143,10 @@ return {creaLungolago, creaCasualeDefault};
       [[-82,375],[-45,347],[-75,313],[-50,300]],
       [[-50,300],[-15,282],[2.6,251],D]
     ];
+// --- citta-nuova-46 curva inizio ---
+    curve[0][1]=[approdo.x,251];
+    curve[curve.length-1][2]=[approdo.x,251];
+// --- citta-nuova-46 curva fine ---
     // Lunghezza d'arco e tempi precalcolati: 3.5 m/s in navigazione, manovra lenta in porto.
     const campioni = []; let distanza=0, viaggio=0, precedente=null;
     for(let k=0;k<curve.length;k++) for(let i=k?1:0;i<=160;i++) {
@@ -70194,6 +71219,12 @@ return {creaLungolago, creaCasualeDefault};
     passerella.name="Battello 22 · passerella";passerella.userData.luceNotte=true;passerella.userData.cittaNuova=1;
     passerella.castShadow=false;passerella.receiveShadow=true;G.add(passerella);
     const attaccoPass=new THREE.Vector3(),finePass=new THREE.Vector3(7.58,.17,approdo.z),direzionePass=new THREE.Vector3(),assePass=new THREE.Vector3(1,0,0);
+// --- citta-nuova-46 piede inizio ---
+    if (lago12.gruppo.userData.porto46?.piedePasserella) {
+      const piede=lago12.gruppo.userData.porto46.piedePasserella;
+      finePass.set(piede.x,piede.y,approdo.z);
+    }
+// --- citta-nuova-46 piede fine ---
     let avvio=null; const punto={};
     function aggiorna(ora,notte=0) {
       if(avvio===null)avvio=ora;
@@ -70453,6 +71484,9 @@ return {creaLungolago, creaCasualeDefault};
   const matChioma = materiale("chiome", 0xffffff, { vertexColors: true, roughness: 0.88 });
   const matSiepe = materiale("siepi", 0x3d7a46, { roughness: 0.9 });
   const matAiuola = materiale("aiuole", 0xffffff, { vertexColors: true, roughness: 0.9 });
+// --- citta-nuova-51 sottopassi inizio ---
+  mod51.arrediParco51(scavi51,piano32,zebreDati,[alberi,lago12.gruppo.userData.alberi],posLampioni);
+// --- citta-nuova-51 sottopassi fine ---
   const matPrato = materiale("prati", 0xffffff, { vertexColors: true, roughness: 0.95 });
   const matPorta = materiale("porte", 0x7a4e34, { roughness: 0.84 });
   const geoTronco = new THREE.CylinderGeometry(0.16, 0.24, 1.7, 5);
@@ -70765,6 +71799,10 @@ return {creaLungolago, creaCasualeDefault};
         prenota({x:p.x+p.px*off*lato,z:p.z+p.pz*off*lato,r:2.5});
     }
     const vie = [...lago12.percorsiPedonali, ...(mappa.lungolago?.pistaBiciPenisole || []), mappa.lungolago?.pistaBici || []];
+// --- citta-nuova-46 percorsi inizio ---
+    // Dopo la copia usata dai massi: i vialetti nuovi non spostano il generatore della riva.
+    for (const tr of (lago12.gruppo.userData.porto46?.percorsi || [])) lago12.percorsiPedonali.push(tr);
+// --- citta-nuova-46 percorsi fine ---
     const suPercorso = (x,z,r) => vie.some(p => distanzaVia12(x,z,p)<r+1.8);
 // --- citta-nuova-34 cache-stile-prima inizio ---
 /*
@@ -70864,6 +71902,9 @@ return {creaLungolago, creaCasualeDefault};
       // Solo decorazione orizzontale: non cambia il grafo né la quota dei pedoni.
       sentieri.push({...p,y:.06}); prenota({x:p.x,z:p.z,r:3.8});
     }
+// --- citta-nuova-45 laghetti-lista inizio ---
+    liste.laghetti=stagni;
+// --- citta-nuova-45 laghetti-lista fine ---
 // --- citta-nuova-34 riempi-call-68696-prima inizio ---
 /*
 // --- citta-nuova-34 riempi-call-68696-prima fine ---
@@ -70965,7 +72006,18 @@ return {creaLungolago, creaCasualeDefault};
     const candidatiLuci15=[...candidatiArredo];
     for(const via of lago12.percorsiPedonali)for(const p of campiona(via,15,4))for(const lato of [-1,1])
       candidatiLuci15.push({x:p.x+p.px*2.5*lato,z:p.z+p.pz*2.5*lato,y:.02});
+// --- citta-nuova-43 lampioni-aggiuntivi inizio ---
+    for(const candidato of candidatiLuci15){
+      const [x,z]=accessi42.spostaLampione43([candidato.x,candidato.z],candidato.tx??1,candidato.tz??0,riserva43,piano32,inTerra);
+      const p={...candidato,x,z};
+// --- citta-nuova-43 lampioni-aggiuntivi fine ---
+// --- citta-nuova-43 lampioni-loop-prima inizio ---
+/*
+// --- citta-nuova-43 lampioni-loop-prima fine ---
     for(const p of candidatiLuci15){
+// --- citta-nuova-43 lampioni-loop-dopo inizio ---
+*/
+// --- citta-nuova-43 lampioni-loop-dopo fine ---
 // --- citta-nuova-34 pausa-decor-1 inizio ---
       await cedi34();
 // --- citta-nuova-34 pausa-decor-1 fine ---
@@ -71019,15 +72071,31 @@ return {creaLungolago, creaCasualeDefault};
     const aloni=istanze("aloni",new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),aloniPos,aloneMat);
     if(aloni){aloni.castShadow=false;aloni.userData.luceNotte=true;}
     // Scogli per tutta la costa (chiusure incluse); sabbia e ciuffi smussano il taglio del prato.
+// --- citta-nuova-46 scogli-linea-prima inizio ---
+/*
+// --- citta-nuova-46 scogli-linea-prima fine ---
     const scogli=[],sponde=[],candidatiScogli=[],costaLinee=[mappa.costa,...(mappa.penisole||[]).map(p=>p.punti),mappa.isolotto].filter(Boolean);
+// --- citta-nuova-46 scogli-linea-dopo inizio ---
+*/
+    // Contorno di prima: il campionamento dei massi di terraferma non si sposta.
+    const isolottoScogli46=[[48.54,282.23],[47.06,284.53],[44.53,286.31],[41.06,287.46],[36.84,287.94],[32.07,287.73],[27.01,286.82],[21.89,285.27],[16.97,283.16],[12.51,280.59],[8.73,277.68],[5.81,274.59],[3.9,271.48],[3.1,268.49],[3.46,265.77],[4.94,263.47],[7.47,261.69],[10.94,260.54],[15.16,260.06],[19.93,260.27],[24.99,261.18],[30.11,262.73],[35.03,264.84],[39.49,267.41],[43.27,270.32],[46.19,273.41],[48.1,276.52],[48.9,279.51]];
+    const scogli=[],sponde=[],candidatiScogli=[],costaLinee=[mappa.costa,...(mappa.penisole||[]).map(p=>p.punti),isolottoScogli46].filter(Boolean);
+// --- citta-nuova-46 scogli-linea-dopo fine ---
     for(const linea of costaLinee)for(const p of campiona([...linea,linea[0]],5.5,2)){
       if(inZonaStradale(p.x,p.z,2)||inPiazzale14(p.x,p.z,2)||accessoScuola09(p.x,p.z,2)||ingombra(p.x,p.z,1.2)||suPercorso(p.x,p.z,1.2))continue;
       // Non chiudere le spiagge, gli approdi o i passaggi sotto i pontili.
       if((mappa.spiagge||[]).some(s=>s.punti&&dentro(p.x,p.z,s.punti)))continue;
       if((mappa.porto?.pontili||[]).some(s=>distanzaVia12(p.x,p.z,s.punti)<5))continue;
+// --- citta-nuova-45 sponda inizio ---
+      // Niente sabbia sulla corda interna (terra da entrambi i lati) né nell'acqua del laghetto.
+      if(!riva45.bordoAcqua45(mappa,p.x,p.z)||stagni.some(s=>riva45.nelLaghetto45(s,p.x,p.z,1.2)))continue;
+// --- citta-nuova-45 sponda fine ---
       const r=.65+rand()*.9,x=p.x,z=p.z;
       if(ingombra(x,z,r+.18)||suPercorso(x,z,r))continue;
       const q={x,z,y:-.45,sx:r,sy:r*.65,sz:r,rot:rand()*6.28};
+// --- citta-nuova-46 scogli-tag inizio ---
+      if (linea===isolottoScogli46) q.isola46=true;
+// --- citta-nuova-46 scogli-tag fine ---
       if(candidatiScogli.some(a=>Math.hypot(a.x-x,a.z-z)<a.sx+r+.3))continue;
       candidatiScogli.push(q);
     }
@@ -71037,8 +72105,14 @@ return {creaLungolago, creaCasualeDefault};
       await cedi34();
 // --- citta-nuova-34 costa-pausa-0 fine ---
       const q=candidatiScogli[Math.floor(i*candidatiScogli.length/numeroScogli)],r=q.sx;
+// --- citta-nuova-46 scogli-disegno-apri inizio ---
+      if (!q.isola46 && !(lago12.gruppo.userData.porto46?.escluse||[]).some(b=>q.x>=b.x0&&q.x<=b.x1&&q.z>=b.z0&&q.z<=b.z1)) {
+// --- citta-nuova-46 scogli-disegno-apri fine ---
       metti(scogli,q,r,1.2);
       sponde.push({x:q.x,z:q.z,y:-.08,sx:r*3,sy:.12,sz:r*2.4,rot:q.rot});
+// --- citta-nuova-46 scogli-disegno-chiudi inizio ---
+      }
+// --- citta-nuova-46 scogli-disegno-chiudi fine ---
     }
 // --- citta-nuova-23 stile15-scogli inizio ---
     liste.scogli = scogli; aggiunti.scogli = scogli.length;
@@ -71047,16 +72121,33 @@ return {creaLungolago, creaCasualeDefault};
     const spondaMesh=istanze("rive",sabbiaGeo,sponde);if(spondaMesh)spondaMesh.castShadow=false;
     const sentieroGeo=coloreGeo(new THREE.RingGeometry(2.8,3.7,20).rotateX(-Math.PI/2),"#d9cfb5");
     const sentieroMesh=istanze("vialetti",sentieroGeo,sentieri);if(sentieroMesh)sentieroMesh.castShadow=false;
+// --- citta-nuova-45 laghetto-prima inizio ---
+/*
+// --- citta-nuova-45 laghetto-prima fine ---
     const laghettoGeo=coloreGeo(new THREE.CircleGeometry(2.2,14).rotateX(-Math.PI/2).scale(1,1,.72),inverno?"#6d8c9c":"#619b9b");
     istanze("laghetti",laghettoGeo,stagni,mat("laghetti",{roughness:.23,metalness:.13}));
+// --- citta-nuova-45 laghetto-dopo inizio ---
+*/
+    // Bordo liscio e sabbia 3 cm sotto il pelo, così non combatte con l'acqua.
+    const laghettoGeo=coloreGeo(new THREE.CircleGeometry(2.2,40).rotateX(-Math.PI/2).scale(1,1,.72),inverno?"#6d8c9c":"#619b9b");
+    istanze("laghetti",laghettoGeo,stagni,mat("laghetti",{roughness:.23,metalness:.13}));
+    const spiaggiaGeo=coloreGeo(new THREE.RingGeometry(2.15,3.35,40).rotateX(-Math.PI/2).scale(1,1,.72),"#e4d2a8");
+    istanze("spiagge45",spiaggiaGeo,stagni.map(s=>({...s,y:.012})),mat("spiagge45",{roughness:.96}));
+// --- citta-nuova-45 laghetto-dopo fine ---
     // Barche addizionali ormeggiate a fianco dei moli: niente imbarcazioni sulla terraferma.
     const barche=[],barcheVecchie=lago12.gruppo.userData.barche;
     for(const pont of mappa.porto?.pontili||[])for(const p of campiona(pont.punti,bassa?16:8,5))for(const lato of [-1,1]){
+// --- citta-nuova-46 barche15-apri inizio ---
+      if (false) {
+// --- citta-nuova-46 barche15-apri fine ---
       const x=p.x+p.px*((pont.larghezza||4)/2+1.7)*lato,z=p.z+p.pz*((pont.larghezza||4)/2+1.7)*lato;
       if(barche.length>=Math.floor(14*scalaOggetti))continue;
       if(inTerra(x,z)||barcheVecchie.some(b=>Math.hypot(x-b.x,z-b.z)<5)||barche.some(b=>Math.hypot(x-b.x,z-b.z)<5)||ingombra(x,z,2))continue;
       if([[-1,-2],[1,-2],[-1,2],[1,2]].some(([a,b])=>inTerra(x+p.px*a+p.tx*b,z+p.pz*a+p.tz*b)))continue;
       barche.push({x,z,y:-.2,rot:Math.atan2(p.tx,p.tz)});
+// --- citta-nuova-46 barche15-chiudi inizio ---
+      }
+// --- citta-nuova-46 barche15-chiudi fine ---
     }
     const scafo=coloreGeo(new THREE.IcosahedronGeometry(1,0).scale(.82,.44,2.05).translate(0,.12,0),"#ede7d9");
     istanze("barche",unisci15([scafo,cubo(1.13,.12,2.4,0,.35,0,"#bb9571"),cubo(.85,.6,1,0,.65,-.4,"#d8e4df"),cubo(.7,.25,.04,0,.77,.12,"#66878c")]),barche);
@@ -71258,9 +72349,16 @@ return {creaLungolago, creaCasualeDefault};
 // --- citta-nuova-34 costa-pausa-4 inizio ---
       await cedi34();
 // --- citta-nuova-34 costa-pausa-4 fine ---
+// --- citta-nuova-46 orlo-isola inizio ---
+      if (linea===isolottoScogli46) continue;
+// --- citta-nuova-46 orlo-isola fine ---
       if(p.z<80||inPiazzale14(p.x,p.z,5)||suPercorso(p.x,p.z,4))continue;
       if((mappa.spiagge||[]).some(s=>s.punti&&(dentro(p.x,p.z,s.punti)||distanzaVia12(p.x,p.z,[...s.punti,s.punti[0]])<5)))continue;
       if((mappa.porto?.pontili||[]).some(s=>distanzaVia12(p.x,p.z,s.punti)<12)||Math.abs(p.x-8)<56&&p.z<220)continue;
+// --- citta-nuova-45 orlo inizio ---
+      // I cunei seguivano anche la corda dritta e finivano nel laghetto del parco.
+      if(!riva45.bordoAcqua45(mappa,p.x,p.z)||stagni.some(s=>riva45.nelLaghetto45(s,p.x,p.z,2)))continue;
+// --- citta-nuova-45 orlo fine ---
       let nx=p.px,nz=p.pz;if(inTerra(p.x+nx*2,p.z+nz*2)){nx=-nx;nz=-nz;}
       const w=2+rndOrlo17()*7,l=bassa?5:2.8;
       const a=new THREE.Vector3(p.x-p.tx*l,-.055,p.z-p.tz*l),b=new THREE.Vector3(p.x+p.tx*l,-.055,p.z+p.tz*l);
@@ -71394,7 +72492,15 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
       shader.vertexShader="varying vec3 vAcqua15;\n"+shader.vertexShader;
       shader.vertexShader=shader.vertexShader.replace("#include <worldpos_vertex>","#include <worldpos_vertex>\nvAcqua15=(modelMatrix*vec4(transformed,1.)).xyz;");
       shader.fragmentShader="varying vec3 vAcqua15;\nuniform float uTempo15;\nuniform float uInverno15;\nuniform sampler2D uProfondita15;\n"+shader.fragmentShader;
+// --- citta-nuova-45 onde-prima inizio ---
+/*
+// --- citta-nuova-45 onde-prima fine ---
       const fragAcqua15=`#include <color_fragment>\nfloat largo15=smoothstep(.02,.92,texture2D(uProfondita15,vAcqua15.xz/1400.+.5).r);\nvec3 riva15=mix(vec3(.10,.47,.48),vec3(.17,.33,.40),uInverno15),largoCol15=mix(vec3(.012,.075,.145),vec3(.045,.095,.155),uInverno15);\ndiffuseColor.rgb*=mix(riva15,largoCol15,largo15);`+(bassa?"":`\nfloat onda15=sin(vAcqua15.x*.39+vAcqua15.z*.21+uTempo15*.65)*sin(vAcqua15.z*.56-uTempo15*.42);\ndiffuseColor.rgb+=pow(max(0.,onda15),12.)*.11;`);
+// --- citta-nuova-45 onde-dopo inizio ---
+*/
+      // Sfalsamento fisso delle creste: stesse due sinusoidi, senza una griglia di puntini.
+      const fragAcqua15=`#include <color_fragment>\nfloat largo15=smoothstep(.02,.92,texture2D(uProfondita15,vAcqua15.xz/1400.+.5).r);\nvec3 riva15=mix(vec3(.10,.47,.48),vec3(.17,.33,.40),uInverno15),largoCol15=mix(vec3(.012,.075,.145),vec3(.045,.095,.155),uInverno15);\ndiffuseColor.rgb*=mix(riva15,largoCol15,largo15);`+(bassa?"":`\nfloat onda15=sin(vAcqua15.x*.39+vAcqua15.z*.21+uTempo15*.65+sin(vAcqua15.x*.17+vAcqua15.z*.11)*1.7)*sin(vAcqua15.z*.56-uTempo15*.42+sin(vAcqua15.x*.13-vAcqua15.z*.07)*1.1);\ndiffuseColor.rgb+=pow(max(0.,onda15),12.)*.11;`);
+// --- citta-nuova-45 onde-dopo fine ---
       shader.fragmentShader=shader.fragmentShader.replace("#include <color_fragment>",fragAcqua15);
       if(!bassa)shader.fragmentShader=shader.fragmentShader.replace("#include <normal_fragment_maps>","#include <normal_fragment_maps>\nnormal=normalize(normal+vec3(sin(vAcqua15.x*.35+uTempo15*.5)*.055,0.,cos(vAcqua15.z*.38-uTempo15*.4)*.055));");
     };
@@ -71538,9 +72644,36 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
 // --- citta-nuova-32 scogliera inizio ---
   // Sostituzione delle scogliere di riva, conservando le rocce delle piazze.
   const scogli32=viab32.scogliera32(mappa);
+// --- citta-nuova-46 scogli32-prima inizio ---
+/*
+// --- citta-nuova-46 scogli32-prima fine ---
   stile15.liste.scogli.length=0;stile15.liste.scogli17.length=0;
   lago12.gruppo.userData.scogli23.splice(0,Infinity,...scogli32);
+// --- citta-nuova-46 scogli32-dopo inizio ---
+*/
+  const scogli32Vis=scogli32.filter(s=>!(lago12.gruppo.userData.porto46?.escluse||[]).some(b=>s.x>=b.x0&&s.x<=b.x1&&s.z>=b.z0&&s.z<=b.z1));
+  stile15.liste.scogli.length=0;stile15.liste.scogli17.length=0;
+  lago12.gruppo.userData.scogli23.splice(0,Infinity,...scogli32Vis);
+// --- citta-nuova-46 scogli32-dopo fine ---
 // --- citta-nuova-32 scogliera fine ---
+// --- citta-nuova-45 scogli inizio ---
+  // La scogliera 32 seguiva anche la corda fra gli attacchi, terra da entrambi i lati.
+  const scogli45=riva45.scogliAcqua45(mappa,{stagni:stile15.liste.laghetti||[],zebre:zebreDati,piste:mappa.piste32});
+  // Un metro libero oltre il bordo, misurato fino alla sagoma del masso.
+// --- citta-nuova-46 scogli45-porto inizio ---
+  if (porto46c) {
+    const fasce = [...porto46c.impronte, { punti:mappa.lungolago.passeggiata, larghezza:4.5 }];
+    for (let i=scogli45.length-1;i>=0;i--) {
+      const q=scogli45[i], r=Math.max(q.sx,q.sz)/.91;
+      if (fasce.some(f=>distanzaVia12(q.x,q.z,f.punti)<f.larghezza/2+1+r)
+          || porto46c.escluse.some(b=>q.x>=b.x0&&q.x<=b.x1&&q.z>=b.z0&&q.z<=b.z1)) scogli45.splice(i,1);
+    }
+  }
+// --- citta-nuova-46 scogli45-porto fine ---
+  stile15.liste.scogli.length=0;stile15.liste.scogli17.length=0;
+  scogli32.splice(0,Infinity,...scogli45);
+  lago12.gruppo.userData.scogli23.splice(0,Infinity,...scogli45);
+// --- citta-nuova-45 scogli fine ---
 // --- citta-nuova-34 async-alberi23-prima inizio ---
 /*
 // --- citta-nuova-34 async-alberi23-prima fine ---
@@ -71598,6 +72731,39 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
 // --- citta-nuova-38 alberi-leggi inizio ---
     const datiAlberi38=await dati38('alberi-layout',async()=>{
 // --- citta-nuova-38 alberi-leggi fine ---
+// --- citta-nuova-45 alberi-sorgente inizio ---
+    // Il tronco sull'impronta vera, o nel raggio di base della torre più 2,5 m, non entra nel layout.
+    for(let i=alberi.length-1;i>=0;i--){
+      const a=alberi[i];
+      if(riva45.troncoSuEdificio45(a.x,a.z,edificiOBB11,torri))alberi.splice(i,1);
+    }
+// --- citta-nuova-45 alberi-sorgente fine ---
+// --- citta-nuova-44 alberi inizio ---
+    {
+      const mod44 = await import(base32 + "m-8153677f39/edifici44.js");
+      const suAsf44 = piano32.__rapido44 || (piano32.__rapido44 = mod44.contieneRapido44(piano32));
+      const distBordo44 = (x, z) => {
+        if (suAsf44(x, z)) return 0;
+        let best = 12;
+        for (let a = 0; a < 16; a++) {
+          const dx = Math.cos(a * Math.PI / 8), dz = Math.sin(a * Math.PI / 8);
+          for (let r = 0.5; r <= 8; r += 0.5) {
+            if (suAsf44(x + dx * r, z + dz * r)) { if (r < best) best = r; break; }
+          }
+        }
+        return best;
+      };
+      const alberi44 = mod44.sistemaAlberi44(alberi, {
+        edifici: edificiOBB11,
+        suAsfalto: (x, z) => piano32.contiene(x, z),
+        suPista: (x, z) => segPista10.some((s) => distSeg(x, z, s).d < 1.35),
+        inTerra, distBordo: distBordo44, torri, ospedale: mappa.ospedale32
+      });
+      nAlberi = Math.max(0, nAlberi - alberi44.tolti);
+      if (typeof window !== "undefined") window.__ALBERI44 = alberi44;
+      console.info("Città nuova 44 · alberi", alberi44.spostati, alberi44.tolti);
+    }
+// --- citta-nuova-44 alberi fine ---
     // Indice spaziale locale sugli edifici OBB per verificare raggioChioma in O(1).
     const grigliaEdif23 = new Map(), cella23 = 16;
     for (const b of edificiOBB11) {
@@ -71706,6 +72872,10 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
       return ["latifoglia", "betulla", "latifoglia", "cipresso", "betulla"][idx % 5];
     };
 
+// --- citta-nuova-51 sottopassi inizio ---
+    mod51.arrediParco51(scavi51,piano32,zebreDati,[alberi,lago12.gruppo.userData.alberi,
+      stile15.liste.tronchi||[],piazze20.vegetazione23.alberi],[]);
+// --- citta-nuova-51 sottopassi fine ---
     // Raccolta di tutti gli alberi esistenti (posizioni e numero invariati).
     const alberiOrig = [];
     alberi.forEach((a, i) => {
@@ -71797,6 +72967,9 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
 */
     for (const [idx,it] of alberiOrig.entries()) {
       await cedi34();
+// --- citta-nuova-45 alberi-filtro inizio ---
+      if(riva45.troncoSuEdificio45(it.x,it.z,edificiOBB11,torri))continue;
+// --- citta-nuova-45 alberi-filtro fine ---
       let tipo = scegliTipoAlbero(it, idx);
       let h = it.h;
       const inRot = it.fonte === "piazza-fontana";
@@ -72002,6 +73175,10 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
   const piste32=viab32.creaPiste32(THREE,mergeGeometries,mappa,piano32,creaMatCN);
   gruppo.add(piste32.gruppo);disegni+=piste32.disegni;
 // --- citta-nuova-32 ospedale-gruppo fine ---
+// --- citta-nuova-51 sottopassi inizio ---
+  const grafica51=mod51.disegnaSottopassi51(THREE,mergeGeometries,scavi51,gruppo);
+  disegni+=grafica51.disegni;triangoli+=grafica51.triangoli;
+// --- citta-nuova-51 sottopassi fine ---
   gruppo.add(alberi23.gruppo);
   disegni += alberi23.disegni;
   triangoli += alberi23.triangoli;
@@ -72878,12 +74055,26 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
         auto37.push({...w,y:p.y+.18,rot:q.rot+p.rot,colore:p.colore,lotto:i});
       }
 // --- citta-nuova-42 auto-silo-dopo fine ---
+// --- citta-nuova-43 insegna-montaggio-prima inizio ---
+/*
+// --- citta-nuova-43 insegna-montaggio-prima fine ---
       q.stalliReali=m.stalli;q.rampe=m.rampe;cacheSegnale37=m.gruppo.children.find(o=>o.material.map).material.map;
+// --- citta-nuova-43 insegna-montaggio-dopo inizio ---
+*/
+      q.stalliReali=m.stalli;q.rampe=m.rampe;
+// --- citta-nuova-43 insegna-montaggio-dopo fine ---
       registraSolidoRuotato(q.x,q.z,q.w,q.d,13.5,q.rot);
     }else{
       const key=q.tipo+q.capacita;
       if(!cacheModelli37.has(key))cacheModelli37.set(key,q.tipo==='raso'
+// --- citta-nuova-43 modello-raso-prima inizio ---
+/*
+// --- citta-nuova-43 modello-raso-prima fine ---
         ?modelli37.parcheggioRaso(THREE,{stalli:q.capacita,auto:0,casuale:rngDi('raso37-'+q.capacita),merge:mergeGeometries})
+// --- citta-nuova-43 modello-raso-dopo inizio ---
+*/
+        ?modelli37.parcheggioRaso(THREE,{stalli:q.capacita,fila:q.file,varco:q.ospedale,siepe:true,auto:0,casuale:rngDi('raso37-'+q.capacita),merge:mergeGeometries})
+// --- citta-nuova-43 modello-raso-dopo fine ---
         :modelli37.postoAutoCasa(THREE,{tipo:'piazzola',casuale:rngDi('casa37'),merge:mergeGeometries}));
       m=cacheModelli37.get(key);
 // --- citta-nuova-42 centro-stallo-prima inizio ---
@@ -72892,9 +74083,25 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
       if(i%11===3&&auto37.length<19){const local=q.tipo==='raso'?{x:-(q.capacita-1)*1.25,z:-q.d/2+1.3+2.5}:{x:0,z:0},w=punto37(q,local.x,local.z);
 // --- citta-nuova-42 centro-stallo-dopo inizio ---
 */
+// --- citta-nuova-43 auto-stalli-prima inizio ---
+/*
+// --- citta-nuova-43 auto-stalli-prima fine ---
       if(i%11===3&&auto37.length<19){
         const local=q.tipo==='raso'?{x:-(q.capacita-1)*1.25,z:-q.d/2+3.95}:{x:0,z:0};
         const w=punto37(q,local.x,local.z);
+// --- citta-nuova-43 auto-stalli-dopo inizio ---
+*/
+      if(q.tipo==='raso') {
+        const stalli=accessi42.stalliRaso43(q);
+        const occupati=Math.round(stalli.length*.7);
+        for(let a=0;a<occupati;a++){
+          const p=stalli[Math.floor((a+.45)*stalli.length/occupati)];
+          auto37.push({...punto37(q,p.x,p.z),y:.24,rot:q.rot+p.rot,colore:[0xe27d60,0x6ba6b8,0xe8c170,0x85b378][(a+i)%4],lotto:i});
+        }
+      }
+      if(q.tipo==='casa'&&i%3===0){
+        const w=punto37(q,0,0);
+// --- citta-nuova-43 auto-stalli-dopo fine ---
 // --- citta-nuova-42 centro-stallo-dopo fine ---
 // --- citta-nuova-42 auto-raso-prima inizio ---
 /*
@@ -72919,7 +74126,14 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
     }
 // --- citta-nuova-42 raccordo-dopo inizio ---
 */
+// --- citta-nuova-43 bocca-prima inizio ---
+/*
+// --- citta-nuova-43 bocca-prima fine ---
     const fronte=punto37(q,0,q.d/2),strada=[q.px+q.fx*(q.r-.48),q.pz+q.fz*(q.r-.48)];
+// --- citta-nuova-43 bocca-dopo inizio ---
+*/
+    const fronte=punto37(q,0,q.d/2),strada=[q.px+q.fx*(q.r-.22),q.pz+q.fz*(q.r-.22)];
+// --- citta-nuova-43 bocca-dopo fine ---
     q.accesso=[[fronte.x,fronte.z],strada];
     q.bocca=accessi42.boccaAccesso42(q);
     parti37.opaco.push(accessi42.geometriaAccesso42(THREE,q));
@@ -72927,7 +74141,27 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
 // --- citta-nuova-42 raccordo-dopo fine ---
     piazzole37.push(q);
   }
-  for(const p of piano37.paths)vialetto37([p.porta,...p.punti],.6);
+// --- citta-nuova-43 cammino-ospedale inizio ---
+  if(mappa.ospedale32.servizio43) {
+    parti37.opaco.push(...accessi42.geometriaOspedale43(THREE,mappa.ospedale32));
+  }
+// --- citta-nuova-43 cammino-ospedale fine ---
+// --- citta-nuova-56 vialetti-taglio inizio ---
+  // 19.12: con le rotonde j-med e j-mezzo alcune strade sono nuove e i vialetti fissi delle case le
+  // attraverserebbero. Il vialetto finisce dove tocca per la prima volta il marciapiede prima dell'asfalto.
+  // Le case tolte per far posto alle strade nuove non lasciano il vialetto (prima restava orfano).
+  if(!globalThis.__SENZA56)for(const p of piano37.paths)if(!edificiOBB11.some(e=>e.tipo==='casa'&&Math.hypot(e.cx-p.cx,e.cz-p.cz)<1)){p.punti=[];p.orfano56=true;}
+  if(!globalThis.__SENZA56)for(const p of piano37.paths){
+    if(p.orfano56)continue;
+    const pts=[p.porta,...p.punti];let ultimoMarc=null,taglio=null;
+    for(let i=1;i<pts.length&&!taglio;i++){const [ax,az]=pts[i-1],[bx,bz]=pts[i],L=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.ceil(L/.25));
+      for(let k=1;k<=n;k++){const x=ax+(bx-ax)*k/n,z=az+(bz-az)*k/n;
+        if(piano32.contiene(x,z,.1)){if(ultimoMarc&&(i<pts.length-1||k<n-4))taglio=ultimoMarc;break;}
+        if(piano32.sulMarciapiede(x,z)&&!ultimoMarc)ultimoMarc={i,x,z};}}
+    if(taglio){p.punti=[...pts.slice(1,taglio.i),[taglio.x,taglio.z]];p.tagliato56=true;}
+  }
+// --- citta-nuova-56 vialetti-taglio fine ---
+  for(const p of piano37.paths)if(!p.orfano56)vialetto37([p.porta,...p.punti],.6);
   // Anche le casette del panorama hanno piazzola, fondazione e sentiero sulle facce reali del terreno.
   const panorama37=piano37.panorama||[];
   const nastroCollina37=(rilievo)=>{
@@ -72940,7 +74174,16 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
     const q=h.posto,key='casa1';if(!cacheModelli37.has(key))cacheModelli37.set(key,modelli37.postoAutoCasa(THREE,{tipo:'piazzola',casuale:rngDi('casa37'),merge:mergeGeometries}));
     assorbi37(cacheModelli37.get(key),q.x,q.y,q.z,0,q.w/3.8,q.d/5.8);
     const g=new THREE.BoxGeometry(q.w,q.y-q.base,q.d);g.translate(q.x,(q.y+q.base)/2,q.z);g.deleteAttribute('uv');const color=new THREE.Color(0xa8aeb5),cols=new Float32Array(g.attributes.position.count*3);for(let i=0;i<cols.length;i+=3){cols[i]=color.r;cols[i+1]=color.g;cols[i+2]=color.b;}g.setAttribute('color',new THREE.BufferAttribute(cols,3));parti37.opaco.push(g.toNonIndexed());g.dispose();
+// --- citta-nuova-45 sentieri-prima inizio ---
+/*
+// --- citta-nuova-45 sentieri-prima fine ---
     nastroCollina37(h.rilievo);nastroCollina37(h.raccordo);registraNastro37(h.punti,.9);
+// --- citta-nuova-45 sentieri-dopo inizio ---
+*/
+    // Tornante sul terreno, pendenza al massimo 18 %. Se non si può, il nastro non si disegna.
+    try{h.sentiero45=riva45.tornante45(h,stile15.giro17&&stile15.giro17.montagne,THREE);}catch(_e45){h.sentiero45=null;}
+    if(h.sentiero45){nastroCollina37(h.sentiero45.rilievo);registraNastro37(h.sentiero45.punti,.9);}
+// --- citta-nuova-45 sentieri-dopo fine ---
   }
   // Sgombero mirato degli accessi: siepi, alberi e piccoli arredi non possono chiudere un vialetto.
   const distNastro37=(x,z,s)=>{const dx=s.b[0]-s.a[0],dz=s.b[1]-s.a[1],u=Math.max(0,Math.min(1,((x-s.a[0])*dx+(z-s.a[1])*dz)/(dx*dx+dz*dz||1)));
@@ -72948,10 +74191,25 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
   const zona37=riserva37;
   let rimossi37=0;const zero37=new THREE.Matrix4().makeScale(0,0,0),mx37=new THREE.Matrix4();
   gruppo.traverse(o=>{
+// --- citta-nuova-43 sgombero-istante-prima inizio ---
+/*
+// --- citta-nuova-43 sgombero-istante-prima fine ---
     if(!o.isInstancedMesh||!(/^(Alberi 23|Giardini 26)/.test(o.name)||/^Città nuova · (siepi|lampioni|panchine|aiuole)/.test(o.name)))return;
+// --- citta-nuova-43 sgombero-istante-dopo inizio ---
+*/
+    if(!o.isInstancedMesh||!(/^(Alberi 23|Giardini 26)/.test(o.name)||/^Città nuova · (siepi|panchine|aiuole)/.test(o.name)||/^Stile 15 · (aiuole|cestini|fioriere|dissuasori|rastrelliere|panchine)/.test(o.name)))return;
+// --- citta-nuova-43 sgombero-istante-dopo fine ---
     const piccolo=giardini26.piccoli.find(p=>p.mesh===o);
     for(let i=0;i<(piccolo?piccolo.maxCount:o.count);i++){if(piccolo)mx37.fromArray(piccolo.matrici,i*16);else o.getMatrixAt(i,mx37);const a=mx37.elements;if(a[0]===0&&a[5]===0&&a[10]===0)continue;
+// --- citta-nuova-43 sgombero-prima inizio ---
+/*
+// --- citta-nuova-43 sgombero-prima fine ---
       if(zona37(a[12],a[14],o.name.includes('panchin')?.95:.55)){if(piccolo)piccolo.matrici.set(zero37.elements,i*16);else o.setMatrixAt(i,zero37);rimossi37++;
+// --- citta-nuova-43 sgombero-dopo inizio ---
+*/
+      const r=o.name.includes('panchin')?.95:.55;
+      if(zona37(a[12],a[14],r)||riserva43(a[12],a[14],r)||piano32.contiene(a[12],a[14])){if(piccolo)piccolo.matrici.set(zero37.elements,i*16);else o.setMatrixAt(i,zero37);rimossi37++;
+// --- citta-nuova-43 sgombero-dopo fine ---
       }
     }o.instanceMatrix.needsUpdate=true;o.computeBoundingSphere();
   });
@@ -72982,10 +74240,32 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
   for(const [i,p] of auto37.entries()){obj37.position.set(p.x,p.y,p.z);obj37.rotation.y=p.rot;obj37.updateMatrix();autoMesh37.setMatrixAt(i,obj37.matrix);autoMesh37.setColorAt(i,col37.setHex(p.colore));
     registraSolidoRuotato(p.x,p.z,1.98,4.1,1.4,p.rot);}
   autoMesh37.instanceMatrix.needsUpdate=true;autoMesh37.computeBoundingSphere();gruppo37.add(autoMesh37);gruppo.add(gruppo37);
+// --- citta-nuova-56 pr inizio ---
+  // P+R: siepe, percorso, stalli disabili e cartello alla quota delle auto parcheggiate del lotto.
+  if(globalThis.__PR56){
+    const pr56=await import(base32 + "m-8153677f39/pr56.js"),L=globalThis.__PR56.lotto;
+    const vicine=auto37.filter(p=>Math.hypot(p.x-L.x,p.z-L.z)<L.w/2+2),quota56=vicine.length?vicine.reduce((s,p)=>s+p.y,0)/vicine.length:.04;
+    const g56=pr56.disegnaPR56(THREE,globalThis.__PR56,quota56);g56.userData.cittaNuova=1;gruppo.add(g56);
+    registraSolidoRuotato(globalThis.__PR56.cartello.x,globalThis.__PR56.cartello.z,.2,.2,2.6,0);
+  }
+// --- citta-nuova-56 pr fine ---
   for(const m of cacheModelli37.values())m.gruppo.children.forEach(o=>o.geometry.dispose());
   const parcheggi37={piazzole:piazzole37,panorama:panorama37,case:piano37.paths,auto:auto37,sgomberi:rimossi37,solidiRimossi:solidiRimossi37.size,disegni:gruppo37.children.length,
     triangoli:gruppo37.children.reduce((n,o)=>n+(o.geometry.index?.count||o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1),0)};
+// --- citta-nuova-43 audit-lampioni inizio ---
+  parcheggi37.lampioni=[...posLampioni,...(stile15.liste.lampioni||[])];
+// --- citta-nuova-43 audit-lampioni fine ---
   disegni+=parcheggi37.disegni;triangoli+=parcheggi37.triangoli;
+// --- citta-nuova-50 palazzi inizio ---
+  const palazzi50 = mod50.montaPalazzi50(THREE, {
+    gruppo, piano: piano32, mappa, edifici: edificiOBB11, torri, porte, inTerra,
+    parcheggi: parcheggi37, piazze: piazze20, giardini: giardini26, arrediFissi: arrediFissi50, camera: _0x3f79d1.position, cerchi: solidiNuoviCer,
+    percorsi: [...parcheggi37.case.map(p => [p.porta, ...p.punti]), ...lago12.percorsiPedonali],
+    unisci: mergeGeometries, solido: registraSolidoRuotato, solidoBanco: registraSolidoCer, notte: () => NOTTE.uAccese.value
+  });
+  disegni += palazzi50.disegni; triangoli += palazzi50.triangoli;
+  hooksDisegnaCN.push({ nome: "portinerie e autorimesse", fn: palazzi50.aggiorna });
+// --- citta-nuova-50 palazzi fine ---
 // --- citta-nuova-37 montaggio fine ---
   const edifici = nCase + nPalazzi + lottiAziende.length + nSpeciali;
   let torriLibere = true;
@@ -73062,6 +74342,9 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
 // --- citta-nuova-12 rapporto inizio ---
 // --- citta-nuova-37 rapporto inizio ---
   rapporto.parcheggi37=parcheggi37;
+// --- citta-nuova-50 palazzi inizio ---
+  rapporto.palazzi50 = palazzi50;
+// --- citta-nuova-50 palazzi fine ---
 // --- citta-nuova-37 rapporto fine ---
   rapporto.lungolago12={...lago12,qualita:qualitaLago12,disegni:disegniLago12,triangoli:triangoliLago12};
 // --- citta-nuova-22 rapporto inizio ---
@@ -73690,10 +74973,10 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
           ? new URL("citta-nuova/traffico/", document.baseURI).href
           : "./citta-nuova/traffico/";
       const [reteMod, incMod, rotMod, motMod] = await Promise.all([
-        import(baseTraffico + "rete.js"),
-        import(baseTraffico + "incroci.js"),
-        import(baseTraffico + "rotonde.js"),
-        import(baseTraffico + "motore.js")
+        import(baseTraffico + "m-8153677f39/rete.js"),
+        import(baseTraffico + "m-8153677f39/incroci.js"),
+        import(baseTraffico + "m-8153677f39/rotonde.js"),
+        import(baseTraffico + "m-8153677f39/motore.js")
       ]);
 // --- citta-nuova-34 rete-traffico-prima inizio ---
 /*
@@ -73728,15 +75011,17 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
       await cedi34();
 // --- citta-nuova-34 motore-pausa fine ---
       const [segnali09, bus09, disegno09] = await Promise.all([
-        import(baseTraffico + "segnaletica.js"), import(baseTraffico + "servizio-bus.js"), import(baseTraffico + "arredo-segnaletica.js")
+        import(baseTraffico + "m-8153677f39/segnaletica.js"), import(baseTraffico + "m-8153677f39/servizio-bus.js"), import(baseTraffico + "m-8153677f39/arredo-segnaletica.js")
       ]);
-      const postoLibero09 = (x, z, r = 0.2) => inTerra(x, z) && !inZonaStradale(x, z, r, false, true)
+      const liberoArredo09 = (x, z, r) => inTerra(x, z)
         && !solidiNuoviBox.some(b => x + r > b.x0 && x - r < b.x1 && z + r > b.z0 && z - r < b.z1)
         && !solidiNuoviCer.some(b => Math.hypot(x - b.x, z - b.z) < b.r + r)
         && !porte.some(p => Math.hypot(x - p.x, z - p.z) < r + 2)
         && !elencoAziende.some(v => v.a.bd?.door && Math.hypot(x - v.a.bd.door.x, z - v.a.bd.door.z) < r + 2)
         && !posLampioni.some(p => Math.hypot(x - p.x, z - p.z) < r + 0.35)
         && !posPanchine.some(p => Math.hypot(x - p.x, z - p.z) < r + 1.2);
+      const postoLibero09 = (x, z, r = 0.2, ciglio = false) => liberoArredo09(x,z,r)
+        && (ciglio ? piano32.sulMarciapiede(x,z) && !piano32.contiene(x,z,r+.35) : !inZonaStradale(x,z,r,false,true));
 // --- citta-nuova-38 piano-segnali-leggi inizio ---
       const piano09=await dati38('piano-segnali',()=>{
 // --- citta-nuova-38 piano-segnali-leggi fine ---
@@ -73744,6 +75029,9 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
 // --- citta-nuova-35 segnaletica inizio ---
       viab35.segnaletica35(piano09,mappa,piano32,zebreDati,lineeArresto);
 // --- citta-nuova-35 segnaletica fine ---
+// --- citta-nuova-51 sottopassi inizio ---
+      mod51.segnaliAttraversamenti51(mappa,piano09,piano32,zebreDati,postoLibero09);
+// --- citta-nuova-51 sottopassi fine ---
 // --- citta-nuova-38 piano-segnali-salva inizio ---
       return piano09;});
 // --- citta-nuova-38 piano-segnali-salva fine ---
@@ -73752,10 +75040,6 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
 // --- citta-nuova-34 segnali-pausa fine ---
 // --- citta-nuova-32 semafori inizio ---
       viab32.collegaArresti32(motore,lineeArresto,zoneZebre);
-      const semafori32=viab32.creaSemafori32(THREE,motore,piano09,gruppo,piano32,zoneZebre);
-      rapporto.viabilita32.semafori=semafori32;
-      rapporto.disegni+=semafori32.disegni;
-      hooksDisegnaCN.push({nome:"semafori 32",fn:()=>semafori32.aggiorna()});
 // --- citta-nuova-32 semafori fine ---
 // --- citta-nuova-36 linea-scuola-prima inizio ---
 /*
@@ -73992,32 +75276,18 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
       for (let i = 0; i < attivi6.length; i++) _0x1dd0ff.push(attivi6[i]);
       const nCollegati6 = attivi6.length;
       // --- citta-nuova-09 arredo e passeggeri inizio ---
-// --- citta-nuova-32 segnali-unici inizio ---
-      const segnaliCompleti32=piano09.segnali;
-      piano09.segnali=piano09.segnali.filter(s=>s.tipo!=="semaforo");
-// --- citta-nuova-32 segnali-unici fine ---
-// --- citta-nuova-36 informazioni-prima inizio ---
-/*
-// --- citta-nuova-36 informazioni-prima fine ---
-      const arredo09 = disegno09.disegnaSegnaletica(THREE, mergeGeometries, piano09, linea09, gruppo);
-// --- citta-nuova-36 informazioni-dopo inizio ---
-*/
       let informazioni36;
       const arredo09 = disegno09.disegnaSegnaletica(THREE,mergeGeometries,piano09,linea09,gruppo,
-        (C,merge,linea,parent,box,tubo)=>informazioni36=creaInformazioni36(C,merge,linea,parent,box,tubo,
-// --- citta-nuova-42 segnaletica-prima inizio ---
-/*
-// --- citta-nuova-42 segnaletica-prima fine ---
-          f=>bus09.prossimiPassaggi36(linea,servizi09.map(b=>({bus:b.c._ev,stato:b.servizio.stato})),f)));
-// --- citta-nuova-42 segnaletica-dopo inizio ---
-*/
-          f=>bus09.prossimiPassaggi36(linea,servizi09.map(b=>({bus:b.c._ev,stato:b.servizio.stato})),f)),true);
-// --- citta-nuova-42 segnaletica-dopo fine ---
+        (C,merge,linea,parent,box,tubo,pali,cartelli)=>informazioni36=creaInformazioni36(C,merge,linea,parent,box,tubo,
+          f=>bus09.prossimiPassaggi36(linea,servizi09.map(b=>({bus:b.c._ev,stato:b.servizio.stato})),f),pali,cartelli),
+        true,{viabilita:piano32,zebre:zoneZebre,semaforiEsterni:true,
+          postoLibero:(x,z,r)=>liberoArredo09(x,z,r)&&piano32.sulMarciapiede(x,z)&&!mod51.riserva51(scavi51,x,z,r)});
+      rapporto.cartelli = {pali: arredo09.pali, tabelle: arredo09.cartelli};
       rapporto.arredo36.fermate=informazioni36.pannelli;
-// --- citta-nuova-36 informazioni-dopo fine ---
-// --- citta-nuova-32 segnali-ripristino inizio ---
-      piano09.segnali=segnaliCompleti32;
-// --- citta-nuova-32 segnali-ripristino fine ---
+      const semafori32=viab32.creaSemafori32(THREE,motore,piano09,gruppo,piano32,zoneZebre,arredo09.pali);
+      rapporto.viabilita32.semafori=semafori32;
+      rapporto.disegni+=semafori32.disegni;
+      hooksDisegnaCN.push({nome:"semafori 32",fn:()=>semafori32.aggiorna()});
 // --- citta-nuova-31 cedi-dopo-arredo09 inizio ---
   await cedi31(89, "Città nuova · pedoni e bici");
 // --- citta-nuova-31 cedi-dopo-arredo09 fine ---
@@ -74477,7 +75747,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
       // --- citta-nuova-10 inizio ---
       let mobilita10 = null, aggiornaMobilita10 = () => {}, posaMobilita10 = () => {};
       if (typeof _0x229859 !== "undefined" && Array.isArray(_0x229859)) {
-        const mod10 = await import(baseTraffico + "pedoni-bici.js");
+        const mod10 = await import(baseTraffico + "m-8153677f39/pedoni-bici.js");
         const ingombri10 = {
           box: solidiNuoviBox, ruotati: solidiPedoniRuotati10,
           cer: [...solidiNuoviCer, ...posLampioni.map(p => ({...p,r:.22})),
@@ -74561,7 +75831,10 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
           // Una sola radice di posizione: la separazione della vecchia folla non può spingerla in strada.
           if(g.parent!==scena)scena.add(g);
           const laterale=bici&&!b.pista&&b.tratto.tipo===0?.45:0;
-          g.position.set(b.x-b.fz*laterale,(bici?.3*(p.bike?.scala||1):0)+M.terreno.quota(b.x,b.z),b.z+b.fx*laterale);
+          // --- citta-nuova-51 sottopassi inizio ---
+          const suolo=b.pista?.y51?b.y:M.terreno.quota(b.x,b.z);
+          g.position.set(b.x-b.fz*laterale,(bici?.3*(p.bike?.scala||1):0)+suolo,b.z+b.fx*laterale);
+// --- citta-nuova-51 sottopassi fine ---
           g.rotation.y=Math.atan2(b.fx,b.fz);g.visible=!b.nascosto10;
           if(g.visible&&!g.matrixAutoUpdate){g.updateMatrix();g.updateWorldMatrix(true,false);}
         };
@@ -74727,6 +76000,18 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
         avvolgiDisegnaCN();
         const quotaPrima10=_0x11cc15;
         _0x11cc15=(x,z)=>M.terreno.leggi(x,z)&(2|16|64)?M.terreno.quota(x,z):quotaPrima10(x,z);
+// --- citta-nuova-46 camminata-porto inizio ---
+        const quotaPrima46c = M.terreno.quota, quotaCamera46c = _0x11cc15, bloccaPrima46c = _0x3d28e6;
+        M.terreno.quota = (x,z) => quotaPorto46c(x,z) ?? quotaPrima46c(x,z);
+        _0x11cc15 = (x,z) => quotaPorto46c(x,z) ?? quotaCamera46c(x,z);
+        _0x3d28e6 = (x,z) => {
+          if (!inPorto46c(x,z)) return bloccaPrima46c(x,z);
+          const sulPiano = [[.26,0],[-.26,0],[0,.26],[0,-.26]].every(([dx,dz]) =>
+            quotaPorto46c(x+dx,z+dz)!=null || inTerra(x+dx,z+dz));
+          return !sulPiano || solidoQui(x,z);
+        };
+        if (DEBUG) window.__blocca = _0x3d28e6;
+// --- citta-nuova-46 camminata-porto fine ---
         rapporto.mobilita=M;
         rapporto.persone10={passanti:assegnati10.size,bici:ciclisti10.size,lungolago:pedoniPrima10};
         if(DEBUG)window.__TERRENO_MAP=M.terreno;
@@ -74959,7 +76244,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
   }
   // --- citta-nuova-06 fine ---
 // --- citta-nuova-41 vetrine inizio ---
-  const modInterni41=await import(base32+"interni41.js");
+  const modInterni41=await import(base32 + "m-8153677f39/interni41.js");
   const hide41={value:bassa||QA.i<=1?1:0};
   INT.sagomeQualita.push(hide41);
   const interni41=modInterni41.creaInterni41(THREE,{
@@ -75396,6 +76681,168 @@ async function preparaShaderAvvio() {
 }
 AVVIO.fine("Preparazione shader e primo rendering");
 AVVIO.fase("Primi fotogrammi");
+// --- citta-nuova-48 taratura inizio ---
+// Taratura del PC della scuola (?taratura, aggiunge da sé ?perf): misure fisse di CPU e GPU
+// per costruire sul Mac un simulatore fedele. Non cambia nulla se il parametro manca.
+if (new URLSearchParams(location.search).has("taratura")) (() => {
+  const qs = new URLSearchParams(location.search);
+  if (!qs.has("perf")) { location.replace(location.pathname + "?perf&" + location.search.slice(1) + location.hash); return; }
+  const T = _0x2c0457, R = _0x869079, S = _0x51bee6, CAM = _0x3f79d1;
+  const gl = R.getContext();
+  const ext = R.capabilities.isWebGL2 ? gl.getExtension("EXT_disjoint_timer_query_webgl2") : null;
+  const ris = { versione: "48.2", quando: new Date().toISOString(), indirizzo: location.search, ua: navigator.userAgent,
+    core: navigator.hardwareConcurrency || 0, memoriaGB: navigator.deviceMemory || 0,
+    schermo: [screen.width, screen.height, devicePixelRatio], finestra: [innerWidth, innerHeight], gpu: "", timerGpu: !!ext };
+  try { const d = gl.getExtension("WEBGL_debug_renderer_info"); ris.gpu = d ? gl.getParameter(d.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); } catch (e) {}
+  const box = document.createElement("section");
+  box.style.cssText = "position:fixed;left:12px;bottom:12px;z-index:99999;width:min(520px,92vw);background:#fff;color:#111;font:14px/1.4 system-ui,sans-serif;padding:12px 14px;border-radius:10px;box-shadow:0 4px 24px rgba(0,0,0,.3)";
+  const st = document.createElement("div");
+  box.append(st); document.body.append(box);
+  const stato = t => { st.textContent = "Taratura · " + t; };
+  stato("attendo che la città sia completa… non toccare il mouse.");
+  const rapida = qs.get("taratura") === "rapida"; // solo per la verifica sul Mac
+  const N = n => rapida ? Math.max(3, Math.round(n / 8)) : n;
+  const raf = () => new Promise(r => requestAnimationFrame(r));
+  const attesa = ms => new Promise(r => setTimeout(r, ms));
+  const ord = a => [...a].sort((x, y) => x - y);
+  const med = a => a.length ? +ord(a)[Math.floor(a.length / 2)].toFixed(3) : null;
+  const p95 = a => a.length ? +ord(a)[Math.floor((a.length - 1) * 0.95)].toFixed(3) : null;
+
+  // n render della scena s con la camera c: CPU di renderer.render e GPU con le query a tempo.
+  async function misuraRender(s, c, n) {
+    const cpu = [], gpu = [], pend = [];
+    let calls = 0, tris = 0;
+    for (let i = 0; i < n; i++) {
+      await raf();
+      let qy = null;
+      if (ext && !gl.getQuery(ext.TIME_ELAPSED_EXT, gl.CURRENT_QUERY)) { qy = gl.createQuery(); gl.beginQuery(ext.TIME_ELAPSED_EXT, qy); }
+      const t0 = performance.now(); R.render(s, c); const t1 = performance.now();
+      if (qy) { gl.endQuery(ext.TIME_ELAPSED_EXT); pend.push(qy); }
+      calls = R.info.render.calls; tris = R.info.render.triangles;
+      if (i >= 2) cpu.push(t1 - t0);
+    }
+    for (let k = 0; k < 90 && pend.length; k++) {
+      await raf();
+      const disgiunta = gl.getParameter(ext.GPU_DISJOINT_EXT);
+      for (let i = pend.length - 1; i >= 0; i--) {
+        const qy = pend[i];
+        if (gl.getQueryParameter(qy, gl.QUERY_RESULT_AVAILABLE)) {
+          if (!disgiunta) gpu.push(gl.getQueryParameter(qy, gl.QUERY_RESULT) / 1e6);
+          gl.deleteQuery(qy); pend.splice(i, 1);
+        }
+      }
+    }
+    for (const qy of pend) gl.deleteQuery(qy);
+    const g = gpu.length > 4 ? gpu.slice(2) : gpu;
+    return { cpu: med(cpu), cpu95: p95(cpu), gpu: med(g), gpu95: p95(g), nGpu: g.length, disegni: calls, triangoli: tris,
+      buffer: [gl.drawingBufferWidth, gl.drawingBufferHeight] };
+  }
+  function camera(pos, guarda) {
+    const c = CAM.clone();
+    c.aspect = gl.drawingBufferWidth / Math.max(1, gl.drawingBufferHeight); c.updateProjectionMatrix();
+    c.position.set(...pos); c.lookAt(new T.Vector3(...guarda)); c.updateMatrixWorld(true);
+    return c;
+  }
+  function cpuBanco() {
+    const prove = {
+      calcolo() { const a = new Float64Array(1 << 20); let s = 0; for (let k = 0; k < 4; k++) for (let i = 0; i < a.length; i++) { a[i] = Math.sin(i * 0.001 + k) * 1.0001 + a[i] * 0.5; s += a[i]; } return s; },
+      ordina() { const a = new Float64Array(200000); let x = 12345; for (let i = 0; i < a.length; i++) { x = (x * 1103515245 + 12345) % 2147483648; a[i] = x; } a.sort(); return a[7]; },
+      oggetti() { const l = []; for (let i = 0; i < 200000; i++) l.push({ x: i, y: i * 2, z: i % 7 }); const m = new Map(); for (const o of l) m.set(o.x, o); let s = 0; for (let i = 0; i < 200000; i += 3) s += m.get(i).y; return s; },
+      json() { const a = []; for (let i = 0; i < 20000; i++) a.push({ n: "voce" + i, v: [i, i / 3, i % 5] }); return JSON.parse(JSON.stringify(a)).length; },
+      matrici() { const m = new T.Matrix4(), v = new T.Vector3(), q = new T.Quaternion(); let s = 0; for (let i = 0; i < 300000; i++) { q.setFromAxisAngle(v.set(0, 1, 0), i * 1e-4); m.compose(v.set(i % 9, 1, 2), q, v.clone().set(1, 1, 1)); s += m.elements[0]; } return s; }
+    };
+    const out = {};
+    for (const [nome, f] of Object.entries(prove)) { const t = []; for (let k = 0; k < 5; k++) { const a = performance.now(); f(); t.push(performance.now() - a); } out[nome] = med(t); }
+    return out;
+  }
+  function scenaSintetica(tipo) {
+    const s = new T.Scene(); s.background = new T.Color(0x9fb8c8);
+    s.add(new T.HemisphereLight(0xffffff, 0x667755, 1.2));
+    const sole = new T.DirectionalLight(0xffffff, 2); sole.position.set(3, 5, 2); s.add(sole);
+    const mat = new T.MeshStandardMaterial({ color: 0xc8a070, roughness: 0.7 });
+    const c = new T.PerspectiveCamera(55, gl.drawingBufferWidth / Math.max(1, gl.drawingBufferHeight), 0.1, 500);
+    const geos = [];
+    if (tipo === "disegni") {
+      const g = new T.BoxGeometry(0.6, 0.6, 0.6); geos.push(g);
+      for (let i = 0; i < 800; i++) { const m = new T.Mesh(g, mat); m.position.set((i % 40) - 20, Math.floor(i / 40) - 10, -30); s.add(m); }
+      c.position.set(0, 0, 0);
+    } else if (tipo === "triangoli") {
+      const g = new T.SphereGeometry(1, 1000, 500); geos.push(g);
+      const m = new T.Mesh(g, mat); m.position.set(0, 0, -12); s.add(m); c.position.set(0, 0, 0);
+    } else {
+      const g = new T.PlaneGeometry(400, 400); geos.push(g);
+      const tm = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, transparent: true, opacity: 0.08, depthWrite: false });
+      for (let i = 0; i < 12; i++) { const m = new T.Mesh(g, tm); m.position.z = -5 - i * 0.1; s.add(m); }
+      c.position.set(0, 0, 0);
+    }
+    c.lookAt(0, 0, -1); c.updateMatrixWorld(true);
+    return { s, c, libera() { geos.forEach(g => g.dispose()); mat.dispose(); } };
+  }
+  async function frameNormali(n) {
+    const t = []; let prima = await new Promise(r => requestAnimationFrame(r));
+    const fine = performance.now() + 12000;
+    for (let i = 0; i < n && performance.now() < fine; i++) { const ora = await new Promise(r => requestAnimationFrame(r)); t.push(ora - prima); prima = ora; }
+    return { media: +(t.reduce((a, b) => a + b, 0) / Math.max(1, t.length)).toFixed(2), mediana: med(t), p95: p95(t), sopra33: t.filter(x => x > 33.4).length, n: t.length };
+  }
+  async function esegui() {
+    const t0 = performance.now();
+    while (performance.now() - t0 < 90000) {
+      if (/completamento arredi e mobilit/.test(AVVIO.rapporto?.() || "")) break;
+      await attesa(1000);
+    }
+    stato("città pronta, attendo che si assesti (10 s)…"); await attesa(10000);
+    ris.avvio = (AVVIO.rapporto?.() || "").trim();
+    stato("1/5 · fotogrammi normali (8 s)…");
+    ris.normali = await frameNormali(N(480));
+    stato("2/5 · prove della CPU…"); await raf();
+    ris.cpu = cpuBanco();
+    const prOrig = R.getPixelRatio(); ris.pixelRatio = prOrig;
+    const viste = {
+      corrente: [CAM.position.toArray(), new T.Vector3(0, 0, -1).applyQuaternion(CAM.quaternion).multiplyScalar(60).add(CAM.position).toArray()],
+      panoramica: [[0, 220, 380], [0, 0, 0]], dallAlto: [[0, 320, 1], [0, 0, 0]],
+      viale: [[-20, 14, 60], [30, 4, -40]], lungolago: [[-60, 25, 230], [-150, 0, 140]], quartiere: [[140, 35, -60], [80, 0, -150]]
+    };
+    ris.viste = {};
+    const fattori = [prOrig, prOrig * 0.625, Math.min(1, prOrig * 1.25)];
+    let i = 0;
+    for (const [nome, [pos, guarda]] of Object.entries(viste)) {
+      ris.viste[nome] = { pos, guarda };
+      for (const pr of fattori) {
+        stato(`3/5 · città, vista ${++i}/${Object.keys(viste).length * fattori.length}…`);
+        R.setPixelRatio(pr); await raf();
+        ris.viste[nome]["pr" + pr.toFixed(2)] = await misuraRender(S, camera(pos, guarda), N(24));
+      }
+    }
+    R.setPixelRatio(prOrig); await raf();
+    stato("4/5 · prove sintetiche della scheda grafica…");
+    ris.sintetiche = {};
+    for (const tipo of ["disegni", "triangoli", "riempimento"]) {
+      const sc = scenaSintetica(tipo);
+      ris.sintetiche[tipo] = await misuraRender(sc.s, sc.c, N(24));
+      sc.libera();
+    }
+    stato("5/5 · di nuovo fotogrammi normali (5 s)…");
+    ris.normaliDopo = await frameNormali(N(300));
+    ris.perf = (document.querySelector("#perf pre")?.textContent || "").split("\n").slice(0, 26).join("\n");
+    ris.durataS = +((performance.now() - t0) / 1000).toFixed(1);
+    mostra();
+  }
+  function mostra() {
+    const testo = JSON.stringify(ris);
+    box.textContent = "";
+    const h = document.createElement("div"); h.style.fontWeight = "600"; h.textContent = "Taratura completata. Copia il testo e incollalo nella chat.";
+    const area = document.createElement("textarea"); area.value = testo; area.readOnly = true;
+    area.style.cssText = "display:block;width:100%;height:140px;margin:8px 0;font:11px monospace";
+    const b = document.createElement("button"); b.textContent = "Copia"; b.style.cssText = "font:inherit;padding:6px 14px";
+    const esito = document.createElement("span");
+    b.onclick = async () => { try { await navigator.clipboard.writeText(testo); esito.textContent = " Copiato"; } catch (e) { area.select(); esito.textContent = " Seleziona tutto e copia (Ctrl+C)"; } };
+    const s = document.createElement("a"); s.textContent = " · Scarica file"; s.href = URL.createObjectURL(new Blob([testo], { type: "application/json" })); s.download = "taratura-scuola.json";
+    box.append(h, area, b, esito, s);
+    window.__TARATURA = ris;
+  }
+  esegui().catch(e => { ris.errore = String(e && e.stack || e); mostra(); });
+})();
+// --- citta-nuova-48 taratura fine ---
 if (DEBUG) {
   // INVERNO: diagnostica disponibile soltanto con ?debug.
   window.__INVERNO=INVERNO;

@@ -1,13 +1,13 @@
 {
-  "generatoIl": "2026-12-18T07:05:49.266Z",
+  "generatoIl": "2026-12-19T17:11:32.511Z",
   "profili": {
     "std": {
       "profilo": "std",
-      "codice": "2026-12-15-baia",
-      "impronta": "9305db1d076b8741",
+      "codice": "2026-12-19-ritocchi52",
+      "impronta": "e175f3cedee8cd33",
       "file": "precalc/std.clpc.gz",
-      "gzBytes": 7383579,
-      "rawBytes": 39154764,
+      "gzBytes": 7313889,
+      "rawBytes": 38695544,
       "geometrie": 444,
       "filariAlberi": 89,
       "rampeRitagli": 58,
@@ -35,17 +35,17 @@
         },
         "ordine": 4255093396
       },
-      "msBuild": 5012.9,
-      "msPack": 2038.2,
+      "msBuild": 5471,
+      "msPack": 2094.6,
       "privacyOk": true
     },
     "bassa": {
       "profilo": "bassa",
-      "codice": "2026-12-15-baia",
-      "impronta": "8ee9439c1c978193",
+      "codice": "2026-12-19-ritocchi52",
+      "impronta": "3226d8738e8c6779",
       "file": "precalc/bassa.clpc.gz",
-      "gzBytes": 4678811,
-      "rawBytes": 34250964,
+      "gzBytes": 4607294,
+      "rawBytes": 33791728,
       "geometrie": 193,
       "filariAlberi": 89,
       "rampeRitagli": 59,
@@ -73,8 +73,8 @@
         },
         "ordine": 4255093396
       },
-      "msBuild": 3791.6,
-      "msPack": 1662.1,
+      "msBuild": 3893.2,
+      "msPack": 1721,
       "privacyOk": true
     }
   }

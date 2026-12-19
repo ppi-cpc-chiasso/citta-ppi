@@ -1,8 +1,105 @@
+import { inZebra } from './segnaletica.js';
+import { distanza32 } from './viabilita32.js';
+
+// Stesso lato e stesso verso del braccio; un nome vale in entrambi i sensi.
+export function stessoBraccio(a, b) {
+  if (!a.stradaId || a.stradaId !== b.stradaId || (a.y51 != null) !== (b.y51 != null)) return false;
+  const verso = a.fx * b.fx + a.fz * b.fz;
+  return (a.tipo === 'nome' || b.tipo === 'nome' ? Math.abs(verso) : verso) > .7;
+}
+
+export function preparaPali(piano, linea, { viabilita, postoLibero = () => true, zebre = [] } = {}) {
+  const distanza = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+  const ordine = { fermata: 0, semaforo: 1, precedenza: 2, freccia: 3, attraversamento51: 4, divieto51: 4, preavviso51: 4, nome: 5 };
+  const manovre = new Map();
+  for (const t of viabilita?.rete.tratti || []) {
+    if (t.tipo !== 1) continue;
+    if (!manovre.has(t.ingressoId)) manovre.set(t.ingressoId, new Set());
+    manovre.get(t.ingressoId).add(t.tipoSvolta === 'inversione' ? null : t.freccia || 0);
+  }
+  const segnali = piano.segnali.flatMap(s => {
+    const direzioni = new Set((s.corsie || []).flatMap(id => [...(manovre.get(id) || [null])]));
+    const [direzione] = direzioni;
+    const freccia = !s.rotonda && direzioni.size === 1 && direzione != null ?
+      { ...s, tipo: 'freccia', direzione } : null;
+    if (s.tipo !== 'via') return freccia ? [s, freccia] : [s];
+    if (freccia) return [freccia];
+    const nome = piano.segnali.find(v => v.tipo === 'nome' && v.stradaId === s.stradaId)?.nome ||
+      s.stradaId.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase());
+    return [{ ...s, tipo: 'nome', nome }];
+  });
+  for (const f of linea.fermate) {
+    segnali.push({ ...f, x: f.x + f.fx * 3, z: f.z + f.fz * 3, tipo: 'fermata',
+      stradaId: viabilita?.rete.tratti[f.trattoId]?.stradaId });
+  }
+  segnali.sort((a, b) => ordine[a.tipo] - ordine[b.tipo]);
+  const gruppi = [];
+  for (const s of segnali) {
+    const vicini = gruppi.filter(g => g.some(v => stessoBraccio(v, s) && distanza(v, s) < 6));
+    if (!vicini.length) gruppi.push([s]);
+    else {
+      vicini[0].push(s);
+      for (const g of vicini.slice(1)) {
+        vicini[0].push(...g);
+        gruppi.splice(gruppi.indexOf(g), 1);
+      }
+    }
+  }
+  // Si posano prima i pali vincolati ai portali e alle pensiline, poi quelli sui bracci.
+  gruppi.sort((a, b) => Number(b[0].y51 != null) - Number(a[0].y51 != null));
+  const pali = [];
+  const cigli = (viabilita?.bordo || []).map(p => [...p, p[0]]);
+  const passi = Array.from({ length: 20 }, (_, i) => (i + 1) * .5);
+  const traversi = [0, ...Array.from({ length: 14 }, (_, i) => [-(i + 1) * .15, (i + 1) * .15]).flat()];
+  for (const supporti of gruppi) {
+    const [s] = supporti;
+    let posto = s;
+    const trovaPosto = (ref, paliEsistenti) => {
+      const libero = (x, z) => paliEsistenti.every(p => !stessoBraccio(p, ref) || distanza(p, { x, z }) >= 6) &&
+        !inZebra(x, z, zebre, .1) && postoLibero(x, z, .14);
+      // Il contorno unito coincide con il ciglio visibile, anche sui raccordi dei nodi.
+      for (const vicino of [true, false]) {
+        for (const u of [0, ...passi.map(d => -d), ...passi]) for (const v of traversi) {
+          const x = ref.x + ref.fx * u - ref.fz * v, z = ref.z + ref.fz * u + ref.fx * v;
+          if (!libero(x, z)) continue;
+          if (vicino && !cigli.some(p => {
+            const d = distanza32(x, z, p);
+            return d >= .5 && d <= .75;
+          })) continue;
+          if (vicino && cigli.some(p => distanza32(x, z, p) < .5)) continue;
+          return { ...ref, x, z };
+        }
+      }
+      return null;
+    };
+    if (viabilita && s.y51 == null) {
+      const trovato = trovaPosto(s, pali);
+      if (trovato) posto = trovato;
+    }
+    const basePalo = { ...posto, supporti, base: s.y51 ?? (s.tipo === 'fermata' ? .18 : .119), fine: 0 };
+    // Separa attraversamento51 su un palo dedicato vicino alle strisce solo se resta a >= 6 m dagli altri pali dello stesso braccio.
+    const pedoni = viabilita && s.y51 == null && supporti.length > 1
+      ? supporti.filter(x => x.tipo === 'attraversamento51') : [];
+    if (pedoni.length) {
+      const pRef = pedoni[0];
+      const postoPedoni = trovaPosto(pRef, [...pali, basePalo]);
+      if (postoPedoni) {
+        basePalo.supporti = supporti.filter(x => x.tipo !== 'attraversamento51');
+        pali.push(basePalo);
+        pali.push({ ...postoPedoni, supporti: pedoni, base: pRef.y51 ?? .119, fine: 0 });
+        continue;
+      }
+    }
+    pali.push(basePalo);
+  }
+  return pali;
+}
+
 // Compito 09: geometrie della segnaletica e delle fermate, raccolte per materiale.
-export function disegnaSegnaletica(C, merge, piano, linea, parent) {
+export function disegnaSegnaletica(C, merge, piano, linea, parent, informazioni, stalliSeparati, opzioni) {
   const g = new C.Group(); g.name = 'Città nuova · segnaletica e Linea 1'; parent.add(g);
   const opache = [], terra = [], vetri = [], targhe = [], luci = [], ostacoli = [], col = new C.Color();
-  const posa = new C.Object3D();
+  const posa = new C.Object3D(), cartelli = [], pali = preparaPali(piano, linea, opzioni);
   function aggiungi(geo, lista, colore, x, y, z, ry = 0) {
     let b = geo.index ? geo.toNonIndexed() : geo;
     if (b !== geo) geo.dispose();
@@ -12,7 +109,7 @@ export function disegnaSegnaletica(C, merge, piano, linea, parent) {
     b.setAttribute('color', new C.BufferAttribute(a, 3)); lista.push(b);
   }
   const box = (x, y, z, w, h, d, colore, ry = 0, lista = opache) => aggiungi(new C.BoxGeometry(w, h, d), lista, colore, x, y, z, ry);
-  const tubo = (x, y, z, h, r = 0.055) => { aggiungi(new C.CylinderGeometry(r, r, h, 8), opache, '#77828b', x, y, z); ostacoli.push({ x, z, r, top: y + h / 2 }); };
+  const tubo = (x, y, z, h, r = 0.055, ostacolo = true) => { aggiungi(new C.CylinderGeometry(r, r, h, 8), opache, '#77828b', x, y, z); if(ostacolo)ostacoli.push({ x, z, r, top: y + h / 2 }); };
   const tratto = (a, b, w, colore = '#f5f1de', lista = terra, y = 0.19) => {
 // --- citta-nuova-35 bianco inizio ---
     if(piano.segni35&&lista===terra&&colore!=='#f4c430')colore='#ffffff';
@@ -23,7 +120,15 @@ export function disegnaSegnaletica(C, merge, piano, linea, parent) {
       aggiungi(geo, lista, colore, x, y, z, ry);
     } else box(x, y, z, w, 0.18, l, colore, ry, lista);
   };
-  for (const l of piano.linee) tratto(l.a, l.b, l.larghezza, l.tipo === "bici" ? "#fff4c8" : "#f5f1de", terra, l.y || 0.19);
+  for (const l of piano.linee) {
+    if (l.curva49c) {
+      const geo = new C.BufferGeometry();
+      geo.setAttribute('position', new C.Float32BufferAttribute(l.punti35.flatMap(([x,z]) => [x,l.y,z]), 3));
+      geo.setIndex([0,2,1,0,3,2]);
+      geo.computeVertexNormals();
+      aggiungi(geo, terra, '#ffffff', 0, 0, 0);
+    } else tratto(l.a, l.b, l.larghezza, l.tipo === "bici" ? "#fff4c8" : "#f5f1de", terra, l.y || 0.19);
+  }
 // --- citta-nuova-35 triangoli inizio ---
   for(const t of piano.triangoli35||[]){const geo=new C.BufferGeometry();geo.setAttribute('position',new C.Float32BufferAttribute(t.punti.flatMap(p=>[p[0],.207,p[1]]),3));geo.setIndex([0,2,1]);geo.computeVertexNormals();aggiungi(geo,terra,'#ffffff',0,0,0);}
 // --- citta-nuova-35 triangoli fine ---
@@ -49,37 +154,222 @@ export function disegnaSegnaletica(C, merge, piano, linea, parent) {
     tratto(simbolo(p, 0, 0.45), simbolo(p, 0.65, 0), 0.065, '#fff4c8', terra, 0.12);
     tratto(simbolo(p, 0.65, 0), simbolo(p, -0.65, 0), 0.065, '#fff4c8', terra, 0.12);
   }
-  // Un solo atlante per cartelli, nomi delle vie e paline.
-  const voci = [...piano.segnali.flatMap(s => s.tipo === 'semaforo' ? s.precedenza ? [{ ...s, tipo: 'precedenza' }] : [] : [s]), ...linea.fermate.map(f => ({ ...f, tipo: 'fermata', nome: f.nome }))];
-  const tela = document.createElement('canvas'); tela.width = 1024; tela.height = 2 ** Math.ceil(Math.log2(Math.ceil(voci.length / 4) * 128));
-  const ctx = tela.getContext('2d');
-  function targa(voce, i, x, y, z, ry, w, h) {
-    const u = i % 4 * 256, v = Math.floor(i / 4) * 128;
-    ctx.fillStyle = '#e3e7e8'; ctx.fillRect(u, v, 256, 128);
-    if (voce.tipo === 'precedenza') {
-      ctx.fillStyle = '#cf272c'; ctx.beginPath(); ctx.moveTo(u + 78, v + 12); ctx.lineTo(u + 178, v + 12); ctx.lineTo(u + 128, v + 116); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(u + 91, v + 21); ctx.lineTo(u + 165, v + 21); ctx.lineTo(u + 128, v + 96); ctx.closePath(); ctx.fill();
-      if (voce.rotonda) { ctx.fillStyle = '#1265ad'; ctx.beginPath(); ctx.arc(u + 218, v + 64, 27, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = 'bold 42px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('↺', u + 218, v + 79); }
-    } else {
-      ctx.fillStyle = '#17496e'; ctx.fillRect(u + 4, v + 4, 248, 120); ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
-      ctx.font = 'bold 23px sans-serif'; ctx.fillText(voce.tipo === 'fermata' ? 'BUS · LINEA 1' : 'CITY LAB', u + 128, v + 43);
-      ctx.font = '22px sans-serif'; ctx.fillText(voce.nome || voce.stradaId.replace(/-/g, ' '), u + 128, v + 83, 236);
-    }
-    const geo = new C.PlaneGeometry(w, h), uv = geo.attributes.uv;
-    for (let k = 0; k < uv.count; k++) uv.setXY(k, (u + 2 + uv.getX(k) * 252) / tela.width, 1 - (v + 2 + (1 - uv.getY(k)) * 124) / tela.height);
-    box(x, y, z, w, h, 0.04, '#a9b0b3', ry);
-    geo.rotateY(ry); geo.translate(x + Math.sin(ry) * 0.025, y, z + Math.cos(ry) * 0.025); targhe.push(geo);
-  }
+  const rPalo = .055, spessore = .03, distanzaFaccia = .095, gapVerticale = .08;
+  const perPalo = new Map();
   let tile = 0;
-  for (const s of piano.segnali) {
-    tubo(s.x, 1.45, s.z, 2.6);
-    // La normale frontale (-tangente) guarda chi arriva, mai chi esce dall'incrocio.
-    const ry = s.tipo === "nome" ? Math.atan2(s.fz, -s.fx) : Math.atan2(-s.fx, -s.fz);
-    if (s.tipo === 'semaforo') {
-      box(s.x, 2.8, s.z, 0.36, 1.15, 0.26, '#1c242a', ry);
-      for (let i = 0; i < 3; i++) luci.push({ segnale: s, lente: i, x: s.x - s.fx * 0.15, y: 3.15 - i * 0.34, z: s.z - s.fz * 0.15, ry });
-      if (s.precedenza) targa({ ...s, tipo: 'precedenza' }, tile++, s.x, 1.9, s.z, ry, 1, 0.7);
-    } else targa(s, tile++, s.x, 2.5, s.z, ry, s.tipo === 'nome' ? 2.3 : 1.4, s.tipo === 'nome' ? 0.6 : 0.9);
+  for (const palo of pali) {
+    const segnali = palo.supporti.flatMap(s => {
+      if (s.tipo === 'semaforo') return s.precedenza ? [{ ...s, tipo: 'precedenza' }] : [];
+      if (s.tipo === 'precedenza' && s.rotonda) return [s, { ...s, tipo: 'rotonda' }];
+      if (s.tipo === 'fermata' && informazioni) return [];
+      return [s];
+    });
+    const ordine = ['precedenza', 'rotonda', 'freccia', 'attraversamento51', 'divieto51', 'preavviso51', 'fermata', 'nome'];
+    segnali.sort((a, b) => ordine.indexOf(a.tipo) - ordine.indexOf(b.tipo));
+    const nomi = new Set();
+    const tabelle = segnali.filter(s => {
+      if (s.tipo !== 'nome') return true;
+      if (nomi.has(s.nome)) return false;
+      nomi.add(s.nome);
+      return true;
+    });
+    perPalo.set(palo, tabelle.map(s => ({ s, i: tile++ })));
+  }
+
+  // Un solo atlante frontale, senza filtraggio fra celle. I retri stanno nel lotto opaco.
+  const tela = document.createElement('canvas'), colonne = 12;
+  tela.width = colonne * 256;
+  tela.height = Math.max(1, Math.ceil(tile / colonne)) * 128;
+  const ctx = tela.getContext('2d');
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  function freccia(x, y, angolo, l, w) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angolo);
+    ctx.beginPath();
+    for (const [u, v] of [[0, 0], [-.38, -.58], [-.38, -.21], [-1, -.21], [-1, .21], [-.38, .21], [-.38, .58]]) {
+      ctx.lineTo(u * l, v * w);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+  function misura(testo) {
+    const m = ctx.measureText(testo);
+    return Math.max(m.width, (m.actualBoundingBoxLeft ?? 0) + (m.actualBoundingBoxRight ?? 0));
+  }
+  function targa(s, palo, i, sotto) {
+    const tipo = s.tipo;
+    const triangolo = tipo === 'precedenza', disco = tipo === 'rotonda' || tipo === 'freccia';
+    const nomeVia = tipo === 'nome';
+    const testo = s.nome || '';
+    ctx.font = 'bold 30px sans-serif';
+    const w = triangolo ? .8 : tipo === 'rotonda' ? .66 : disco ? .6 :
+      nomeVia ? Math.max(.75, Math.min(.85, (misura(testo) + 28) * .20 / 64)) : tipo === 'attraversamento51' ? .57 : .67;
+    const h = triangolo ? w * Math.sqrt(3) / 2 : disco ? w : nomeVia ? .20 :
+      tipo === 'attraversamento51' ? .56 : tipo === 'fermata' ? .42 : .28;
+    const spessoreTab = nomeVia ? .035 : spessore;
+    const scala = Math.min(252 / w, 124 / h), tw = w * scala, th = h * scala;
+    const u = i % colonne * 256 + 128, v = Math.floor(i / colonne) * 128 + 64;
+    const colore = triangolo ? '#c9232d' : disco || tipo === 'attraversamento51' ? '#175c9f' :
+      tipo === 'divieto51' ? '#b5262e' : '#17496e';
+    ctx.fillStyle = colore;
+    ctx.fillRect(u - 128, v - 64, 256, 128);
+    ctx.fillStyle = '#fff';
+    let testoLargo = 0;
+    const scrivi = (riga, y, dim) => {
+      ctx.font = 'bold ' + dim + 'px sans-serif';
+      const limite = tw * .87;
+      const larghezza = misura(riga);
+      if (larghezza > limite) ctx.font = 'bold ' + Math.max(1, Math.floor(dim * limite / larghezza)) + 'px sans-serif';
+      const effettiva = Math.min(limite, misura(riga));
+      ctx.fillText(riga, u, y, limite);
+      testoLargo = Math.max(testoLargo, effettiva / scala);
+    };
+
+    if (triangolo) {
+      ctx.beginPath();
+      ctx.moveTo(u - tw * .36, v - th * .39);
+      ctx.lineTo(u + tw * .36, v - th * .39);
+      ctx.lineTo(u, v + th * .33);
+      ctx.closePath();
+      ctx.fill();
+    } else if (tipo === 'rotonda') {
+      const r = tw * .28;
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = tw * .061;
+      for (let k = 0; k < 3; k++) {
+        const a = -k * Math.PI * 2 / 3, b = a - .97;
+        ctx.beginPath();
+        ctx.arc(u, v, r, a, b, true);
+        ctx.stroke();
+        freccia(u + r * Math.cos(b), v + r * Math.sin(b), b - Math.PI / 2, tw * .15, tw * .18);
+      }
+    } else if (disco) {
+      const dx = Math.sign(s.direzione || 0);
+      freccia(u + dx * tw * .28, v - (dx ? 0 : tw * .28), dx ? (dx > 0 ? 0 : Math.PI) : -Math.PI / 2, tw * .56, tw * .31);
+    } else if (tipo === 'attraversamento51') {
+      ctx.beginPath();
+      ctx.moveTo(u, v - th * .42);
+      ctx.lineTo(u + tw * .35, v + th * .22);
+      ctx.lineTo(u - tw * .35, v + th * .22);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = ctx.strokeStyle = '#173345';
+      ctx.beginPath();
+      ctx.arc(u + tw * .035, v - th * .21, th * .048, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = th * .035;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(u + tw * .02, v - th * .13);
+      ctx.lineTo(u - tw * .02, v + th * .01);
+      ctx.lineTo(u - tw * .11, v + th * .14);
+      ctx.moveTo(u - tw * .02, v + th * .01);
+      ctx.lineTo(u + tw * .08, v + th * .14);
+      ctx.moveTo(u - tw * .1, v - th * .03);
+      ctx.lineTo(u + tw * .01, v - th * .11);
+      ctx.lineTo(u + tw * .1, v - th * .02);
+      ctx.stroke();
+      ctx.fillStyle = '#fff';
+      scrivi(testo, v + th * .35, 19);
+    } else if (tipo === 'fermata') {
+      scrivi('BUS · LINEA 1', v - th * .22, 24);
+      scrivi(testo, v + th * .19, 26);
+    } else {
+      scrivi(testo, v, Math.floor(th * (nomeVia ? .52 : .30)));
+    }
+
+    const punti = triangolo ? [[0, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]] :
+      disco ? Array.from({ length: 20 }, (_, k) => {
+        const a = k * Math.PI / 10;
+        return [Math.cos(a) * w / 2, Math.sin(a) * h / 2];
+      }) : [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]];
+    const forma = new C.Shape(punti.map(([x, y]) => new C.Vector2(x, y)));
+    const geo = new C.ShapeGeometry(forma);
+    const retro = geo.clone();
+    retro.rotateY(Math.PI);
+    const ry = nomeVia ? Math.atan2(s.fz, -s.fx) : Math.atan2(-s.fx, -s.fz);
+    const nx = Math.sin(ry), nz = Math.cos(ry), y = sotto + h / 2;
+    // Il nome sporge a bandiera, con l'attacco vicino all'estremità interna.
+    const braccio = nomeVia ? Math.min(.35, w / 2 - .09) : 0;
+    const x = palo.x + nx * (distanzaFaccia - spessoreTab / 2) + nz * braccio;
+    const z = palo.z + nz * (distanzaFaccia - spessoreTab / 2) - nx * braccio;
+    const pos = geo.attributes.position, uv = geo.attributes.uv;
+    for (let k = 0; k < uv.count; k++) {
+      uv.setXY(k, (u + pos.getX(k) * scala) / tela.width, 1 - (v - pos.getY(k) * scala) / tela.height);
+    }
+    if (nomeVia) {
+      // Targa nome via bifacciale: usa la stessa cella dell'atlante su entrambi i lati, senza DoubleSide.
+      const retroUV = retro.attributes.uv, retroPos = retro.attributes.position;
+      for (let k = 0; k < retroUV.count; k++) {
+        retroUV.setXY(k, (u - retroPos.getX(k) * scala) / tela.width, 1 - (v - retroPos.getY(k) * scala) / tela.height);
+      }
+      retro.rotateY(ry);
+      retro.translate(x - nx * spessoreTab / 2, y, z - nz * spessoreTab / 2);
+      targhe.push(retro);
+    } else {
+      aggiungi(retro, opache, '#a9b0b3', x - nx * spessoreTab / 2, y, z - nz * spessoreTab / 2, ry);
+    }
+    geo.rotateY(ry);
+    geo.translate(x + nx * spessoreTab / 2, y, z + nz * spessoreTab / 2);
+    targhe.push(geo);
+    const lati = [];
+    for (let k = 0; k < punti.length; k++) {
+      const [ax, ay] = punti[k], [bx, by] = punti[(k + 1) % punti.length], n = spessoreTab / 2;
+      lati.push(ax, ay, -n, bx, by, -n, bx, by, n, ax, ay, -n, bx, by, n, ax, ay, n);
+    }
+    const bordo = new C.BufferGeometry();
+    bordo.setAttribute('position', new C.Float32BufferAttribute(lati, 3));
+    bordo.computeVertexNormals();
+    aggiungi(bordo, opache, colore, x, y, z, ry);
+    for (const dy of [-.23, .23]) {
+      box(palo.x + nx * .048, y + h * dy, palo.z + nz * .048, .05, .05, .05, '#404952', ry);
+    }
+    cartelli.push({ palo, tipo, x, y, z, ry, w, h, spessore: spessoreTab, testoLargo });
+    return h;
+  }
+  for (const palo of pali) {
+    const segnale = palo.supporti.find(s => s.tipo === 'semaforo');
+    const fermata = palo.supporti.some(s => s.tipo === 'fermata') && informazioni;
+    let sotto = palo.base + 2.22;
+    const sulPalo = perPalo.get(palo);
+    // Sul palo della fermata le altre indicazioni partono sopra il cartello giallo.
+    if (fermata) sotto += .94;
+    // Dal basso verso l'alto, prima gli avvisi e poi il segnale principale.
+    for (const { s, i } of sulPalo.filter(v => v.s.tipo !== 'nome').reverse()) {
+      sotto += targa(s, palo, i, sotto) + gapVerticale;
+    }
+    if (segnale) {
+      palo.lanterna = sotto - .02 + .625;
+      if (!opzioni?.semaforiEsterni) {
+        const ry = Math.atan2(-segnale.fx, -segnale.fz);
+        box(palo.x, palo.lanterna, palo.z, .36, 1.15, .26, '#1c242a', ry);
+        for (let i = 0; i < 3; i++) {
+          luci.push({ segnale, lente: i, x: palo.x - segnale.fx * .15, y: palo.lanterna + .35 - i * .34, z: palo.z - segnale.fz * .15, ry });
+        }
+      }
+      sotto += 1.35;
+    }
+    for (const { s, i } of sulPalo.filter(v => v.s.tipo === 'nome')) sotto += targa(s, palo, i, sotto) + gapVerticale;
+    palo.fine = sotto - gapVerticale + .04;
+    if (fermata) {
+      // Il palo finisce nel collare sotto il display; il collo regge la targa.
+      // Il sostegno degli altri segnali, se presenti, riparte sopra la targa.
+      const fine = palo.base + 1.48, davanti = Math.atan2(palo.fz, -palo.fx);
+      tubo(palo.x, (palo.base + fine) / 2, palo.z, fine - palo.base);
+      if (sulPalo.length || segnale) {
+        const base = palo.base + 3.04;
+        tubo(palo.x, (base + palo.fine) / 2, palo.z, palo.fine - base, rPalo, false);
+      }
+      palo.tratti = [[palo.base, fine]];
+      if (sulPalo.length || segnale) palo.tratti.push([palo.base + 3.04, palo.fine]);
+      box(palo.x, fine + .015, palo.z, .11, .05, .16, '#2c323a', davanti);
+      box(palo.x, palo.base + 2.06, palo.z, .07, .36, .12, '#2c323a', davanti);
+    } else if (!segnale || !opzioni?.semaforiEsterni) {
+      tubo(palo.x, (palo.base + palo.fine) / 2, palo.z, palo.fine - palo.base, rPalo, palo.y51 == null);
+    } else ostacoli.push({ x: palo.x, z: palo.z, r: rPalo, top: palo.fine });
   }
   let contatto = null;
   for (const f of linea.fermate) {
@@ -90,20 +380,9 @@ export function disegnaSegnaletica(C, merge, piano, linea, parent) {
     box(f.x, 2.82, f.z, 6, 0.13, 1.5, '#637782', ry);
     const back = p(0, 0.6); box(back.x, 1.65, back.z, 5.3, 1.8, 0.06, '#b7d9e0', ry, vetri);
     const sedile = p(-0.7, 0.4); box(sedile.x, 0.65, sedile.z, 2.6, 0.12, 0.45, '#b18b60', ry);
-// --- citta-nuova-36 palina-prima inizio ---
-/*
-// --- citta-nuova-36 palina-prima fine ---
-    const palo = p(3, 0); tubo(palo.x, 1.6, palo.z, 2.9); targa(voci[tile], tile++, palo.x, 2.65, palo.z, Math.atan2(f.fz, -f.fx), 1.3, 0.7);
-// --- citta-nuova-36 palina-dopo inizio ---
-*/
-    const palo=p(3,0);tubo(palo.x,arguments[5] ? .89 : 1.6,palo.z,arguments[5] ? 1.48 : 2.9);
-    if(arguments[5])box(palo.x,2.10,palo.z,.07,.35,.12,'#2c323a',ry);
-    if(!arguments[5])targa(voci[tile],tile,palo.x,2.65,palo.z,Math.atan2(f.fz,-f.fx),1.3,.7);
-    tile++;
-// --- citta-nuova-36 palina-dopo fine ---
 // --- citta-nuova-33 segnaletica-bus-terra inizio ---
 // --- citta-nuova-42 stalli-bus-apri inizio ---
-    if (!arguments[6]) {
+    if (!stalliSeparati) {
 // --- citta-nuova-42 stalli-bus-apri fine ---
     // Segnaletica a terra "BUS" gialla e delimitazione stallo sulla corsia del bus (0 draw call extra: unita in terra).
     const bp = (u, v) => ({ x: f.bx + f.fx * u - f.fz * v, z: f.bz + f.fz * u + f.fx * v });
@@ -140,12 +419,13 @@ export function disegnaSegnaletica(C, merge, piano, linea, parent) {
     const geo = merge(lista, false), m = new C.Mesh(geo, mat); m.name = '09: ' + nome; g.add(m); lista.forEach(p => p.dispose()); return m;
   }
 // --- citta-nuova-36 informazioni-montaggio inizio ---
-  arguments[5]?.(C,merge,linea,g,box,tubo);
+  informazioni?.(C,merge,linea,g,box,tubo,pali,cartelli);
 // --- citta-nuova-36 informazioni-montaggio fine ---
   unisci(opache, new C.MeshLambertMaterial({ vertexColors: true }), 'pali pensiline e ricarica');
   unisci(terra, new C.MeshBasicMaterial({ vertexColors: true }), 'margini corsie arresti e frecce');
   unisci(vetri, new C.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.28, depthWrite: false, side: C.DoubleSide }), 'vetri pensiline');
   const tex = new C.CanvasTexture(tela); tex.colorSpace = C.SRGBColorSpace;
+  tex.generateMipmaps = false; tex.minFilter = C.LinearFilter;
   unisci(targhe, new C.MeshLambertMaterial({ map: tex }), 'cartelli vie e paline');
   const lampade = new C.InstancedMesh(new C.CircleGeometry(0.125, 12), new C.MeshBasicMaterial({ toneMapped: false }), luci.length);
   lampade.name = '09: luci semafori dal motore'; g.add(lampade);
@@ -154,7 +434,7 @@ export function disegnaSegnaletica(C, merge, piano, linea, parent) {
   }
   const stati = new Map();
   return {
-    gruppo: g, ostacoli,
+    gruppo: g, ostacoli, cartelli, pali,
     aggiorna(luceSegnale, ricarica, dt = 0) {
       let cambia = false;
       for (let i = 0; i < luci.length; i++) {

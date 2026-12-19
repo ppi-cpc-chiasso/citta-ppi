@@ -33,7 +33,7 @@ export function compilaSegnaletica(rete, mappa, zebre, postoLibero = () => true,
   // Gli arresti sono già disegnati dal compito 08; qui si conserva soltanto il suo inventario.
   const segnali = [], frecce = [], linee = [], bici = [], mancanti = [];
   const camp = new Float64Array(5);
-  const posizioneLibera = (x, z, r = 0.2) => !inCarreggiata(x, z, mappa, r + 0.3) && !inZebra(x, z, zebre, r + 0.5) && postoLibero(x, z, r) && !segnali.some(s => Math.hypot(x - s.x, z - s.z) < 1.6);
+  const posizioneLibera = (x, z, r = 0.2, ciglio = false) => !inCarreggiata(x, z, mappa, r + 0.3) && !inZebra(x, z, zebre, r + 0.5) && postoLibero(x, z, r, ciglio) && !segnali.some(s => Math.hypot(x - s.x, z - s.z) < 1.6);
   const bordo = (t, s) => {
     const strada = rete.strade.find(v => v.id === t.stradaId);
 // --- citta-nuova-32 offset-segnali inizio ---
@@ -93,6 +93,19 @@ export function compilaSegnaletica(rete, mappa, zebre, postoLibero = () => true,
         }
       }
 // --- citta-nuova-42 ricerca-bordo fine ---
+      if(!posto&&esterna.stradaId==='viale-ovest-3'&&rete.viabilita35){
+        // Sulla corda fra i due anelli il tratto di corsia è corto.
+        // Cerca dal ciglio del ramo, compresa la parte coperta dai raccordi.
+        const strada=mappa.strade.find(s=>s.id===esterna.stradaId);
+        const via=esterna.senso===1?strada.punti:strada.punti.slice().reverse();
+        const L=lunghezzaVia(via);
+        cerca: for(const margine of [.8,1.3,1.8,2.3]){
+          for(let d=L/2;d<L*.68;d+=.5){
+            const p=puntoVia(via,d,strada.larghezza/2+margine);
+            if(posizioneLibera(p.x,p.z,.2,true)){posto=p;break cerca;}
+          }
+        }
+      }
       if (posto) segnali.push({ ...posto, tipo, nodoId: n.id, stradaId: esterna.stradaId, senso: esterna.senso, corsie: corsie.map(t => t.id), semaforo, mask, precedenza, rotonda: n.tipo === 'rotonda' });
       else mancanti.push(n.id + ':' + esterna.stradaId + ':' + esterna.senso);
       for (const t of corsie) {
