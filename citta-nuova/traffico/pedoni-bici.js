@@ -403,7 +403,9 @@ function* passiMobilita34(mappa,geo,motore,solidi) {
     return ok;
   }
   function richiedi(p,z){if(!z.inAttesa.includes(p))z.inAttesa.push(p);}
-  function scegli(p){const zs=zebrePerComp[p.nodo.componente];let target;if(zs&&zs.length){const z=zs[(p.destinazione++ + p.id)%zs.length];target=z.a===p.nodo?z.b:Math.hypot(p.nodo.x-z.a.x,p.nodo.z-z.a.z)<Math.hypot(p.nodo.x-z.b.x,p.nodo.z-z.b.z)?z.b:z.a;}else{const c=grafo.componenti[p.nodo.componente];target=c[(rng()*c.length)|0];}p.percorso=grafo.percorso(p.nodo,target);p.i=0;}
+  // citta-nuova-57: chi ha appena attraversato non torna indietro sulle stesse strisce (prima faceva avanti e indietro).
+  function scegli(p){const uz=p.ultimaZebra57;if(!uz)return scegli0(p);for(let k=0;k<6;k++){scegli0(p);if(!p.percorso.some(e=>e.zebra===uz))return;}const c=grafo.componenti[p.nodo.componente];for(let k=0;k<8;k++){p.percorso=grafo.percorso(p.nodo,c[(rng()*c.length)|0]);p.i=0;if(p.percorso.length&&!p.percorso.some(e=>e.zebra===uz))return;}scegli0(p);}
+  function scegli0(p){const zs=zebrePerComp[p.nodo.componente];let target;if(zs&&zs.length){const z=zs[(p.destinazione++ + p.id)%zs.length];target=z.a===p.nodo?z.b:Math.hypot(p.nodo.x-z.a.x,p.nodo.z-z.a.z)<Math.hypot(p.nodo.x-z.b.x,p.nodo.z-z.b.z)?z.b:z.a;}else{const c=grafo.componenti[p.nodo.componente];target=c[(rng()*c.length)|0];}p.percorso=grafo.percorso(p.nodo,target);p.i=0;}
   function aggiungiPedone(spec={}){let n=spec.nodo||grafo.vicino(spec.x||0,spec.z||0,20);if(!n)n=grafo.componenti.reduce((a,b)=>a.length>b.length?a:b)[pedoni.length%grafo.componenti.reduce((a,b)=>a.length>b.length?a:b).length];const p={id:pedoni.length,nodo:n,x:n.x,z:n.z,fx:0,fz:1,semiL:.28,semiW:.28,v:0,vel:spec.vel||1.3,percorso:[],i:0,s:0,cross:null,attesa:0,fermo:0,maxFermo:0,destinazione:0,attivo:true,...spec};p.x=n.x;p.z=n.z;pedoni.push(p);scegli(p);return p;}
   function aggiornaPedoni(dt){if(!(dt>0))return;tempo+=dt;passoId++;inAggiornaPedoni=true;
     for(let zi=0;zi<tutteZebre.length;zi++){const z=tutteZebre[zi];z.riposo=z.riposo>dt?z.riposo-dt:0;z.inAttesa.length=0;}
@@ -417,7 +419,7 @@ function* passiMobilita34(mappa,geo,motore,solidi) {
     const finestra=mappa.viabilita32||tempo%24<3;
 // --- citta-nuova-32 finestra32 fine ---
     for(let pi=0;pi<pedoni.length;pi++){const p=pedoni[pi];p.v=0;if(!p.attivo&&!p.cross)continue;let e=p.percorso[p.i];if(!e){scegli(p);e=p.percorso[p.i];if(!e)continue;}
-      if(e.zebra&&!p.cross){const z=e.zebra;if(finestra)richiedi(p,z);p.attesa+=dt;if(!finestra||z.riposo>0||z.attivi.length&&tempo>z.fineLotto||!sicura(z)){p.fermo+=dt;if(p.fermo>p.maxFermo)p.maxFermo=p.fermo;if(p.attesa>28){const a=p.nodo.archi.find(a=>!a.zebra);if(a){p.percorso=[a];p.i=0;p.s=0;p.attesa=0;}}continue;}if(!z.attivi.length)z.fineLotto=tempo+1;p.cross=z;p.inizioCross=tempo;z.attivi.push(p);p.attesa=0;z.usi++;}
+      if(e.zebra&&!p.cross){const z=e.zebra;/* citta-nuova-57: al semaforo chiede il passaggio solo col verde pedonale, altrimenti le auto col verde si fermano per pedoni che non possono partire */if(finestra&&(!mappa.viabilita32||verdePedonale32(z)))richiedi(p,z);p.attesa+=dt;if(!finestra||z.riposo>0||z.attivi.length&&tempo>z.fineLotto||!sicura(z)){p.fermo+=dt;if(p.fermo>p.maxFermo)p.maxFermo=p.fermo;if(p.attesa>28){const a=p.nodo.archi.find(a=>!a.zebra);if(a){p.percorso=[a];p.i=0;p.s=0;p.attesa=0;}}continue;}if(!z.attivi.length)z.fineLotto=tempo+1;p.cross=z;p.inizioCross=tempo;z.attivi.push(p);p.attesa=0;z.usi++;}
       const vel=e.zebra?Math.max(1.8,p.vel):p.vel,resto=e.l-p.s,ds=Math.min(resto,vel*dt);const xx=e.a.x+(e.b.x-e.a.x)*(p.s+ds)/e.l,zz=e.a.z+(e.b.z-e.a.z)*(p.s+ds)/e.l;
       if(toccaVeicolo(p,xx,zz)){p.fermo+=dt;if(p.fermo>p.maxFermo)p.maxFermo=p.fermo;
 // --- citta-nuova-29 attraversamento-bloccato inizio ---
@@ -438,7 +440,7 @@ function* passiMobilita34(mappa,geo,motore,solidi) {
         if(p.cross)pedoniInCross.push(p);
         continue;}
       p.s+=ds;p.v=ds/dt;p.fx=(e.b.x-e.a.x)/e.l;p.fz=(e.b.z-e.a.z)/e.l;p.x=e.a.x+p.fx*p.s;p.z=e.a.z+p.fz*p.s;p.fermo=0;
-      if(p.s>=e.l-1e-8){p.nodo=e.b;p.i++;p.s=0;if(p.cross){const z=p.cross;z.attivi.splice(z.attivi.indexOf(p),1);if(!z.attivi.length)z.riposo=3;p.cross=null;}}
+      if(p.s>=e.l-1e-8){p.nodo=e.b;p.i++;p.s=0;if(p.cross){const z=p.cross;p.ultimaZebra57=z;z.attivi.splice(z.attivi.indexOf(p),1);if(!z.attivi.length)z.riposo=3;p.cross=null;}}
       if(p.cross)pedoniInCross.push(p);
     }
     inAggiornaPedoni=false;
