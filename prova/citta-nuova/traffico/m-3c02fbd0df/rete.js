@@ -281,7 +281,7 @@ function accorciaPolilineaAiNodi(punti, nodoInizio, nodoFine, larghezzaStrada, a
 // --- citta-nuova-32 trim inizio ---
   if(nodoInizio?.viabilita32||nodoFine?.viabilita32){
     const length=punti.slice(1).reduce((s,p,i)=>s+Math.hypot(p[0]-punti[i][0],p[1]-punti[i][1]),0);
-    const trim=n=>n?.tipo==='rotonda'?(n.raggio||16)+10:n?.tipo==='incrocio'?(n.id==='j-est'?16:n.id==='j-med'?20:n.id==='j-centro'?20:['j-ovest','j-spina','j-arco','j-diag','anello-ovest','anello-est'].includes(n.id)?10:larghezzaStrada>=14?15:11):0;
+    const trim=n=>n?.tipo==='rotonda'?(n.raggio||16)+10:n?.tipo==='incrocio'?(n.id==='j-med'?20:n.id==='j-centro'?20:['j-ovest','j-spina','j-arco','j-diag','anello-ovest','anello-est'].includes(n.id)?10:larghezzaStrada>=14?15:11):0;
 // --- citta-nuova-35 trim-curve-prima inizio ---
 /*
 // --- citta-nuova-35 trim-curve-prima fine ---

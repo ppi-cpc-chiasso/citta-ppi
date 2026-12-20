@@ -70,6 +70,8 @@ export function preparaMappa32(m) {
     ]
   };
 // --- citta-nuova-43 ospedale-mappa fine ---
+  // Dopo lo smoothing: la rotatoria e i T non vengono più raddrizzati.
+  if(m.viabilita39)preparaBivi49(m);
   // Una rete continua sul lago. I frammenti dei viali vengono soppressi, non chiusi a circuito.
   // I due rami già previsti sulle penisole si innestano sul punto più vicino della dorsale.
   const main=m.lungolago.pistaBici;
@@ -81,8 +83,6 @@ export function preparaMappa32(m) {
 // --- citta-nuova-42b itinerario inizio ---
   if(m.viabilita39)deviaPiste42b(m);
 // --- citta-nuova-42b itinerario fine ---
-  // Dopo lo smoothing: la rotatoria e i T non vengono più raddrizzati.
-  if(m.viabilita39)preparaBivi49(m);
   // Via continua davanti all'ospedale: dopo i bivi, così la curva non viene riscritta.
   preparaOspedale49b(m);
   if(m.viabilita39)preparaCurve49c(m);

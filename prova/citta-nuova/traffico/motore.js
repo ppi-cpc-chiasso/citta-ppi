@@ -175,7 +175,10 @@ function preparaSemafori(mot) {
     const durataFase = mot.urbano ? Math.min(VERDE + GIALLO + TUTTO_ROSSO, 28 / fasi.length) : VERDE + GIALLO + TUTTO_ROSSO;
 // --- citta-nuova-32 fasi32 inizio ---
     } // durata storica in ambito separato
-    const durataFase = rete.viabilita32 ? 18.5 : mot.urbano ? Math.min(VERDE + GIALLO + TUTTO_ROSSO,28/fasi.length) : VERDE+GIALLO+TUTTO_ROSSO;
+    // Sulle tratte corte, verdi più frequenti evitano che la coda risalga fino alla rotatoria a monte.
+    const durataFase = rete.viabilita32
+      ? Math.min(18.5, 30 / fasi.length)
+      : mot.urbano ? Math.min(VERDE + GIALLO + TUTTO_ROSSO, 28 / fasi.length) : VERDE + GIALLO + TUTTO_ROSSO;
 // --- citta-nuova-32 fasi32 fine ---
     const ciclo = durataFase * fasi.length;
     const offset = (Math.hypot(inc.x, inc.z) / 10) % ciclo;
@@ -683,6 +686,7 @@ function valutaIncrocio(mot, v, vTarget) {
   const inc = man._inc;
   const sem = inc.semaforo;
   const distFront = sStop - v.s;
+  let oltreLineaSemaforo = false;
 // --- citta-nuova-32 stop-rosso inizio ---
   if(mot.rete.viabilita32&&sem&&tr.stopSemaforo32!=null){
     const verde=sem.stato===0&&sem.stradeFasi[sem.fase].includes(man.stradaIngresso);
@@ -694,12 +698,14 @@ function valutaIncrocio(mot, v, vTarget) {
       mot.ferma=Math.min(mot.ferma,Math.max(0,dist));v.motivo=2;
       return Math.min(vTarget,Math.sqrt(Math.max(0,6*dist)),Math.max(0,dist)*1.4);
     }
-    if(dist<-.25&&v.v>1)return vTarget;
+    // Chi ha superato la linea può sgomberare anche dopo il cambio di fase.
+    // I conflitti con i veicoli ancora in manovra valgono fino all'ingresso nell'incrocio.
+    oltreLineaSemaforo=dist<-.25&&v.v>1;
   }
 // --- citta-nuova-32 stop-rosso fine ---
   let perRosso = false;
 
-  if (sem) {
+  if (sem && !oltreLineaSemaforo) {
     const bit = v.urbano ? sem.stradeFasi[sem.fase].includes(man.stradaIngresso) : man.localIdx < 31 ? (sem.mask & (1 << man.localIdx)) !== 0 : true;
     if (sem.stato === 2 || !bit) {
       // Chi ha già superato la linea d'arresto con il giallo sgombera l'incrocio durante il tutto-rosso.
