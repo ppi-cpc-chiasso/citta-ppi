@@ -122,6 +122,9 @@ export function chiudi38(value){
   const nodes=[],seen=new Map(),buffers=[];let offset=0;
   function put(a){const d={t:a.constructor.name,n:a.length,o:offset};buffers.push([offset,new Uint8Array(a.buffer,a.byteOffset,a.byteLength)]);offset=align(offset+a.byteLength);return d;}
   function enc(v){if(v===undefined)return {u:1};if(typeof v==='number'&&!Number.isFinite(v))return {num:String(v)};
+// --- citta-nuova-61 zero-con-segno inizio ---
+    if(Object.is(v,-0))return {num:'-0'}; // Nei dati di orientamento atan2 distingue i due zeri.
+// --- citta-nuova-61 zero-con-segno fine ---
     if(v===null||typeof v!=='object'){if(typeof v==='function')throw Error('Funzione nel precalcolo 38');return v;}
     if(seen.has(v))return {r:seen.get(v)};const id=nodes.length;seen.set(v,id);nodes.push(null);let d;
     if(ArrayBuffer.isView(v))d={a:put(v)};
