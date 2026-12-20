@@ -646,9 +646,10 @@ export function preparaBivi49(m) {
   if (!m || !m.viabilita39 || m.bivi49) return m;
   m.bivi49 = { scelte: [] };
   sistemaRotondaArco(m);
+  sistemaRotondaEst(m);
   sistemaBivi(m);
 // --- citta-nuova-56 rotonda-mezzo inizio ---
-  if (!globalThis.__SENZA56) { sistemaRotondaMezzo(m); sistemaRotondaMed(m); }  // j-est: sistemaRotondaEst da completare (ll-4 non si innesta)
+  if (!globalThis.__SENZA56) { sistemaRotondaMezzo(m); sistemaRotondaMed(m); }
 // --- citta-nuova-56 rotonda-mezzo fine ---
   return m;
 }
@@ -700,14 +701,30 @@ function sistemaRotondaMed(m) {
   n.rotonda56 = true;
   m.bivi49.scelte.push({ nodo: 'j-med', scelta: 'rotonda', raggio: 16, x: n.x, z: n.z });
 }
-// 19.12 (richiesta utente): j-est (176;140), sotto r-est, era una piazza d'asfalto a quattro rami: diventa una rotatoria.
+// Il viale resta rettilineo fra le due rotatorie per dare spazio ai raccordi.
 function sistemaRotondaEst(m) {
   const n = nodo(m, 'j-est');
   if (!n || n.tipo === 'rotonda') return;
   n.tipo = 'rotonda';
-  n.raggio = 12;
+  n.raggio = 20; // Il bordo d'asfalto di viabilita35 è 2 m più fuori.
   n.isolaVerde = true;
-  n.rotonda56 = true;
-  m.bivi49.scelte.push({ nodo: 'j-est', scelta: 'rotonda', raggio: 12, x: n.x, z: n.z });
+  for (const id of ['ll-3', 'll-4', 'viale-est-1']) {
+    const s = strada(m, id);
+    s.corsie = 4;
+    s.corsiePerSenso = 2;
+    s.larghezza = 14;
+    s.offsetCorsie32 = [1.75, 5.15];
+  }
+  const viale = strada(m, 'viale-est-1');
+  const rEst = nodo(m, viale.a);
+  viale.punti = [[n.x, n.z], [rEst.x, rEst.z]];
+  // La bocca di ll-4 ha una tangente unica. Al sottopasso si ritrova
+  // il rettilineo esistente, per conservare l'asse della canna.
+  const lago = strada(m, 'll-4');
+  const coda = lago.punti.slice(lago.punti.findIndex(([x]) => x >= 217));
+  const innesto = percorsoSmussato([[n.x, n.z], [211, coda[0][1]], coda[0]], 18);
+  if (!innesto) throw new Error('j-est: raccordo di ll-4 non realizzabile');
+  lago.punti = [...innesto.slice(0, -1), ...coda];
+  m.bivi49.scelte.push({ nodo: n.id, scelta: 'rotonda', raggio: n.raggio, x: n.x, z: n.z });
 }
 // --- citta-nuova-56 rotonda-med fine ---

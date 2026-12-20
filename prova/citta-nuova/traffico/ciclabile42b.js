@@ -163,7 +163,8 @@ export function affiancaZebre42b(m,zebre){
     const [cx,cz]=scarto(c,c.versoZebra*distanzaZebra,0);
     const vicine=zebre.filter(z=>z.stradaId===s.id&&Math.hypot(z.cx-cx,z.cz-cz)<12);
     for(const z of vicine)zebre.splice(zebre.indexOf(z),1);
-    zebre.push({...c,cx,cz,sDist,nodoId:s.da,tipo:'incrocio',larg:s.larghezza,hl:hlZebra,y:.152,dirVersoNodo:0,bici42b:c.sottopasso51?0:c.versoZebra});
+    const nodo=m.nodi.find(n=>n.id===s.da);
+    zebre.push({...c,cx,cz,sDist,nodoId:s.da,tipo:nodo.tipo,larg:s.larghezza,hl:hlZebra,y:.152,dirVersoNodo:0,bici42b:c.sottopasso51?0:c.versoZebra});
   }
 }
 

@@ -123,7 +123,7 @@ function preparaSemafori(mot) {
 // --- citta-nuova-35 no-semafori-vicini inizio ---
 // --- citta-nuova-56 semafori-citta inizio ---
     // Semafori anche sugli incroci urbani a 42-67 m dalle rotonde (richiesta 19.12.2026).
-    const semaforo56=rete.viabilita32&&!globalThis.__SENZA56&&['j-est','j-est-n','j-valle','j-cres','j-tasca'].includes(rete.nodi[inc.nodoIdx]?.id);
+    const semaforo56=rete.viabilita32&&!globalThis.__SENZA56&&['j-est-n','j-valle','j-cres','j-tasca'].includes(rete.nodi[inc.nodoIdx]?.id);
 // --- citta-nuova-56 semafori-citta fine ---
     if(rete.viabilita35&&!semaforo56){const n=rete.nodi[inc.nodoIdx];if(rete.nodi.some(r=>r.tipo==='rotonda'&&Math.hypot(n.x-r.x,n.z-r.z)<r.raggio+52))continue;}
 // --- citta-nuova-35 no-semafori-vicini fine ---
