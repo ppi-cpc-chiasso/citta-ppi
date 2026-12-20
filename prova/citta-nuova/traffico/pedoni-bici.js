@@ -3,6 +3,20 @@ import {bloccaScavi51} from './sottopassi51.js';
 import { campionaTratto } from './rete.js';
 import { percorsoGrafo } from './incroci.js';
 import { preparaPiste, intersezioniPista, quotaCircuito51 } from './piste-mobilita.js';
+// --- citta-nuova-58 fase-pedonale inizio ---
+export function semaforoZebra58(z, semafori) {
+  let vicino = null, distanza = 45;
+  for (const sem of semafori) {
+    const d = Math.hypot(z.cx - sem.inc.x, z.cz - sem.inc.z);
+    if (d < distanza) { distanza = d; vicino = sem; }
+  }
+  return vicino;
+}
+
+export function verdePedone58(sem, stradaId) {
+  return sem.stato === 0 && !!stradaId && !sem.stradeFasi[sem.fase].includes(stradaId);
+}
+// --- citta-nuova-58 fase-pedonale fine ---
 export const CARREGGIATA=1, MARCIAPIEDE=2, PISTA_BICI=4, ZEBRA=8, PARCO_PIAZZA=16, ACQUA=32, LUNGOLAGO=64;
 const PEDONALE=MARCIAPIEDE|PARCO_PIAZZA|LUNGOLAGO;
 function dentro(x,z,p) { let v=false; for(let i=0,j=p.length-1;i<p.length;j=i++) if((p[i][1]>z)!==(p[j][1]>z)&&x<(p[j][0]-p[i][0])*(z-p[i][1])/(p[j][1]-p[i][1])+p[i][0])v=!v; return v; }
@@ -377,11 +391,9 @@ function* passiMobilita34(mappa,geo,motore,solidi) {
 // --- citta-nuova-32 pedoni-semafori inizio ---
   function verdePedonale32(z){
     // Verde pedonale trasversale all'asse delle auto verdi; vietato sul giallo/tutto rosso.
-    let nearest=null,dist=45;
-    for(const sem of motore.stat.semafori){const d=Math.hypot(z.cx-sem.inc.x,z.cz-sem.inc.z);if(d<dist){dist=d;nearest=sem;}}
-    if(!nearest)return true;if(nearest.stato!==0)return false;
-    const via=z.stradaId||z.corsie.find(c=>c.tratto.tipo===0)?.tratto.stradaId;
-    return !!via&&!nearest.stradeFasi[nearest.fase].includes(via);
+    const sem = semaforoZebra58(z, motore.stat.semafori);
+    const via = z.stradaId || z.corsie.find(c => c.tratto.tipo === 0)?.tratto.stradaId;
+    return !sem || verdePedone58(sem, via);
   }
 // --- citta-nuova-32 pedoni-semafori fine ---
   const zebrePerComp=grafo.componenti.map((_,ci)=>grafo.attraversamenti.filter(z=>z.a.componente===ci));
