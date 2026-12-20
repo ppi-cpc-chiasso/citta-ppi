@@ -67750,7 +67750,14 @@ return {creaLungolago, creaCasualeDefault};
       return risposta.text();
     }));
     const tele61 = [_0x5512bd, stanzaFinestra, sagomaNotte].map(fn => fn.toString());
+// --- citta-nuova-62 firma-prima inizio ---
+/*
+// --- citta-nuova-62 firma-prima fine ---
     const firma=await native34.firma34(codicePrecalcolo58+JSON.stringify([mappa,input34,profilo34,PRECALC_CODICE_VER,sorgenti61,tele61]));
+// --- citta-nuova-62 firma-dopo inizio ---
+*/
+    const firma=await native34.firma34(codicePrecalcolo58+JSON.stringify([mappa,input34,profilo34,PRECALC_CODICE_VER,sorgenti61,tele61,"edifici-62"]));
+// --- citta-nuova-62 firma-dopo fine ---
 // --- citta-nuova-61 firma-dopo fine ---
 // --- citta-nuova-58 firma-dopo fine ---
     // Scaricamento in parallelo a viabilità, strade e zebre. Si attende solo prima degli edifici.
@@ -69604,8 +69611,16 @@ return {creaLungolago, creaCasualeDefault};
     }
     return { map, emap };
   };
+// --- citta-nuova-62 tele-edifici-prima inizio ---
+/*
+// --- citta-nuova-62 tele-edifici-prima fine ---
   const facciata = creaTextureFacciate11();
   const texCasa11 = creaTextureCase11();
+// --- citta-nuova-62 tele-edifici-dopo inizio ---
+*/
+  const facciata = creaTextureFacciate11(!bassa);
+  const texCasa11 = creaTextureCase11(!bassa);
+// --- citta-nuova-62 tele-edifici-dopo fine ---
   const matFacciata = materiale("facciate", 0xffffff, {
     map: facciata.map || null,
     emissive: 0xffd27a,
@@ -69625,7 +69640,58 @@ return {creaLungolago, creaCasualeDefault};
   // Unico materiale vertex-color per tutti i tetti (risparmia 2 draw call e offre 6 tinte realistiche).
   const matTetti11 = materiale("tetti-11", 0xffffff, { vertexColors: true, roughness: 0.84 });
   const matTende11 = materiale("tende-11", 0xffffff, { vertexColors: true, roughness: 0.82 });
+// --- citta-nuova-62 atlante-vetrine inizio ---
+  // Quattro interni condivisi, selezionati dal seme della posizione senza cambiare il generatore dei lotti.
+  const creaAtlanteVetri62 = () => {
+    const tele = [0, 1].map(() => {
+      const t = document.createElement("canvas"); t.width = 256; t.height = 128;
+      return t;
+    });
+    const [giorno, notte] = tele.map(t => t.getContext("2d"));
+    if (!giorno || !notte) return {};
+    giorno.fillStyle = "#8caaba"; giorno.fillRect(0, 0, 256, 128);
+    notte.fillStyle = "#000000"; notte.fillRect(0, 0, 256, 128);
+    const rnd = rngDi("finestre-vetrine-11");
+    const montanti = Array.from({ length: 4 }, rnd);
+    for (let i = 0; i < 4; i++) {
+      const x = (i % 2) * 128 + 6, y = Math.floor(i / 2) * 64 + 6;
+      const w = 116, h = 52;
+      const sagoma = !bassa && stanza61(giorno, x, y, w, h);
+      notte.fillStyle = i % 2 ? "#ffc96d" : "#ffdf9e";
+      notte.fillRect(x, y, w, h);
+      sagoma61(notte, sagoma, x, y, w, h);
+      for (const [ctx, colore] of [[giorno, "#cbd3ce"], [notte, "#211709"]]) {
+        ctx.fillStyle = colore;
+        ctx.fillRect(x, y, w, 2); ctx.fillRect(x, y + h - 2, w, 2);
+        ctx.fillRect(x, y, 2, h); ctx.fillRect(x + w - 2, y, 2, h);
+        const u = x + w * (0.35 + 0.3 * montanti[i]);
+        ctx.fillRect(u, y, 2, h);
+      }
+    }
+    const [map, emissiveMap] = tele.map(t => {
+      const tex = new THREE.CanvasTexture(t);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    });
+    return { map, emissiveMap };
+  };
+  const atlanteVetri62 = creaAtlanteVetri62();
+  const uvVetri62 = (g, x, z, verticale = false) => {
+    const i = Math.floor(rngDi("vetri-11-" + x + "-" + z)() * 4);
+    const u0 = (i % 2) * 128 + 6, y0 = Math.floor(i / 2) * 64 + 6;
+    const uv = g.attributes.uv;
+    for (let j = 0; j < uv.count; j++) {
+      // Nelle casette si inquadra il centro della stanza per conservare le proporzioni della finestra.
+      const u = verticale ? 24 + uv.getX(j) * 68 : uv.getX(j) * 116;
+      uv.setXY(j, (u0 + u) / 256, 1 - (y0 + (1 - uv.getY(j)) * 52) / 128);
+    }
+    return g;
+  };
+// --- citta-nuova-62 atlante-vetrine fine ---
   const matVetrine11 = materiale("vetrine-11", 0xffffff, {
+// --- citta-nuova-62 materiale-vetrine inizio ---
+    ...atlanteVetri62,
+// --- citta-nuova-62 materiale-vetrine fine ---
     vertexColors: true,
     emissive: 0xffe2a4,
     emissiveIntensity: 0.55 * accIniz,
@@ -69656,7 +69722,14 @@ return {creaLungolago, creaCasualeDefault};
     let g = geom.index ? geom.toNonIndexed() : geom.clone();
     if (M) g.applyMatrix4(M);
     for (const k of Object.keys(g.attributes)) {
+// --- citta-nuova-62 attributi-vetrine-prima inizio ---
+/*
+// --- citta-nuova-62 attributi-vetrine-prima fine ---
       if (k !== "position" && k !== "normal") g.deleteAttribute(k);
+// --- citta-nuova-62 attributi-vetrine-dopo inizio ---
+*/
+      if (k !== "position" && k !== "normal" && !(k === "uv" && dest === geosVetrine11)) g.deleteAttribute(k);
+// --- citta-nuova-62 attributi-vetrine-dopo fine ---
     }
     if (!g.getAttribute("normal")) g.computeVertexNormals();
     const n = g.attributes.position.count;
@@ -69670,7 +69743,16 @@ return {creaLungolago, creaCasualeDefault};
   const boxCol11 = (dest, w, h, d, colore, x, y, z, rot) => {
     const M = new THREE.Matrix4().makeRotationY(rot || 0);
     M.setPosition(x, y, z);
+// --- citta-nuova-62 uv-vetrine-prima inizio ---
+/*
+// --- citta-nuova-62 uv-vetrine-prima fine ---
     aggiungiColorato11(dest, new THREE.BoxGeometry(w, h, d), colore, M);
+// --- citta-nuova-62 uv-vetrine-dopo inizio ---
+*/
+    const geo = new THREE.BoxGeometry(w, h, d);
+    if (dest === geosVetrine11) uvVetri62(geo, x, z);
+    aggiungiColorato11(dest, geo, colore, M);
+// --- citta-nuova-62 uv-vetrine-dopo fine ---
   };
   const posaPianta = (nome, mat, x, z, w, d, h, nodo) => {
     let angoli = null;
@@ -69926,9 +70008,15 @@ return {creaLungolago, creaCasualeDefault};
     const coloreTetto28 = rTetto28 < .5 ? 0xc9735b : rTetto28 < .75 ? 0x66727e : 0xb88963;
     const primoTetto28 = geosTetti11.length;
 // --- citta-nuova-28 case-palette fine ---
+// --- citta-nuova-62 casa-indice-prima inizio ---
+/*
+// --- citta-nuova-62 casa-indice-prima fine ---
 // --- citta-nuova-61 casa-indice inizio ---
     const primoMuro61 = geosCasa.length;
 // --- citta-nuova-61 casa-indice fine ---
+// --- citta-nuova-62 casa-indice-dopo inizio ---
+*/
+// --- citta-nuova-62 casa-indice-dopo fine ---
     const corpo = boxColorato(w, h, d, colore);
     applicaCasa(corpo, rot, x, z);
     if (ala) {
@@ -69995,9 +70083,16 @@ return {creaLungolago, creaCasualeDefault};
     }
     aggiungiOBB11(x, z, wTetto, d, rot, "casa");
 // --- citta-nuova-26 casa-tag inizio ---
+// --- citta-nuova-62 casa-tetto-prima inizio ---
+/*
+// --- citta-nuova-62 casa-tetto-prima fine ---
 // --- citta-nuova-61 casa-provino inizio ---
     edificiOBB11.at(-1).provino61 = [primoMuro61, geosCasa.length, primoTetto28, tipoTetto < .48 ? 30 : tipoTetto < .90 ? 12 : 0];
 // --- citta-nuova-61 casa-provino fine ---
+// --- citta-nuova-62 casa-tetto-dopo inizio ---
+*/
+    if (tipoTetto < .90) edificiOBB11.at(-1).falde62 = [primoTetto28, tipoTetto < .48 ? 30 : 12];
+// --- citta-nuova-62 casa-tetto-dopo fine ---
     metaCase26.set(edificiOBB11[edificiOBB11.length - 1], { w, d, ala });
 // --- citta-nuova-26 casa-tag fine ---
     registraSolidoRuotato(x, z, wTetto, d, h + 1.5, rot);
@@ -70213,9 +70308,16 @@ return {creaLungolago, creaCasualeDefault};
     if (!posto) return;
     const h = pref.piani * 3.05;
     const colMuro = pref.coloreMuro || az.color || COLORI_CASA_11[voce.i % COLORI_CASA_11.length];
+// --- citta-nuova-62 azienda-indici-prima inizio ---
+/*
+// --- citta-nuova-62 azienda-indici-prima fine ---
 // --- citta-nuova-61 azienda-indici inizio ---
     const primoMuro61 = geosPalazzo.length, primoTetto61 = geosTetti11.length;
 // --- citta-nuova-61 azienda-indici fine ---
+// --- citta-nuova-62 azienda-indici-dopo inizio ---
+*/
+    const primoTetto62 = geosTetti11.length;
+// --- citta-nuova-62 azienda-indici-dopo fine ---
     muroPalazzo(posto.x, posto.z, w, prof, h, posto.rot, colMuro, voce.i, {
       coloreDiretto: !!pref.coloreMuro,
       coloreFascia: az.color || "#243044",
@@ -70231,10 +70333,17 @@ return {creaLungolago, creaCasualeDefault};
     else topY = tettoPiano11(posto.x, posto.z, w, prof, h, posto.rot, 0x9aa4b0);
 
     aggiungiOBB11(posto.x, posto.z, w, prof, posto.rot, "azienda", az.name);
+// --- citta-nuova-62 azienda-tetto-prima inizio ---
+/*
+// --- citta-nuova-62 azienda-tetto-prima fine ---
 // --- citta-nuova-61 azienda-provino inizio ---
     edificiOBB11.at(-1).provino61 = [primoMuro61, geosPalazzo.length, primoTetto61,
       pref.tetto === "falda" ? 12 : ["padiglione", "mansarda"].includes(pref.tetto) ? 30 : 0];
 // --- citta-nuova-61 azienda-provino fine ---
+// --- citta-nuova-62 azienda-tetto-dopo inizio ---
+*/
+    if (pref.tetto !== "piano") edificiOBB11.at(-1).falde62 = [primoTetto62, pref.tetto === "falda" ? 12 : 30];
+// --- citta-nuova-62 azienda-tetto-dopo fine ---
     registraSolidoRuotato(posto.x, posto.z, w, prof, topY - 0.2, posto.rot);
     occupa(posto.x, posto.z, Math.hypot(w, prof) * 0.5 + 0.6);
     const numPub = typeof numeroAzienda === "function" ? numeroAzienda(az) : (az.esterna ? "" : voce.i + 1);
@@ -70274,9 +70383,16 @@ return {creaLungolago, creaCasualeDefault};
     usatiSlot.add(i);
     const h = piani * 3.05;
     const colPal = COLORI_CASA_11[Math.floor(rnd() * COLORI_CASA_11.length)];
+// --- citta-nuova-62 palazzo-indici-prima inizio ---
+/*
+// --- citta-nuova-62 palazzo-indici-prima fine ---
 // --- citta-nuova-61 palazzo-indici inizio ---
     const primoMuro61 = geosPalazzo.length, primoTetto61 = geosTetti11.length;
 // --- citta-nuova-61 palazzo-indici fine ---
+// --- citta-nuova-62 palazzo-indici-dopo inizio ---
+*/
+    const primoTetto62 = geosTetti11.length;
+// --- citta-nuova-62 palazzo-indici-dopo fine ---
     muroPalazzo(posto.x, posto.z, w, prof, h, posto.rot, colPal, null, {
       coloreTenda: COLORI_TENDE_PAL[Math.floor(rnd() * COLORI_TENDE_PAL.length)]
     });
@@ -70287,9 +70403,16 @@ return {creaLungolago, creaCasualeDefault};
     else topY = tettoPiano11(posto.x, posto.z, w, prof, h, posto.rot, 0x9aa4b0);
     aggiungiOBB11(posto.x, posto.z, w, prof, posto.rot, "palazzo");
 // --- citta-nuova-50 palazzi inizio ---
+// --- citta-nuova-62 palazzo-tetto-prima inizio ---
+/*
+// --- citta-nuova-62 palazzo-tetto-prima fine ---
 // --- citta-nuova-61 palazzo-provino inizio ---
     edificiOBB11.at(-1).provino61 = [primoMuro61, geosPalazzo.length, primoTetto61, rt < .76 ? 30 : 0];
 // --- citta-nuova-61 palazzo-provino fine ---
+// --- citta-nuova-62 palazzo-tetto-dopo inizio ---
+*/
+    if (rt < .76) edificiOBB11.at(-1).falde62 = [primoTetto62, 30];
+// --- citta-nuova-62 palazzo-tetto-dopo fine ---
     mod50.registraPalazzo50(edificiOBB11.at(-1), h, porte.at(-1));
 // --- citta-nuova-50 palazzi fine ---
     registraSolidoRuotato(posto.x, posto.z, w, prof, topY - 0.2, posto.rot);
@@ -70812,6 +70935,9 @@ return {creaLungolago, creaCasualeDefault};
     console.info("Città nuova 44 · edifici", stats44.passi, stats44.mossi, stats44.porteRuotate, stats44.percorsi, stats44.resti.length);
   }
 // --- citta-nuova-44 sistema fine ---
+// --- citta-nuova-62 giunti-prima inizio ---
+/*
+// --- citta-nuova-62 giunti-prima fine ---
 // --- citta-nuova-61 giunti inizio ---
   // Dove le case si accostano, separa anche le gronde sul piano fra i due muri.
   // I due gusci restano chiusi con una fuga di un centimetro.
@@ -70848,6 +70974,43 @@ return {creaLungolago, creaCasualeDefault};
     accorciaGuscio61(b, -normale[0], -normale[1], -piano - .005);
   }
 // --- citta-nuova-61 giunti fine ---
+// --- citta-nuova-62 giunti-dopo inizio ---
+*/
+  // Dove le case si accostano, separa anche le gronde sul piano fra i due muri.
+  // I due gusci restano chiusi con una fuga di un centimetro.
+  const caseAFalde61 = edificiOBB11.filter(e => e.tipo === "casa" && e.falde62);
+  const accorciaGuscio61 = (e, nx, nz, limite) => {
+    const g = geosTetti11[e.falde62[0]], p = g.attributes.position;
+    if (!p.array.length) return; // Il profilo contiene già il guscio corretto.
+    let modificato = false;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), z = p.getZ(i), oltre = x * nx + z * nz - limite;
+      if (oltre <= 0) continue;
+      p.setXYZ(i, x - oltre * nx, p.getY(i), z - oltre * nz);
+      modificato = true;
+    }
+    if (modificato) g.computeVertexNormals();
+  };
+  const raggioProiettato61 = (e, nx, nz) =>
+    Math.abs(nx * e.cs - nz * e.sn) * e.hw + Math.abs(nx * e.sn + nz * e.cs) * e.hd;
+  for (let i = 0; i < caseAFalde61.length; i++) for (let j = 0; j < i; j++) {
+    const a = caseAFalde61[i], b = caseAFalde61[j], dx = b.cx - a.cx, dz = b.cz - a.cz;
+    if (Math.hypot(dx, dz) > Math.hypot(a.hw, a.hd) + Math.hypot(b.hw, b.hd) + 1) continue;
+    let giunto = -Infinity, piano, normale;
+    for (const [x, z] of [[a.cs, -a.sn], [a.sn, a.cs], [b.cs, -b.sn], [b.sn, b.cs]]) {
+      const s = dx * x + dz * z < 0 ? -1 : 1, nx = x * s, nz = z * s;
+      const bordoA = a.cx * nx + a.cz * nz + raggioProiettato61(a, nx, nz);
+      const bordoB = b.cx * nx + b.cz * nz - raggioProiettato61(b, nx, nz);
+      if (bordoB - bordoA <= giunto) continue;
+      giunto = bordoB - bordoA;
+      piano = (bordoA + bordoB) * .5;
+      normale = [nx, nz];
+    }
+    if (giunto < -.05 || giunto >= 1) continue;
+    accorciaGuscio61(a, ...normale, piano - .005);
+    accorciaGuscio61(b, -normale[0], -normale[1], -piano - .005);
+  }
+// --- citta-nuova-62 giunti-dopo fine ---
 
   // Prati tra le case: restavano vuoti nella vista dall'alto. Non toglie lotti, nasce dove la casa non arriva.
   let nQuartiere = 0;
@@ -71902,62 +72065,29 @@ return {creaLungolago, creaCasualeDefault};
     if (lista.length > 1) for (const p of lista) p.dispose();
     return mesh;
   };
-// --- citta-nuova-61 provini-prima inizio ---
-/*
-// --- citta-nuova-61 provini-prima fine ---
   const meshCase = unisciLista("muri-case", geosCasa, matCasa, true);
   const meshPalazzi = unisciLista("facciate", geosPalazzo, matFacciata, true);
-// --- citta-nuova-61 provini-dopo inizio ---
-*/
-  // I provini sono i tre centri più vicini alla CPC dopo le correzioni dei lotti.
-  const provini61 = ["casa", "palazzo", "azienda"].map(tipo =>
-    edificiOBB11.filter(e => e.tipo === tipo && e.provino61).reduce((vicino, e) =>
-      !vicino || Math.hypot(e.cx - SCUOLA_NUOVA.x, e.cz - SCUOLA_NUOVA.z) <
-        Math.hypot(vicino.cx - SCUOLA_NUOVA.x, vicino.cz - SCUOLA_NUOVA.z) ? e : vicino, null));
-  const [casa61, palazzo61, negozio61] = provini61;
-  const separaMuri61 = (lista, edifici, titolari = []) => {
-    const normali = [], provini = [], titolariNormali = [], titolariProvini = [];
-    const perInizio = new Map(titolari.map(a => [a.start, a]));
-    let prima = 0, dopo = 0, prove = 0;
-    for (let i = 0; i < lista.length; i++) {
-      const g = lista[i], n = g.attributes.position.count / 3;
-      const selezionato = edifici.some(e => e && i >= e.provino61[0] && i < e.provino61[1]);
-      const titolare = perInizio.get(prima);
-      if (selezionato) {
-        provini.push(g);
-        if (titolare) titolariProvini.push({ start: prove, end: prove + n, ci: titolare.ci });
-        prove += n;
-      } else {
-        normali.push(g);
-        if (titolare) titolariNormali.push({ start: dopo, end: dopo + n, ci: titolare.ci });
-        dopo += n;
-      }
-      prima += n;
+// --- citta-nuova-62 unione-edifici inizio ---
+  // Proiezione nel riferimento del lotto corretto: le tegole seguono falde e schiere spostate.
+  const uvCoppi62 = (g, cx, cz, cs, sn) => {
+    const { position: p, normal } = g.attributes;
+    const uv = new Float32Array(p.count * 2);
+    for (let i = 0; i < p.count; i++) {
+      const dx = p.getX(i) - cx, dz = p.getZ(i) - cz;
+      const nx = normal.getX(i), nz = normal.getZ(i), ny = normal.getY(i);
+      const nlx = nx * cs - nz * sn, nlz = nx * sn + nz * cs;
+      const diLato = Math.abs(nlx) > Math.abs(nlz);
+      const lx = dx * cs - dz * sn, lz = dx * sn + dz * cs;
+      const u = diLato ? lz : lx;
+      const v = Math.hypot(nx, nz) < .001 ? lz : (p.getY(i) * Math.abs(diLato ? nlx : nlz) -
+        (diLato ? lx : lz) * Math.sign(diLato ? nlx : nlz) * ny);
+      uv[2 * i] = u / 3.4; uv[2 * i + 1] = v / 1.6;
     }
-    return { normali, provini, titolariNormali, titolariProvini };
+    g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+    return g;
   };
-  const muriCase61 = separaMuri61(geosCasa, [casa61]);
-  const muriPalazzi61 = separaMuri61(geosPalazzo, [palazzo61, negozio61], proprietari);
-  const meshCase = unisciLista("muri-case", muriCase61.normali, matCasa, true);
-  const meshPalazzi = unisciLista("facciate", muriPalazzi61.normali, matFacciata, true);
-  const materialeStanze61 = (nome, base, creaTele, intensita) => {
-    const { map, emap } = creaTele(true);
-    const m = base.clone();
-    m.name = nome;
-    m.map = map; m.emissiveMap = emap;
-    _0x3af8a2.push({ m, d: 0, n: intensita });
-    return m;
-  };
-  if (muriCase61.provini.length) {
-    const m = materialeStanze61("muri-case-61", matCasa, creaTextureCase11, 0.95);
-    unisciLista("muri-case-61", muriCase61.provini, m, true);
-  }
-  const meshFacciate61 = muriPalazzi61.provini.length ?
-    unisciLista("facciate-61", muriPalazzi61.provini, materialeStanze61("facciate-61", matFacciata, creaTextureFacciate11, 1.05), true) : null;
 
-  // Dividi soltanto le superfici superiori dei provini. La gronda rimane nel gruppo comune.
-  const coppi61 = [];
-  const parteTetto61 = (g, da, a) => {
+  const parteTetto62 = (g, da, a) => {
     const parte = new THREE.BufferGeometry();
     for (const [nome, attr] of Object.entries(g.attributes)) {
       const k = attr.itemSize;
@@ -71965,34 +72095,19 @@ return {creaLungolago, creaCasualeDefault};
     }
     return parte;
   };
-  for (const e of provini61) {
-    if (!e || !e.provino61[3]) continue;
-    const [, , indice, n] = e.provino61;
-    const g = geosTetti11[indice];
-    // Il profilo nativo contiene già entrambi i gruppi e qui conserva solo i conteggi.
-    const p = g.attributes.position;
-    const falde = parteTetto61(g, 0, n);
-    geosTetti11[indice] = parteTetto61(g, n, p.count);
-    if (g.attributes.normal) {
-      const uv = [];
-      for (let i = 0; i < n; i++) {
-        const dx = p.getX(i) - e.cx, dz = p.getZ(i) - e.cz;
-        const nx = g.attributes.normal.getX(i), nz = g.attributes.normal.getZ(i);
-        const diLato = Math.abs(nx * e.cs - nz * e.sn) > Math.abs(nx * e.sn + nz * e.cs);
-        const lx = dx * e.cs - dz * e.sn, lz = dx * e.sn + dz * e.cs;
-        const v = Math.hypot(nx, nz) < 0.001 ? lz : p.getY(i);
-        uv.push((diLato ? lz : lx) / 3.4, v / 1.6);
-      }
-      falde.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
-    }
-    coppi61.push(falde);
+  const coppi62 = [];
+  for (const e of edificiOBB11) {
+    if (!e.falde62) continue;
+    const [indice, n] = e.falde62, g = geosTetti11[indice];
+    const falde = parteTetto62(g, 0, n);
+    geosTetti11[indice] = parteTetto62(g, n, g.attributes.position.count);
+    // Sui profili già pronti le geometrie individuali conservano solo il conteggio.
+    coppi62.push(g.attributes.normal ? uvCoppi62(falde, e.cx, e.cz, e.cs, e.sn) : falde);
     g.dispose();
   }
-  if (coppi61.length) {
-    unisciLista("coppi-61", coppi61, materiale("coppi-61", 0xffffff, { map: _0x4c5802, roughness: 0.9 }), true);
-  }
-  if (typeof DEBUG !== "undefined" && DEBUG) window.__PROVINI61 = provini61;
-// --- citta-nuova-61 provini-dopo fine ---
+  const matCoppi62 = materiale("coppi-62", 0xffffff, { map: _0x4c5802, roughness: 0.9 });
+  unisciLista("coppi-62", coppi62, matCoppi62, true);
+// --- citta-nuova-62 unione-edifici fine ---
   // --- citta-nuova-11 mesh-extra inizio ---
   unisciLista("tetti-11", geosTetti11, matTetti11, true);
   unisciLista("tende-11", geosTende11, matTende11, true);
@@ -72029,21 +72144,10 @@ return {creaLungolago, creaCasualeDefault};
     gruppo.add(scuolaFallback);
     if (typeof _0x58a2b3 !== "undefined" && _0x58a2b3 && _0x58a2b3.push) _0x58a2b3.push(scuolaFallback);
   }
-// --- citta-nuova-61 selezione-prima inizio ---
-/*
-// --- citta-nuova-61 selezione-prima fine ---
   if (meshPalazzi && proprietari.length) {
     meshPalazzi.userData._triOwners = proprietari;
     if (typeof _0x58a2b3 !== "undefined" && _0x58a2b3 && _0x58a2b3.push) _0x58a2b3.push(meshPalazzi);
   }
-// --- citta-nuova-61 selezione-dopo inizio ---
-*/
-  for (const [mesh, titolari] of [[meshPalazzi, muriPalazzi61.titolariNormali], [meshFacciate61, muriPalazzi61.titolariProvini]]) {
-    if (!mesh || !titolari.length) continue;
-    mesh.userData._triOwners = titolari;
-    if (typeof _0x58a2b3 !== "undefined") _0x58a2b3.push(mesh);
-  }
-// --- citta-nuova-61 selezione-dopo fine ---
   const istanzia = (nome, geo, mat, lista, colori) => {
     if (!lista.length) { geo.dispose(); return; }
     // three r160 accende USE_COLOR appena ci sono colori di istanza. Senza un
@@ -72339,16 +72443,39 @@ return {creaLungolago, creaCasualeDefault};
 // --- citta-nuova-38 stile-geometria-indice inizio ---
     let indiceGeo38=0;
 // --- citta-nuova-38 stile-geometria-indice fine ---
+// --- citta-nuova-62 unione-stile-prima inizio ---
+/*
+// --- citta-nuova-62 unione-stile-prima fine ---
     const unisci15 = parti => {
+// --- citta-nuova-62 unione-stile-dopo inizio ---
+*/
+    const unisci15 = (parti, conUV = false) => {
+// --- citta-nuova-62 unione-stile-dopo fine ---
 // --- citta-nuova-38 stile-geometria inizio ---
       const key='stile-unione:'+indiceGeo38++;const mem=cache34?.nativa?.geometrie.has('38:'+key);
       if(mem){for(const p of parti)p.dispose();return geo38(key,()=>null);}
 // --- citta-nuova-38 stile-geometria fine ---
       const g = new THREE.BufferGeometry();
+// --- citta-nuova-62 uv-stile-prima inizio ---
+/*
+// --- citta-nuova-62 uv-stile-prima fine ---
       for (const nome of ["position", "normal", "color"]) {
+// --- citta-nuova-62 uv-stile-dopo inizio ---
+*/
+      const attributi = ["position", "normal", "color"];
+      if (conUV) attributi.push("uv");
+      for (const nome of attributi) {
+// --- citta-nuova-62 uv-stile-dopo fine ---
         const dati = new Float32Array(parti.reduce((s, p) => s + p.attributes[nome].array.length, 0));
         let k = 0; for (const p of parti) { dati.set(p.attributes[nome].array, k); k += p.attributes[nome].array.length; }
+// --- citta-nuova-62 dimensione-uv-stile-prima inizio ---
+/*
+// --- citta-nuova-62 dimensione-uv-stile-prima fine ---
         g.setAttribute(nome, new THREE.BufferAttribute(dati, 3));
+// --- citta-nuova-62 dimensione-uv-stile-dopo inizio ---
+*/
+        g.setAttribute(nome, new THREE.BufferAttribute(dati, parti[0].attributes[nome].itemSize));
+// --- citta-nuova-62 dimensione-uv-stile-dopo fine ---
       }
 // --- citta-nuova-38 stile-geometria-salva inizio ---
       if(cache34?.cattura)geo38(key,()=>g);
@@ -72875,6 +73002,9 @@ return {creaLungolago, creaCasualeDefault};
     // Piccole case scenografiche fuori dai lotti: nessun uso dei costruttori del compito 11.
     // Appoggiate con raycast sulla vera superficie triangolata, non sulla formula approssimata.
     const casette18=[],partiCase18=[],partiFinCase18=[],rCase18=random(180027);
+// --- citta-nuova-62 casette-lista inizio ---
+    const coppiCasette62 = [];
+// --- citta-nuova-62 casette-lista fine ---
     const rayCase18=new THREE.Raycaster(),origCase18=new THREE.Vector3(),giuCase18=new THREE.Vector3(0,-1,0);
     montagne.updateMatrixWorld(true);
     for(let i=0;i<(bassa?8:18);i++){
@@ -72910,23 +73040,62 @@ return {creaLungolago, creaCasualeDefault};
       triOut11(guscio61, A.toArray(), E.toArray(), B.toArray(), 0, 0, -1);
       triOut11(guscio61, C.toArray(), D.toArray(), F.toArray(), 0, 0, 1);
       chiudiGronda61(guscio61, [A, B, D, C].map(v => v.toArray()));
+// --- citta-nuova-62 casette-falde-prima inizio ---
+/*
+// --- citta-nuova-62 casette-falde-prima fine ---
       for (let i = 0; i < guscio61.length; i += 9) {
         triangolo17(new THREE.Vector3().fromArray(guscio61, i), new THREE.Vector3().fromArray(guscio61, i + 3),
           new THREE.Vector3().fromArray(guscio61, i + 6), "#b85e3b");
       }
+// --- citta-nuova-62 casette-falde-dopo inizio ---
+*/
+      // La triangolazione del terreno invertirebbe le facce inferiori della gronda.
+      pos17.push(...guscio61);
+      const tintaTetto62 = tinta("#b85e3b");
+      for (let i = 0; i < guscio61.length; i += 3) col17.push(tintaTetto62.r, tintaTetto62.g, tintaTetto62.b);
+      const tetto62 = geometria17();
+      const nFalde62 = 12;
+      coppiCasette62.push(uvCoppi62(parteTetto62(tetto62, 0, nFalde62), x, z, 1, 0));
+      const baseTetto62 = parteTetto62(tetto62, nFalde62, tetto62.attributes.position.count);
+      pos17.push(...baseTetto62.attributes.position.array);
+      col17.push(...baseTetto62.attributes.color.array);
+      tetto62.dispose(); baseTetto62.dispose();
+// --- citta-nuova-62 casette-falde-dopo fine ---
 // --- citta-nuova-61 gronda-montagne-dopo fine ---
       partiCase18.push(geometria17());
+// --- citta-nuova-62 casette-vetri-prima inizio ---
+/*
+// --- citta-nuova-62 casette-vetri-prima fine ---
       partiFinCase18.push(cubo(1.2,1.5,.06,x-w*.22,y+h*.58,z+d/2+.04,"#536972"),
         cubo(1.2,1.5,.06,x+w*.22,y+h*.58,z+d/2+.04,"#536972"));
+// --- citta-nuova-62 casette-vetri-dopo inizio ---
+*/
+      for (const fx of [x - w * .22, x + w * .22]) {
+        partiFinCase18.push(uvVetri62(cubo(1.2, 1.5, .06, fx, y + h * .58, z + d / 2 + .04, "#d4dce0"), fx, z, true));
+      }
+// --- citta-nuova-62 casette-vetri-dopo fine ---
     }
     let caseMesh18=null,finCaseMesh18=null;
     if(partiCase18.length){
       caseMesh18=new THREE.Mesh(unisci15(partiCase18),mat("case18"));
       caseMesh18.name="Stile 15 · case18";caseMesh18.castShadow=false;caseMesh18.receiveShadow=true;G.add(caseMesh18);
     }
+// --- citta-nuova-62 casette-materiali-prima inizio ---
+/*
+// --- citta-nuova-62 casette-materiali-prima fine ---
     if(partiFinCase18.length){
       const matFinCase18=mat("finestre-case18",{emissive:0xffd27a,emissiveIntensity:accIniz*1.1,roughness:.4});
       finCaseMesh18=new THREE.Mesh(unisci15(partiFinCase18),matFinCase18);
+// --- citta-nuova-62 casette-materiali-dopo inizio ---
+*/
+    if (coppiCasette62.length) {
+      const tetti = new THREE.Mesh(unisci15(coppiCasette62, true), mat("coppi-case18", { roughness: .9 }));
+      tetti.name = "Stile 15 · coppi-case18"; tetti.receiveShadow = true; G.add(tetti);
+    }
+    if(partiFinCase18.length){
+      const matFinCase18=mat("finestre-case18",{emissive:0xffd27a,emissiveIntensity:accIniz*1.1,roughness:.4});
+      finCaseMesh18=new THREE.Mesh(unisci15(partiFinCase18, true),matFinCase18);
+// --- citta-nuova-62 casette-materiali-dopo fine ---
       finCaseMesh18.name="Stile 15 · finestre-case18";finCaseMesh18.castShadow=false;finCaseMesh18.receiveShadow=false;
       finCaseMesh18.userData.luceNotte=true;G.add(finCaseMesh18);
     }
@@ -73017,6 +73186,11 @@ return {creaLungolago, creaCasualeDefault};
     salvaScena38('stile-scena',G,{liste,aggiunti,solidi,nuoviAlberi,posLuci15,panche,verde,verde2,costaLinee,coste17,giro:{...giro,giro18:caseDati},vecchiMonti:vecchiMonti17.map(o=>scena.children.indexOf(o))});
     return {nuoviAlberi,posLuci15,panche,nuvole,lanterne,finCaseMesh18,aloneMat,aloni,matAO,ombraMesh,verde,verde2,costaLinee,coste17,giro17,vecchiMonti17};
     })();
+// --- citta-nuova-62 ripristino-tele-casette inizio ---
+    const coppiMontagna62 = G.getObjectByName("Stile 15 · coppi-case18");
+    if (coppiMontagna62) coppiMontagna62.material.map = _0x4c5802;
+    if (finCaseMesh18) Object.assign(finCaseMesh18.material, atlanteVetri62);
+// --- citta-nuova-62 ripristino-tele-casette fine ---
 
 // --- citta-nuova-38 stile-scena-salva fine ---
     // Superfici: gradazione per faccia e lastre metriche, senza nuovi batch.
@@ -75457,9 +75631,10 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
 // --- citta-nuova-42 manto-superfici inizio ---
     for (const nome of ["lago-ghiaia", "lago-pavimento", "sanpietrini-fari", "stile15-vialetti"]) nomiNeve11.delete(nome);
 // --- citta-nuova-42 manto-superfici fine ---
-// --- citta-nuova-61 neve inizio ---
-    nomiNeve11.add("coppi-61");
-// --- citta-nuova-61 neve fine ---
+// --- citta-nuova-62 neve inizio ---
+    nomiNeve11.add("coppi-62");
+    nomiNeve11.add("stile15-coppi-case18");
+// --- citta-nuova-62 neve fine ---
     const cacheNeve11 = new Map();
     gruppo.traverse((o) => {
       if (!o || !o.isMesh || !o.material || Array.isArray(o.material)) return;
