@@ -406,13 +406,25 @@ function* passiMobilita34(mappa,geo,motore,solidi) {
 // --- citta-nuova-32 pedoni-verde inizio ---
     if(mappa.viabilita32&&!verdePedonale32(z))return false;
 // --- citta-nuova-32 pedoni-verde fine ---
-    if(inAggiornaPedoni&&!z.pista&&z._sicuraId===passoId)return z._sicuraVal;
+    if(!z.pista)return statoZebra(z)==='libera';
     let ok=true;
-    if(z.pista){for(let ci=0;ci<z.sensori.length&&ok;ci++){const c=z.sensori[ci],ve=c.tratto.veicoli;for(let vi=0;vi<ve.length;vi++){const v=ve[vi];if(v.fantasma)continue;const d=c.sCentro-v.s;if(d<-v.semiL-3)continue;const stop=c.sStop-v.semiL-v.s;if(stop<-.05||v.v>.15&&stop<v.v*v.v/12+v.v*.25+.8){ok=false;break;}}}return ok;}
-    for(let ci=0;ci<z.corsie.length&&ok;ci++){const c=z.corsie[ci];if(c.tratto.tipo!==4)continue;const ve=c.tratto.veicoli,L=c.tratto.lunghezza;for(let bi=0;bi<ve.length;bi++){const b=ve[bi],d=(c.sCentro-b.s+L)%L;if(d<3+b.v*b.v/3&&b.v>.1){ok=false;break;}}}
-    if(ok){const ve=motore.veicoli;for(let vi=0;vi<ve.length;vi++){const v=ve[vi];if(v.fantasma||Math.abs(v.x-z.cx)+Math.abs(v.z-z.cz)>65)continue;const d=distanzaFisica(v,z);if(d<0||(v.v>.15&&d<v.v*v.v/12+v.v*.25+.8)){ok=false;break;}}}
-    if(inAggiornaPedoni){z._sicuraId=passoId;z._sicuraVal=ok;}
+    for(let ci=0;ci<z.sensori.length&&ok;ci++){const c=z.sensori[ci],ve=c.tratto.veicoli;for(let vi=0;vi<ve.length;vi++){const v=ve[vi];if(v.fantasma)continue;const d=c.sCentro-v.s;if(d<-v.semiL-3)continue;const stop=c.sStop-v.semiL-v.s;if(stop<-.05||v.v>.15&&stop<v.v*v.v/12+v.v*.25+.8){ok=false;break;}}}
     return ok;
+  }
+  function statoZebra(z){
+    if(inAggiornaPedoni&&z._statoZebraPasso===passoId)return z._statoZebra;
+    let ok=true;
+    for(let ci=0;ci<z.corsie.length&&ok;ci++){const c=z.corsie[ci];if(c.tratto.tipo!==4)continue;const ve=c.tratto.veicoli,L=c.tratto.lunghezza;for(let bi=0;bi<ve.length;bi++){const b=ve[bi],d=(c.sCentro-b.s+L)%L;if(d<3+b.v*b.v/3&&b.v>.1){ok=false;break;}}}
+    let occupata=false;
+    for(const v of motore.veicoli){
+      if(v.fantasma||Math.abs(v.x-z.cx)+Math.abs(v.z-z.cz)>65)continue;
+      const d=distanzaFisica(v,z);
+      if(d<0){occupata=true;break;}
+      if(v.v>.15&&d<v.v*v.v/12+v.v*.25+.8)ok=false;
+    }
+    const stato=occupata?'occupata':ok?'libera':'in arrivo';
+    if(inAggiornaPedoni){z._statoZebraPasso=passoId;z._statoZebra=stato;}
+    return stato;
   }
   function richiedi(p,z){if(!z.inAttesa.includes(p))z.inAttesa.push(p);}
   // citta-nuova-57: chi ha appena attraversato non torna indietro sulle stesse strisce (prima faceva avanti e indietro).
@@ -431,7 +443,23 @@ function* passiMobilita34(mappa,geo,motore,solidi) {
     const finestra=mappa.viabilita32||tempo%24<3;
 // --- citta-nuova-32 finestra32 fine ---
     for(let pi=0;pi<pedoni.length;pi++){const p=pedoni[pi];p.v=0;if(!p.attivo&&!p.cross)continue;let e=p.percorso[p.i];if(!e){scegli(p);e=p.percorso[p.i];if(!e)continue;}
-      if(e.zebra&&!p.cross){const z=e.zebra;/* citta-nuova-57: al semaforo chiede il passaggio solo col verde pedonale, altrimenti le auto col verde si fermano per pedoni che non possono partire */if(finestra&&(!mappa.viabilita32||verdePedonale32(z)))richiedi(p,z);p.attesa+=dt;if(!finestra||z.riposo>0||z.attivi.length&&tempo>z.fineLotto||!sicura(z)){p.fermo+=dt;if(p.fermo>p.maxFermo)p.maxFermo=p.fermo;if(p.attesa>28){const a=p.nodo.archi.find(a=>!a.zebra);if(a){p.percorso=[a];p.i=0;p.s=0;p.attesa=0;}}continue;}if(!z.attivi.length)z.fineLotto=tempo+1;p.cross=z;p.inizioCross=tempo;z.attivi.push(p);p.attesa=0;z.usi++;}
+      if(e.zebra&&!p.cross){
+        const z=e.zebra;
+        const gruppoAperto=!z.attivi.length||tempo<=z.fineLotto;
+        const puoChiedere=finestra&&z.riposo<=0&&gruppoAperto&&(!mappa.viabilita32||verdePedonale32(z));
+        const stato=puoChiedere?statoZebra(z):null;
+        // Una zebra occupata da un veicolo deve prima sgomberarsi. Chi è già a piedi sulle strisce conserva la precedenza.
+        if(puoChiedere&&stato!=='occupata')richiedi(p,z);
+        p.attesa+=dt;
+        if(stato!=='libera'){
+          p.fermo+=dt;
+          if(p.fermo>p.maxFermo)p.maxFermo=p.fermo;
+          if(p.attesa>28){const a=p.nodo.archi.find(a=>!a.zebra);if(a){p.percorso=[a];p.i=0;p.s=0;p.attesa=0;}}
+          continue;
+        }
+        if(!z.attivi.length)z.fineLotto=tempo+1;
+        p.cross=z;p.inizioCross=tempo;z.attivi.push(p);p.attesa=0;z.usi++;
+      }
       const vel=e.zebra?Math.max(1.8,p.vel):p.vel,resto=e.l-p.s,ds=Math.min(resto,vel*dt);const xx=e.a.x+(e.b.x-e.a.x)*(p.s+ds)/e.l,zz=e.a.z+(e.b.z-e.a.z)*(p.s+ds)/e.l;
       if(toccaVeicolo(p,xx,zz)){p.fermo+=dt;if(p.fermo>p.maxFermo)p.maxFermo=p.fermo;
 // --- citta-nuova-29 attraversamento-bloccato inizio ---

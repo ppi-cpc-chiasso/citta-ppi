@@ -401,7 +401,16 @@ export function creaSemafori32(T,motore,piano,parent,viabilita,zebre,pali=[]) {
   return {mesh,segnali:signals,disegni:1,aggiorna};
 }
 
-export function collegaArresti32(motore,linee,zebre) {
+export function collegaArresti32(motore,linee,zebre,arrestiCorsia) {
+  if (arrestiCorsia) {
+    const rete = motore.stat.rete;
+    for (const {trattoId,s} of arrestiCorsia) {
+      const tr = rete.tratti[trattoId];
+      tr.arresto67 = s - 1.5;
+      if (rete.incrociMap.get(tr.nodoAId)?.semaforo) tr.stopSemaforo32 = tr.arresto67;
+    }
+    return;
+  }
   const rete=motore.stat.rete;
   for(const tr of rete.tratti){if(tr.tipo!==0)continue;const sem=rete.incroci.find(i=>i.nodoIdx===tr.nodoA)?.semaforo;if(!sem)continue;
     let best=null,d=Infinity;
