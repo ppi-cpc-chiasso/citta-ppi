@@ -22906,14 +22906,25 @@ function creaFerroviaEStazione106() {
 
   // Piazzale stazione collegato direttamente al bordo nord della città (z = -150, quota 0,15 m)
   boxS(56, 0.16, 10.2, -6, 0.07, -155.0, "#d4cec2");
+// --- citta-nuova-63 piazzale inizio ---
+  if (CITTA_NUOVA) {
+    F.piazzale63 = { x0: -34, x1: 22, z0: -160.1, z1: -149.9 };
+  } else {
+// --- citta-nuova-63 piazzale fine ---
   // Bande decorative in pietra scura dal marciapiede città all'ingresso della stazione
   for (let bx = -14; bx <= -2; bx += 2.4) boxS(0.9, 0.02, 3.8, bx, 0.155, -151.9, "#a8a296");
+// --- citta-nuova-63 fine-bande inizio ---
+  }
+// --- citta-nuova-63 fine-bande fine ---
   // Cordoli laterali del piazzale
   boxS(0.28, 0.20, 10.2, -34.0, 0.10, -155.0, "#a8a399");
   boxS(0.28, 0.20, 10.2, 22.0, 0.10, -155.0, "#a8a399");
   // Aiuole con cespugli low-poly e dissuasori ai lati dell'ingresso
   if (!LEGGERA) {
     for (const ax of [-25.5, 9.5]) {
+// --- citta-nuova-63 fioriere inizio ---
+      if (CITTA_NUOVA) solidoStazione106(ax - 1.9, ax + 1.9, -153.1, -151.3, 1.44);
+// --- citta-nuova-63 fioriere fine ---
       boxS(3.8, 0.48, 1.8, ax, 0.39, -152.2, "#b7b1a6");
       boxS(3.4, 0.14, 1.4, ax, 0.62, -152.2, "#59483a");
       for (const dx of [-1.0, 0, 1.0]) {
@@ -22925,6 +22936,9 @@ function creaFerroviaEStazione106() {
     }
     for (let px = -16; px <= 0; px += 3.2) {
       if (px > -10.5 && px < -5.5) continue; // varco centrale davanti alle porte
+// --- citta-nuova-63 dissuasori inizio ---
+      if (CITTA_NUOVA) solidoStazione106(px - 0.09, px + 0.09, -150.79, -150.61, 0.93);
+// --- citta-nuova-63 dissuasori fine ---
       cilS(0.08, 0.09, 0.78, 6, px, 0.54, -150.7, "#3b434d");
     }
   }
@@ -49624,6 +49638,13 @@ function aggiornaGatto(k, dt) {
     }
     k.trotto = Math.max(0, k.trotto - d);
     let voluta = k.stato === "cammina" ? k.vel * (k.trotto > 0 ? 1.45 : 1) : 0;
+// --- citta-nuova-63 passo-grafo inizio ---
+    let velocitaReale;
+    if (k.passo63) {
+      velocitaReale = k.passo63(k, d, voluta);
+      k.fase += d * velocitaReale * 15;
+    } else {
+// --- citta-nuova-63 passo-grafo fine ---
     if (voluta > 0 && (k.senso||1)>0) curvaGatto(k);
     // Si ferma in anticipo se un altro animale sta occupando il tratto davanti.
     const avanti = puntoGatto(k.via, k.u + (k.senso||1)*0.65);
@@ -49644,6 +49665,9 @@ function aggiornaGatto(k, dt) {
     const dir = puntoGatto(k.via, k.u).ry + ((k.senso||1)<0?Math.PI:0) - k.g.rotation.y;
     k.g.rotation.y += Math.atan2(Math.sin(dir), Math.cos(dir)) * (1 - Math.exp(-12 * d));
     k.fase += d * k.v * (k.trotto > 0 ? 19 : 15);
+// --- citta-nuova-63 fine-passo-grafo inizio ---
+    }
+// --- citta-nuova-63 fine-passo-grafo fine ---
     k.posa += ((k.stato === "cammina" ? 0 : 1) - k.posa) * sm;
     k.disteso += ((k.stato === "sdraiato" ? 1 : 0) - k.disteso) * sm;
     k.lava += ((k.stato === "lava" ? 1 : 0) - k.lava) * sm;
@@ -49653,6 +49677,12 @@ function aggiornaGatto(k, dt) {
     const smPosa=1-Math.exp(-7*k.dtPosa);k.dtPosa=0;
     const sed = k.posa * (1 - k.disteso), t = k.tempo, lecca = Math.sin(t * 10 + k.fase);
     const liscia = (o, prop, val) => { o[prop] += (val - o[prop]) * smPosa; };
+// --- citta-nuova-63 dondolio-gatto inizio ---
+    const dondolio = velocitaReale ? Math.cos(2 * k.fase) * Math.min(velocitaReale, 0.8) * 0.018 : 0;
+    if (k.passo63) {
+      k.busto.position.y = 0.28 - sed * 0.015 - k.disteso * 0.11 + dondolio;
+    } else
+// --- citta-nuova-63 dondolio-gatto fine ---
     liscia(k.busto.position, "y", 0.28 - sed * 0.015 - k.disteso * 0.11);
     liscia(k.busto.rotation, "x", -sed * 0.55);
     liscia(k.testa.position, "y", 0.43 - k.disteso * 0.14 - k.lava * (0.07 + lecca * 0.012));
@@ -49728,17 +49758,36 @@ function creaAnimali() {
     const via = { x: bl.cx + (dx ? dx * 21.3 : t), z: bl.cz + (dz ? dz * 21.3 : t),
       dx, dz, h: 6 + aRnd() * 5, r: 0.6 };
     via.l = via.h * 4 + Math.PI * via.r * 2;
+// --- citta-nuova-63 percorso-cuccioli inizio ---
+    const trovaPercorso = ANIMALI.percorsoGatto63;
+// --- citta-nuova-63 percorso-cuccioli fine ---
     let libera = true;
     for (let u = 0; u < via.l; u += 0.2) {
+// --- citta-nuova-63 circuito-storico inizio ---
+      if (trovaPercorso) break;
+// --- citta-nuova-63 circuito-storico fine ---
       const q = puntoGatto(via, u);
       if (!liberoGatto(q.x, q.z, bl)) { libera = false; break; }
     }
     if (!libera) continue;
     const u = aRnd() * via.l, q = puntoGatto(via, u);
+// --- citta-nuova-63 nascita-gatti inizio ---
+    const percorso = trovaPercorso?.(q);
+    if (trovaPercorso && !percorso) continue;
+    if (percorso) {
+      q.x = percorso.x; q.z = percorso.z; q.ry = percorso.ry;
+    }
+// --- citta-nuova-63 nascita-gatti fine ---
     if ([...ANIMALI.gatti, ...ANIMALI.cani].some(k => Math.hypot(q.x - k.g.position.x, q.z - k.g.position.z) < 2.2)) continue;
     const [a, b] = GC[ANIMALI.gatti.length % GC.length], k = creaGatto(a, b);
     Object.assign(k, { bl, via, u, v: 0, tempo: 0, stato: "cammina", resta: 8 + aRnd() * 17,
       vel: 0.4 + aRnd() * 0.3, trotto: 0, fraTrotto: 2 + aRnd() * 5, posa: 0, disteso: 0, lava: 0 });
+// --- citta-nuova-63 quota-gatti inizio ---
+    if (percorso) {
+      k.passo63 = percorso.passo;
+      k.g.position.set(q.x, percorso.y, q.z);
+    } else
+// --- citta-nuova-63 quota-gatti fine ---
     k.g.position.set(q.x, 0.15, q.z);
     k.g.rotation.y = q.ry;
     ANIMALI.gatti.push(k);
@@ -55763,6 +55812,10 @@ function passoSeparazioneLibero(r, x, z, a = r.pos) {
 }
 function spostaPersonaSeparata(r, dx, dz) {
   const q = r.pos;
+// --- citta-nuova-63 gatto-sul-grafo inizio ---
+  // Le zampe seguono il passo sul grafo anche quando la folla si stringe attorno al gatto.
+  if (r.p.passo63) return false;
+// --- citta-nuova-63 gatto-sul-grafo fine ---
   // Anche la somma delle correzioni deve restare libera: la corda non taglia un palo aggirato nei singoli passi.
   if (!passoSeparazioneLibero(r, q.x + dx, q.z + dz) || !passoSeparazioneLibero(r, q.x + dx, q.z + dz, r.inizio)) return false;
   return applicaSpostamentoPersona(r,dx,dz);
@@ -67476,6 +67529,13 @@ return {creaLungolago, creaCasualeDefault};
           const s0 = pt(k, aS, 1.022, yS), s1 = pt(k + 1, aS, 1.022, yS);
           const r1 = pt(k + 1, a1, 1.022, y1), r0 = pt(k, a1, 1.022, y1);
           quadEsterno(posBianco, s0, s1, r1, r0, mx, 0, mz);
+// --- citta-nuova-63 giunti-elica inizio ---
+          // Intradosso e dorso del solaio raccordano i due anelli senza cambiare il profilo della torre.
+          quadEsterno(posBianco, q0, q1, s1, s0, 0, -1, 0);
+          if (i + 1 < numPiani) {
+            quadEsterno(posBianco, r0, r1, pt(k + 1, a1, 1, y1), pt(k, a1, 1, y1), 0, 1, 0);
+          }
+// --- citta-nuova-63 giunti-elica fine ---
         }
         // Due fasce bianche elicoidali opposte
         for (const kE of [1, 5]) {
@@ -67493,6 +67553,12 @@ return {creaLungolago, creaCasualeDefault};
           }
         }
       }
+// --- citta-nuova-63 fondo-elica inizio ---
+      const fondo = new THREE.Vector3(0, 0, 0);
+      for (let k = 0; k < nV; k++) {
+        triEsterno(posBianco, pt(k, 0, 1, 0), pt(k + 1, 0, 1, 0), fondo, 0, -1, 0);
+      }
+// --- citta-nuova-63 fondo-elica fine ---
       // Chiusura tetto (normale verso +Y)
       const angTop = numPiani * rotP;
       const cTop = new THREE.Vector3(0, hTorre, 0);
@@ -75109,6 +75175,25 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
     let zBin = Number.isFinite(zStrada) ? zStrada - 14 : FERROVIA106.zCentro;
     const zNordMax = zBin - 22;
     while (zBin > zNordMax && quanti(zBin - 2) >= campioni.length * 0.5) zBin -= 2;
+// --- citta-nuova-63 distacco-stazione inizio ---
+    const piazzale = FERROVIA106.piazzale63;
+    if (piazzale && piano32.bordo?.length) {
+      // Il bordo pedonale si innesta sul marciapiede della rotatoria, a nord del suo asfalto.
+      let nordAsfalto = Infinity;
+      for (const perimetro of piano32.bordo) {
+        for (let i = 0; i < perimetro.length; i++) {
+          const [x, z] = perimetro[i], [nx, nz] = perimetro[(i + 1) % perimetro.length];
+          if (x >= piazzale.x0 && x <= piazzale.x1) nordAsfalto = Math.min(nordAsfalto, z);
+          for (const bordo of [piazzale.x0, piazzale.x1]) {
+            if ((x < bordo && nx > bordo) || (nx < bordo && x > bordo)) {
+              nordAsfalto = Math.min(nordAsfalto, THREE.MathUtils.lerp(z, nz, (bordo - x) / (nx - x)));
+            }
+          }
+        }
+      }
+      zBin = Math.min(zBin, nordAsfalto - 0.45 - (piazzale.z1 - FERROVIA106.zCentro));
+    }
+// --- citta-nuova-63 distacco-stazione fine ---
     const delta = zBin - FERROVIA106.zCentro;
     if (delta < -4) {
       const g = FERROVIA106.gruppo;
@@ -75120,6 +75205,11 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
         o.matrixWorldAutoUpdate = true;
       });
       g.updateMatrixWorld(true);
+// --- citta-nuova-63 solidi-stazione inizio ---
+      for (const o of FERROVIA106.solidi) {
+        solidiNuoviBox.push({ ...o, z0: o.z0 + delta, z1: o.z1 + delta });
+      }
+// --- citta-nuova-63 solidi-stazione fine ---
       FERROVIA106.zCentro += delta;
       FERROVIA106.zBin1 += delta;
       FERROVIA106.zBin2 += delta;
@@ -75127,6 +75217,22 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
       zBinario = FERROVIA106.zCentro;
     }
   }
+// --- citta-nuova-63 solidi-verde inizio ---
+  // I vecchi arredi istanziati e la siepe del P+R non avevano un ingombro nel grafo.
+  const matriceVerde63 = new THREE.Matrix4(), scatolaVerde63 = new THREE.Box3();
+  for (const nome of ["Città nuova · siepi", "Città nuova · aiuole", "pr56: siepe"]) {
+    const mesh = gruppo.getObjectByName(nome);
+    if (!mesh?.isInstancedMesh) continue;
+    mesh.geometry.computeBoundingBox();
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, matriceVerde63);
+      // Nel nuovo giardino alcune vecchie istanze hanno scala azzerata.
+      if (matriceVerde63.elements[0] === 0 && matriceVerde63.elements[2] === 0) continue;
+      const { min, max } = scatolaVerde63.copy(mesh.geometry.boundingBox).applyMatrix4(matriceVerde63);
+      solidiNuoviBox.push({ x0: min.x, x1: max.x, z0: min.z, z1: max.z, top: max.y, box: 1 });
+    }
+  }
+// --- citta-nuova-63 solidi-verde fine ---
   const rapporto = {
     triangoli, disegni, edifici, case: nCase, palazzi: nPalazzi, aziende: lottiAziende.length,
     aziendeAttese: elencoAziende.length, speciali: nSpeciali, angolo: nAngolo, torri: nTorri,
@@ -76842,15 +76948,89 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
 // --- citta-nuova-29 posa-cammino fine ---
         const separaPrima10=separaPersone;
         separaPersone=dt=>{separaPrima10(dt);posaMobilita10(0);};
+// --- citta-nuova-63 gatti-grafo inizio ---
+        // Gli archi del grafo sono per pedoni: ricontrolla il margine del gatto contro solidi e arredi bassi.
+        const liberiGatto = new WeakMap();
+        const arrediGatto = [];
+        const liberoGatto63 = (x, z) => {
+          const r = 0.38;
+          if (rampaAperta131(x, z, r)) return false;
+          const c = SOLIDI.cella;
+          // Verifica anche le celle adiacenti quando il corpo sporge oltre il bordo.
+          for (let ix = Math.floor((x - r) / c); ix <= Math.floor((x + r) / c); ix++) {
+            for (let iz = Math.floor((z - r) / c); iz <= Math.floor((z + r) / c); iz++) {
+              for (const o of SOLIDI.griglia.get(ix + "," + iz) || []) {
+                if (o.top < 0.175 || o.bottom > 0.7) continue;
+                const d = o.box ? Math.hypot(x - THREE.MathUtils.clamp(x, o.x0, o.x1), z - THREE.MathUtils.clamp(z, o.z0, o.z1))
+                  : Math.hypot(x - o.x, z - o.z) - o.r;
+                if (d < r) return false;
+              }
+            }
+          }
+          return !arrediVicini(x - r, x + r, z - r, z + r, arrediGatto).some(o => dentroArredo(x, z, o));
+        };
+        const arcoGatto63 = e => {
+          if (e.tipo === "zebra") return false;
+          if (!liberiGatto.has(e)) {
+            const n = Math.ceil(e.l / 0.12);
+            let libero = true;
+            for (let i = 0; i <= n && libero; i++) {
+              const x = THREE.MathUtils.lerp(e.a.x, e.b.x, i / n), z = THREE.MathUtils.lerp(e.a.z, e.b.z, i / n);
+              libero = libero29(x, z) && liberoGatto63(x, z);
+            }
+            liberiGatto.set(e, libero);
+          }
+          return liberiGatto.get(e);
+        };
+        ANIMALI.percorsoGatto63 = q => {
+          const n = M.grafo.vicino(q.x, q.z, 16, n => n.archi.some(arcoGatto63));
+          if (!n) return null;
+          let e = n.archi.find(arcoGatto63), s = 0;
+          const direzione = e => Math.atan2(e.b.x - e.a.x, e.b.z - e.a.z);
+          return {
+            x: n.x, y: M.terreno.quota(n.x, n.z), z: n.z, ry: direzione(e),
+            passo(k, dt, voluta) {
+              if (voluta <= 0) { k.v = 0; return 0; }
+              const p = k.g.position;
+              const avanti = Math.min(e.l, s + voluta * dt), u = avanti / e.l;
+              const x = THREE.MathUtils.lerp(e.a.x, e.b.x, u), z = THREE.MathUtils.lerp(e.a.z, e.b.z, u);
+              const mira = direzione(e) - k.g.rotation.y;
+              k.g.rotation.y += Math.atan2(Math.sin(mira), Math.cos(mira)) * (1 - Math.exp(-12 * dt));
+              const libero = liberoGatto63(x, z) && passoFollaLibero(k, x, z) &&
+                !ANIMALI.gatti.some(g => g !== k && Math.hypot(g.g.position.x - x, g.g.position.z - z) < 0.65);
+              k.v = libero ? Math.hypot(x - p.x, z - p.z) / dt : 0;
+              if (!libero) return 0;
+              p.set(x, M.terreno.quota(x, z), z);
+              s = avanti;
+              if (s >= e.l) {
+                const archi = e.b.archi.filter(arcoGatto63);
+                // Continua nella direzione più vicina e usa il ritorno solo a un vicolo cieco.
+                const verso = direzione(e);
+                if (archi.length) {
+                  e = archi.reduce((a, b) => Math.cos(direzione(b) - verso) > Math.cos(direzione(a) - verso) ? b : a);
+                  s = 0;
+                }
+              }
+              return k.v;
+            }
+          };
+        };
+// --- citta-nuova-63 gatti-grafo fine ---
         const animaliPrima10=animali;
         animali=dt=>{
           animaliPrima10(dt);
+// --- citta-nuova-63 gatti-grafo-prima inizio ---
+/*
+// --- citta-nuova-63 gatti-grafo-prima fine ---
           for(const k of ANIMALI.gatti) {
             if(!k.nav10){const n=M.grafo.vicino(k.g.position.x,k.g.position.z,30)||M.grafo.nodi.find(n=>n.archi.some(e=>e.tipo==="marciapiede"));k.nav10={n,s:0,e:null};}
             const a=k.nav10;
             if(!a.e){const es=a.n.archi.filter(e=>e.tipo!=="zebra");if(es.length)a.e=es[(Math.floor(M.tempo/8)+ANIMALI.gatti.indexOf(k))%es.length];}
             if(a.e){a.s=Math.min(a.e.l,a.s+dt*.5);const u=a.s/a.e.l;k.g.position.set(a.e.a.x+(a.e.b.x-a.e.a.x)*u,.16,a.e.a.z+(a.e.b.z-a.e.a.z)*u);k.g.rotation.y=Math.atan2(a.e.b.x-a.e.a.x,a.e.b.z-a.e.a.z);if(a.s>=a.e.l){a.n=a.e.b;a.e=null;a.s=0;}}
           }
+// --- citta-nuova-63 gatti-grafo-dopo inizio ---
+*/
+// --- citta-nuova-63 gatti-grafo-dopo fine ---
           for(const k of ANIMALI.cani)if(k.p.mobilitaNuova10){const p=k.p.g.position,b=k.p.mobilitaNuova10,x=p.x-b.fx*.55,z=p.z-b.fz*.55;k.g.position.set(M.terreno.cammina(x,z)||b.cross?x:p.x,p.y,M.terreno.cammina(x,z)||b.cross?z:p.z);k.g.rotation.y=k.p.g.rotation.y;}
         };
         hooksDisegnaCN.push({ nome: "mobilita 10", fn: () => posaMobilita10(0) });
