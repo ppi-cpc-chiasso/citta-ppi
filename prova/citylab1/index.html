@@ -46223,6 +46223,13 @@ function foraFacciataEdificio(bd, ap) {
   const gForata = new _0x2c0457.BufferGeometry();
   gForata.setAttribute("position", new _0x2c0457.Float32BufferAttribute(pos, 3));
   gForata.setAttribute("normal", new _0x2c0457.Float32BufferAttribute(nor, 3));
+  // Il guscio nuovo è centrato (da -gh/2 a +gh/2) come il BoxGeometry dei palazzi normali.
+  // Nei palazzi con angolo smussato il piano terra è appoggiato a terra (da 0 a gh) e il mesh
+  // sta a y=0: senza questa correzione il negozio sprofondava di gh/2 e restava un vuoto sotto i piani.
+  const vecchio = guscio.geometry;
+  if (!vecchio.boundingBox) vecchio.computeBoundingBox();
+  const spostaY = vecchio.boundingBox.min.y + hh;
+  if (Math.abs(spostaY) > 1e-3) gForata.translate(0, spostaY, 0);
   gForata.computeBoundingBox();
   gForata.computeBoundingSphere();
   guscio.geometry.dispose();
