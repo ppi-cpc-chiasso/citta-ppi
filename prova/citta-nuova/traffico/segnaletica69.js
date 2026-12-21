@@ -304,8 +304,28 @@ export function* passiVernice72(piano,m,p,zebre,lotti,superficie) {
         .map(z=>(da?z.sDist:L-z.sDist)-z.hl-.5).filter(d=>d>bocca+1).sort((a,b)=>a-b)[0];
       const goccia=gocce.get(rot.id+':'+s.id);
       const inizio=bocca+.35;
-      const fine=Math.min(bocca+6.8,bocca+lunghezzaLibera*.48,zebra??Infinity);
-      const w=Math.min(.85,s.larghezza*.095);
+      // --- citta-nuova-71 goccia-simmetrica-libera inizio ---
+      // Goccia simmetrica sull'asse con franco per la sagoma del bus (2,55 m) sui bracci a due corsie;
+      // sui bracci stretti con curva stretta subito dopo la bocca, termina prima dello sbalzo in curva.
+      let curvaVicino = Infinity;
+      if (s.larghezza < 12) {
+        let acc = 0;
+        for (let i = 1; i < via.length - 1; i++) {
+          const a = via[i - 1], b = via[i], c = via[i + 1];
+          const lab = misura(a, b), lbc = misura(b, c);
+          acc += lab;
+          if (acc < inizio - 1 || acc > bocca + 9) continue;
+          const cosA = ((b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1])) / (lab * lbc || 1);
+          const ang = Math.acos(Math.max(-1, Math.min(1, cosA)));
+          if (ang > 0.08 && Math.min(lab, lbc) / (2 * Math.sin(ang / 2)) < 28) {
+            curvaVicino = Math.max(inizio + 1.8, acc);
+            break;
+          }
+        }
+      }
+      const fine=Math.min(bocca+6.8,bocca+lunghezzaLibera*.48,zebra??Infinity,curvaVicino);
+      const w=s.larghezza>=12?Math.min(.82,s.larghezza*.065):(Number.isFinite(curvaVicino)?.30:.40);
+      // --- citta-nuova-71 goccia-simmetrica-libera fine ---
       const forma=contornoPulito(goccia?.punti||spartitraffico(via,inizio,Math.max(inizio+.8,fine),w));
       const orientata=area35(forma)>0?forma:forma.slice().reverse();
       const dentro=offset35(orientata,.15,true);

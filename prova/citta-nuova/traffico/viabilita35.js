@@ -8,7 +8,7 @@ import {cerchio32,dentro32,distanza32,sezione32} from './viabilita32.js';
 import {puntoVia,lunghezzaVia} from './segnaletica.js';
 import {campionaTratto} from './rete.js';
 import {SEMILATO_SEGNI68} from './bivi68.js';
-import {cordolo70, MARCIAPIEDE_ANELLO70} from './raccordi70.js';
+import {cordolo70, MARCIAPIEDE_ANELLO70, arrotondaMarciapiedi71} from './raccordi70.js';
 
 export function preparaMappa35(m) {
   if(m.viabilita35)return m;
@@ -139,8 +139,11 @@ export function fontiSuperfici35(m,rete){
    isole.push({id:n.id,x:n.x,z:n.z,r:ri,punti:cerchio32(n.x,n.z,ri,128)});
 // --- citta-nuova-42b isole-dopo inizio ---
 */
+   // --- citta-nuova-71 isola-mini-reale inizio ---
    // L'anello di marcia resta alla stessa quota e sullo stesso asse.
-   const rIsola=n.id==='j-arco'?n.raggio-6:n.mini35?5:n.id==='x-diag'?20:ri;
+   // Le mini-rotatorie (es. fine-olivo vicino all'ospedale) hanno un'isola centrale vera (r=7,5 m) e un anello regolare.
+   const rIsola=n.id==='j-arco'?n.raggio-6:n.mini35?7.5:n.id==='x-diag'?20:ri;
+   // --- citta-nuova-71 isola-mini-reale fine ---
    isole.push({id:n.id,x:n.x,z:n.z,r:rIsola,punti:cerchio32(n.x,n.z,rIsola,128)});
    // r:0: il cerchio non va ridisegnato sul centro, il buco è il poligono.
    if(n.gocce49)for(const s of m.strade)if(s.da===n.id||s.a===n.id){
@@ -154,29 +157,39 @@ export function fontiSuperfici35(m,rete){
    for(const s of m.strade)if(s.da===n.id||s.a===n.id){const b=bocca32(n,s,r);bocche.push(b);add(b.punti,n.id,'bocca');marciapiedi.push(bocca32(n,s,r+2.6,2.6).punti);}
 // --- citta-nuova-42 bocche-dopo inizio ---
 */
+   // --- citta-nuova-71 raccordi-rotatorie inizio ---
+   const raccordiMar = [];
    for(const s of m.strade)if(s.da===n.id||s.a===n.id){
+     const da = s.da === n.id;
+     const via = da ? s.punti : s.punti.slice().reverse();
      const nastro = nastroStrada35(m,s,s.larghezza);
+     const nastroMar = nastroStrada35(m,s,s.larghezza+2*(s.marciapiede||2.4));
      const metà = nastro.length / 2;
      for (const lato of [-1,1]) {
-       const da = s.da === n.id;
        const ciglio = lato * (da ? 1 : -1) < 0 ? nastro.slice(0, metà) : nastro.slice(metà).reverse();
-       if (!da) ciglio.reverse();
-       const cordolo = cordolo70(n,ciglio,bordo,lato);
+       const ciglioMar = lato * (da ? 1 : -1) < 0 ? nastroMar.slice(0, metà) : nastroMar.slice(metà).reverse();
+       if (!da) { ciglio.reverse(); ciglioMar.reverse(); }
+       const cordolo = cordolo70(n,ciglio,bordo,lato,via);
        const punti = cordolo.fascia();
        raccordi.push(cordolo);
        bocche.push({nodo:n.id,strada:s.id,lato,R:cordolo.R,arco:cordolo.arco(),punti});
        add(punti,n.id,'bocca');
-       marciapiedi.push(cordolo.fascia(Math.max(2,s.marciapiede||2.4),MARCIAPIEDE_ANELLO70));
+       const raggiMar = [cordolo.R, ...(lato<0?[14,13.5,13,12.5,12,14.5,15]:[17,16.5,16,15.5,15,17.5,18,19,20])]
+         .map(r => Math.max(8, r - MARCIAPIEDE_ANELLO70));
+       const cordoloMar = cordolo70(n,ciglioMar,bordo+MARCIAPIEDE_ANELLO70,lato,via,raggiMar);
+       raccordiMar.push(cordoloMar);
+       marciapiedi.push(cordoloMar.fascia());
      }
    }
-   const corona = r => {
+   const corona = (r, lista) => {
      // Campiona anche le tangenti esatte, così anello e fillet non lasciano fessure.
      const uniformi = Array.from({length:128}, (_,i) => i * Math.PI / 64);
-     const angoli = raccordi.map(c => (Math.atan2(c.centro[1]-n.z,c.centro[0]-n.x)+2*Math.PI)%(2*Math.PI));
+     const angoli = lista.map(c => (Math.atan2(c.centro[1]-n.z,c.centro[0]-n.x)+2*Math.PI)%(2*Math.PI));
      return uniformi.concat(angoli).sort((a,b)=>a-b).map(a=>[n.x+r*Math.cos(a),n.z+r*Math.sin(a)]);
    };
-   add(corona(bordo),n.id,'rotonda');
-   marciapiedi.push(corona(bordo+MARCIAPIEDE_ANELLO70));
+   add(corona(bordo, raccordi),n.id,'rotonda');
+   marciapiedi.push(corona(bordo+MARCIAPIEDE_ANELLO70, raccordiMar));
+   // --- citta-nuova-71 raccordi-rotatorie fine ---
 // --- citta-nuova-42 bocche-dopo fine ---
    aree.push({id:n.id,x:n.x,z:n.z,r:r+16,tipo:'rotonda'});
   }else if(n.bivio68){
@@ -332,7 +345,7 @@ export function compilaPiano35(m,rete){
  const mem38=arguments[2],f=mem38?{asfalto:mem38.fonti,bocche:mem38.bocche,isole:mem38.isole,aree:mem38.aree}:fontiSuperfici35(m,rete),bordo=mem38?.bordo||unione35(f.asfalto.map(p=>p.punti)),mar=mem38?.mar||unione35(f.marciapiedi);
 // --- citta-nuova-39 unione-robusta-dopo inizio ---
 */
- const mem38=arguments[2],f=mem38?{asfalto:mem38.fonti,bocche:mem38.bocche,isole:mem38.isole,aree:mem38.aree}:fontiSuperfici35(m,rete),bordo=mem38?.bordo||unione35(f.asfalto.map(p=>p.punti),m.viabilita39),mar=mem38?.mar||unione35(f.marciapiedi,m.viabilita39);
+ const mem38=arguments[2],f=mem38?{asfalto:mem38.fonti,bocche:mem38.bocche,isole:mem38.isole,aree:mem38.aree}:fontiSuperfici35(m,rete),bordo=mem38?.bordo||unione35(f.asfalto.map(p=>p.punti),m.viabilita39),mar=mem38?.mar||arrotondaMarciapiedi71(unione35(f.marciapiedi,m.viabilita39),m.nodi);
 // --- citta-nuova-39 unione-robusta-dopo fine ---
 // --- citta-nuova-38 piano-dopo fine ---
  const asfalto=f.asfalto.map(p=>({...p,disegna:false}));

@@ -661,7 +661,9 @@ export function preparaBivi49(m) {
 function sistemaRotondaMezzo(m) {
   const n = nodo(m, 'j-mezzo');
   if (!n || n.tipo === 'rotonda') return;
-  if (!riesci56(m, n, 'via-mezzo', [[-2, -30], [-20, -38]], 60)) return;
+  // --- citta-nuova-71 braccio-via-mezzo inizio ---
+  if (!riesci56(m, n, 'via-mezzo', [[-4, -34], [-22, -41]], 60)) return;
+  // --- citta-nuova-71 braccio-via-mezzo fine ---
   n.tipo = 'rotonda';
   n.raggio = 16;
   n.isolaVerde = true;
@@ -695,6 +697,10 @@ function sistemaRotondaMed(m) {
   if (!riesci56(m, n, 'diag-nw', [[20, 0], [36, -8]], 46)) return;
   if (!riesci56(m, n, 'arco-med-2', [[8, -22], [28, -36]], 50)) return;
   if (!riesci56(m, n, 'arco-med-1', [[-20, 8]], 40)) return;
+  // --- citta-nuova-71 braccio-via-tasca inizio ---
+  // Raddrizza anche il primo tratto di via-tasca verso il centro di j-med prima della curva dei parcheggi.
+  riesci56(m, n, 'via-tasca', [[-6, 30]], 36);
+  // --- citta-nuova-71 braccio-via-tasca fine ---
   n.tipo = 'rotonda';
   n.raggio = 16;
   n.isolaVerde = true;

@@ -16,6 +16,9 @@ import {compilaRotonde} from './rotonde.js';
 import {puntoVia} from './segnaletica.js';
 // --- citta-nuova-35 import-piano inizio ---
 import {compilaPiano35, fontiSuperfici35, unione35} from './viabilita35.js';
+// --- citta-nuova-71 import-marciapiedi inizio ---
+import {arrotondaMarciapiedi71} from './raccordi70.js';
+// --- citta-nuova-71 import-marciapiedi fine ---
 // --- citta-nuova-35 import-piano fine ---
 import {preparaBivi49} from './bivi49.js';
 import {preparaBivi68} from './bivi68.js';
@@ -158,11 +161,16 @@ function* passiViabilita34(m) {
     ).filter(p=>p.length>=3);
     const bordo = unisci(f.asfalto.map(s=>s.punti));
     const spigoli = bordo.flatMap(p=>p.map((b,i)=>[p[(i+p.length-1)%p.length],b]));
+    // --- citta-nuova-71 vie-goccia-cordoli inizio ---
     rete31.cordoli70 = new Map(f.isole.filter(i=>i.r).map(i=>[i.id, {
       rIsola:i.r,
-      spigoli:spigoli.filter(e=>distanza32(i.x,i.z,e)<64)
+      spigoli:spigoli.filter(e=>distanza32(i.x,i.z,e)<64),
+      vie:new Map(m.strade.filter(s=>s.da===i.id||s.a===i.id).map(s=>[s.id,s.da===i.id?s.punti:s.punti.slice().reverse()]))
     }]));
-    contorni = {fonti:f.asfalto,bocche:f.bocche,isole:f.isole,aree:f.aree,bordo,mar:unisci(f.marciapiedi)};
+    // --- citta-nuova-71 vie-goccia-cordoli fine ---
+    // --- citta-nuova-71 marciapiedi-lisci inizio ---
+    contorni = {fonti:f.asfalto,bocche:f.bocche,isole:f.isole,aree:f.aree,bordo,mar:arrotondaMarciapiedi71(unisci(f.marciapiedi),m.nodi)};
+    // --- citta-nuova-71 marciapiedi-lisci fine ---
     yield;
   }
   yield* passiCompilaRotonde34(rete31);

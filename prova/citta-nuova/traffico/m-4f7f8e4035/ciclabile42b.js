@@ -1,0 +1,278 @@
+// --- citta-nuova-42b ciclabile inizio ---
+import {puntoVia} from './segnaletica.js';
+// --- citta-nuova-45 import-piazze inizio ---
+import {piazzeCiclabile45} from './riva45.js';
+// --- citta-nuova-45 import-piazze fine ---
+import {area35,geometria35,nastro35} from './viabilita35.js';
+import clip from './poligoni39.js';
+
+export const larghezzaPista42b=2.5;
+const distanzaZebra=3.1;
+const hlZebra=1.5;
+
+function scarto(c,u,v){
+  return [c.cx+c.tx*u+c.px*v,c.cz+c.tz*u+c.pz*v];
+}
+function rettangolo(c,u0,u1,v0,v1){
+  return [scarto(c,u0,v0),scarto(c,u1,v0),scarto(c,u1,v1),scarto(c,u0,v1)];
+}
+
+export function varchiCordolo42b(m){
+  return (m.sottopassi51?.zebre||m.attraversamenti42b||[]).flatMap(c=>{
+    const lato=c.hw+.8;
+    const spostamento=c.versoZebra*distanzaZebra;
+    const intervalli=c.sottopasso51?[[spostamento,hlZebra]]:[[0,larghezzaPista42b/2],[spostamento,hlZebra]];
+    return intervalli.map(([u,w])=>[rettangolo(c,u-w-.08,u+w+.08,-lato,lato)]);
+  });
+}
+
+function via42b(pts){
+  // Raccordo quadratico locale. Gli estremi dei rettilinei di attraversamento
+  // restano fermi e la curva si esaurisce prima del bordo della strada.
+  const out=[pts[0]];
+  for(let i=1;i<pts.length-1;i++){
+    const a=pts[i-1],b=pts[i],c=pts[i+1];
+    const l=Math.hypot(a[0]-b[0],a[1]-b[1]),r=Math.hypot(c[0]-b[0],c[1]-b[1]);
+    const d=Math.min(3,l*.26,r*.26);
+    const u=b.map((x,j)=>x+(a[j]-x)*d/l),v=b.map((x,j)=>x+(c[j]-x)*d/r);
+    for(let k=0;k<=4;k++){
+      const t=k/4,s=1-t;
+      out.push(b.map((x,j)=>s*s*u[j]+2*s*t*x+t*t*v[j]));
+    }
+  }
+  return [...out,pts.at(-1)];
+}
+
+// --- citta-nuova-43 curve-ciclabile inizio ---
+// Raccordi circolari tangenti ai rettilinei. I punti estremi conservano la direzione delle zebre.
+function raccordoCiclabile43(punti,raggio) {
+  const out=[punti[0]];
+  for(let i=1;i<punti.length-1;i++){
+    const a=punti[i-1],b=punti[i],c=punti[i+1];
+    const ab=Math.hypot(b[0]-a[0],b[1]-a[1]),bc=Math.hypot(c[0]-b[0],c[1]-b[1]);
+    const u=[(b[0]-a[0])/ab,(b[1]-a[1])/ab],v=[(c[0]-b[0])/bc,(c[1]-b[1])/bc];
+    const giro=Math.atan2(u[0]*v[1]-u[1]*v[0],u[0]*v[0]+u[1]*v[1]);
+    const d=raggio*Math.tan(Math.abs(giro)/2), verso=Math.sign(giro);
+    const x=b[0]-d*u[0],z=b[1]-d*u[1];
+    const cx=x-verso*u[1]*raggio,cz=z+verso*u[0]*raggio;
+    const theta=Math.atan2(z-cz,x-cx),n=Math.max(2,Math.ceil(Math.abs(giro)*raggio/.75));
+    for(let j=0;j<=n;j++){
+      const t=theta+giro*j/n;
+      out.push([cx+raggio*Math.cos(t),cz+raggio*Math.sin(t)]);
+    }
+  }
+  return [...out,punti.at(-1)];
+}
+// --- citta-nuova-43 curve-ciclabile fine ---
+export function deviaPiste42b(m){
+  const attraversamento=(id,sDist,versoZebra)=>{
+    const strada=m.strade.find(s=>s.id===id);
+    const {x,z,fx,fz}=puntoVia(strada.punti,sDist);
+    return {stradaId:id,sDist,cx:x,cz:z,tx:fx,tz:fz,px:-fz,pz:fx,hw:strada.larghezza/2,versoZebra};
+  };
+  const o=attraversamento('penisola-ovest',32,1);
+  const e=attraversamento('penisola-est',34.5,1);
+  const r=attraversamento('ll-4',43,1);
+// --- citta-nuova-45 bivio-prima inizio ---
+  /*
+// --- citta-nuova-45 bivio-prima fine ---
+  const ovest=scarto(o,0,8),internoO=scarto(o,0,-8);
+  const internoE=scarto(e,0,8),est=scarto(e,0,-8);
+  const sopra=scarto(r,0,8),sotto=scarto(r,0,-8);
+  const innestoO=[-177,157],innestoE=[177,160.7];
+// --- citta-nuova-45 bivio-dopo inizio ---
+  */
+  // Gli imbocchi dell'attraversamento restano a 8 m. Il bivio arretra dal bordo, non verso la rotonda.
+  const ovest=scarto(o,0,8),internoO=scarto(o,0,-8);
+  const internoE=scarto(e,0,8),est=scarto(e,0,-8);
+  const sopra=scarto(r,0,8),sotto=scarto(r,0,-8);
+  const distBordo=(x,z)=>{
+    let best=Infinity,nx=0,nz=1;
+    for(const s of m.strade){
+      const hw=(s.larghezza||8.8)/2;
+      for(let i=1;i<s.punti.length;i++){
+        const a=s.punti[i-1],b=s.punti[i],dx=b[0]-a[0],dz=b[1]-a[1];
+        let u=((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1);
+        if(u<0)u=0;else if(u>1)u=1;
+        const qx=a[0]+dx*u,qz=a[1]+dz*u,d=Math.hypot(x-qx,z-qz),margine=d-hw;
+        if(margine<best){best=margine;const l=d||1;nx=(x-qx)/l;nz=(z-qz)/l;}
+      }
+    }
+    for(const n of m.nodi||[])if(n.tipo==='rotonda'){
+      const dx=x-n.x,dz=z-n.z,d=Math.hypot(dx,dz)||1,margine=d-(n.raggio||0);
+      if(margine<best){best=margine;nx=dx/d;nz=dz/d;}
+    }
+    return {best,nx,nz};
+  };
+  const arretra=p=>{const q=distBordo(p[0],p[1]),manca=5.2-q.best;return manca<=0?p:[p[0]+q.nx*(manca+0.15),p[1]+q.nz*(manca+0.15)];};
+  const innestoO=arretra([-177,157]),innestoE=arretra([177,160.7]);
+// --- citta-nuova-45 bivio-dopo fine ---
+  const main=m.piste32[0].punti;
+  const continua=main.filter(p=>p[0]>-169&&p[0]<152);
+  // Sul lato del gomito il tracciato resta in sede propria, con curve tangenti da 20 m.
+  const trattoOvest = [main[0],[-327,93],[-310,113],[-291,128],[-272,141],[-252,154],[-241,156],[-207,156],ovest];
+  const vie=[
+    {id:'lago',punti:[
+      ...raccordoCiclabile43(trattoOvest,20),
+// --- citta-nuova-45 tracciato-prima inizio ---
+/*
+// --- citta-nuova-45 tracciato-prima fine ---
+      ...via42b([internoO,innestoO,...continua, [163,156],innestoE,internoE]),
+// --- citta-nuova-45 tracciato-dopo inizio ---
+*/
+      // Il bivio è estremo di due tratti: il raccordo non lo smussa verso la rotonda.
+      ...via42b([internoO,innestoO]),
+      ...via42b([innestoO,...continua,[163,156],innestoE]),
+      ...via42b([innestoE,internoE]),
+// --- citta-nuova-45 tracciato-dopo fine ---
+// --- citta-nuova-43 est-ciclabile-prima inizio ---
+/*
+// --- citta-nuova-43 est-ciclabile-prima fine ---
+      ...via42b([est,[201,157],[212,150],[218,145],sopra]),
+      ...via42b([sotto,[218,117],[229,118],[244,122],[257,121],[270,123],[282,126],...main.filter(p=>p[0]>=286)])
+// --- citta-nuova-43 est-ciclabile-dopo inizio ---
+*/
+      ...raccordoCiclabile43([est,[sopra[0],est[1]+e.pz/e.px*(sopra[0]-est[0])],sopra],11),
+      ...raccordoCiclabile43([sotto,[sotto[0],114.2],[243,118.8],[268,122],[286,124],[299,119],...main.filter(p=>p[0]>309)],5.5)
+// --- citta-nuova-43 est-ciclabile-dopo fine ---
+    ]},
+    {id:'penisola-0',punti:via42b([innestoO,[-175.5,163.5],[-181,174],[-187,185],[-188,191],[-186,196],[-181,197],[-160,197],[-150,199],[-140,205],[-133,217],[-134,230],[-135,236],[-132,241]])},
+    {id:'penisola-1',punti:via42b([innestoE,[176,169],[181,177],[187,188],[188,192],[186,196],[181,197],[160,197],[150,199],[140,205],[133,217],[134,230],[135,236],[132,241]])}
+  ];
+  for(const v of vie)v.arrivi=v===vie[0]?[v.punti[0],v.punti.at(-1)]:[v.punti.at(-1)];
+  // Le diramazioni condividono un vertice con la dorsale, anche dopo la deserializzazione.
+  for(const v of vie.slice(1)){
+    const p=v.punti[0],dorsale=vie[0].punti;
+    let i=dorsale.findIndex(q=>q[0]===p[0]&&q[1]===p[1]);
+    if(i<0)i=dorsale.reduce((k,q,j)=>Math.hypot(q[0]-p[0],q[1]-p[1])<Math.hypot(dorsale[k][0]-p[0],dorsale[k][1]-p[1])?j:k,0);
+    v.punti[0]=dorsale[i];
+  }
+  m.piste32=vie;
+  m.lungolago.pistaBici=vie[0].punti;
+  m.lungolago.pistaBiciPenisole=vie.slice(1).map(v=>v.punti);
+  m.attraversamenti42b=[o,e,r];
+// --- citta-nuova-45 piazze inizio ---
+  piazzeCiclabile45(m);
+// --- citta-nuova-45 piazze fine ---
+}
+
+export function affiancaZebre42b(m,zebre){
+  for(const c of m.sottopassi51?.zebre||m.attraversamenti42b||[]){
+    const s=m.strade.find(s=>s.id===c.stradaId);
+    const sDist=c.sDist+c.versoZebra*distanzaZebra;
+    const [cx,cz]=scarto(c,c.versoZebra*distanzaZebra,0);
+    const vicine=zebre.filter(z=>z.stradaId===s.id&&Math.hypot(z.cx-cx,z.cz-cz)<12);
+    for(const z of vicine)zebre.splice(zebre.indexOf(z),1);
+    const nodo=m.nodi.find(n=>n.id===s.da);
+    zebre.push({...c,cx,cz,sDist,nodoId:s.da,tipo:nodo.tipo,larg:s.larghezza,hl:hlZebra,y:.152,dirVersoNodo:0,bici42b:c.sottopasso51?0:c.versoZebra});
+  }
+}
+
+export function disegnaPiste42b(T,merge,m,piano,materiale){
+  const gruppo=new T.Group();
+  gruppo.name='42b · pista e attraversamenti del lungolago';
+  const col=new T.Color(),parti=[];
+  const loops=ps=>ps.flatMap(p=>p.map(r=>r.slice(0,-1)));
+  const red='#b96851',white='#f6eee7';
+  const aggiungi=(ps,y,colore)=>{
+    if(!ps.length)return;
+    const g=geometria35(T,loops(ps),[],y);
+    if(!g.index?.count){g.dispose();return;}
+    const geo=g.toNonIndexed();g.dispose();
+    const a=new Float32Array(geo.attributes.position.count*3);
+    col.set(colore);
+    for(let i=0;i<a.length;i+=3)col.toArray(a,i);
+    geo.setAttribute('color',new T.BufferAttribute(a,3));
+    parti.push(geo);
+  };
+  const contorni=piano.bordo.filter(p=>area35(p)>0).map(p=>[p]);
+  const vuoti=piano.holes;
+  const asfalto=clip.difference(contorni,...vuoti.map(p=>[p]));
+  const sedePiste=m.sottopassi51?.sede||m.piste32.map(v=>v.punti);
+  const nastri=sedePiste.map(p=>[nastro35(p,larghezzaPista42b)]);
+// --- citta-nuova-46b triangolo-prima inizio ---
+/*
+// --- citta-nuova-46b triangolo-prima fine ---
+  aggiungi(clip.difference(clip.union(...nastri),asfalto),.130,red);
+// --- citta-nuova-46b triangolo-dopo inizio ---
+*/
+  // Bivio est: il nastro arriva in diagonale e lascia un triangolo oltre il bordo
+  // esterno del marciapiede, verso la carreggiata. Resta la fascia dell'attraversamento.
+  let sede=clip.difference(clip.union(...nastri),asfalto);
+  const est=m.attraversamenti42b.find(c=>c.stradaId==='penisola-est');
+  if(est&&piano.mar){
+    const via=m.strade.find(s=>s.id===est.stradaId);
+    const mar=via&&via.marciapiede||2.4,h=larghezzaPista42b/2;
+    const intorno=[rettangolo(est,-8,3,est.hw-.15,est.hw+mar+.25)];
+    const fascia=[rettangolo(est,-h-.02,h+.02,est.hw-.05,est.hw+mar+.05)];
+    const marcia=piano.mar.filter(p=>area35(p)>0).map(p=>[p]);
+    const sul=clip.intersection(sede,marcia,[intorno]);
+    const triangolo=clip.difference(sul,fascia);
+    if(triangolo.length)sede=clip.difference(sede,triangolo);
+  }
+  aggiungi(sede,.130,red);
+// --- citta-nuova-46b triangolo-dopo fine ---
+  // Il centro tratteggiato appartiene alla sola sede propria.
+  const mezzerie=sedePiste.flatMap(punti=>punti.slice(1).flatMap((b,i)=>{
+    const a=punti[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    return l<3?[]:Array.from({length:Math.floor(l/3)},(_,j)=>{
+      const p=d=>a.map((x,k)=>x+(b[k]-x)*d/l);
+      return [nastro35([p(3*j+.45),p(3*j+1.9)],.11)];
+    });
+  }));
+  aggiungi(clip.difference(mezzerie,asfalto),.133,white);
+  for(const c of m.attraversamenti42b){
+    const h=larghezzaPista42b/2,d=c.hw+.75;
+    aggiungi(clip.intersection([rettangolo(c,-h,h,-d,d)],asfalto),.207,red);
+    const quadri=[];
+    for(let v=-c.hw+.05;v<c.hw;v+=1)
+      for(const u of [-h,h-.35])quadri.push([rettangolo(c,u,u+.35,v,v+.44)]);
+    aggiungi(clip.intersection(quadri,asfalto),.211,white);
+  }
+// --- citta-nuova-45 disegno-piazze inizio ---
+  const sabbia='#d9cfb5';
+  for(const p of m.piazze45||[]){
+    const disco=new T.CircleGeometry(p.r,28).rotateX(-Math.PI/2).translate(p.x,.126,p.z);
+    const g=disco.toNonIndexed();disco.dispose();
+    const a=new Float32Array(g.attributes.position.count*3);
+    col.set(sabbia);
+    for(let i=0;i<a.length;i+=3)col.toArray(a,i);
+    g.setAttribute('color',new T.BufferAttribute(a,3));
+    parti.push(g);
+    if(p.collegamento?.length>1)aggiungi([nastro35(p.collegamento,1.6)],.124,sabbia);
+  }
+// --- citta-nuova-45 disegno-piazze fine ---
+  const geo=merge(parti,false);
+  for(const g of parti)g.dispose();
+  const mat=materiale({vertexColors:true,side:T.DoubleSide,roughness:.9});
+  mat.name='ciclabile-42b';
+  const mesh=new T.Mesh(geo,mat);
+  mesh.receiveShadow=true;
+  gruppo.add(mesh);
+// --- citta-nuova-45 portabici inizio ---
+  const pezzi=[];
+  for(const p of m.piazze45||[]){
+    const [x,z]=p.rastrelliera;
+    for(const dx of [-.32,0,.32]){
+      const s=new T.CylinderGeometry(.03,.03,.62,5);
+      s.translate(x+dx,.48,z);
+      pezzi.push(s);
+    }
+    const barra=new T.BoxGeometry(.78,.05,.05);
+    barra.translate(x,.74,z);
+    pezzi.push(barra);
+  }
+  if(pezzi.length){
+    const gRack=merge(pezzi,false);
+    for(const g of pezzi)g.dispose();
+    const matRack=materiale({color:0x7f8985,roughness:.85});
+    matRack.name='portabici-45';
+    const rack=new T.Mesh(gRack,matRack);
+    rack.name='45 · portabici';
+    rack.castShadow=true;
+    gruppo.add(rack);
+  }
+// --- citta-nuova-45 portabici fine ---
+  return {gruppo,disegni:1,attraversamenti:m.attraversamenti42b};
+}
+// --- citta-nuova-42b ciclabile fine ---
