@@ -9,7 +9,17 @@ export function stessoBraccio(a, b) {
   return (a.tipo === 'nome' || b.tipo === 'nome' ? Math.abs(verso) : verso) > .7;
 }
 
-export function preparaPali(piano, linea, { viabilita, postoLibero = () => true, zebre = [] } = {}) {
+// --- citta-nuova-72 posa dei cartelli inizio ---
+function termina72(passi) {
+  let passo;
+  do { passo = passi.next(); } while (!passo.done);
+  return passo.value;
+}
+
+export function preparaPali(...argomenti) {
+  return termina72(passiPali72(...argomenti));
+}
+function* passiPali72(piano, linea, { viabilita, postoLibero = () => true, zebre = [] } = {}) {
   const distanza = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   const ordine = { fermata: 0, semaforo: 1, precedenza: 2, freccia: 3, attraversamento51: 4, divieto51: 4, preavviso51: 4, nome: 5 };
   const manovre = new Map();
@@ -49,10 +59,31 @@ export function preparaPali(piano, linea, { viabilita, postoLibero = () => true,
   // Si posano prima i pali vincolati ai portali e alle pensiline, poi quelli sui bracci.
   gruppi.sort((a, b) => Number(b[0].y51 != null) - Number(a[0].y51 != null));
   const pali = [];
-  const cigli = (viabilita?.bordo || []).map(p => [...p, p[0]]);
+  // Basta il ciglio più vicino: la seconda prova escludeva ogni ciglio sotto 50 cm.
+  const celle = new Map(), lato = 4, fascia = .75;
+  for (const anello of viabilita?.bordo || []) {
+    for (let i = 0, j = anello.length - 1; i < anello.length; j = i++) {
+      const a = anello[j], b = anello[i], segmento = [a,b];
+      for (let x = Math.floor((Math.min(a[0],b[0])-fascia)/lato); x <= Math.floor((Math.max(a[0],b[0])+fascia)/lato); x++) {
+        for (let z = Math.floor((Math.min(a[1],b[1])-fascia)/lato); z <= Math.floor((Math.max(a[1],b[1])+fascia)/lato); z++) {
+          const chiave = x + "," + z;
+          if (!celle.has(chiave)) celle.set(chiave, []);
+          celle.get(chiave).push(segmento);
+        }
+      }
+    }
+  }
+  const aDistanzaDalCiglio = (x,z) => {
+    let minima = Infinity;
+    for (const s of celle.get(Math.floor(x/lato) + "," + Math.floor(z/lato)) || []) {
+      minima = Math.min(minima, distanza32(x,z,s));
+    }
+    return minima >= .5 && minima <= fascia;
+  };
   const passi = Array.from({ length: 20 }, (_, i) => (i + 1) * .5);
   const traversi = [0, ...Array.from({ length: 14 }, (_, i) => [-(i + 1) * .15, (i + 1) * .15]).flat()];
   for (const supporti of gruppi) {
+    yield;
     const [s] = supporti;
     let posto = s;
     const trovaPosto = (ref, paliEsistenti) => {
@@ -63,11 +94,7 @@ export function preparaPali(piano, linea, { viabilita, postoLibero = () => true,
         for (const u of [0, ...passi.map(d => -d), ...passi]) for (const v of traversi) {
           const x = ref.x + ref.fx * u - ref.fz * v, z = ref.z + ref.fz * u + ref.fx * v;
           if (!libero(x, z)) continue;
-          if (vicino && !cigli.some(p => {
-            const d = distanza32(x, z, p);
-            return d >= .5 && d <= .75;
-          })) continue;
-          if (vicino && cigli.some(p => distanza32(x, z, p) < .5)) continue;
+          if (vicino && !aDistanzaDalCiglio(x,z)) continue;
           return { ...ref, x, z };
         }
       }
@@ -97,10 +124,14 @@ export function preparaPali(piano, linea, { viabilita, postoLibero = () => true,
 }
 
 // Compito 09: geometrie della segnaletica e delle fermate, raccolte per materiale.
-export function disegnaSegnaletica(C, merge, piano, linea, parent, informazioni, stalliSeparati, opzioni) {
+export function disegnaSegnaletica(...argomenti) {
+  return termina72(passiArredo72(...argomenti));
+}
+export function* passiArredo72(C, merge, piano, linea, parent, informazioni, stalliSeparati, opzioni) {
+// --- citta-nuova-72 posa dei cartelli fine ---
   const g = new C.Group(); g.name = 'Città nuova · segnaletica e Linea 1'; parent.add(g);
   const opache = [], terra = [], vetri = [], targhe = [], luci = [], ostacoli = [], col = new C.Color();
-  const posa = new C.Object3D(), cartelli = [], pali = preparaPali(piano, linea, opzioni);
+  const posa = new C.Object3D(), cartelli = [], pali = yield* passiPali72(piano, linea, opzioni);
   function aggiungi(geo, lista, colore, x, y, z, ry = 0) {
     let b = geo.index ? geo.toNonIndexed() : geo;
     if (b !== geo) geo.dispose();
@@ -150,6 +181,7 @@ export function disegnaSegnaletica(C, merge, piano, linea, parent, informazioni,
     tratto(c, simbolo(p, -0.6, -0.4), 0.18); tratto(c, simbolo(p, -0.6, 0.4), 0.18);
   }
   for (const p of piano.bici) {
+    yield;
     for (const off of [-0.65, 0.65]) {
       const c = simbolo(p, off, 0);
       for (let i = 0; i < 12; i++) {
@@ -338,6 +370,7 @@ export function disegnaSegnaletica(C, merge, piano, linea, parent, informazioni,
     return h;
   }
   for (const palo of pali) {
+    yield;
     const segnale = palo.supporti.find(s => s.tipo === 'semaforo');
     const fermata = palo.supporti.some(s => s.tipo === 'fermata') && informazioni;
     let sotto = palo.base + 2.22;
@@ -380,6 +413,7 @@ export function disegnaSegnaletica(C, merge, piano, linea, parent, informazioni,
   }
   let contatto = null;
   for (const f of linea.fermate) {
+    yield;
     const ry = Math.atan2(-f.fz, f.fx);
     const p = (u, v) => simbolo(f, u, v);
     const base = p(0, 0); box(base.x, 0.14, base.z, 7, 0.08, 1.7, '#c7c5bd', ry);

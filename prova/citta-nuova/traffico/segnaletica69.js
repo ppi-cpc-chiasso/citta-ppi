@@ -75,17 +75,21 @@ export function geometriaSegni69(T, segni) {
   return g;
 }
 
+// --- citta-nuova-72 sagome zebra trasferibili inizio ---
 export function zebreDipinte69(T,z,asfalto,quota) {
+  return geometriaSegni69(T,sagomeZebra72(z,asfalto,quota));
+}
+export function sagomeZebra72(z,asfalto,quota) {
   const span=Math.max(3.4,z.larg-.6), n=Math.max(4,Math.floor(span/1.12));
   const passo=(span-.54)/(n-1), strisce=[];
   for(let i=0;i<n;i++){
     const v=(i-(n-1)/2)*passo;
     strisce.push([rettangolo(z.cx+z.px*v,z.cz+z.pz*v,z.tx,z.tz,z.hl,.27)]);
   }
-  const segni=clip.intersection(strisce,asfalto)
+  return clip.intersection(strisce,asfalto)
     .map(([a,...fori])=>({punti35:aperto(a),fori35:fori.map(aperto),y:quota}));
-  return geometriaSegni69(T,segni);
 }
+// --- citta-nuova-72 sagome zebra trasferibili fine ---
 
 function contornoPulito(pts) {
   const unici=pts.filter((p,i)=>misura(p,pts[(i+pts.length-1)%pts.length])>1e-6);
@@ -107,8 +111,9 @@ function fascia(a,b,chiusa=false) {
   return pezzi;
 }
 
-function disegnaMargini(p,asfalto,tagli,aggiungi) {
+function* disegnaMargini(p,asfalto,tagli,aggiungi) {
   for(const grezzo of p.bordo){
+    yield;
     const bordo=contornoPulito(grezzo);
     const pezzi=fascia(offset35(bordo,.135,true),offset35(bordo,.265,true),true);
     if(!pezzi.length)continue;
@@ -233,7 +238,15 @@ function filoTrasversale(c,l,principali) {
   return incontri.length?Math.max(...incontri):null;
 }
 
-export function compilaVernice69(piano,m,p,zebre,lotti,superficie) {
+// --- citta-nuova-72 lotti vernice inizio ---
+export function compilaVernice69(...argomenti) {
+  const passi = passiVernice72(...argomenti);
+  let passo;
+  do { passo = passi.next(); } while (!passo.done);
+  return passo.value;
+}
+// --- citta-nuova-72 lotti vernice fine ---
+export function* passiVernice72(piano,m,p,zebre,lotti,superficie) {
   const segni=[], ingressi=[], asfalto=sagome(superficie);
   const supportoLocale=asfaltoLocale(superficie);
   const nodi=new Map(m.nodi.map(n=>[n.id,n])), strade=new Map(m.strade.map(s=>[s.id,s]));
@@ -257,7 +270,7 @@ export function compilaVernice69(piano,m,p,zebre,lotti,superficie) {
     return ostacoli.length?clip.difference(parti,...ostacoli.map(a=>a.punti)):parti;
   };
   const posa=(pol,tipo,id,w,extra)=>aggiungi(ritaglia(pol),tipo,id,w,extra);
-  disegnaMargini(p,asfalto,vincoli,aggiungi);
+  yield* disegnaMargini(p,asfalto,vincoli,aggiungi);
 
   const raggi=new Map(p.fonti.filter(f=>f.tipo==='rotonda').map(f=>{
     const n=nodi.get(f.id);
@@ -271,6 +284,7 @@ export function compilaVernice69(piano,m,p,zebre,lotti,superficie) {
   }
 
   for(const rot of p.rete.rotonde){
+    yield;
     const n=nodi.get(rot.id), r=raggi.get(rot.id);
     const isola=p.isole.find(i=>i.id===rot.id);
     anelloTratteggiato(n.x,n.z,isola.r+.43,.13,posa,'bordo-interno69',n.id);
@@ -280,6 +294,7 @@ export function compilaVernice69(piano,m,p,zebre,lotti,superficie) {
       anelloTratteggiato(n.x,n.z,(raggiCorsia[0]+raggiCorsia[1])/2,.12,posa,'corsia-anulare69',n.id);
 
     for(const ramo of rot.rami){
+      yield;
       const s=strade.get(ramo.stradaId), L=lunghezzaVia(s.punti), da=s.da===rot.id;
       const via=da?s.punti:s.punti.slice().reverse(), e=da?0:1;
       const bocca=da?limiti.get(s.id)[0]:L-limiti.get(s.id)[1];
@@ -346,9 +361,11 @@ export function compilaVernice69(piano,m,p,zebre,lotti,superficie) {
     }
   }
   const isoleDipinte=sagome(ingressi.map(i=>[i.forma]));
-  for(const s of m.strade)
+  for(const s of m.strade){
+    yield;
     lineaStrada(s,[nodi.get(s.da),nodi.get(s.a)],limiti.get(s.id),zebre.filter(z=>z.stradaId===s.id),
       (pol,tipo,id,w)=>aggiungi(ritaglia(pol,[...vincoli,...isoleDipinte]),tipo,id,w));
+  }
 
   // Nei tre bivi conserviamo esattamente la fila e il triangolo del compito 68.
   for(const t of piano.triangoli35.filter(t=>nodi.get(t.nodoId)?.bivio68))
@@ -356,6 +373,7 @@ export function compilaVernice69(piano,m,p,zebre,lotti,superficie) {
 
   const fontiStrade=new Map(p.fonti.filter(f=>f.tipo==='strada').map(f=>[f.id,f.punti]));
   for(const inc of p.rete.incroci.filter(i=>i.tipo==='incrocio'&&!i.bivio68&&!i.semaforo)){
+    yield;
     const precedenze=new Map();
     for(const man of inc.manovre){
       if(!man.cedeAMask)continue;
@@ -385,6 +403,7 @@ export function compilaVernice69(piano,m,p,zebre,lotti,superficie) {
   }
 
   for(const zebra of zebre){
+    yield;
     const strada=strade.get(zebra.stradaId);
     for(const a of zebra.stopLinee.filter(a=>a.versoNodo)){
       const nodoId=a.dir===1?strada.a:strada.da;

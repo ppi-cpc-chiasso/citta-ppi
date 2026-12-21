@@ -292,6 +292,33 @@ export function unione35(poligoni){
  const loops=[];for(const s of segments.values())if(!s.used){const p=[],first=ptkey(s.a);let e=s;for(let guard=0;guard<=segments.size;guard++){if(e.used)throw Error('Contorno 35 ripetuto');e.used=true;p.push(e.a);const k=ptkey(e.b);if(k===first)break;const next=(start.get(k)||[]).filter(v=>!v.used);if(!next.length)throw Error('Contorno 35 aperto in '+k);e=next[0];}if(p.length>=3&&Math.abs(area35(p))>1e-6)loops.push(p);}
  return loops;
 }
+// --- citta-nuova-72 contorni indicizzati inizio ---
+// Il raggio orizzontale incontra solo i lati nella fascia della quota richiesta.
+// Il test sul lato conserva formula e convenzione sui vertici di dentro32.
+function internoIndicizzato72(punti) {
+ const passo = 4, fasce = new Map();
+ for (let i = 0, j = punti.length - 1; i < punti.length; j = i++) {
+  const a = punti[i], b = punti[j];
+  if (a[1] === b[1]) continue;
+  const da = Math.floor(Math.min(a[1], b[1]) / passo);
+  const aFascia = Math.floor(Math.max(a[1], b[1]) / passo);
+  for (let k = da; k <= aFascia; k++) {
+   if (!fasce.has(k)) fasce.set(k, []);
+   fasce.get(k).push(a[0], a[1], b[0], b[1]);
+  }
+ }
+ return (x,z) => {
+  const lati = fasce.get(Math.floor(z / passo));
+  if (!lati) return false;
+  let dentro = false;
+  for (let i = 0; i < lati.length; i += 4) {
+   const ax = lati[i], az = lati[i+1], bx = lati[i+2], bz = lati[i+3];
+   if ((az>z)!==(bz>z) && x<(bx-ax)*(z-az)/(bz-az)+ax) dentro = !dentro;
+  }
+  return dentro;
+ };
+}
+// --- citta-nuova-72 contorni indicizzati fine ---
 export function compilaPiano35(m,rete){
 // --- citta-nuova-38 piano-prima inizio ---
 /*
@@ -319,13 +346,19 @@ export function compilaPiano35(m,rete){
   else polys.push(f0.punti);
   for(const points of polys){const rec={punti:points,...bb(points)};parti.push(rec);for(let x=Math.floor(rec.x0/cell);x<=Math.floor(rec.x1/cell);x++)for(let z=Math.floor(rec.z0/cell);z<=Math.floor(rec.z1/cell);z++){const k=x+','+z;if(!grid.has(k))grid.set(k,[]);grid.get(k).push(rec);}}
  }
- const holesBB=holes.map(p=>({punti:p,...bb(p)}));
+// --- citta-nuova-72 indice di marciapiedi e fori inizio ---
+ const preparaContorno = p => ({...bb(p), dentro: internoIndicizzato72(p)});
+ const holesBB=holes.map(preparaContorno);
+ const marPositivi = mar.filter(p=>area35(p)>0).map(preparaContorno);
+ const marNegativi = mar.filter(p=>area35(p)<0).map(preparaContorno);
+ const inContorno = (h,x,z)=>x>=h.x0&&x<=h.x1&&z>=h.z0&&z<=h.z1&&h.dentro(x,z);
+// --- citta-nuova-72 indice di marciapiedi e fori fine ---
  const contiene=(x,z,pad=0)=>{
-  if(holesBB.some(h=>x>=h.x0&&x<=h.x1&&z>=h.z0&&z<=h.z1&&dentro32(x,z,h.punti)))return false;
+  if(holesBB.some(h=>inContorno(h,x,z)))return false;
   const arr=pad>0?[...new Set([-1,0,1].flatMap(dx=>[-1,0,1].flatMap(dz=>grid.get((Math.floor(x/cell)+dx)+','+(Math.floor(z/cell)+dz))||[])))]:grid.get(Math.floor(x/cell)+','+Math.floor(z/cell))||[];
   return arr.some(p=>x>=p.x0-pad&&x<=p.x1+pad&&z>=p.z0-pad&&z<=p.z1+pad&&(dentro32(x,z,p.punti)||pad>0&&distanza32(x,z,[...p.punti,p.punti[0]])<=pad));
  };
- const sulMarciapiede=(x,z)=>!contiene(x,z)&&mar.some(p=>area35(p)>0&&dentro32(x,z,p))&&!mar.some(p=>area35(p)<0&&dentro32(x,z,p));
+ const sulMarciapiede=(x,z)=>!contiene(x,z)&&marPositivi.some(h=>inContorno(h,x,z))&&!marNegativi.some(h=>inContorno(h,x,z));
  const inGiunzione=(x,z,extra=0)=>f.aree.some(n=>Math.hypot(x-n.x,z-n.z)<n.r+extra);
  // Corridoi di verifica calcolati solo su richiesta: nessun inviluppo viene più disegnato.
  const corsie=new class extends Map {

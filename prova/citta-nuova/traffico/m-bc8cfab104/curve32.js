@@ -16,7 +16,7 @@ function sample32(a,segments,vmax,R){
   }
   return {pts,L:s,x,z};
 }
-export function raccordo32(a,b,vmax,R=11,evita=null){
+export function raccordo32(a,b,vmax,R=11,evita=null,massimo=Infinity){
   const h0=Math.atan2(a[3],a[2]),h1=Math.atan2(b[3],b[2]),candidates=[];
   // 1) Fillet diretto S-C-S quando le due semirette si incontrano con spazio sufficiente per raggio R.
   const det=a[2]*b[3]-a[3]*b[2];
@@ -28,7 +28,7 @@ export function raccordo32(a,b,vmax,R=11,evita=null){
     if(ang>1e-3&&ang<Math.PI-0.05&&u>=tDist-1e-3&&-v>=tDist-1e-3){
       const d0=Math.max(0,u-tDist),d1=Math.max(0,-v-tDist);
       const res=sample32(a,[[0,d0],[sign,R*ang],[0,d1]],vmax,R);
-      if(Math.hypot(res.x-b[0],res.z-b[1])<=.01&&(!evita||!res.pts.some(q=>evita(q[1],q[2],q[3],q[4]))))candidates.push(res);
+      if(res.L<=massimo&&Math.hypot(res.x-b[0],res.z-b[1])<=.01&&(!evita||!res.pts.some(q=>evita(q[1],q[2],q[3],q[4]))))candidates.push(res);
     }
   }
   // 2) Raccordi Dubins C-S-C (quattro combinazioni dei versi).
@@ -36,6 +36,7 @@ export function raccordo32(a,b,vmax,R=11,evita=null){
     const c0=[a[0]-s0*R*Math.sin(h0),a[1]+s0*R*Math.cos(h0)],c1=[b[0]-s1*R*Math.sin(h1),b[1]+s1*R*Math.cos(h1)],dx=c1[0]-c0[0],dz=c1[1]-c0[1],D=Math.hypot(dx,dz),off=(s0-s1)*R;
     if(D<Math.abs(off)+1e-6)continue;
     const theta=Math.atan2(dz,dx)+Math.asin(off/D),length=Math.sqrt(D*D-off*off),ang0=mod(s0*(theta-h0)),ang1=mod(s1*(h1-theta));
+    if(length+R*(ang0+ang1)>massimo)continue;
     const res=sample32(a,[[s0,R*ang0],[0,length],[s1,R*ang1]],vmax,R);
     if(Math.hypot(res.x-b[0],res.z-b[1])>.01)continue;
     if(evita&&res.pts.some(q=>evita(q[1],q[2],q[3],q[4])))continue;
