@@ -2,7 +2,7 @@
 // Ogni fotogramma non alloca: niente array nuovi, niente closure, niente sort con callback.
 import { campionaTratto } from './rete.js';
 import { compilaIncroci, costruisciAdiacenzeGrafo, percorsoGrafo } from './incroci.js';
-import { compilaRotonde, rotondaLiberaPerIngresso } from './rotonde.js';
+import { compilaRotonde, rotondaLiberaPerIngresso, immissioneSicura71 } from './rotonde.js';
 
 const VERDE = 10;
 const GIALLO = 3;
@@ -884,6 +884,10 @@ function valutaRotonda(mot, v, vTarget) {
 */
       if (!mot.rete.viabilita39 && !libera && (v.attesaFerma > 6 || v.attesaRotonda > 8)) libera = true;
 // --- citta-nuova-39 attesa-anello-dopo fine ---
+// --- citta-nuova-71 sblocco-bus-rotonda inizio ---
+      // Dopo 8 s di attesa all'ingresso, entra non appena la bocca dell'anello è fisicamente libera.
+      if (!libera && (v.attesaFerma > 8 || v.attesaRotonda > 8) && immissioneSicura71(rot, v.ramoInIdx, v, rete)) libera = true;
+// --- citta-nuova-71 sblocco-bus-rotonda fine ---
       if (!libera) {
         const alvo = distStop > 0 ? distStop * 1.3 : 0;
         if (alvo < vTarget) {
@@ -898,15 +902,16 @@ function valutaRotonda(mot, v, vTarget) {
     // Sul raccordo il muso del mezzo lungo raggiunge l'anello prima del centro.
     const sbalzo = v.lungo && rete.tratti[tr.ingressoId]?.arresto67 != null ? v.semiL : 0;
     if (rem > 2.4) {
-      let libera = rotondaLiberaPerIngresso(rot, tr.ramoIdx, v, rete, Math.max(0, rem - sbalzo));
-// --- citta-nuova-39 attesa-raccordo-prima inizio ---
-/*
-// --- citta-nuova-39 attesa-raccordo-prima fine ---
-      if (!libera && v.attesaFerma > 6) libera = true;
-// --- citta-nuova-39 attesa-raccordo-dopo inizio ---
-*/
-      if (!mot.rete.viabilita39 && !libera && v.attesaFerma > 6) libera = true;
-// --- citta-nuova-39 attesa-raccordo-dopo fine ---
+// --- citta-nuova-71 raccordo-bus-impegnato inizio ---
+      // Un mezzo lungo già impegnato sul raccordo non si pianta di traverso su goccia e zebra:
+      // cede solo se la bocca immediata dell'anello è occupata, e sgombera dopo 2 s di fermo.
+      let libera = v.lungo && v.s > 1.5
+        ? immissioneSicura71(rot, tr.ramoIdx, v, rete)
+        : rotondaLiberaPerIngresso(rot, tr.ramoIdx, v, rete, Math.max(0, rem - sbalzo));
+      if (!libera && (v.lungo ? v.attesaFerma > 2 : (!mot.rete.viabilita39 && v.attesaFerma > 6))) {
+        if (immissioneSicura71(rot, tr.ramoIdx, v, rete) || !mot.rete.viabilita39) libera = true;
+      }
+// --- citta-nuova-71 raccordo-bus-impegnato fine ---
       if (!libera) {
         const distStop = rem - 2.4 - sbalzo;
         const alvo = distStop > 0 ? distStop * 1.45 : 0;

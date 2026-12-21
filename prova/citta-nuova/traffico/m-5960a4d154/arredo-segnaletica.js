@@ -80,28 +80,73 @@ function* passiPali72(piano, linea, { viabilita, postoLibero = () => true, zebre
     }
     return minima >= .5 && minima <= fascia;
   };
-  const passi = Array.from({ length: 20 }, (_, i) => (i + 1) * .5);
+// --- citta-nuova-73 pali-cono-zebra inizio ---
+  const celleArchi73 = new Map(), rCono73 = .85;
+  for (const b of viabilita?.bocche || []) {
+    const arco = b.arco?.length > 4 ? b.arco.slice(2, -2) : b.arco;
+    if (!arco || arco.length < 2) continue;
+    for (let i = 1; i < arco.length; i++) {
+      const a = arco[i - 1], c = arco[i], seg = [a, c];
+      for (let x = Math.floor((Math.min(a[0], c[0]) - rCono73) / lato); x <= Math.floor((Math.max(a[0], c[0]) + rCono73) / lato); x++) {
+        for (let z = Math.floor((Math.min(a[1], c[1]) - rCono73) / lato); z <= Math.floor((Math.max(a[1], c[1]) + rCono73) / lato); z++) {
+          const chiave = x + "," + z;
+          if (!celleArchi73.has(chiave)) celleArchi73.set(chiave, []);
+          celleArchi73.get(chiave).push(seg);
+        }
+      }
+    }
+  }
+  const inConoSvolta73 = (x, z) => {
+    for (const s of celleArchi73.get(Math.floor(x / lato) + "," + Math.floor(z / lato)) || []) {
+      if (distanza32(x, z, s) < rCono73) return true;
+    }
+    return false;
+  };
+  const zebreVicine73 = ref => {
+    const cands = zebre.filter(zb => {
+      if (Math.hypot(zb.cx - ref.x, zb.cz - ref.z) > 12) return false;
+      const tx = zb.tx ?? zb.dx ?? 1, tz = zb.tz ?? zb.dz ?? 0;
+      if (Math.abs(tx * ref.fx + tz * ref.fz) <= .7) return false;
+      return (ref.x - zb.cx) * ref.fx + (ref.z - zb.cz) * ref.fz <= 2;
+    });
+    if (!cands.length) return [];
+    cands.sort((a, b) => Math.hypot(a.cx - ref.x, a.cz - ref.z) - Math.hypot(b.cx - ref.x, b.cz - ref.z));
+    return [cands[0]];
+  };
+  const passi = Array.from({ length: 24 }, (_, i) => (i + 1) * .5);
   const traversi = [0, ...Array.from({ length: 14 }, (_, i) => [-(i + 1) * .15, (i + 1) * .15]).flat()];
   for (const supporti of gruppi) {
     yield;
     const [s] = supporti;
     let posto = s;
-    const trovaPosto = (ref, paliEsistenti) => {
+    const trovaPosto = (ref, paliEsistenti, lista = [ref]) => {
       const libero = (x, z) => paliEsistenti.every(p => !stessoBraccio(p, ref) || distanza(p, { x, z }) >= 6) &&
         !inZebra(x, z, zebre, .1) && postoLibero(x, z, .14);
+      const vuolePedoni = lista.some(v => v.tipo === 'attraversamento51');
+      const vuoleFuoriCono = vuolePedoni || lista.some(v => v.tipo === 'precedenza');
+      const zbRef = vuolePedoni ? zebreVicine73(ref) : [];
+      const arretrato = (x, z) => !zbRef.length || zbRef.every(zb => {
+        const bordo = zb.tx != null ? (zb.hl || 1.5) + .35 : Math.max(1.85, (zb.hl || 2) - .15);
+        return (x - zb.cx) * ref.fx + (z - zb.cz) * ref.fz <= -bordo;
+      });
+      const modi = vuoleFuoriCono
+        ? [[true, true, vuolePedoni], [true, false, vuolePedoni], [true, false, false], [false, false, false]]
+        : [[true, false, false], [false, false, false]];
       // Il contorno unito coincide con il ciglio visibile, anche sui raccordi dei nodi.
-      for (const vicino of [true, false]) {
+      for (const [vicino, fuoriCono, primaZebra] of modi) {
         for (const u of [0, ...passi.map(d => -d), ...passi]) for (const v of traversi) {
           const x = ref.x + ref.fx * u - ref.fz * v, z = ref.z + ref.fz * u + ref.fx * v;
           if (!libero(x, z)) continue;
-          if (vicino && !aDistanzaDalCiglio(x,z)) continue;
+          if (vicino && !aDistanzaDalCiglio(x, z)) continue;
+          if (primaZebra && !arretrato(x, z)) continue;
+          if (fuoriCono && inConoSvolta73(x, z)) continue;
           return { ...ref, x, z };
         }
       }
       return null;
     };
     if (viabilita && s.y51 == null) {
-      const trovato = trovaPosto(s, pali);
+      const trovato = trovaPosto(s, pali, supporti);
       if (trovato) posto = trovato;
     }
     const basePalo = { ...posto, supporti, base: s.y51 ?? (s.tipo === 'fermata' ? .18 : .119), fine: 0 };
@@ -110,7 +155,7 @@ function* passiPali72(piano, linea, { viabilita, postoLibero = () => true, zebre
       ? supporti.filter(x => x.tipo === 'attraversamento51') : [];
     if (pedoni.length) {
       const pRef = pedoni[0];
-      const postoPedoni = trovaPosto(pRef, [...pali, basePalo]);
+      const postoPedoni = trovaPosto(pRef, [...pali, basePalo], pedoni);
       if (postoPedoni) {
         basePalo.supporti = supporti.filter(x => x.tipo !== 'attraversamento51');
         pali.push(basePalo);
@@ -120,6 +165,7 @@ function* passiPali72(piano, linea, { viabilita, postoLibero = () => true, zebre
     }
     pali.push(basePalo);
   }
+// --- citta-nuova-73 pali-cono-zebra fine ---
   return pali;
 }
 

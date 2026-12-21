@@ -278,8 +278,9 @@ export function* passiCompilaRotonde34(rete) {
         const cerca = lato => {
           const separa = nodo.id==='x-diag' || nodo.id==='r-nord';
           const settore = separa ? gaps[lato<0?i:(i+kRami-1)%kRami]*.48 : 1.3;
-          return traiettorie70(nodo,r,rCorsia,lato,cordoli.spigoli,cordoli.rIsola,VELOCITA_RACCORDO,settore)
-            ?? (separa ? traiettorie70(nodo,r,rCorsia,lato,cordoli.spigoli,cordoli.rIsola,VELOCITA_RACCORDO) : null);
+          const via71 = cordoli.vie?.get(r.stradaId) || null;
+          return traiettorie70(nodo,r,rCorsia,lato,cordoli.spigoli,cordoli.rIsola,VELOCITA_RACCORDO,settore,via71)
+            ?? (separa ? traiettorie70(nodo,r,rCorsia,lato,cordoli.spigoli,cordoli.rIsola,VELOCITA_RACCORDO,1.3,via71) : null);
         };
         const ingresso = cerca(-1);
         const uscita = cerca(1);
@@ -712,6 +713,52 @@ export function distanzaDavantiInRotonda(rotonda, veicolo, rete, out, orizzonteM
 /**
  * Verifica a zero allocazioni se un veicolo può immettersi nella rotonda dal ramo `indiceRamoIngresso`.
  */
+// --- citta-nuova-71 precedenza-rotonda inizio ---
+export function immissioneSicura71(rotonda, indiceRamoIngresso, veicolo, rete) {
+  const rami = rotonda.rami;
+  const ramoIn = rami[indiceRamoIngresso];
+  if (!ramoIn) return true;
+  const rCorsia = rotonda.rCorsia;
+  const thetaIn = ramoIn.thetaIngresso;
+  const largoVeicolo = (veicolo && veicolo._lungo ? veicolo._lungo : 2.2) * 2;
+  const arcoImm = rete.tratti[ramoIn.arcoIngressoId];
+  if (arcoImm && arcoImm.veicoli.length > 0) {
+    for (let k = 0; k < arcoImm.veicoli.length; k++) {
+      const primo = arcoImm.veicoli[k];
+      if (primo === veicolo || primo.fantasma) continue;
+      const lPrimo = (primo._lungo || 2.2) * 2;
+      if (primo.s - lPrimo * 0.5 < largoVeicolo * 0.5 + 2.5) return false;
+      break;
+    }
+  }
+  const archi = rotonda.archi;
+  for (let i = 0; i < archi.length; i++) {
+    const arco = archi[i];
+    const vList = arco.veicoli;
+    for (let j = 0; j < vList.length; j++) {
+      const a = vList[j];
+      if (a === veicolo || a.fantasma) continue;
+      const u = arco.lunghezza > 1e-4 ? a.s / arco.lunghezza : 0;
+      const thetaA = normalizzaAngolo2Pi(arco.thetaInizio - u * arco.deltaAngolo);
+      const deltaMonte = normalizzaAngolo2Pi(thetaA - thetaIn);
+      const distMonte = deltaMonte * rCorsia;
+      const deltaValle = normalizzaAngolo2Pi(thetaIn - thetaA);
+      const distValle = deltaValle * rCorsia;
+      const lA = (a._lungo || 2.2) * 2;
+      if (distValle < (lA + largoVeicolo) * 0.5 + 2.2) return false;
+      if (distMonte < (lA + largoVeicolo) * 0.5 + 6.0) {
+        if (typeof a.uscitaRotonda === 'number' && a.uscitaRotonda >= 0 && a.uscitaRotonda < rami.length) {
+          const thetaOutA = rami[a.uscitaRotonda].thetaUscita;
+          const deltaFinoUscitaA = normalizzaAngolo2Pi(thetaA - thetaOutA);
+          if (deltaFinoUscitaA + 0.08 < deltaMonte) continue;
+        }
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 export function rotondaLiberaPerIngresso(rotonda, indiceRamoIngresso, veicolo, rete, metriAlPuntoImmissione = 0) {
   const rami = rotonda.rami;
   const ramoIn = rami[indiceRamoIngresso];
@@ -723,10 +770,12 @@ export function rotondaLiberaPerIngresso(rotonda, indiceRamoIngresso, veicolo, r
   const distAlConflitto = metriAlPuntoImmissione > 0 ? metriAlPuntoImmissione : 0;
 
   const velIngresso = veicolo && veicolo.v > 3.2 ? Math.min(veicolo.v, VELOCITA_RACCORDO) : 4.8;
-  const tArrivoIngresso = distAlConflitto / velIngresso;
-  const finestraSicurezza = largoVeicolo > 6.5 ? 2.9 : 2.3;
+  const distEff = Math.min(distAlConflitto, 12.0);
+  const tArrivoIngresso = distEff / velIngresso;
+  const attesa = Math.max(veicolo?.attesaRotonda || 0, veicolo?.attesaFerma || 0);
+  const finestraSicurezza = largoVeicolo > 6.5 ? (attesa > 5 ? 1.8 : 2.3) : (attesa > 5 ? 1.7 : 2.2);
 
-  // 1. Controlla i raccordi di ingresso (incluso il proprio ramo e i rami a monte)
+  // 1. Controlla i raccordi di ingresso (incluso il proprio ramo e i rami a monte in movimento)
   const raccordiIn = rotonda.raccordiIngresso;
   for (let i = 0; i < raccordiIn.length; i++) {
     const rIn = raccordiIn[i];
@@ -739,16 +788,18 @@ export function rotondaLiberaPerIngresso(rotonda, indiceRamoIngresso, veicolo, r
         const remA = rIn.lunghezza - a.s;
         if (remA < distAlConflitto) {
           const gap = distAlConflitto - remA - ((a._lungo || 2.2) * 2 + largoVeicolo * 0.5);
-          if (gap < 6.0) return false;
+          if (gap < 5.5) return false;
         }
         continue;
       }
+
+      if (a.v < 0.4 && rIn.lunghezza - a.s > 3.0) continue;
 
       const ramoA = rami[rIn.ramoIdx];
       if (!ramoA) continue;
       const deltaRami = normalizzaAngolo2Pi(ramoA.thetaIngresso - thetaIn);
       const distArcoTraRami = deltaRami * rCorsia;
-      if (distArcoTraRami > rotonda.circonferenza * 0.65) continue;
+      if (distArcoTraRami > Math.min(rotonda.circonferenza * 0.65, 44)) continue;
 
       if (typeof a.uscitaRotonda === 'number' && a.uscitaRotonda >= 0 && a.uscitaRotonda < rami.length) {
         const deltaUscitaA = normalizzaAngolo2Pi(ramoA.thetaIngresso - rami[a.uscitaRotonda].thetaUscita);
@@ -770,31 +821,38 @@ export function rotondaLiberaPerIngresso(rotonda, indiceRamoIngresso, veicolo, r
       const primo = arcoImm.veicoli[k];
       if (primo === veicolo || primo.fantasma) continue;
       const lPrimo = (primo._lungo || 2.2) * 2;
-      if (primo.s - lPrimo < largoVeicolo + 4.0) {
+      const soglia = primo.v > 2.5 ? largoVeicolo * 0.5 + 3.0 : largoVeicolo + 3.0;
+      if (primo.s - lPrimo < soglia) {
         return false;
       }
       break;
     }
   }
 
-  // 3. Controllo anti-gridlock se il veicolo esce al ramo immediatamente successivo
+  // 3. Controllo anti-gridlock solo se il veicolo esce davvero al ramo immediatamente successivo (< 22 m)
+  // ed è bloccato in bocca da un mezzo fermo o molto lento.
   if (typeof veicolo.uscitaRotonda === 'number' && veicolo.uscitaRotonda >= 0) {
     const ramoOut = rami[veicolo.uscitaRotonda];
     if (ramoOut && ramoOut.uscenti.length > 0) {
-      const corsiaOut = ramoOut.uscenti[0];
-      for (let k = 0; k < corsiaOut.veicoli.length; k++) {
-        const primoOut = corsiaOut.veicoli[k];
-        if (primoOut === veicolo || primoOut.fantasma) continue;
-        const lOut = (primoOut._lungo || 2.2) * 2;
-        if (primoOut.s - lOut < largoVeicolo + 3.5) {
-          return false;
+      const distUscitaArco = normalizzaAngolo2Pi(thetaIn - ramoOut.thetaUscita) * rCorsia;
+      if (distUscitaArco < 22.0) {
+        const corsiaOut = ramoOut.uscenti[0];
+        for (let k = 0; k < corsiaOut.veicoli.length; k++) {
+          const primoOut = corsiaOut.veicoli[k];
+          if (primoOut === veicolo || primoOut.fantasma) continue;
+          const lOut = (primoOut._lungo || 2.2) * 2;
+          const spazioMin = Math.min(corsiaOut.lunghezza * 0.55, largoVeicolo * 0.65 + 2.5);
+          if (primoOut.v < 2.5 && primoOut.s - lOut * 0.5 < spazioMin) {
+            return false;
+          }
+          break;
         }
-        break;
       }
     }
   }
 
   // 4. Controllo temporale e spaziale sui veicoli già presenti negli archi dell'anello
+  const maxOrizzonteMonte = Math.min(rotonda.circonferenza * 0.72, 48.0);
   const archi = rotonda.archi;
   for (let i = 0; i < archi.length; i++) {
     const arco = archi[i];
@@ -806,24 +864,21 @@ export function rotondaLiberaPerIngresso(rotonda, indiceRamoIngresso, veicolo, r
       const u = arco.lunghezza > 1e-4 ? a.s / arco.lunghezza : 0;
       const thetaA = normalizzaAngolo2Pi(arco.thetaInizio - u * arco.deltaAngolo);
 
-      // Distanza ad arco a monte lungo l'anello antiorario
       const deltaMonte = normalizzaAngolo2Pi(thetaA - thetaIn);
       const distMonte = deltaMonte * rCorsia;
 
-      // Controlla veicoli appena passati oltre thetaIn (coda a valle dell'immissione)
       const deltaValle = normalizzaAngolo2Pi(thetaIn - thetaA);
       const distValle = deltaValle * rCorsia;
       const lA = (a._lungo || 2.2) * 2;
 
       if (distValle < 12.0 && distAlConflitto < 14.0) {
-        if (distValle + distAlConflitto - (lA + largoVeicolo) * 0.5 < 6.0) {
+        if (distValle + distAlConflitto - (lA + largoVeicolo) * 0.5 < 5.0) {
           return false;
         }
       }
 
-      if (distMonte > rotonda.circonferenza * 0.72) continue;
+      if (distMonte > maxOrizzonteMonte) continue;
 
-      // Se il veicolo nell'anello esce prima di questo ramo di ingresso, non interferisce
       if (typeof a.uscitaRotonda === 'number' && a.uscitaRotonda >= 0 && a.uscitaRotonda < rami.length) {
         const thetaOutA = rami[a.uscitaRotonda].thetaUscita;
         const deltaFinoUscitaA = normalizzaAngolo2Pi(thetaA - thetaOutA);
@@ -832,8 +887,7 @@ export function rotondaLiberaPerIngresso(rotonda, indiceRamoIngresso, veicolo, r
         }
       }
 
-      // Margine spaziale diretto: se c'è un veicolo sull'anello entro ~10.5 m a monte, blocca l'entrante
-      if (distMonte - (lA + largoVeicolo) * 0.5 < 10.5 && distAlConflitto < 12.0) {
+      if (distMonte - (lA + largoVeicolo) * 0.5 < 8.5 && distAlConflitto < 12.0) {
         return false;
       }
 
@@ -847,3 +901,4 @@ export function rotondaLiberaPerIngresso(rotonda, indiceRamoIngresso, veicolo, r
 
   return true;
 }
+// --- citta-nuova-71 precedenza-rotonda fine ---

@@ -258,9 +258,11 @@ function aggiungiFreccia(posizioni, freccia, y) {
   const { x, z, ang, tipo } = freccia;
   const cosA = Math.cos(ang), sinA = Math.sin(ang);
   const wAsta = 0.24, wPunta = 0.72, lPunta = 0.92;
+// --- citta-nuova-73 freccia-sx-dx inizio ---
   const conDritto = tipo === "dritto" || tipo === "dritto-destra" || tipo === "dritto-sinistra";
-  const conDestra = tipo === "destra" || tipo === "dritto-destra";
-  const conSinistra = tipo === "sinistra" || tipo === "dritto-sinistra";
+  const conDestra = tipo === "destra" || tipo === "dritto-destra" || tipo === "sinistra-destra";
+  const conSinistra = tipo === "sinistra" || tipo === "dritto-sinistra" || tipo === "sinistra-destra";
+// --- citta-nuova-73 freccia-sx-dx fine ---
 
   if (conDritto) {
     aggiungiSegmentoLocale(posizioni, x, z, cosA, sinA, 0, -1.5, 0, 0.72, wAsta, y);
