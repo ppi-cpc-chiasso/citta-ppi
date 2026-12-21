@@ -3,6 +3,7 @@ import {raccordo32} from "./curve32.js";
 // --- citta-nuova-32 curve-import fine ---
 // --- citta-nuova-35 import-mini inizio ---
 import {raccordo32 as raccordoBase35} from "./curve32.js";
+import {traiettorie70} from "./raccordi70.js";
 // --- citta-nuova-35 import-mini fine ---
 // --- citta-nuova-33 flag-rotonde-decl inizio ---
 let _usa33Rotonde = false;
@@ -215,7 +216,8 @@ export function* passiCompilaRotonde34(rete) {
 // --- citta-nuova-39 raccordi-coerenti-dopo fine ---
 // --- citta-nuova-35 raccordo-mini fine ---
     const rEsterno = nodo.raggio || 16;
-    const rCorsia = nodo.id==='j-arco'?rEsterno-3:Math.max(6.5, rEsterno - 2.5);
+    const cordoli = rete.cordoli70?.get(nodo.id);
+    const rCorsia = nodo.id==='j-arco'?rEsterno-(cordoli?3.7:3):Math.max(6.5, rEsterno - 2.5);
 
     const ramiMap = new Map();
     for (const idIn of nodo.trattiEntranti) {
@@ -272,6 +274,23 @@ export function* passiCompilaRotonde34(rete) {
       r.indice = i;
       r.thetaUscita = normalizzaAngolo2Pi(r.angoloRamo + semiOffsetAng);
       r.thetaIngresso = normalizzaAngolo2Pi(r.angoloRamo - semiOffsetAng);
+      if (cordoli) {
+        const cerca = lato => {
+          const separa = nodo.id==='x-diag' || nodo.id==='r-nord';
+          const settore = separa ? gaps[lato<0?i:(i+kRami-1)%kRami]*.48 : 1.3;
+          return traiettorie70(nodo,r,rCorsia,lato,cordoli.spigoli,cordoli.rIsola,VELOCITA_RACCORDO,settore)
+            ?? (separa ? traiettorie70(nodo,r,rCorsia,lato,cordoli.spigoli,cordoli.rIsola,VELOCITA_RACCORDO) : null);
+        };
+        const ingresso = cerca(-1);
+        const uscita = cerca(1);
+        if (!ingresso || !uscita) throw Error('Sagoma fuori dal raccordo a '+nodo.id+' su '+r.stradaId);
+        r.thetaIngresso = ingresso.theta;
+        r.thetaUscita = uscita.theta;
+        r.curve70 = new Map([...ingresso.curve,...uscita.curve]);
+        r.raccordiIngressoIds = [];
+        r.raccordiUscitaIds = [];
+        continue;
+      }
 // --- citta-nuova-32 tangenti-rotonda inizio ---
       if(rete.viabilita32){
         const outerIn=r.entranti.at(-1),outerOut=r.uscenti.at(-1),k=outerIn.nPunti-1;
@@ -445,7 +464,7 @@ export function* passiCompilaRotonde34(rete) {
           0.32
         );
 // --- citta-nuova-32 curve-ingresso inizio ---
-        if(rete.viabilita32)Object.assign(geomIn,raccordo32([inLn.x[nP-1],inLn.z[nP-1],inLn.tx[nP-1],inLn.tz[nP-1]],[pAnelloInX,pAnelloInZ,tAnelloInX,tAnelloInZ],VELOCITA_RACCORDO,raggioRaccordo,(x,z,tx,tz)=>{
+        if(rete.viabilita32)Object.assign(geomIn,r.curve70?.get(inLn.id)??raccordo32([inLn.x[nP-1],inLn.z[nP-1],inLn.tx[nP-1],inLn.tz[nP-1]],[pAnelloInX,pAnelloInZ,tAnelloInX,tAnelloInZ],VELOCITA_RACCORDO,raggioRaccordo,(x,z,tx,tz)=>{
           for(const l of [-6.2,0,6.2])for(const w of [-1.5,1.5])if(Math.hypot(x+tx*l-tz*w-nodo.x,z+tz*l+tx*w-nodo.z)<nodo.raggio*.58+.22)return true;return false;
         }));
 // --- citta-nuova-32 curve-ingresso fine ---
@@ -498,7 +517,7 @@ export function* passiCompilaRotonde34(rete) {
           0.32
         );
 // --- citta-nuova-32 curve-uscita inizio ---
-        if(rete.viabilita32)Object.assign(geomOut,raccordo32([pAnelloOutX,pAnelloOutZ,tAnelloOutX,tAnelloOutZ],[outLn.x[0],outLn.z[0],outLn.tx[0],outLn.tz[0]],VELOCITA_RACCORDO,raggioRaccordo,(x,z,tx,tz)=>{
+        if(rete.viabilita32)Object.assign(geomOut,r.curve70?.get(outLn.id)??raccordo32([pAnelloOutX,pAnelloOutZ,tAnelloOutX,tAnelloOutZ],[outLn.x[0],outLn.z[0],outLn.tx[0],outLn.tz[0]],VELOCITA_RACCORDO,raggioRaccordo,(x,z,tx,tz)=>{
           for(const l of [-6.2,0,6.2])for(const w of [-1.5,1.5])if(Math.hypot(x+tx*l-tz*w-nodo.x,z+tz*l+tx*w-nodo.z)<nodo.raggio*.58+.22)return true;return false;
         }));
 // --- citta-nuova-32 curve-uscita fine ---
@@ -528,6 +547,7 @@ export function* passiCompilaRotonde34(rete) {
       if (r.raccordiUscitaIds.length > 0) {
         r.raccordoUscitaId = r.raccordiUscitaIds[0];
       }
+      delete r.curve70;
     }
 
     const rotObj = {

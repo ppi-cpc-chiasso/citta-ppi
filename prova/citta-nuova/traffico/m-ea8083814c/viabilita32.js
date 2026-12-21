@@ -15,9 +15,10 @@ import {compilaIncroci, costruisciAdiacenzeGrafo} from './incroci.js';
 import {compilaRotonde} from './rotonde.js';
 import {puntoVia} from './segnaletica.js';
 // --- citta-nuova-35 import-piano inizio ---
-import {compilaPiano35} from './viabilita35.js';
+import {compilaPiano35, fontiSuperfici35, unione35} from './viabilita35.js';
 // --- citta-nuova-35 import-piano fine ---
 import {preparaBivi49} from './bivi49.js';
+import {preparaBivi68} from './bivi68.js';
 import {preparaOspedale49b} from './ospedale49b.js';
 import {preparaCurve49c} from './curve49c.js';
 
@@ -86,6 +87,17 @@ export function preparaMappa32(m) {
   // Via continua davanti all'ospedale: dopo i bivi, così la curva non viene riscritta.
   preparaOspedale49b(m);
   if(m.viabilita39)preparaCurve49c(m);
+  if(m.viabilita39)preparaBivi68(m);
+  if(m.viabilita35) {
+    const rotonde = new Set(m.nodi.filter(n=>n.tipo==='rotonda').map(n=>n.id));
+    for(const s of m.strade) {
+      if(s.larghezza === 14 && s.corsie === 4) s.offsetCorsie32 = [1.65,4.8];
+      if(s.larghezza === 6.5 && (rotonde.has(s.da)||rotonde.has(s.a))) s.larghezza = 7.8;
+      if(s.id==='arco-med-2') s.larghezza = 10;
+      if(s.id==='via-trasv-2') s.larghezza = 9.6;
+      if(s.id==='viale-ovest-3') s.offsetCorsie32 = [2.2];
+    }
+  }
   return m;
 }
 // Raccordo esatto fra cerchio esterno e bordo rettilineo del braccio: R=12 m.
@@ -135,10 +147,30 @@ function* passiViabilita34(m) {
   const rete31=compilaReteStradale(m);compilaIncroci(rete31);compilaRotonde(rete31);costruisciAdiacenzeGrafo(rete31);
 // --- citta-nuova-34 rete-unica-dopo inizio ---
 */
-  const rete31=compilaReteStradale(m);yield;yield* passiCompilaIncroci34(rete31);yield* passiCompilaRotonde34(rete31);costruisciAdiacenzeGrafo(rete31);
+  const rete31=compilaReteStradale(m);
+  yield;
+  yield* passiCompilaIncroci34(rete31);
+  let contorni;
+  if (m.viabilita35) {
+    const f = fontiSuperfici35(m,rete31);
+    const unisci = poligoni => unione35(poligoni,m.viabilita39).map(p=>
+      p.filter((v,i)=>Math.hypot(v[0]-p[(i+p.length-1)%p.length][0],v[1]-p[(i+p.length-1)%p.length][1])>.0001)
+    ).filter(p=>p.length>=3);
+    const bordo = unisci(f.asfalto.map(s=>s.punti));
+    const spigoli = bordo.flatMap(p=>p.map((b,i)=>[p[(i+p.length-1)%p.length],b]));
+    rete31.cordoli70 = new Map(f.isole.filter(i=>i.r).map(i=>[i.id, {
+      rIsola:i.r,
+      spigoli:spigoli.filter(e=>distanza32(i.x,i.z,e)<64)
+    }]));
+    contorni = {fonti:f.asfalto,bocche:f.bocche,isole:f.isole,aree:f.aree,bordo,mar:unisci(f.marciapiedi)};
+    yield;
+  }
+  yield* passiCompilaRotonde34(rete31);
+  delete rete31.cordoli70;
+  costruisciAdiacenzeGrafo(rete31);
 // --- citta-nuova-34 rete-unica-dopo fine ---
 // --- citta-nuova-35 piano inizio ---
-  if(m.viabilita35)return compilaPiano35(m,rete31);
+  if(m.viabilita35)return compilaPiano35(m,rete31,contorni);
 // --- citta-nuova-35 piano fine ---
   const asfalto31=[],marciapiedi31=[],bocche31=[],piazzole31=[],corsie31=new Map(),q31=new Float64Array(5);
   const aggiungi31=(p,tipo,tratto=-1,disegna=true)=>{const v={punti:p,tipo,tratto,disegna};asfalto31.push(v);return v;};
@@ -401,7 +433,16 @@ export function creaSemafori32(T,motore,piano,parent,viabilita,zebre,pali=[]) {
   return {mesh,segnali:signals,disegni:1,aggiorna};
 }
 
-export function collegaArresti32(motore,linee,zebre) {
+export function collegaArresti32(motore,linee,zebre,arrestiCorsia) {
+  if (arrestiCorsia) {
+    const rete = motore.stat.rete;
+    for (const {trattoId,s} of arrestiCorsia) {
+      const tr = rete.tratti[trattoId];
+      tr.arresto67 = s - 1.5;
+      if (rete.incrociMap.get(tr.nodoAId)?.semaforo) tr.stopSemaforo32 = tr.arresto67;
+    }
+    return;
+  }
   const rete=motore.stat.rete;
   for(const tr of rete.tratti){if(tr.tipo!==0)continue;const sem=rete.incroci.find(i=>i.nodoIdx===tr.nodoA)?.semaforo;if(!sem)continue;
     let best=null,d=Infinity;

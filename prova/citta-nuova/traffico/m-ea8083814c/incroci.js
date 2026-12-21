@@ -510,7 +510,10 @@ export function* passiCompilaIncroci34(rete) {
           sOutB: hit.sOutA
         });
 
-        if (mA.gerarchia !== mB.gerarchia) {
+        if (nodo.bivio68) {
+          if (inA.stradaId === nodo.bivio68.ramo) mA.cedeAMask |= 1 << j;
+          if (inB.stradaId === nodo.bivio68.ramo) mB.cedeAMask |= 1 << i;
+        } else if (mA.gerarchia !== mB.gerarchia) {
           if (mA.gerarchia < mB.gerarchia && j < 31) mA.cedeAMask |= 1 << j;
           else if (mB.gerarchia < mA.gerarchia && i < 31) mB.cedeAMask |= 1 << i;
         } else if (mA.tipoSvolta === 'sinistra' && mB.tipoSvolta !== 'sinistra') {
@@ -538,6 +541,7 @@ export function* passiCompilaIncroci34(rete) {
       x: nodo.x,
       z: nodo.z,
       tipo: nodo.tipo,
+      bivio68: nodo.bivio68,
       manovre: manovreNodo,
       attivi: []
     };

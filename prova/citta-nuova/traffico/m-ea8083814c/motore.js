@@ -120,10 +120,11 @@ function preparaSemafori(mot) {
     inc.ingressi = ingressi;
     inc.semaforo = null;
     if (inc.tipo !== 'incrocio') continue;
+    if (rete.nodi[inc.nodoIdx]?.bivio68) continue;
 // --- citta-nuova-35 no-semafori-vicini inizio ---
 // --- citta-nuova-56 semafori-citta inizio ---
     // Semafori anche sugli incroci urbani a 42-67 m dalle rotonde (richiesta 19.12.2026).
-    const semaforo56=rete.viabilita32&&!globalThis.__SENZA56&&['j-est-n','j-valle','j-cres','j-tasca'].includes(rete.nodi[inc.nodoIdx]?.id);
+    const semaforo56=rete.viabilita32&&!globalThis.__SENZA56&&rete.nodi[inc.nodoIdx]?.id==='j-valle';
 // --- citta-nuova-56 semafori-citta fine ---
     if(rete.viabilita35&&!semaforo56){const n=rete.nodi[inc.nodoIdx];if(rete.nodi.some(r=>r.tipo==='rotonda'&&Math.hypot(n.x-r.x,n.z-r.z)<r.raggio+52))continue;}
 // --- citta-nuova-35 no-semafori-vicini fine ---
@@ -671,15 +672,18 @@ function valutaIncrocio(mot, v, vTarget) {
     const puoPassare32=giallo32&&dist32<v.v*v.v/6+v.v*.35+.4;
     if(!verde32&&!puoPassare32&&dist32>=-.05){
       v.fermoPerRosso=true;v.attesaFerma=0;v.sAvanti=v.s;
-      mot.ferma=Math.min(mot.ferma,Math.max(0,dist32));v.motivo=2;
-      return Math.min(vTarget,Math.sqrt(Math.max(0,6*dist32)),Math.max(0,dist32)*1.4);
+      mot.ferma=Math.min(mot.ferma,Math.max(0,dist32));
+      const limite = Math.min(Math.sqrt(Math.max(0,6*dist32)),Math.max(0,dist32)*1.4);
+      if (limite < vTarget) v.motivo=2;
+      return Math.min(vTarget,limite);
     }
   }
 // --- citta-nuova-32 stop-rosso-coda fine ---
   if (haQualcunoDavanti(v)) return vTarget;
   const rem = tr.lunghezza - v.s;
   const linea = v.semiL > 3 ? tr.sSicuroBus : tr.sSicuroAuto;
-  const sStop = linea > 0 && linea < tr.lunghezza ? linea : tr.lunghezza;
+  const sStop = tr.arresto67 == null ? (linea > 0 && linea < tr.lunghezza ? linea : tr.lunghezza)
+    : Math.max(0, tr.arresto67 - v.semiL);
   const dPrenota = Math.max(5, v.v * v.v / 12 + 2.5);
   if (v.s < sStop - dPrenota - 6 && rem > dPrenota + v.semiL + 6) return vTarget;
 
@@ -695,8 +699,10 @@ function valutaIncrocio(mot, v, vTarget) {
     const puoPassareGiallo=giallo&&dist<v.v*v.v/6+v.v*.35+.4;
     if(!verde&&!puoPassareGiallo&&dist>=-.05){
       v.fermoPerRosso=true;v.attesaFerma=0;v.sAvanti=v.s;
-      mot.ferma=Math.min(mot.ferma,Math.max(0,dist));v.motivo=2;
-      return Math.min(vTarget,Math.sqrt(Math.max(0,6*dist)),Math.max(0,dist)*1.4);
+      mot.ferma=Math.min(mot.ferma,Math.max(0,dist));
+      const limite = Math.min(Math.sqrt(Math.max(0,6*dist)),Math.max(0,dist)*1.4);
+      if (limite < vTarget) v.motivo=2;
+      return Math.min(vTarget,limite);
     }
     // Chi ha superato la linea può sgomberare anche dopo il cambio di fase.
     // I conflitti con i veicoli ancora in manovra valgono fino all'ingresso nell'incrocio.
@@ -781,7 +787,11 @@ function valutaIncrocio(mot, v, vTarget) {
           const cedo = man.localIdx < 31 && a.manovra.localIdx < 31 && (man.cedeAMask & (1 << a.manovra.localIdx)) !== 0;
           const luiCede = man.localIdx < 31 && a.manovra.localIdx < 31 && (a.manovra.cedeAMask & (1 << man.localIdx)) !== 0;
           let cedoIo = cedo && !luiCede;
-          if (cedo === luiCede) cedoIo = v.id > a.id;
+          if (cedo === luiCede) {
+            // La svolta a sinistra dall'asse cede a chi arriva dal senso opposto.
+            const sinistra = man.tipoSvolta === 'sinistra', opposto = a.manovra.tipoSvolta === 'sinistra';
+            cedoIo = inc.bivio68 && sinistra !== opposto ? sinistra : v.id > a.id;
+          }
           if (v.attesaInc >= 3 && v.attesaInc >= a.attesaInc && (v.attesaInc > a.attesaInc || v.id < a.id)) {
             cedoIo = false;
           }
@@ -803,7 +813,8 @@ function valutaIncrocio(mot, v, vTarget) {
 
   let blocca = perRosso || bloccaUscita || bloccaConflitto || bloccaCede;
   // Oltre la linea e non al rosso: è già dentro, fermarlo lo lascia nel mezzo.
-  if (blocca && !perRosso && !bloccaConflitto && distFront <= 0.2 && !manovraIngombra(v)) {
+  const superatoArresto = tr.arresto67 == null ? distFront <= 0.2 : distFront < -0.05;
+  if (blocca && !perRosso && !bloccaConflitto && superatoArresto && !manovraIngombra(v)) {
     v.impegno = 1;
     blocca = false;
   }
@@ -823,9 +834,11 @@ function valutaIncrocio(mot, v, vTarget) {
     mot.ferma = distFront;
     if (distFront < 28) {
       const alvo = distFront > 0 ? distFront * 1.25 : 0;
-      if (alvo < vTarget) vTarget = alvo;
+      if (alvo < vTarget) {
+        vTarget = alvo;
+        v.motivo = perRosso ? 3 : 2;
+      }
     }
-    v.motivo = perRosso ? 3 : 2;
     if (!perRosso && v.v < 0.35 && distFront < 8 && distFront > -1) v.attesaInc += mot.dt;
     else if (perRosso) v.attesaInc = 0;
     if (v.v < 0.25 && distFront > 0.8) v.fermoPrima += mot.dt;
@@ -848,7 +861,8 @@ function valutaRotonda(mot, v, vTarget) {
   const rete = mot.rete;
   if (tr.tipo === 0 && typeof tr.raccordoRotondaId === 'number') {
     const rem = tr.lunghezza - v.s;
-    if (rem < 16) {
+    const distStop = tr.arresto67 == null ? rem - v.semiL - 0.9 : tr.arresto67 - v.semiL - v.s;
+    if (rem < 16 || distStop < Math.max(5, v.v * v.v / 12 + 2.5)) {
       const racc = rete.tratti[tr.raccordoRotondaId];
       const dist = rem + (racc ? racc.lunghezza : 7);
       let libera = rotondaLiberaPerIngresso(rot, v.ramoInIdx, v, rete, dist);
@@ -871,17 +885,20 @@ function valutaRotonda(mot, v, vTarget) {
       if (!mot.rete.viabilita39 && !libera && (v.attesaFerma > 6 || v.attesaRotonda > 8)) libera = true;
 // --- citta-nuova-39 attesa-anello-dopo fine ---
       if (!libera) {
-        const distStop = rem - v.semiL - 0.9;
         const alvo = distStop > 0 ? distStop * 1.3 : 0;
-        if (alvo < vTarget) vTarget = alvo;
-        v.motivo = 5;
-        mot.ferma = distStop;
+        if (alvo < vTarget) {
+          vTarget = alvo;
+          v.motivo = 5;
+        }
+        mot.ferma = Math.min(mot.ferma, distStop);
       }
     }
   } else if (tr.tipo === 3 && tr.sottoTipo === 'ingresso') {
     const rem = tr.lunghezza - v.s;
+    // Sul raccordo il muso del mezzo lungo raggiunge l'anello prima del centro.
+    const sbalzo = v.lungo && rete.tratti[tr.ingressoId]?.arresto67 != null ? v.semiL : 0;
     if (rem > 2.4) {
-      let libera = rotondaLiberaPerIngresso(rot, tr.ramoIdx, v, rete, rem);
+      let libera = rotondaLiberaPerIngresso(rot, tr.ramoIdx, v, rete, Math.max(0, rem - sbalzo));
 // --- citta-nuova-39 attesa-raccordo-prima inizio ---
 /*
 // --- citta-nuova-39 attesa-raccordo-prima fine ---
@@ -891,11 +908,13 @@ function valutaRotonda(mot, v, vTarget) {
       if (!mot.rete.viabilita39 && !libera && v.attesaFerma > 6) libera = true;
 // --- citta-nuova-39 attesa-raccordo-dopo fine ---
       if (!libera) {
-        const distStop = rem - 2.4;
+        const distStop = rem - 2.4 - sbalzo;
         const alvo = distStop > 0 ? distStop * 1.45 : 0;
-        if (alvo < vTarget) vTarget = alvo;
-        v.motivo = 5;
-        mot.ferma = distStop;
+        if (alvo < vTarget) {
+          vTarget = alvo;
+          v.motivo = 5;
+        }
+        mot.ferma = Math.min(mot.ferma, distStop);
       }
     }
   } else if (tr.tipo === 3 && tr.sottoTipo === 'uscita') {
@@ -1062,6 +1081,17 @@ function transita(mot, v) {
     if (!v.fantasma && next && v.tratto.tipo === 2 && next.tipo === 3 && next.sottoTipo === 'uscita' && !boccaLibera(mot, next, v)) {
       const alt = mot.rete.tratti[v.tratto.prossimoArcoId];
       if (alt && alt !== next) {
+        if (mot.rete.viabilita35 && v.servizioBus && v.percorso[v.iPerc+1] === next.id) {
+          // Inserisci il giro di attesa prima della stessa uscita. Il riallineamento
+          // altrimenti può saltare al passaggio successivo sullo stesso arco.
+          const giro = [];
+          let arco = alt;
+          while (arco !== cur && giro.length < v.rotonda.archi.length) {
+            giro.push(arco.id);
+            arco = mot.rete.tratti[arco.prossimoArcoId];
+          }
+          if (arco === cur) v.percorso.splice(v.iPerc+1,0,...giro,cur.id);
+        }
         next = alt;
         dirottato = true;
       }
@@ -2034,7 +2064,7 @@ function eTestaCoda(v) {
   const man = v.manovra;
   if (tr.tipo !== 0 || !man || man._inc == null || man.ingressoId !== tr.id) return false;
   const linea = v.semiL > 3 ? tr.sSicuroBus : tr.sSicuroAuto;
-  const distLinea = (linea > 0 ? linea : tr.lunghezza) - v.s;
+  const distLinea = (tr.arresto67 == null ? (linea > 0 ? linea : tr.lunghezza) : tr.arresto67 - v.semiL) - v.s;
   if (distLinea > 18 && tr.lunghezza - v.s > 18) return false;
   const lista = tr.veicoli;
   for (let k = 0; k < lista.length; k++) {

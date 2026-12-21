@@ -4,9 +4,11 @@ import poligoni39 from './poligoni39.js';
 // --- citta-nuova-39 mappa-import fine ---
 // Compito 35: una sola planimetria per strade, cordoli, segni e controlli. Metri x/z.
 // Gli inviluppi dei veicoli sono controlli, mai tasselli di asfalto.
-import {cerchio32,bocca32,dentro32,distanza32,sezione32} from './viabilita32.js';
+import {cerchio32,dentro32,distanza32,sezione32} from './viabilita32.js';
 import {puntoVia,lunghezzaVia} from './segnaletica.js';
-import {pianoSegnaletica56} from './segnaletica56.js';
+import {campionaTratto} from './rete.js';
+import {SEMILATO_SEGNI68} from './bivi68.js';
+import {cordolo70, MARCIAPIEDE_ANELLO70} from './raccordi70.js';
 
 export function preparaMappa35(m) {
   if(m.viabilita35)return m;
@@ -81,10 +83,11 @@ export function raccordiValle52(n, rami) {
   const a=Math.atan2(q[1]-n.z,q[0]-n.x);
   return {id:s.id, a, w:s.larghezza/2, x:Math.cos(a), z:Math.sin(a)};
  }).sort((a,b)=>a.a-b.a);
- const R=8, raccordi=[];
+ const R=n.bivio68?.raggio??8, raccordi=[];
  for(const [i,a] of lati.entries()){
   const b=lati[(i+1)%lati.length], delta=(b.a-a.a+2*Math.PI)%(2*Math.PI);
-  if(delta>=Math.PI){
+  if(delta>=Math.PI-1e-7){
+   if(n.bivio68)continue;
    const bordoA=[n.x-a.z*a.w,n.z+a.x*a.w];
    const bordoB=[n.x+b.z*b.w,n.z-b.x*b.w];
    raccordi.push({punti:[
@@ -96,12 +99,12 @@ export function raccordiValle52(n, rami) {
   const vertice=[n.x+a.x*d-a.z*a.w,n.z+a.z*d+a.x*a.w];
   const t=R/Math.tan(delta/2);
   const cx=vertice[0]+a.x*t-a.z*R, cz=vertice[1]+a.z*t+a.x*R;
-  const arco=Array.from({length:17},(_,j)=>{
+  const arco=(offset=0)=>Array.from({length:17},(_,j)=>{
    const ang=a.a-Math.PI/2-(Math.PI-delta)*j/16;
-   return [cx+R*Math.cos(ang),cz+R*Math.sin(ang)];
+   return [cx+(R+offset)*Math.cos(ang),cz+(R+offset)*Math.sin(ang)];
   });
-  const punti=[[vertice[0]-.05*(a.x+b.x),vertice[1]-.05*(a.z+b.z)],...arco];
-  raccordi.push({punti, tangenti:{
+  const punti=[[vertice[0]-.05*(a.x+b.x),vertice[1]-.05*(a.z+b.z)],...arco()];
+  raccordi.push({punti, arco, lati:[[a.id,1],[b.id,-1]], tangenti:{
    [a.id]:d+t,[b.id]:(b.w*Math.cos(delta)+a.w)/Math.sin(delta)+t
   }});
  }
@@ -128,7 +131,7 @@ export function fontiSuperfici35(m,rete){
 // --- citta-nuova-42 raggio-dopo inizio ---
 */
    const bordo=n.id==='j-arco'?n.raggio:n.mini35?r-1:r;
-   add(cerchio32(n.x,n.z,bordo,128),n.id,'rotonda');marciapiedi.push(cerchio32(n.x,n.z,bordo+2.6,128));
+   const raccordi = [];
 // --- citta-nuova-42 raggio-dopo fine ---
 // --- citta-nuova-42b isole-prima inizio ---
 /*
@@ -152,12 +155,39 @@ export function fontiSuperfici35(m,rete){
 // --- citta-nuova-42 bocche-dopo inizio ---
 */
    for(const s of m.strade)if(s.da===n.id||s.a===n.id){
-     const b=bocca32(n,s,bordo,0,true);
-     bocche.push(b);add(b.punti,n.id,'bocca');
-     marciapiedi.push(bocca32(n,s,bordo+2.6,2.6,true).punti);
+     const nastro = nastroStrada35(m,s,s.larghezza);
+     const metà = nastro.length / 2;
+     for (const lato of [-1,1]) {
+       const da = s.da === n.id;
+       const ciglio = lato * (da ? 1 : -1) < 0 ? nastro.slice(0, metà) : nastro.slice(metà).reverse();
+       if (!da) ciglio.reverse();
+       const cordolo = cordolo70(n,ciglio,bordo,lato);
+       const punti = cordolo.fascia();
+       raccordi.push(cordolo);
+       bocche.push({nodo:n.id,strada:s.id,lato,R:cordolo.R,arco:cordolo.arco(),punti});
+       add(punti,n.id,'bocca');
+       marciapiedi.push(cordolo.fascia(Math.max(2,s.marciapiede||2.4),MARCIAPIEDE_ANELLO70));
+     }
    }
+   const corona = r => {
+     // Campiona anche le tangenti esatte, così anello e fillet non lasciano fessure.
+     const uniformi = Array.from({length:128}, (_,i) => i * Math.PI / 64);
+     const angoli = raccordi.map(c => (Math.atan2(c.centro[1]-n.z,c.centro[0]-n.x)+2*Math.PI)%(2*Math.PI));
+     return uniformi.concat(angoli).sort((a,b)=>a-b).map(a=>[n.x+r*Math.cos(a),n.z+r*Math.sin(a)]);
+   };
+   add(corona(bordo),n.id,'rotonda');
+   marciapiedi.push(corona(bordo+MARCIAPIEDE_ANELLO70));
 // --- citta-nuova-42 bocche-dopo fine ---
    aree.push({id:n.id,x:n.x,z:n.z,r:r+16,tipo:'rotonda'});
+  }else if(n.bivio68){
+   const rami=m.strade.filter(s=>s.da===n.id||s.a===n.id);
+   const raccordi=raccordiValle52(n,rami);
+   for(const r of raccordi){
+    add(r.punti,n.id,'incrocio');
+    marciapiedi.push([r.punti[0],...r.arco(-2.4)]);
+   }
+   const punti=convesso35(raccordi.flatMap(r=>r.punti));
+   aree.push({id:n.id,punti,x:n.x,z:n.z,r:15,tipo:'incrocio'});
   }else if(n.tipo==='incrocio'||n.tipo==='curva'&&!n.curva49c){
    const pts=[];
    for(const t of rete.tratti)if(t.tipo===1&&t.nodoId===n.id)for(let i=0;i<t.nPunti;i+=Math.max(1,Math.floor(t.nPunti/30)))for(const l of [-6.4,6.4])for(const w of [-1.6,1.6])pts.push([t.x[i]+t.tx[i]*l-t.tz[i]*w,t.z[i]+t.tz[i]*l+t.tx[i]*w]);
@@ -321,16 +351,46 @@ function incrocioSegni35(m,p,x,z,extra=0){
 }
 export function filtraZebre35(m,p,zebre){
  const valide=[];
+ const bivi=m.nodi.filter(n=>n.bivio68);
+ const ramoDiBivio=(nodoId,stradaId)=>bivi.some(n=>n.id===nodoId
+   ||n.bivio68.rotondaZebra===nodoId&&n.bivio68.ramo===stradaId);
  // Due zebre di j-est sono già fissate accanto alle canne ciclabili.
  const zebreConSottopasso=new Set(m.sottopassi51?.zebre.filter(z=>z.sottopasso51).map(z=>z.stradaId));
  const sostituita=(nodoId,stradaId)=>nodoId==='j-est'&&zebreConSottopasso.has(stradaId);
  const valida=b=>{
-  if(sostituita(b.nodoId,b.stradaId))return false;
+  if(sostituita(b.nodoId,b.stradaId)||ramoDiBivio(b.nodoId,b.stradaId))return false;
   if(!b.ospedale52&&incrocioSegni35(m,p,b.cx,b.cz,b.hl))return false;
   for(const u of [-b.hl,0,b.hl])for(const v of [-b.hw+.2,0,b.hw-.2])if(!p.contiene(b.cx+b.tx*u+b.px*v,b.cz+b.tz*u+b.pz*v))return false;
   for(const sign of [-1,1])for(const u of [-b.hl,0,b.hl])if(!p.sulMarciapiede(b.cx+b.tx*u+b.px*(b.hw+1)*sign,b.cz+b.tz*u+b.pz*(b.hw+1)*sign))return false;
   return !valide.some(v=>Math.hypot(v.cx-b.cx,v.cz-b.cz)<12);
  };
+ for(const n of bivi){
+  const {ramo,rotondaZebra}=n.bivio68;
+  const s=m.strade.find(s=>s.id===ramo);
+  const riferimento=rotondaZebra?m.nodi.find(r=>r.id===rotondaZebra):n;
+  const L=lunghezzaVia(s.punti), begin=s.da===riferimento.id;
+  const larg=s.larghezza, hl=1.5;
+  const raccordi=raccordiValle52(n,m.strade.filter(v=>v.da===n.id||v.a===n.id));
+  const bocca=Math.max(...raccordi.map(r=>r.tangenti[s.id]??0));
+  let d=bocca+4;
+  if(rotondaZebra){
+   // Misura il distacco dal bordo dell'anello alla prima striscia, anche su un braccio curvo.
+   const r=riferimento.raggio+2, dir=begin?1:-1;
+   let a=r, b=r+15;
+   for(let i=0;i<22;i++){
+    d=(a+b)/2;
+    const c=puntoVia(s.punti,begin?d:L-d);
+    const x=c.x-hl*dir*c.fx,z=c.z-hl*dir*c.fz;
+    const bordo=[-larg/2,larg/2].map(v=>[x-c.fz*v,z+c.fx*v]);
+    if(distanza32(riferimento.x,riferimento.z,bordo)<r+5)a=d;
+    else b=d;
+   }
+   d=(a+b)/2;
+  }
+  const sDist=begin?d:L-d, c=puntoVia(s.punti,sDist);
+  valide.push({stradaId:s.id,nodoId:riferimento.id,tipo:riferimento.tipo,sDist,cx:c.x,cz:c.z,
+   tx:c.fx,tz:c.fz,px:-c.fz,pz:c.fx,hw:larg/2,hl,larg,y:.152,dirVersoNodo:begin?-1:1,bivio68:true});
+ }
  const valle=m.nodi.find(n=>n.id==='j-valle'), collina=m.strade.find(s=>s.id==='via-collina-o'&&s.a==='j-valle');
  if(valle&&collina){
   const rami=m.strade.filter(s=>s.da===valle.id||s.a===valle.id);
@@ -343,7 +403,7 @@ export function filtraZebre35(m,p,zebre){
  }
  for(const b of zebre)if(valida(b))valide.push(b);
  for(const n of m.nodi.filter(n=>n.tipo==='rotonda'||n.tipo==='incrocio'))for(const s of m.strade.filter(s=>s.da===n.id||s.a===n.id)){
-  if(sostituita(n.id,s.id))continue;
+  if(sostituita(n.id,s.id)||ramoDiBivio(n.id,s.id))continue;
   if(valide.some(b=>b.stradaId===s.id&&Math.hypot(b.cx-n.x,b.cz-n.z)<65))continue;
   const L=lunghezzaVia(s.punti),begin=s.da===n.id;
   // Sulla rotonda nuova la zebra parte a 5 m dall'anello (bordo = raggio+2, metà zebra 1,5).
@@ -375,15 +435,101 @@ export function sovrapposti35(a,b,eps=1e-6){
   for(const v of a){const t=(v[0]*nx+v[1]*nz)/l;alo=Math.min(alo,t);ahi=Math.max(ahi,t);}for(const v of b){const t=(v[0]*nx+v[1]*nz)/l;blo=Math.min(blo,t);bhi=Math.max(bhi,t);}if(Math.min(ahi,bhi)-Math.max(alo,blo)<=eps)return false;
  }return true;
 }
-export function segnaletica35(piano,m,p,zebre,arresti){
+
+// Gli avvicinamenti proseguono i margini locali e usano la mezzeria continua
+// prima delle intersezioni e degli attraversamenti.
+function marginiBivio68(s, nodi, raccordi, zebre, posa, fineGuida) {
+ const L=lunghezzaVia(s.punti), sezione=sezioniGuida54(s.punti);
+ const estremi=[nodi[0]?.id==='j-arco'?fineGuida:0,nodi[1]?.id==='j-arco'?L-fineGuida:L];
+ const svolte=[[],[]], limiti=estremi.slice();
+ const attraversamenti=zebre.filter(z=>z.stradaId===s.id);
+ for (const [i,n] of nodi.entries()) {
+  if (!n?.bivio68) continue;
+  const bocca=[];
+  for (const r of raccordi.get(n.id)) for (const [id,lato] of r.lati) {
+   if (id!==s.id) continue;
+   const d=r.tangenti[id];
+   svolte[i].push([lato*(i===0?1:-1),d]);
+   bocca.push(d);
+  }
+  limiti[i]=i===0?Math.max(...bocca):L-Math.max(...bocca);
+ }
+ const vertici=[0];
+ for(let i=1;i<s.punti.length;i++){
+  const a=s.punti[i-1],b=s.punti[i];
+  vertici.push(vertici.at(-1)+Math.hypot(b[0]-a[0],b[1]-a[1]));
+ }
+ const varchi=attraversamenti.map(z=>[z.sDist-z.hl-.5,z.sDist+z.hl+.5]);
+ const traccia=(a,b,off,w,tipo,centro=false)=>{
+  if (b-a<.001) return;
+  const svolgimento=[a,b,...vertici.filter(d=>d>a&&d<b)];
+  for(let d=3;d<b;d+=3)if(d>a)svolgimento.push(d);
+  for(const [x,y] of varchi)for(const d of [x-18,x,y,y+18])if(d>a&&d<b)svolgimento.push(d);
+  if(centro)for(const d of [a+18,b-18])if(d>a&&d<b)svolgimento.push(d);
+  svolgimento.sort((x,y)=>x-y);
+  for(let i=1;i<svolgimento.length;i++){
+   const u=svolgimento[i-1],v=svolgimento[i],d=(u+v)/2;
+   if(v-u<.001||varchi.some(([x,y])=>d>x&&d<y))continue;
+   const continua=(nodi[0]?.bivio68&&d-a<18)||(nodi[1]?.bivio68&&b-d<18)
+     ||varchi.some(([x,y])=>Math.min(Math.abs(d-x),Math.abs(d-y))<18);
+   if(centro&&!continua&&Math.floor(d/3)%2)continue;
+   const pol=[sezione(u,off-w/2),sezione(v,off-w/2),sezione(v,off+w/2),sezione(u,off+w/2)];
+   // Gli altri nodi conservano i loro intervalli di sicurezza per i segni.
+   const locale=nodi[0]?.bivio68&&d<L-28||nodi[1]?.bivio68&&d>28;
+   posa(pol,centro?(continua?'mezzeria-continua35':'mezzeria-tratteggiata35'):tipo,
+    s.id,w,locale,true);
+  }
+ };
+ for(const lato of [-1,1]){
+  const a=svolte[0].find(([segno])=>segno===lato)?.[1]??estremi[0];
+  const daFine=svolte[1].find(([segno])=>segno===lato)?.[1];
+  const b=daFine==null?estremi[1]:L-daFine;
+  traccia(a,b,lato*(s.larghezza/2-.2),.13,'margine35');
+ }
+ traccia(...limiti,0,.13,'mezzeria-continua35',true);
+}
+
+function contorniBivi68(piano, zone, zebre, posa) {
+ const tagli = zebre.map(z=>rettangolo35(z.cx,z.cz,z.tx,z.tz,z.hl+.5,z.hw+2));
+ for (const anello of piano.bordo) {
+  // L'unione può lasciare due vertici numericamente coincidenti sul giunto
+  // fra il raccordo e il nastro. Per l'offset sono un solo vertice.
+  const bordo=anello.filter((q,i)=>{
+   const a=anello[(i+anello.length-1)%anello.length];
+   return Math.hypot(q[0]-a[0],q[1]-a[1])>1e-6;
+  });
+  const a=offset35(bordo,.135,true), b=offset35(bordo,.265,true);
+  for (let i=0,j=bordo.length-1;i<bordo.length;j=i++) {
+   const fascia=[a[j],a[i],b[i],b[j]];
+   const vicine=zone.filter(z=>siToccano68(fascia,z));
+   if (!vicine.length) continue;
+   const pezzi=poligoni39.intersection([[fascia]],vicine.map(z=>[z]));
+   const varchi=tagli.filter(z=>siToccano68(fascia,z));
+   const visibili=varchi.length?poligoni39.difference(pezzi,...varchi.map(z=>[[z]])):pezzi;
+   for(const [contorno] of visibili)posa(contorno.slice(0,-1),'margine35',null,.13,true,true);
+  }
+ }
+}
+
+function siToccano68(a,b) {
+ return [0,1].every(k=>Math.min(...a.map(q=>q[k]))<=Math.max(...b.map(q=>q[k]))
+   &&Math.max(...a.map(q=>q[k]))>=Math.min(...b.map(q=>q[k])));
+}
+
+export function segnaletica35(piano,m,p,zebre,arresti,soloRiferimenti=false){
  const linee=[],triangoli=[],frecce=[],segni=[],grid=new Map(),celle=4;
+ const raccordi68=new Map(m.nodi.filter(n=>n.bivio68)
+  .map(n=>[n.id,raccordiValle52(n,m.strade.filter(s=>s.da===n.id||s.a===n.id))]));
+ const zone68=m.nodi.filter(n=>n.bivio68)
+  .map(n=>rettangolo35(n.x,n.z,1,0,SEMILATO_SEGNI68,SEMILATO_SEGNI68));
  const pisteSuperficie=m.sottopassi51?.sede||m.piste32.map(v=>v.punti);
  const cellKeys=pol=>{const x0=Math.floor(Math.min(...pol.map(q=>q[0]))/celle),x1=Math.floor(Math.max(...pol.map(q=>q[0]))/celle),z0=Math.floor(Math.min(...pol.map(q=>q[1]))/celle),z1=Math.floor(Math.max(...pol.map(q=>q[1]))/celle),out=[];for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++)out.push(x+','+z);return out;};
- const riserva=(pol,tipo,id,giunzione=false)=>{
-  if(pol.some(([x,z])=>!p.contiene(x,z)||!giunzione&&incrocioSegni35(m,p,x,z,.3)))return false;
-  if(!['zebra','arresto'].includes(tipo)&&zebre.some(b=>pol.some(([x,z])=>Math.abs((x-b.cx)*b.tx+(z-b.cz)*b.tz)<b.hl+.5&&Math.abs((x-b.cx)*b.px+(z-b.cz)*b.pz)<b.hw+.2)))return false;
+ const riserva=(pol,tipo,id,giunzione=false,tagliato=false)=>{
+  if(pol.some(([x,z])=>(id!==null&&!p.contiene(x,z))||!giunzione&&incrocioSegni35(m,p,x,z,.3)))return false;
+  if(!tagliato&&!['zebra','arresto'].includes(tipo)&&zebre.some(b=>pol.some(([x,z])=>Math.abs((x-b.cx)*b.tx+(z-b.cz)*b.tz)<b.hl+.5&&Math.abs((x-b.cx)*b.px+(z-b.cz)*b.pz)<b.hw+.2)))return false;
   if(!['zebra','arresto'].includes(tipo)&&pisteSuperficie.some(v=>pol.some(([x,z])=>distanza32(x,z,v)<1.55)))return false;
-  const keys=cellKeys(pol),near=new Set(keys.flatMap(k=>grid.get(k)||[]));if([...near].some(s=>sovrapposti35(pol,s.punti)))return false;
+  const keys=cellKeys(pol),near=new Set(keys.flatMap(k=>grid.get(k)||[]));
+  if([...near].some(s=>!(id===null&&s.tipo==='margine35')&&sovrapposti35(pol,s.punti)))return false;
   const rec={punti:pol,tipo,stradaId:id};segni.push(rec);for(const k of keys){if(!grid.has(k))grid.set(k,[]);grid.get(k).push(rec);}return true;
  };
  for(const b of zebre)riserva(rettangolo35(b.cx,b.cz,b.tx,b.tz,b.hl,b.hw-.3),'zebra',b.stradaId,true);
@@ -395,66 +541,99 @@ export function segnaletica35(piano,m,p,zebre,arresti){
   const pol=rettangolo35((a.x+b.x)/2,(a.z+b.z)/2,dx/l,dz/l,l/2,w/2);if(!riserva(pol,tipo,id,giunzione))return false;
   linee.push({a,b,larghezza:w,tipo,stradaId:id,y:.207,punti35:pol});return true;
  };
- // Ogni braccio ha denti triangolari bianchi, rivolti verso chi arriva.
- for(const n of m.nodi.filter(n=>n.tipo==='rotonda'))for(const s of m.strade.filter(s=>s.da===n.id||s.a===n.id)){
-  const pts=s.da===n.id?s.punti:s.punti.slice().reverse(),hw=s.larghezza/2;
-  const arco=n.id==='j-arco';
-  for(let off=arco?1.45:.65;off<hw-.35;off+=arco?1.1:1.05){
-   // La base di ogni dente è tangente al cerchio e la punta è rivolta a chi arriva.
-   const c=puntoVia(pts,n.raggio+8.5);
-   const pol=arco?(()=>{
-    const asse=Math.atan2(pts[1][1]-n.z,pts[1][0]-n.x);
-    const r=n.raggio+.12, a=asse-Math.asin(off/r);
-    const x=n.x+r*Math.cos(a),z=n.z+r*Math.sin(a);
-    return [[x-.32*Math.sin(a),z+.32*Math.cos(a)],
-            [x+.32*Math.sin(a),z-.32*Math.cos(a)],
-            [x+.85*Math.cos(a),z+.85*Math.sin(a)]];
-   })():[[-.45,off-.32],[-.45,off+.32],[.45,off]].map(([u,v])=>[c.x+c.fx*u+c.fz*v,c.z+c.fz*u-c.fx*v]);
-   if(riserva(pol,'precedenza35',s.id,true))triangoli.push({punti:pol,nodoId:n.id,stradaId:s.id});}
- }
- // --- citta-nuova-56 precedenza-incroci inizio ---
- // Incroci senza semaforo: denti di precedenza (modulo segnaletica56 di Gemini) sui rami secondari.
- if(!globalThis.__SENZA56){
-  const conSemaforo56=new Set(['j-est-n','j-valle','j-cres','j-tasca']); // stessi nodi di motore.js (semafori-citta)
-  const incroci56=m.nodi.filter(n=>n.tipo==='incrocio'&&!conSemaforo56.has(n.id)).map(n=>{
-   const strade=m.strade.filter(s=>s.da===n.id||s.a===n.id);
-   const rami=strade.map(s=>{const pts=s.da===n.id?s.punti:s.punti.slice().reverse(),altre=strade.filter(o=>o!==s);
-    const larghe=altre.length?Math.max(...altre.map(o=>o.larghezza/2)):4;
-    // Bocca: oltre la zebra del ramo, altrimenti appena fuori dalla carreggiata trasversale.
-    const zb=zebre.filter(z=>z.stradaId===s.id&&Math.hypot(z.cx-n.x,z.cz-n.z)<larghe+12).map(z=>Math.hypot(z.cx-n.x,z.cz-n.z)+Math.max(z.hl,z.hw)+.4);
-    const d0=Math.max(larghe+1,...zb),b=puntoVia(pts,d0);
-    return {strada:s.id,bx:b.x,bz:b.z,dx:b.fx,dz:b.fz,larghezza:s.larghezza,corsiePerSenso:1,zebra:false,lunghezza:lunghezzaVia(pts)-d0};});
-   for(const r of rami)r.principale=rami.some(o=>o!==r&&r.dx*o.dx+r.dz*o.dz<-.8);
-   return {id:n.id,x:n.x,z:n.z,semaforo:false,rami};});
-  const piano56=pianoSegnaletica56(incroci56);
-  for(const t of piano56.triangoli){const c=Math.cos(t.ang),sn=Math.sin(t.ang),w=(lx,lz)=>[t.x+lx*c+lz*sn,t.z-lx*sn+lz*c];
-   // Stessa misura dei denti delle rotonde (0,64 × 0,9 m), punta verso chi arriva.
-   const pol=[w(-.32,-.45),w(.32,-.45),w(0,.45)]; // stesso verso dei denti delle rotonde (faccia verso l'alto)
-   const n=incroci56.find(i=>i.rami.some(r=>Math.hypot(r.bx-t.x,r.bz-t.z)<10));
-   if(riserva(pol,'precedenza35',n?.rami.find(r=>Math.hypot(r.bx-t.x,r.bz-t.z)<10)?.strada,true))triangoli.push({punti:pol,nodoId:n?.id,stradaId:null,incrocio56:true});}
-  globalThis.__PIANO_SEGN56=piano56;
-  // Linee d'arresto (0,45 m) sui rami con semaforo che non ne hanno già una dalla zebra:
-  // entrano in `arresti`, così collegaArresti32 ferma le auto proprio sulla striscia.
-  const rami56=[],d056=(strade,s)=>{const altre=strade.filter(o=>o!==s);return (altre.length?Math.max(...altre.map(o=>o.larghezza/2)):4)+1;};
-  for(const n of m.nodi.filter(n=>conSemaforo56.has(n.id))){const strade=m.strade.filter(s=>s.da===n.id||s.a===n.id);
-   for(const s of strade){const pts=s.da===n.id?s.punti:s.punti.slice().reverse(),altre=strade.filter(o=>o!==s);
-    if(arresti.some(a=>a.stradaId===s.id&&a.versoNodo===true&&a.tx*a.dir*(n.x-a.x)+a.tz*a.dir*(n.z-a.z)>0&&Math.hypot(a.x-n.x,a.z-n.z)<52))continue; // c'è già la linea della zebra prima dell'incrocio: niente doppioni
-    const larghe=altre.length?Math.max(...altre.map(o=>o.larghezza/2)):4;
-    rami56.push({n,s,pts,d0:larghe+1});}}
-  for(const {n,s,pts,d0} of rami56){const hw=s.larghezza/2;
-   for(let extra=0;extra<=8;extra+=.5){const d=d0+1.5+extra,c=puntoVia(pts,d);
-    // Asse -> ciglio destro di chi arriva (verso il nodo la destra è (fz,-fx) rispetto alla direzione uscente).
-    const rx=c.fz,rz=-c.fx,mid={x:c.x+rx*hw/2,z:c.z+rz*hw/2};
-    const pol=rettangolo35(mid.x,mid.z,rx,rz,hw/2-.05,.225);
-    if(!riserva(pol,'arresto',s.id,true))continue;
-    const dir=1,fx=-c.fx,fz=-c.fz; // tx*dir punta verso il nodo
-    linee.push({larghezza:.45,tipo:'arresto56',stradaId:s.id,y:.207,punti35:pol,curva49c:true});
-    arresti.push({x:mid.x,z:mid.z,tx:fx,tz:fz,dir,larg:hw,stradaId:s.id,spessore:.45,punti35:pol,versoNodo:true,semaforo56:n.id});
-    break;}
-   if(!arresti.some(a=>a.semaforo56===n.id&&a.stradaId===s.id))console.warn('Segnaletica 56: linea d\'arresto non posata',n.id,s.id);
+ const posa68=(pol,tipo,id,w,giunzione,tagliato)=>{
+  const zone=id!==null&&tipo==='margine35'?zone68.filter(z=>siToccano68(pol,z)):[];
+  const parti=zone.length?poligoni39.difference([[pol]],...zone.map(z=>[[z]])).map(([a])=>a.slice(0,-1)):[pol];
+  for(const parte of parti)if(riserva(parte,tipo,id,giunzione,tagliato))
+   linee.push({larghezza:w,tipo,stradaId:id,y:.207,punti35:parte,curva49c:true});
+ };
+ contorniBivi68(p,zone68,zebre,posa68);
+ // Compito 67: ogni posizione di attesa è riferita al bordo della vernice.
+ const arrestiCorsia = [];
+ const campione = new Float64Array(5);
+ const strade = new Map(m.strade.map(s => [s.id, s]));
+ for (const tr of p.rete.tratti) {
+  const nodo = p.rete.nodi[tr.nodoA];
+  if (tr.tipo !== 0 || !nodo || !['incrocio','rotonda'].includes(nodo.tipo)) continue;
+  const semaforo = p.rete.incrociMap.get(nodo.id)?.semaforo;
+  const rotonda = nodo.tipo === 'rotonda';
+  const strada = strade.get(tr.stradaId);
+  const L = lunghezzaVia(strada.punti);
+  if (nodo.bivio68) {
+   if (strada.id !== nodo.bivio68.ramo) continue;
+   // Intersezione della corsia entrante con il ciglio rettilineo della via principale.
+   const principale=strade.get(nodo.bivio68.asse[0]);
+   const verso=principale.da===nodo.id?principale.punti[1]:principale.punti.at(-2);
+   const dx=verso[0]-nodo.x,dz=verso[1]-nodo.z,l=Math.hypot(dx,dz);
+   campionaTratto(tr,tr.lunghezza,campione);
+   const [x,z,fx,fz]=campione;
+   const versoAsse=(dx*fz-dz*fx)/l;
+   const ciglio=-Math.sign(versoAsse)*principale.larghezza/2;
+   const alCiglio=(ciglio-(dx*(z-nodo.z)-dz*(x-nodo.x))/l)/versoAsse;
+   const denti=[-.99,0,.99].map(v=>[[-.04,v-.32],[-.04,v+.32],[-.48,v]]);
+   const zebra68=zebre.find(z=>z.bivio68&&z.stradaId===strada.id);
+   if(!nodo.bivio68.rotondaZebra&&zebra68){
+    const d=zebra68.sDist-tr.senso*(zebra68.hl+3);
+    const c=puntoVia(strada.punti,d,tr.senso*tr.offset32);
+    const tx=c.fx*tr.senso,tz=c.fz*tr.senso;
+    const pol=[[1,-.67],[1,.67],[-1.1,0]].map(([u,v])=>[c.x+tx*u-tz*v,c.z+tz*u+tx*v]);
+    if(riserva(pol,'precedenza35',strada.id,true))triangoli.push({punti:pol,nodoId:nodo.id,stradaId:strada.id});
+   }
+   for(const dente of denti){
+    const pol=dente.map(([u,v])=>{
+     const offCiglio=(dx*fx+dz*fz)*v/l/versoAsse;
+     const d=alCiglio+u-offCiglio;
+     return [x+fx*d-fz*v,z+fz*d+fx*v];
+    });
+    if(riserva(pol,'precedenza35',strada.id,true))triangoli.push({punti:pol,nodoId:nodo.id,stradaId:strada.id});
+   }
+   arrestiCorsia.push({trattoId:tr.id,s:tr.lunghezza+alCiglio-.48});
+   continue;
+  }
+  const zebra = arresti.filter(a => a.stradaId === strada.id && a.versoNodo && a.dir === tr.senso
+    && (tr.senso === 1 ? L - a.sDist : a.sDist) < 65)
+    .sort((a,b) => (b.sDist - a.sDist) * tr.senso)[0];
+  if (zebra && !rotonda) {
+   const fx = zebra.tx * zebra.dir, fz = zebra.tz * zebra.dir;
+   const distanza = i => (tr.x[i]-zebra.x)*fx + (tr.z[i]-zebra.z)*fz + zebra.spessore/2;
+   let i = tr.nPunti - 1;
+   while (i > 0 && distanza(i - 1) >= 0) i--;
+   const da = i > 0 ? distanza(i - 1) : 0, db = distanza(i);
+   if (da < 0 && db >= 0) {
+    const s = tr.s[i-1] + (tr.s[i]-tr.s[i-1]) * (-da)/(db-da);
+    arrestiCorsia.push({trattoId:tr.id, s});
+    continue;
+   }
+  }
+  if (!rotonda && !semaforo && !p.rete.manovre.some(man => man.ingressoId === tr.id && man.cedeAMask)) continue;
+
+  // Nelle rotonde il punto di attesa esistente precede il raccordo.
+  // Negli incroci il bordo parte dalla posizione prudente già calcolata dal motore.
+  const riferimento = rotonda ? tr.lunghezza + .6
+    : Math.min(tr.lunghezza, (tr.sSicuroAuto ?? tr.lunghezza) + 3.6,
+                             (tr.sSicuroBus ?? tr.lunghezza) + 7.4);
+  const tipo = semaforo ? 'arresto' : 'precedenza35';
+  for (let arretra = 0; arretra <= Math.min(12, riferimento - 2); arretra += .5) {
+   const s = riferimento - arretra;
+   const base = Math.min(s, tr.lunghezza);
+   campionaTratto(tr, base, campione);
+   const [cx,cz,fx,fz] = campione;
+   const x = cx + (s-base)*fx, z = cz + (s-base)*fz;
+   const pol = semaforo ? rettangolo35(x+.225*fx,z+.225*fz,fx,fz,.225,strada.larghezza/tr.corsiePerSenso/4-.13)
+    : [[.9,-.32],[.9,.32],[0,0]].map(([u,v]) => [x+fx*u-fz*v,z+fz*u+fx*v]);
+   if (!riserva(pol,tipo,strada.id,true)) continue;
+   arrestiCorsia.push({trattoId:tr.id, s});
+   if (semaforo) {
+    linee.push({larghezza:.45,tipo:'arresto56',stradaId:strada.id,y:.207,punti35:pol,curva49c:true});
+    arresti.push({x:x+.225*fx,z:z+.225*fz,tx:fx,tz:fz,dir:1,larg:strada.larghezza/tr.corsiePerSenso/2-.26,
+     stradaId:strada.id,spessore:.45,punti35:pol,versoNodo:true,semaforo56:nodo.id});
+   } else {
+    triangoli.push({punti:pol,nodoId:nodo.id,stradaId:strada.id});
+   }
+   break;
   }
  }
- // --- citta-nuova-56 precedenza-incroci fine ---
+ piano.arrestiCorsia = arrestiCorsia;
  // Una freccia per corsia in arrivo: si riserva l'intera impronta, non solo il centro.
  for(const t of p.rete.tratti.filter(t=>t.tipo===0)){
   const s=m.strade.find(s=>s.id===t.stradaId),node=p.rete.nodi[t.nodoA];if(!node||node.tipo==='curva')continue;
@@ -471,7 +650,7 @@ export function segnaletica35(piano,m,p,zebre,arresti){
    frecce.push({trattoId:t.id,x:c.x,z:c.z,fx,fz,direzioni:dirs.length===1?dirs:[0],punti35:pol});break;
   }
  }
- for(const s of m.strade){const L=lunghezzaVia(s.punti),nA=m.nodi.find(n=>n.id===s.da),nB=m.nodi.find(n=>n.id===s.a);
+ if(!soloRiferimenti)for(const s of m.strade){const L=lunghezzaVia(s.punti),nA=m.nodi.find(n=>n.id===s.da),nB=m.nodi.find(n=>n.id===s.a);
   const vicinaAlNodo=d=>Math.min(nA?.tipo==='curva'?Infinity:d,nB?.tipo==='curva'?Infinity:L-d)<45;
   const nodoGuida=[nA,nB].find(n=>n?.id==='j-arco');
   let fineGuida=0;
@@ -496,6 +675,10 @@ export function segnaletica35(piano,m,p,zebre,arresti){
      if(semiIsola(centro)>.06||lato===1)traccia(0,'mezzeria-continua35',.12);
     }
    }
+  }
+  if(nA?.bivio68||nB?.bivio68){
+   marginiBivio68(s,[nA,nB],raccordi68,zebre,posa68,fineGuida);
+   continue;
   }
   if(s.curva49c){
    // Ogni segmento condivide la sezione con il successivo. Al giunto tra le due vie

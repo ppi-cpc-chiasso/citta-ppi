@@ -1,3 +1,4 @@
+import { geometriaSegni69 } from './segnaletica69.js';
 import { inZebra } from './segnaletica.js';
 import { distanza32 } from './viabilita32.js';
 
@@ -120,21 +121,27 @@ export function disegnaSegnaletica(C, merge, piano, linea, parent, informazioni,
       aggiungi(geo, lista, colore, x, y, z, ry);
     } else box(x, y, z, w, 0.18, l, colore, ry, lista);
   };
-  for (const l of piano.linee) {
-    if (l.curva49c) {
-      const geo = new C.BufferGeometry();
-      geo.setAttribute('position', new C.Float32BufferAttribute(l.punti35.flatMap(([x,z]) => [x,l.y,z]), 3));
-      geo.setIndex([0,2,1,0,3,2]);
-      geo.computeVertexNormals();
-      aggiungi(geo, terra, '#ffffff', 0, 0, 0);
-    } else tratto(l.a, l.b, l.larghezza, l.tipo === "bici" ? "#fff4c8" : "#f5f1de", terra, l.y || 0.19);
-  }
+  if (piano.vernice69) {
+    aggiungi(geometriaSegni69(C,piano.vernice69.segni),terra,'#ffffff',0,0,0);
+  } else {
+    for (const l of piano.linee) {
+      if (l.curva49c) {
+        const geo = new C.BufferGeometry();
+        geo.setAttribute('position', new C.Float32BufferAttribute(l.punti35.flatMap(([x,z]) => [x,l.y,z]), 3));
+        const indici=[];
+        for(let i=2;i<l.punti35.length;i++)indici.push(0,i,i-1);
+        geo.setIndex(indici);
+        geo.computeVertexNormals();
+        aggiungi(geo, terra, '#ffffff', 0, 0, 0);
+      } else tratto(l.a, l.b, l.larghezza, l.tipo === "bici" ? "#fff4c8" : "#f5f1de", terra, l.y || 0.19);
+    }
 // --- citta-nuova-35 triangoli inizio ---
-  for(const t of piano.triangoli35||[]){const geo=new C.BufferGeometry();geo.setAttribute('position',new C.Float32BufferAttribute(t.punti.flatMap(p=>[p[0],.207,p[1]]),3));geo.setIndex([0,2,1]);geo.computeVertexNormals();aggiungi(geo,terra,'#ffffff',0,0,0);}
+    for(const t of piano.triangoli35||[]){const geo=new C.BufferGeometry();geo.setAttribute('position',new C.Float32BufferAttribute(t.punti.flatMap(p=>[p[0],.207,p[1]]),3));geo.setIndex([0,2,1]);geo.computeVertexNormals();aggiungi(geo,terra,'#ffffff',0,0,0);}
 // --- citta-nuova-35 triangoli fine ---
-  // Zebre e arresti appartengono al solo disegno del compito 08.
+  }
+  // Le frecce dei piani precedenti conservano la loro geometria.
   function simbolo(p, dx, dz) { return { x: p.x + p.fx * dx - p.fz * dz, z: p.z + p.fz * dx + p.fx * dz }; }
-  for (const f of piano.frecce) for (const dir of f.direzioni) {
+  for (const f of piano.vernice69 ? [] : piano.frecce) for (const dir of f.direzioni) {
     const laterale = (f.direzioni.indexOf(dir) - (f.direzioni.length - 1) / 2) * 0.65;
     const a = simbolo(f, -1.5, laterale), b = simbolo(f, dir ? 0.1 : 1.1, laterale), c = simbolo(f, dir ? 0.5 : 1.5, laterale + dir * 0.5);
     tratto(a, b, 0.16); tratto(b, c, 0.16);

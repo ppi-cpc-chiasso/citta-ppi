@@ -120,10 +120,11 @@ function preparaSemafori(mot) {
     inc.ingressi = ingressi;
     inc.semaforo = null;
     if (inc.tipo !== 'incrocio') continue;
+    if (rete.nodi[inc.nodoIdx]?.bivio68) continue;
 // --- citta-nuova-35 no-semafori-vicini inizio ---
 // --- citta-nuova-56 semafori-citta inizio ---
     // Semafori anche sugli incroci urbani a 42-67 m dalle rotonde (richiesta 19.12.2026).
-    const semaforo56=rete.viabilita32&&!globalThis.__SENZA56&&['j-est-n','j-valle','j-cres','j-tasca'].includes(rete.nodi[inc.nodoIdx]?.id);
+    const semaforo56=rete.viabilita32&&!globalThis.__SENZA56&&rete.nodi[inc.nodoIdx]?.id==='j-valle';
 // --- citta-nuova-56 semafori-citta fine ---
     if(rete.viabilita35&&!semaforo56){const n=rete.nodi[inc.nodoIdx];if(rete.nodi.some(r=>r.tipo==='rotonda'&&Math.hypot(n.x-r.x,n.z-r.z)<r.raggio+52))continue;}
 // --- citta-nuova-35 no-semafori-vicini fine ---
@@ -786,7 +787,11 @@ function valutaIncrocio(mot, v, vTarget) {
           const cedo = man.localIdx < 31 && a.manovra.localIdx < 31 && (man.cedeAMask & (1 << a.manovra.localIdx)) !== 0;
           const luiCede = man.localIdx < 31 && a.manovra.localIdx < 31 && (a.manovra.cedeAMask & (1 << man.localIdx)) !== 0;
           let cedoIo = cedo && !luiCede;
-          if (cedo === luiCede) cedoIo = v.id > a.id;
+          if (cedo === luiCede) {
+            // La svolta a sinistra dall'asse cede a chi arriva dal senso opposto.
+            const sinistra = man.tipoSvolta === 'sinistra', opposto = a.manovra.tipoSvolta === 'sinistra';
+            cedoIo = inc.bivio68 && sinistra !== opposto ? sinistra : v.id > a.id;
+          }
           if (v.attesaInc >= 3 && v.attesaInc >= a.attesaInc && (v.attesaInc > a.attesaInc || v.id < a.id)) {
             cedoIo = false;
           }
@@ -1076,6 +1081,17 @@ function transita(mot, v) {
     if (!v.fantasma && next && v.tratto.tipo === 2 && next.tipo === 3 && next.sottoTipo === 'uscita' && !boccaLibera(mot, next, v)) {
       const alt = mot.rete.tratti[v.tratto.prossimoArcoId];
       if (alt && alt !== next) {
+        if (mot.rete.viabilita35 && v.servizioBus && v.percorso[v.iPerc+1] === next.id) {
+          // Inserisci il giro di attesa prima della stessa uscita. Il riallineamento
+          // altrimenti può saltare al passaggio successivo sullo stesso arco.
+          const giro = [];
+          let arco = alt;
+          while (arco !== cur && giro.length < v.rotonda.archi.length) {
+            giro.push(arco.id);
+            arco = mot.rete.tratti[arco.prossimoArcoId];
+          }
+          if (arco === cur) v.percorso.splice(v.iPerc+1,0,...giro,cur.id);
+        }
         next = alt;
         dirottato = true;
       }
