@@ -13389,6 +13389,12 @@ function creaAcque36(T, merge, posizioni, parent) {
     .replaceAll('5.1, 0.0) - vWp','5.1, 0.0) + vCentro36 - vWp')
     .replaceAll('5.1, 22.6) - vWp','5.1, 22.6) + vCentro36 - vWp').replaceAll('5.1, -22.6) - vWp','5.1, -22.6) + vCentro36 - vWp');
   velo.material.vertexShader=velo.material.vertexShader.replace('modelMatrix * vec4(pos, 1.0)','modelMatrix * instanceMatrix * vec4(pos, 1.0)');
+  // Compito 88c: di notte l'acqua delle fontane di City Lab 2 è illuminata da faretti subacquei (turchese, come nelle foto
+  // di riferimento): vasca luminosa più chiara al centro, velo e getti accesi.
+  mat.fragmentShader=mat.fragmentShader.replace('gl_FragColor = vec4(col, alfa);',
+    'col += vec3(0.02, 0.42, 0.50) * uNight * (0.55 + 0.75 * (1.0 - smoothstep(0.0, 4.3, length(vLocale36.xz)))); gl_FragColor = vec4(col, alfa);');
+  velo.material.fragmentShader=velo.material.fragmentShader.replace('gl_FragColor = vec4(col, alfa);',
+    'col += vec3(0.10, 0.62, 0.72) * uNight * (0.4 + 0.6 * quota); alfa = mix(alfa, min(1.0, alfa * 1.9), uNight); gl_FragColor = vec4(col, alfa);');
   const acque=new T.InstancedMesh(superficie,mat,posizioni.length), veli=new T.InstancedMesh(velo.geometry,velo.material,posizioni.length), posa=new T.Object3D();
   for(let i=0;i<posizioni.length;i++){
     const f=posizioni[i];posa.scale.set(f.sx,f.sy,f.sx);posa.position.set(f.x,f.y,f.z);posa.updateMatrix();acque.setMatrixAt(i,posa.matrix);
@@ -13406,6 +13412,8 @@ function creaAcque36(T, merge, posizioni, parent) {
     .replace('pos.y -= 2.5;','pos=pos*vec3(aCentro36.w,.629,aCentro36.w)+aCentro36.xyz;')
     .replace('p0.y -= 2.5;','p0=p0*vec3(aCentro36.w,.629,aCentro36.w)+aCentro36.xyz;')
     .replace('p1.y -= 2.5;','p1=p1*vec3(aCentro36.w,.629,aCentro36.w)+aCentro36.xyz;');
+  getti.material.fragmentShader=getti.material.fragmentShader.replace('gl_FragColor = vec4(col, min(alfa, 0.62));',
+    'col += vec3(0.25, 0.85, 0.95) * uNight * (0.35 + 0.65 * corpo); alfa = mix(alfa, alfa * 1.6, uNight); gl_FragColor = vec4(col, min(alfa, 0.75));');
   const spruzzi=new T.Points(geo,getti.material);
   const limiti=new T.Box3();for(const f of posizioni){limiti.expandByPoint(new T.Vector3(f.x-4.35*f.sx,f.y,f.z-4.35*f.sx));limiti.expandByPoint(new T.Vector3(f.x+4.35*f.sx,f.y+5.6*f.sy,f.z+4.35*f.sx));}
   geo.boundingBox=limiti;geo.boundingSphere=limiti.getBoundingSphere(new T.Sphere());
@@ -68524,29 +68532,29 @@ return {creaLungolago, creaCasualeDefault};
     }
   };
 // --- citta-nuova-72 worker geometria fine ---
-  const viab32 = await import(base32 + "m-7a6a3c05c8/viabilita32.js");
+  const viab32 = await import(base32 + "m-4d80372544/viabilita32.js");
 // --- citta-nuova-58 modulo inizio ---
-  const ambiente58 = await import(base32 + "m-7a6a3c05c8/ambiente58.js");
+  const ambiente58 = await import(base32 + "m-4d80372544/ambiente58.js");
 // --- citta-nuova-58 modulo fine ---
 // --- citta-nuova-45 import inizio ---
-  const riva45 = await import(base32 + "m-7a6a3c05c8/riva45.js");
+  const riva45 = await import(base32 + "m-4d80372544/riva45.js");
 // --- citta-nuova-45 import fine ---
 // --- citta-nuova-35 mappa inizio ---
-  const viab35 = await import(base32 + "m-7a6a3c05c8/viabilita35.js");
+  const viab35 = await import(base32 + "m-4d80372544/viabilita35.js");
 // --- citta-nuova-69 modulo inizio ---
-  const segni69 = await import(base32 + "m-7a6a3c05c8/segnaletica69.js");
+  const segni69 = await import(base32 + "m-4d80372544/segnaletica69.js");
 // --- citta-nuova-69 modulo fine ---
   viab35.preparaMappa35(mappa);
 // --- citta-nuova-35 mappa fine ---
   viab32.preparaMappa32(mappa);
 // --- citta-nuova-51 sottopassi inizio ---
-  const mod51=await import(base32 + "m-7a6a3c05c8/sottopassi51.js");
+  const mod51=await import(base32 + "m-4d80372544/sottopassi51.js");
   const scavi51=mod51.preparaSottopassi51(mappa);
 // --- citta-nuova-51 sottopassi fine ---
 // --- citta-nuova-42 pianta inizio ---
-  const accessi42=await import(base32 + "m-7a6a3c05c8/accessi42.js");
+  const accessi42=await import(base32 + "m-4d80372544/accessi42.js");
 // --- citta-nuova-50 palazzi inizio ---
-  const mod50 = await import(base32 + "m-7a6a3c05c8/palazzi50.js");
+  const mod50 = await import(base32 + "m-4d80372544/palazzi50.js");
 // --- citta-nuova-50 palazzi fine ---
 // --- citta-nuova-43 pianta-prima inizio ---
 /*
@@ -68559,12 +68567,12 @@ return {creaLungolago, creaCasualeDefault};
 // --- citta-nuova-56 vialetti inizio ---
   // Vialetti dritti dalla porta: uscita perpendicolare alla facciata e al massimo una svolta a 90° (Gemini, 19.12).
   if(!globalThis.__SENZA56&&!(typeof location!=="undefined"&&/[?&]senza56\b/.test(location.search))){
-    const mod56=await import(base32 + "m-7a6a3c05c8/vialetti56.js");
+    const mod56=await import(base32 + "m-4d80372544/vialetti56.js");
     pianta42.paths=mod56.raddrizzaVialettiSicuro56(pianta42.paths);
   }
   // P+R della stazione: il parcheggio a raso piccolo su via-nord diventa Park & Rail da 28 posti (Gemini, compito 8).
   if(!globalThis.__SENZA56&&!(typeof location!=="undefined"&&/[?&]senza56\b/.test(location.search))){
-    const pr56=await import(base32 + "m-7a6a3c05c8/pr56.js");
+    const pr56=await import(base32 + "m-4d80372544/pr56.js");
     // Nella città nuova (compito 43) il vecchio parcheggio di via-nord non c'è più: il P+R si aggiunge in fondo
     // all'elenco (gli indici dei posti già assegnati non cambiano), sul prato a ovest della strada d'accesso.
     // Un solo passo carrabile a senso alternato tra la zebra e la mini-rotatoria.
@@ -68594,13 +68602,13 @@ return {creaLungolago, creaCasualeDefault};
 // --- citta-nuova-34 cache-carica inizio ---
   let cache34=null,cache34Attesa=Promise.resolve(null);
   try {
-    const native34=await import(base32 + "m-7a6a3c05c8/precalc34.js");
+    const native34=await import(base32 + "m-4d80372544/precalc34.js");
     const mese34=(typeof dataInverno==="function"?dataInverno():new Date()).getMonth();
     const stagione34=mese34>=8&&mese34<=10?"autunno":"estate";
     const inv34=typeof INVERNO!=="undefined"&&INVERNO.attivo;
     const profilo34=(bassa?"bassa":_0x5bbe6d)+"-"+(inv34?"inverno":stagione34);
     const input34=aziende.map(a=>[a.name,a.type,a.sign,a.color,a.fg,a.icon,a.esterna,a.place]);
-    const moduli34=await Promise.all([import(base32 + "m-7a6a3c05c8/rete.js"),import(base32 + "m-7a6a3c05c8/incroci.js"),import(base32 + "m-7a6a3c05c8/rotonde.js")]);
+    const moduli34=await Promise.all([import(base32 + "m-4d80372544/rete.js"),import(base32 + "m-4d80372544/incroci.js"),import(base32 + "m-4d80372544/rotonde.js")]);
 // --- citta-nuova-35 firma-prima inizio ---
 /*
 // --- citta-nuova-35 firma-prima fine ---
@@ -68613,21 +68621,21 @@ return {creaLungolago, creaCasualeDefault};
     const codice34=montaCittaNuova.toString()+[viab32,viab35,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
 // --- citta-nuova-42 firma-dopo inizio ---
 */
-    const segnali42=await import(base32 + "m-7a6a3c05c8/segnaletica.js");
+    const segnali42=await import(base32 + "m-4d80372544/segnaletica.js");
 // --- citta-nuova-42b firma-prima inizio ---
 /*
 // --- citta-nuova-42b firma-prima fine ---
     const codice34=montaCittaNuova.toString()+[viab32,viab35,accessi42,segnali42,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
 // --- citta-nuova-42b firma-dopo inizio ---
 */
-    const mobilita42b=await import(base32 + "m-7a6a3c05c8/piste-mobilita.js");
+    const mobilita42b=await import(base32 + "m-4d80372544/piste-mobilita.js");
 // --- citta-nuova-45 firma-prima inizio ---
 /*
 // --- citta-nuova-45 firma-prima fine ---
     const codice34=montaCittaNuova.toString()+[viab32,viab35,accessi42,segnali42,mobilita42b,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
 // --- citta-nuova-45 firma-dopo inizio ---
 */
-    const arredo09=await import(base32 + "m-7a6a3c05c8/arredo-segnaletica.js");
+    const arredo09=await import(base32 + "m-4d80372544/arredo-segnaletica.js");
     const codice34=montaCittaNuova.toString()+[viab32,viab35,accessi42,segnali42,mobilita42b,riva45,mod51,arredo09,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
 // --- citta-nuova-45 firma-dopo fine ---
 // --- citta-nuova-42b firma-dopo fine ---
@@ -69922,7 +69930,7 @@ return {creaLungolago, creaCasualeDefault};
   // Prima degli arredi: nessun albero, lampione o panca verrà creato nello spazio di attesa.
   const baseRiserva09 = typeof window !== "undefined" && window.__TRAFFICO_BASE ? window.__TRAFFICO_BASE : new URL("citta-nuova/traffico/", document.baseURI).href;
   const [reteRis09, incRis09, rotRis09, busRis09] = await Promise.all([
-    import(baseRiserva09 + "m-7a6a3c05c8/rete.js"), import(baseRiserva09 + "m-7a6a3c05c8/incroci.js"), import(baseRiserva09 + "m-7a6a3c05c8/rotonde.js"), import(baseRiserva09 + "m-7a6a3c05c8/servizio-bus.js")
+    import(baseRiserva09 + "m-4d80372544/rete.js"), import(baseRiserva09 + "m-4d80372544/incroci.js"), import(baseRiserva09 + "m-4d80372544/rotonde.js"), import(baseRiserva09 + "m-4d80372544/servizio-bus.js")
   ]);
 // --- citta-nuova-34 rete-fermate-prima inizio ---
 /*
@@ -71900,7 +71908,7 @@ return {creaLungolago, creaCasualeDefault};
 
 // --- citta-nuova-44 sistema inizio ---
   {
-    const mod44 = await import(base32 + "m-7a6a3c05c8/edifici44.js");
+    const mod44 = await import(base32 + "m-4d80372544/edifici44.js");
     // Distanza al bordo della carreggiata vera (griglia di piano32), non all'asse.
     // Prova d'asfalto veloce ed esatta (griglia di celle): prima 31 s di avvio sul Mac.
     const suAsf44 = piano32.__rapido44 || (piano32.__rapido44 = mod44.contieneRapido44(piano32));
@@ -72125,7 +72133,7 @@ return {creaLungolago, creaCasualeDefault};
   }
 
   // Compito 76: negozi al piano terra delle 5 aziende del laboratorio (facciate, vetrine 3D, bandiere, luci)
-  const modNegozi76 = await import(base32 + "m-7a6a3c05c8/negozi76.js");
+  const modNegozi76 = await import(base32 + "m-4d80372544/negozi76.js");
   const bandiereLab76 = modNegozi76.calcolaBandiereLab76(lottiAziende, edificiOBB11);
   const negozi76 = modNegozi76.creaNegozi76(THREE, {
     lotti: lottiAziende,
@@ -72346,7 +72354,7 @@ return {creaLungolago, creaCasualeDefault};
 // --- citta-nuova-20 montaggio inizio ---
   // Riserve della sede ciclabile realmente libera: la fascia teorica passa anche dentro le aziende.
   const [{compilaTerreno:terrenoPiazze20},{preparaPiste:pistePiazze20}] = await Promise.all([
-    import(baseRiserva09 + "m-7a6a3c05c8/pedoni-bici.js"),import(baseRiserva09 + "m-7a6a3c05c8/piste-mobilita.js")]);
+    import(baseRiserva09 + "m-4d80372544/pedoni-bici.js"),import(baseRiserva09 + "m-4d80372544/piste-mobilita.js")]);
 // --- citta-nuova-38 terreno-piazze-prima inizio ---
 /*
 // --- citta-nuova-38 terreno-piazze-prima fine ---
@@ -74915,7 +74923,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
 // --- citta-nuova-45 alberi-sorgente fine ---
 // --- citta-nuova-44 alberi inizio ---
     {
-      const mod44 = await import(base32 + "m-7a6a3c05c8/edifici44.js");
+      const mod44 = await import(base32 + "m-4d80372544/edifici44.js");
       const suAsf44 = piano32.__rapido44 || (piano32.__rapido44 = mod44.contieneRapido44(piano32));
       const distBordo44 = (x, z) => {
         if (suAsf44(x, z)) return 0;
@@ -76233,6 +76241,55 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
     return {gruppo: G, liste, isole: isole30, disegni: G.children.length, triangoli: tris, inverno};
   })();
   gruppo.add(rotonde30.gruppo); disegni += rotonde30.disegni; triangoli += rotonde30.triangoli;
+  // Compito 88c: di notte nelle rotatorie faretti sulla vasca della fontana e faretti che illuminano gli alberi dal basso.
+  // Una sola mesh additiva (colori per vertice che sfumano a nero = nessuna luce), accesa con NOTTE.uAccese: +1 disegno.
+  try {
+    const parti88 = [], col88 = new THREE.Color();
+    const tingi = (g, fn) => {
+      g = g.index ? g.toNonIndexed() : g;
+      const pos = g.attributes.position, c = new Float32Array(pos.count * 3);
+      for (let i = 0; i < pos.count; i++) { fn(pos.getX(i), pos.getY(i), pos.getZ(i), col88); c[i*3] = col88.r; c[i*3+1] = col88.g; c[i*3+2] = col88.b; }
+      g.setAttribute("color", new THREE.BufferAttribute(c, 3)); g.deleteAttribute("normal"); g.deleteAttribute("uv");
+      return g;
+    };
+    const caldo = new THREE.Color(0xffd9a0), fogliaLuce = new THREE.Color(0x8fc85a); // verde: la chioma resta verde, solo più chiara
+    for (const is of rotonde30.isole) {
+      // La vasca si illumina dall'acqua (shader di creaAcque36); qui solo i sei faretti sul bordo.
+      const rF = is.rFontana;
+      for (let k = 0; k < 6; k++) {
+        const a = is.asse + k * Math.PI / 3 + Math.PI / 6, r = rF * .9, px = is.x + Math.cos(a) * r, pz = is.z + Math.sin(a) * r;
+        parti88.push(tingi(new THREE.CircleGeometry(.11, 8).rotateX(-Math.PI / 2).translate(px, .4, pz), (x, y, z, c) => c.setRGB(.6, .95, 1)));
+      }
+    }
+    const chiome88 = rotonde30.liste.chiome;
+    for (const t of chiome88) {
+      // Faretto a terra verso il centro dell'isola, luce che sale sul tronco e sotto la chioma.
+      const is = rotonde30.isole.find(i => i.id === t.isola) || { x: t.x, z: t.z };
+      const dx = is.x - t.x, dz = is.z - t.z, L = Math.hypot(dx, dz) || 1, fx = t.x + dx / L * .9, fz = t.z + dz / L * .9;
+      parti88.push(tingi(new THREE.CircleGeometry(1.7, 20).rotateX(-Math.PI / 2).translate(fx, .21, fz),
+        (x, y, z, c) => { const d = Math.hypot(x - fx, z - fz) / 1.7; c.copy(caldo).multiplyScalar(.2 * Math.max(0, 1 - d) ** 2); }));
+      parti88.push(tingi(new THREE.CircleGeometry(.09, 8).rotateX(-Math.PI / 2).translate(fx, .23, fz), (x, y, z, c) => c.setRGB(1, .95, .8)));
+      // Guscio appena più grande della chioma: la metà bassa si accende, sfumando verso la cima.
+      parti88.push(tingi(new THREE.IcosahedronGeometry(1.15, 1).translate(t.x, t.y, t.z),
+        (x, y, z, c) => c.copy(fogliaLuce).multiplyScalar(.12 * Math.max(0, Math.min(1, (t.y + .7 - y) / 1.8)) ** 2)));
+      // Tronco illuminato dal basso.
+      parti88.push(tingi(new THREE.CylinderGeometry(.15, .21, 1.84, 6, 1, true).translate(t.x, 1.12, t.z),
+        (x, y, z, c) => c.copy(caldo).multiplyScalar(.12 * Math.max(0, 1 - (y - .2) / 2.4))));
+    }
+    if (parti88.length) {
+      const geo88c = mergeGeometries(parti88, false); parti88.forEach(g => g.dispose());
+      const mat88c = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false,
+        blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide, fog: true });
+      const mesh88c = new THREE.Mesh(geo88c, mat88c);
+      mesh88c.name = "Rotonde 88 · faretti"; mesh88c.renderOrder = 3; mesh88c.visible = false;
+      mesh88c.userData.noPastello = true; mesh88c.castShadow = mesh88c.receiveShadow = false;
+      gruppo.add(mesh88c); disegni += 1; triangoli += geo88c.attributes.position.count / 3;
+      hooksDisegnaCN.push({ nome: "faretti rotonde 88c", fn: () => {
+        const n = typeof NOTTE !== "undefined" ? NOTTE.uAccese?.value || 0 : 0;
+        mesh88c.visible = n > .01; mat88c.opacity = n;
+      } });
+    }
+  } catch (e) { console.warn("Compito 88c: faretti rotonde", e); }
 // --- citta-nuova-30 montaggio fine ---
 // --- citta-nuova-37 montaggio inizio ---
   // Layout deterministici verificati sulle impronte effettive; nessuna ricerca geometrica all'avvio.
@@ -76520,7 +76577,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
   }
   await cedi34();
   // Compito 75 / 87: stadio a due anelli come riferimento (105×68 m campo, 175×134 m, torri 38 m) + 3 parcheggi + bus.
-  const modStadio75 = await import(base32 + "m-7a6a3c05c8/stadio75.js");
+  const modStadio75 = await import(base32 + "m-4d80372544/stadio75.js");
   const stadio75 = modStadio75.creaStadio75(THREE, { bassa });
   gruppo.add(stadio75.gruppo);
   if (Array.isArray(stadio75.solidiBox) && stadio75.solidiBox.length) {
@@ -76534,11 +76591,111 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
   disegni += stadio75.disegni;
   triangoli += stadio75.triangoli;
 
+  // Compito 88b: pubblicità a rotazione sui 3 schermi dell'ingresso dello stadio (partite e Sportime del laboratorio).
+  // Una sola tela (atlante) e una sola mesh: +1 disegno; la tela si ridisegna ogni 6 s.
+  let schermi88 = null;
+  try {
+    const tela88 = (typeof document !== "undefined" && stadio75.schermi88) ? document.createElement("canvas") : null;
+    const ctx88 = tela88 && tela88.getContext && tela88.getContext("2d");
+    if (ctx88) {
+      tela88.width = 1280; tela88.height = 640;
+      // Regioni: banda larga 1024×154 (30×4,5 m) e due strisce verticali 73×640 (1,6×14 m).
+      const reg88 = [[0, 0, 1024, 154], [1040, 0, 73, 640], [1130, 0, 73, 640]];
+      const pos = [], uv = [], idx = [];
+      stadio75.schermi88.forEach((sc, i) => {
+        const [rx, ry, rw, rh] = reg88[i], W = 1280, H = 640, b = pos.length / 3;
+        const u0 = rx / W, u1 = (rx + rw) / W, v1 = 1 - ry / H, v0 = 1 - (ry + rh) / H;
+        pos.push(sc.x - sc.w / 2, sc.y - sc.h / 2, sc.z, sc.x + sc.w / 2, sc.y - sc.h / 2, sc.z,
+                 sc.x + sc.w / 2, sc.y + sc.h / 2, sc.z, sc.x - sc.w / 2, sc.y + sc.h / 2, sc.z);
+        uv.push(u0, v0, u1, v0, u1, v1, u0, v1);
+        idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
+      });
+      const geo88 = new THREE.BufferGeometry();
+      geo88.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      geo88.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+      geo88.setIndex(idx); geo88.computeBoundingSphere();
+      const tex88 = new THREE.CanvasTexture(tela88);
+      tex88.colorSpace = THREE.SRGBColorSpace; tex88.anisotropy = 4;
+      const mat88 = new THREE.MeshBasicMaterial({ map: tex88, color: 0xe6e6e6, toneMapped: false });
+      const mesh88 = new THREE.Mesh(geo88, mat88);
+      mesh88.name = "Stadio 88 · schermi pubblicità"; mesh88.userData.noPastello = true;
+      gruppo.add(mesh88);
+      const squadre88 = ["FC Lago", "AC Collina", "Sporting Porto", "US Faro", "FC Stazione", "Rotonda United"];
+      const giorni88 = ["Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"];
+      // Prossima partita: sabato e domenica alle 15:00 e alle 20:30 (come orariStadio112).
+      const prossima88 = () => {
+        const d = new Date();
+        for (let g = 0; g < 8; g++) {
+          const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + g);
+          if (x.getDay() !== 6 && x.getDay() !== 0) continue;
+          for (const [h, m] of [[15, 0], [20, 30]]) {
+            const t = new Date(x.getFullYear(), x.getMonth(), x.getDate(), h, m);
+            if (t.getTime() + 105 * 60000 > d.getTime()) {
+              const inCorso = t.getTime() <= d.getTime();
+              const n = Math.floor(t.getTime() / 864e5) + h;
+              return { inCorso, quando: inCorso ? "IN CORSO" : (g === 0 ? "Oggi" : g === 1 ? "Domani" : giorni88[x.getDay()]) + " " + String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0"), ospite: squadre88[n % squadre88.length] };
+            }
+          }
+        }
+        return { inCorso: false, quando: "Sabato 15:00", ospite: squadre88[0] };
+      };
+      const piena = (x, y, w, h, c) => { ctx88.fillStyle = c; ctx88.fillRect(x, y, w, h); };
+      const scritta = (t, x, y, px, c, peso = 800, all = "center") => {
+        ctx88.fillStyle = c; ctx88.textAlign = all; ctx88.textBaseline = "middle";
+        ctx88.font = `${peso} ${px}px system-ui, -apple-system, "Segoe UI", sans-serif`; ctx88.fillText(t, x, y);
+      };
+      // Testo verticale nelle strisce delle torri (letto dal basso verso l'alto).
+      const verticale = (r, fondo, testo, colore, px) => {
+        const [x, y, w, h] = reg88[r]; piena(x, y, w, h, fondo);
+        ctx88.save(); ctx88.translate(x + w / 2, y + h / 2); ctx88.rotate(-Math.PI / 2);
+        scritta(testo, 0, 0, px, colore); ctx88.restore();
+      };
+      const VERDE = "#1b7f4e", VERDE_S = "#125937", BLU = "#16335c", BLU_S = "#0d2140";
+      const slide88 = [
+        () => { const p = prossima88(); const [x, y, w, h] = reg88[0];
+          piena(x, y, w, h, BLU_S); piena(x, y, 230, h, p.inCorso ? "#c62828" : "#e8b923");
+          scritta(p.inCorso ? "LIVE" : "PROSSIMA", x + 115, y + 58, 40, p.inCorso ? "#fff" : BLU_S);
+          scritta("PARTITA", x + 115, y + 104, 34, p.inCorso ? "#fff" : BLU_S);
+          scritta("CITY LAB FC  –  " + p.ospite.toUpperCase(), x + 627, y + 56, 52, "#ffffff");
+          scritta(p.quando + "  ·  Stadio City Lab", x + 627, y + 112, 34, "#9fc3ff", 600);
+          verticale(1, BLU, "CITY LAB FC", "#ffffff", 44); verticale(2, BLU, p.quando.toUpperCase(), "#e8b923", 38); },
+        () => { const [x, y, w, h] = reg88[0];
+          piena(x, y, w, h, VERDE); piena(x + w - 300, y, 300, h, VERDE_S);
+          scritta("SPORTIME", x + 40, y + 60, 74, "#ffffff", 900, "left");
+          scritta("Il negozio di sport del laboratorio", x + 42, y + 118, 30, "#d9f2e4", 600, "left");
+          scritta("-20%", x + w - 150, y + 62, 70, "#ffe14d", 900);
+          scritta("scarpe da corsa", x + w - 150, y + 116, 26, "#ffffff", 600);
+          verticale(1, VERDE, "SPORTIME", "#ffffff", 46); verticale(2, VERDE_S, "SCARPE -20%", "#ffe14d", 42); },
+        () => { const [x, y, w, h] = reg88[0];
+          piena(x, y, w, h, "#23282c"); piena(x, y + h - 14, w, 14, VERDE);
+          scritta("MAGLIE UFFICIALI CITY LAB FC", x + w / 2, y + 58, 50, "#ffffff");
+          scritta("da Sportime · palloni, scarpe, borse e abbigliamento", x + w / 2, y + 110, 30, "#9fe0bb", 600);
+          verticale(1, "#23282c", "MAGLIE", "#9fe0bb", 48); verticale(2, VERDE, "SPORTIME", "#ffffff", 46); },
+        () => { const [x, y, w, h] = reg88[0];
+          piena(x, y, w, h, "#e8b923");
+          scritta("BIGLIETTI ALLA CASSA", x + w / 2, y + 56, 56, BLU_S, 900);
+          scritta("Tribuna da CHF 15  ·  ragazzi gratis fino a 12 anni", x + w / 2, y + 112, 32, BLU_S, 600);
+          verticale(1, "#e8b923", "BIGLIETTI", BLU_S, 46); verticale(2, BLU, "CHF 15", "#e8b923", 48); }
+      ];
+      let iSlide88 = -1, tSlide88 = -Infinity;
+      const disegna88 = (forza) => {
+        const t = performance.now(); if (!forza && t - tSlide88 < 6000) return;
+        tSlide88 = t; iSlide88 = (iSlide88 + 1) % slide88.length;
+        // Durante la partita il risultato/annuncio torna più spesso.
+        if (iSlide88 !== 0 && prossima88().inCorso && iSlide88 % 2 === 0) iSlide88 = 0;
+        piena(0, 0, 1280, 640, "#000"); slide88[iSlide88](); tex88.needsUpdate = true;
+      };
+      disegna88(true);
+      schermi88 = { mesh: mesh88, disegna88 };
+      disegni += 1; triangoli += 6;
+    }
+  } catch (e) { console.warn("Compito 88b: schermi stadio", e); }
+
   // Compito 75 (punto 7): auto parcheggiate realistiche (auto56.js) in InstancedMesh (5 modelli, +5 draw call max)
   // con LOD a 120 m: oltre 120 m resta il blocco semplice autoMesh37; ombre solo in qualità alta.
   const autoGeo37=modelli37.auto(THREE,mergeGeometries),autoMesh37=new THREE.InstancedMesh(autoGeo37,mat37,Math.max(1,auto37.length)),obj37=new THREE.Object3D(),col37=new THREE.Color();
   autoMesh37.name='37: auto parcheggiate';autoMesh37.castShadow=(qualitaLago12==='alta');autoMesh37.receiveShadow=true;
-  const modAuto56 = await import(base32 + "m-7a6a3c05c8/auto56.js");
+  const modAuto56 = await import(base32 + "m-4d80372544/auto56.js");
   const matAuto56 = creaMatCN({name:'auto56',vertexColors:true,color:0xffffff,flatShading:false,...(qualitaLago12==='bassa'?{}:{roughness:.44,metalness:.14})});
   matAuto56.userData.noPastello = true;
   matAuto56.onBeforeCompile = (shader) => {
@@ -76551,8 +76708,45 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
   matAuto56.customProgramCacheKey = () => 'auto56Tinta75';
   const paletteAuto56 = [0xc0392b,0xecf0f1,0x2c3e50,0x7f8c8d,0x2980b9,0xf1c40f,0x1f242b,0x2d7a4a,0x8e44ad,0xd35400,0xbdc3c7,0x1f3050];
   const tipiAuto56 = modAuto56.TIPI_AUTO56;
+  // Compito 88e: da vicino le auto parcheggiate usano gli stessi modelli delle auto che girano in città (V_auto/V_tesla),
+  // fusi in una geometria con colori per vertice; aTinta = 1 sulla carrozzeria (bianca nel modello) per il colore dell'istanza.
+  // Il modello del traffico ha il muso verso +x, quello dei parcheggi verso +z: si ruota di -90°.
+  const modelloTraffico88 = (tipo) => {
+    try {
+      const g = tipo === 'tesla' ? V_tesla('m3', '#ffffff') : V_auto(tipo, '#ffffff');
+      g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.updateMatrixWorld(true);
+      const parti = [], c = new THREE.Color();
+      g.traverse(o => {
+        if (!o.isMesh || !o.visible || o.isInstancedMesh) return;
+        const m = Array.isArray(o.material) ? o.material[0] : o.material;
+        if (!m || (m.transparent && (m.opacity ?? 1) < .15) || m.blending === THREE.AdditiveBlending) return;
+        const vetro = m.transparent || (m.opacity ?? 1) < 1 || m.transmission > 0;
+        if (/ombra|alone|fiamm|getto|luce/i.test(o.name || '')) return;
+        const geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+        geo.applyMatrix4(o.matrixWorld);
+        if (!geo.attributes.normal) geo.computeVertexNormals();
+        c.copy(m.color || c.set(0xffffff));
+        if (vetro) c.lerp(new THREE.Color(0x1d2a36), .78); // vetri trasparenti resi come vetro scuro opaco
+        const corpo = !vetro && c.r > .93 && c.g > .93 && c.b > .93 ? 1 : 0;
+        const n = geo.attributes.position.count, col = new Float32Array(n * 3), tin = new Float32Array(n).fill(corpo);
+        const vc = geo.attributes.color;
+        for (let i = 0; i < n; i++) {
+          col[i*3] = c.r * (vc ? vc.getX(i) : 1); col[i*3+1] = c.g * (vc ? vc.getY(i) : 1); col[i*3+2] = c.b * (vc ? vc.getZ(i) : 1);
+        }
+        geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setAttribute('aTinta', new THREE.BufferAttribute(tin, 1));
+        for (const k of Object.keys(geo.attributes)) if (!['position', 'normal', 'color', 'aTinta'].includes(k)) geo.deleteAttribute(k);
+        parti.push(geo);
+      });
+      g.traverse(o => { if (o.isMesh && o.geometry) o.geometry.dispose(); });
+      if (!parti.length) return null;
+      const unita = mergeGeometries(parti, false); parti.forEach(x => x.dispose());
+      if (!unita) return null;
+      unita.rotateY(-Math.PI / 2); unita.computeBoundingSphere();
+      return unita;
+    } catch (e) { console.warn('Compito 88e: modello traffico per parcheggi', tipo, e); return null; }
+  };
   const gruppiAuto56 = tipiAuto56.map((tipo) => {
-    const geo = modAuto56.geometriaUnicaAuto56(THREE, tipo);
+    const geo = (typeof V_auto === 'function' && modelloTraffico88(tipo)) || modAuto56.geometriaUnicaAuto56(THREE, tipo);
     return { tipo, geo, indici: [], mesh: null };
   });
   for(const [i,p] of auto37.entries()){
@@ -76588,7 +76782,8 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
     if (!forza && ((++lodFrame56 & 11) !== 0 || Math.hypot(cxL - lodCamX56, cyL - lodCamY56, czL - lodCamZ56) < 6)) return;
     lodCamX56 = cxL; lodCamY56 = cyL; lodCamZ56 = czL;
     const basso77 = (typeof QA !== "undefined" && QA.i <= 2) || _0x5bbe6d === "bassa";
-    const rLod = basso77 && cyL >= 80 ? 85 : 120;
+    // Compito 88e: i modelli del traffico costano ~13k triangoli l'uno: dettaglio solo entro 60 m (40 m nei PC deboli).
+    const rLod = basso77 ? 40 : 60;
     const R2 = rLod * rLod;
     const cy2 = cyL * cyL;
     let nFar = 0;
@@ -76628,6 +76823,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
   };
   aggiornaAuto56LOD(_0x3f79d1.position.x, _0x3f79d1.position.y, _0x3f79d1.position.z, true);
   hooksDisegnaCN.push({ nome: "auto56 LOD", fn: () => aggiornaAuto56LOD(_0x3f79d1.position.x, _0x3f79d1.position.y, _0x3f79d1.position.z, false) });
+  if (schermi88) hooksDisegnaCN.push({ nome: "schermi stadio 88b", fn: () => schermi88.disegna88(false) });
   hooksDisegnaCN.push({ nome: "auto stadio 88", fn: () => {
     const t = performance.now(); if (t - tFr88 < 2000) return; tFr88 = t;
     const f = frazioneStadio88(); if (Math.abs(f - fr88) < 0.01) return;
@@ -76649,7 +76845,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
 // --- citta-nuova-56 pr inizio ---
   // P+R: siepe, percorso, stalli disabili e cartello alla quota delle auto parcheggiate del lotto.
   if(globalThis.__PR56){
-    const pr56=await import(base32 + "m-7a6a3c05c8/pr56.js"),L=globalThis.__PR56.lotto;
+    const pr56=await import(base32 + "m-4d80372544/pr56.js"),L=globalThis.__PR56.lotto;
     const vicine=auto37.filter(p=>Math.hypot(p.x-L.x,p.z-L.z)<L.w/2+2),quota56=vicine.length?vicine.reduce((s,p)=>s+p.y,0)/vicine.length:.04;
     const g56=pr56.disegnaPR56(THREE,globalThis.__PR56,quota56);g56.userData.cittaNuova=1;gruppo.add(g56);
     registraSolidoRuotato(globalThis.__PR56.cartello.x,globalThis.__PR56.cartello.z,.2,.2,2.6,0);
@@ -77473,10 +77669,10 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
           ? new URL("citta-nuova/traffico/", document.baseURI).href
           : "./citta-nuova/traffico/";
       const [reteMod, incMod, rotMod, motMod] = await Promise.all([
-        import(baseTraffico + "m-7a6a3c05c8/rete.js"),
-        import(baseTraffico + "m-7a6a3c05c8/incroci.js"),
-        import(baseTraffico + "m-7a6a3c05c8/rotonde.js"),
-        import(baseTraffico + "m-7a6a3c05c8/motore.js")
+        import(baseTraffico + "m-4d80372544/rete.js"),
+        import(baseTraffico + "m-4d80372544/incroci.js"),
+        import(baseTraffico + "m-4d80372544/rotonde.js"),
+        import(baseTraffico + "m-4d80372544/motore.js")
       ]);
 // --- citta-nuova-34 rete-traffico-prima inizio ---
 /*
@@ -77511,7 +77707,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
       await cedi34();
 // --- citta-nuova-34 motore-pausa fine ---
       const [segnali09, bus09, disegno09] = await Promise.all([
-        import(baseTraffico + "m-7a6a3c05c8/segnaletica.js"), import(baseTraffico + "m-7a6a3c05c8/servizio-bus.js"), import(baseTraffico + "m-7a6a3c05c8/arredo-segnaletica.js")
+        import(baseTraffico + "m-4d80372544/segnaletica.js"), import(baseTraffico + "m-4d80372544/servizio-bus.js"), import(baseTraffico + "m-4d80372544/arredo-segnaletica.js")
       ]);
 // --- citta-nuova-72 griglia arredo inizio ---
       // Le ricerche dei cartelli leggono registri ormai completi. L'AABB della
@@ -77955,6 +78151,18 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
       const indiceBus09 = ordine.findIndex(c => c.bus);
       if (indiceBus09 > 0) ordine.unshift(ordine.splice(indiceBus09, 1)[0]);
       // --- citta-nuova-09 ordine partenze fine ---
+      // Compito 88d: veicoli in scena che non fanno parte del traffico (creati all'avvio fuori da _0x1dd0ff) restavano
+      // visibili, fermi e conficcati nel muro posteriore delle case a (100..113, -39,4). In City Lab 2 si nascondono.
+      {
+        const legati88 = new Set(_0x1dd0ff.map(c => c && c.g).filter(Boolean)), nascosti88 = [];
+        for (const o of [...scena.children]) {
+          if (!o.visible || !o.userData?.veicolo || !o.userData.wheels || legati88.has(o)) continue;
+          if (o.userData.veicolo === "bus" || o.userData.passaggio123Mobile) continue;
+          o.visible = false; o.userData.esclusoCN88 = true;
+          nascosti88.push([o.userData.veicolo, Math.round(o.position.x), Math.round(o.position.z)]);
+        }
+        if (typeof rapporto !== "undefined") rapporto.veicoliNascosti88 = nascosti88;
+      }
       const attivi6 = [];
       for (let i = 0; i < ordine.length; i++) {
 // --- citta-nuova-38 veicoli-lotti inizio ---
@@ -78900,7 +79108,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
       // --- citta-nuova-10 inizio ---
       let mobilita10 = null, aggiornaMobilita10 = () => {}, posaMobilita10 = () => {};
       if (typeof _0x229859 !== "undefined" && Array.isArray(_0x229859)) {
-        const mod10 = await import(baseTraffico + "m-7a6a3c05c8/pedoni-bici.js");
+        const mod10 = await import(baseTraffico + "m-4d80372544/pedoni-bici.js");
         const ingombri10 = {
           box: solidiNuoviBox, ruotati: solidiPedoniRuotati10,
           cer: [...solidiNuoviCer, ...posLampioni.map(p => ({...p,r:.22})),
@@ -79484,7 +79692,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
   }
   // --- citta-nuova-06 fine ---
 // --- citta-nuova-41 vetrine inizio ---
-  const modInterni41=await import(base32 + "m-7a6a3c05c8/interni41.js");
+  const modInterni41=await import(base32 + "m-4d80372544/interni41.js");
   const hide41={value:bassa||QA.i<=1?1:0};
   INT.sagomeQualita.push(hide41);
   const interni41=modInterni41.creaInterni41(THREE,{

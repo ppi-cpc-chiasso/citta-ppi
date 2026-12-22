@@ -232,9 +232,10 @@ export function geometrieAuto56(THREE, colora, tipo = 'berlina') {
 
   // 3. Vetri scuri blu-grigio (0x2b3a48): parabrezza, lunotto, finestrini laterali + montanti in tinta
   const [vaZ, vaY, vaL, , vaAng] = sp.vetroAnt;
-  aggiungiBox(THREE, dettagli, colora, 0x2b3a48, sp.W * 0.78, 0.04, vaL, 0, vaY, vaZ, vaAng, 0, 0);
+  // Compito 88: angoli col segno giusto (prima parabrezza e lunotto sporgevano come alette aperte).
+  aggiungiBox(THREE, dettagli, colora, 0x2b3a48, sp.W * 0.78, 0.04, vaL, 0, vaY, vaZ, -vaAng, 0, 0);
   const [vpZ, vpY, vpL, , vpAng] = sp.vetroPost;
-  aggiungiBox(THREE, dettagli, colora, 0x2b3a48, sp.W * 0.74, 0.04, vpL, 0, vpY, vpZ, vpAng, 0, 0);
+  aggiungiBox(THREE, dettagli, colora, 0x2b3a48, sp.W * 0.74, 0.04, vpL, 0, vpY, vpZ, -vpAng, 0, 0);
 
   const [flZ, flY, flL, flH] = sp.finLat;
   const xFin = hW * 0.875;

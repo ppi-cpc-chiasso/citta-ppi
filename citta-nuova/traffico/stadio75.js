@@ -916,6 +916,12 @@ export function creaStadio75(THREE, opz = {}) {
     cx, cz,
     autoParcheggiate: autoStadio,
     lampioniParcheggi: pozzeParcheggi.map(([x, z]) => ({ x, z })),
+    // Compito 88b: i 3 pannelli blu dell'ingresso Sud diventano schermi LED (vetrata dell'atrio + fasce delle torri).
+    schermi88: [
+      { x: cx, y: 5.65, z: zFronteS + 3.0, w: 30.0, h: 4.5 },
+      { x: cx - 20.5, y: 11.2, z: zFronteS + 3.70, w: 1.6, h: 14.0 },
+      { x: cx + 20.5, y: 11.2, z: zFronteS + 3.70, w: 1.6, h: 14.0 }
+    ],
     busParcheggiati,
     areeParcheggio,
     fermataBus: { x: bxBus, z: bzBus },
