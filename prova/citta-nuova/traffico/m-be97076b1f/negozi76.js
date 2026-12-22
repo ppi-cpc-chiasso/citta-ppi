@@ -59,6 +59,13 @@ export const TEMI_LAB76 = {
   }
 };
 
+// Compito 76c: la vetrina non occupa più tutto il piano terra (fino a 13 m per 3,6 m di altezza, cioè
+// schiacciata): al massimo 9,6 m, centrata, come le proporzioni delle schede Gemini (circa 2,2-2,6 : 1).
+export const LARGHEZZA_MAX_LAB76 = 9.6;
+export function larghezzaNegozio76(w) {
+  return Math.min(w, LARGHEZZA_MAX_LAB76);
+}
+
 export function normNomeLab76(nome) {
   return String(nome ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
 }
@@ -118,16 +125,10 @@ export function calcolaBandiereLab76(lotti, edifici) {
     if (!tema || !tema.bandiera) continue;
     const cs = Math.cos(l.rot || 0), sn = Math.sin(l.rot || 0);
     const toW = (lx, lz) => [l.x + cs * lx + sn * lz, l.z - sn * lx + cs * lz];
-    const zF = l.d * 0.5 + 0.24;
-    const [rx, rz] = toW(l.w * 0.5 + 0.65, zF);
-    const [lxP, lzP] = toW(-l.w * 0.5 - 0.65, zF);
-    if (!puntoInAltroEdificio(rx, rz, k, edifici)) {
-      out.set(k, { modo: 'lato', lato: 1, lx: l.w * 0.5 + 0.36, ly: 3.16, lz: zF, w: 0.62, h: 0.54 });
-    } else if (!puntoInAltroEdificio(lxP, lzP, k, edifici)) {
-      out.set(k, { modo: 'lato', lato: -1, lx: -l.w * 0.5 - 0.36, ly: 3.16, lz: zF, w: 0.62, h: 0.54 });
-    } else {
-      out.set(k, { modo: 'avanti', lato: 1, lx: l.w * 0.5 - 0.16, ly: 3.16, lz: l.d * 0.5 + 0.56, w: 0.44, h: 0.54 });
-    }
+    // Compito 76c: bandiera a bandiera (perpendicolare alla facciata) sull'angolo alto della vetrina, come nelle
+    // schede Gemini; la vetrina è più stretta del palazzo, quindi resta sempre sulla facciata del negozio.
+    const ws = larghezzaNegozio76(l.w);
+    out.set(k, { modo: 'avanti', lato: 1, lx: ws * 0.5 - 0.16, ly: 3.16, lz: l.d * 0.5 + 0.72, w: 0.62, h: 0.58 });
   }
   return out;
 }
@@ -191,7 +192,7 @@ export function creaNegozi76(THREE, opts = {}) {
     const tema = TEMI_LAB76[chiave];
     if (!tema) continue;
 
-    const w = lotto.w;
+    const w = larghezzaNegozio76(lotto.w);
     const d = lotto.d;
     const rot = lotto.rot || 0;
     const Mshop = new THREE.Matrix4().makeRotationY(rot);
@@ -304,6 +305,29 @@ export function creaNegozi76(THREE, opts = {}) {
     addBox(geosLuci, Mshop, winW - 0.36, 0.05, 0.06, colLuceCalda, winCxL, yFascia0 - 0.09, zProd + 0.03);
     addBox(geosLuci, Mshop, winW - 0.36, 0.05, 0.06, colLuceCalda, winCxR, yFascia0 - 0.09, zProd + 0.03);
     addBox(geosLuci, Mshop, doorW - 0.40, 0.05, 0.06, colLuceCalda, 0, yFascia0 - 0.09, zProd + 0.02);
+
+    // Compito 76c: vetrine divise in luci alte e strette come nelle schede Gemini (prima erano lastre di 4-5 m larghe
+    // e 2,2 m alte). Montanti ogni ~1,7 m; Royal Parfums e Sapori di casa hanno anche il sopraluce orizzontale.
+    {
+      const colMontante = chiave === 'royal parfums sa' ? '#d4af37'
+        : chiave === 'sapori di casa' ? '#c8a170'
+        : chiave === 'spaceoffice' ? '#2a313a'
+        : chiave === 'sportime' ? '#23282c'
+        : '#1d1f23';
+      const spMont = chiave === 'royal parfums sa' ? 0.07 : 0.06;
+      let nLuci = Math.max(2, Math.ceil(winW / 1.7));
+      if (chiave === 'sportime' && nLuci % 2) nLuci += 1; // il montante centrale esiste già
+      for (const cx of [winCxL, winCxR]) {
+        for (let iM = 1; iM < nLuci; iM++) {
+          if (chiave === 'sportime' && iM * 2 === nLuci) continue;
+          const mx = cx - winW * 0.5 + (winW * iM) / nLuci;
+          addBox(geosFac, Mshop, spMont, hWin, 0.07, colMontante, mx, yWinMid, zBay);
+        }
+        if (chiave === 'royal parfums sa' || chiave === 'sapori di casa') {
+          addBox(geosFac, Mshop, winW, 0.06, 0.07, colMontante, cx, ySill + hWin * 0.78, zBay);
+        }
+      }
+    }
 
     // --- 2. DETTAGLI ARCHITETTONICI & PRODOTTI 3D SPECIFICI ---
     if (chiave === 'royal parfums sa') {
@@ -710,6 +734,88 @@ export function creaNegozi76(THREE, opts = {}) {
         addSph(geosProd, Mshop, 0.10, '#4c5158', px, yTee + 0.36, zProd - 0.02);
         addSph(geosProd, Mshop, 0.105, '#7c3aed', px, yTee + 0.42, zProd - 0.02);
         regProd('T-shirt stampata su manichino', px, yTee, zProd - 0.02);
+      }
+    }
+
+    // --- Compito 76d: piani superiori in 3D definito come il negozio ---
+    // Lastra di muro liscio sopra la vetrina (copre la texture dipinta), finestre incassate con
+    // telaio, montante, traverso, davanzale e architrave in rilievo, marcapiani e cornicione.
+    // Tutto finisce nelle mesh già esistenti: nessun disegno in più.
+    if (lotto.piani >= 2 && lotto.h > 4) {
+      const ST = {
+        'royal parfums sa': { telaio: '#f3ead6', pietra: '#e6dac2', accento: '#d4af37', ringhiera: '#2a2320', ww: 1.25, persiane: null },
+        'sapori di casa':   { telaio: '#f4efe4', pietra: '#e3d6bd', accento: '#c45c26', ringhiera: '#2e2b28', ww: 1.2, persiane: '#5b7a3e' },
+        'spaceoffice':      { telaio: '#2a313a', pietra: '#9aa3ad', accento: '#1d3a5f', ringhiera: null, ww: 1.75, persiane: null },
+        'sportime':         { telaio: '#f5f5f2', pietra: '#dcd8cf', accento: '#125937', ringhiera: null, ww: 1.4, persiane: null },
+        'streetwear sa':    { telaio: '#1d1f23', pietra: '#8b8f96', accento: '#7c3aed', ringhiera: null, ww: 1.8, persiane: null }
+      }[chiave];
+      const W = lotto.w, yS = Y0 + H_NEGOZIO, yT = 0.2 + lotto.h;
+      const muro = lotto.coloreMuro || '#efe6d6';
+      const zF = zWall + 0.06;              // fronte della lastra
+      addBox(geosFac, Mshop, W + 0.04, yT - yS, 0.06, muro, 0, (yS + yT) * 0.5, zWall + 0.03);
+      // Piano terra ai lati della vetrina: muro liscio con zoccolo in pietra (via le finestre dipinte)
+      const lato = (W - w) * 0.5;
+      if (lato > 0.08) {
+        for (const sgn of [-1, 1]) {
+          const xL = sgn * (w * 0.5 + lato * 0.5);
+          addBox(geosFac, Mshop, lato + 0.02, yS - 0.2, 0.06, muro, xL, 0.2 + (yS - 0.2) * 0.5, zWall + 0.03);
+          addBox(geosFac, Mshop, lato + 0.02, 0.42, 0.1, ST.pietra, xL, 0.2 + 0.21, zWall + 0.05);
+        }
+      }
+      // Cornicione in cima (due gradini) e fascia sottile d'accento
+      addBox(geosFac, Mshop, W + 0.36, 0.28, 0.42, ST.pietra, 0, yT - 0.06, zWall + 0.17);
+      addBox(geosFac, Mshop, W + 0.18, 0.12, 0.26, ST.pietra, 0, yT - 0.27, zWall + 0.13);
+      addBox(geosFac, Mshop, W + 0.37, 0.04, 0.43, ST.accento, 0, yT - 0.21, zWall + 0.17);
+      const nW = Math.max(2, Math.round(W / (ST.ww + 1.45)));
+      const passo = W / nW;
+      let iFin = 0;
+      for (let pf = 1; pf < lotto.piani; pf++) {
+        const yF = 0.2 + pf * 3.05;
+        // Marcapiano in pietra all'altezza del solaio
+        addBox(geosFac, Mshop, W + 0.12, 0.16, 0.16, ST.pietra, 0, yF + 0.02, zWall + 0.08);
+        const ww = ST.ww, wh = 1.62, y0 = yF + 0.86, yc = y0 + wh * 0.5;
+        for (let i = 0; i < nW; i++, iFin++) {
+          const cx = -W * 0.5 + passo * (i + 0.5);
+          // Interno: tenda calda (si accende di notte) oppure stanza in penombra
+          const acceso = (iFin * 7 + pf * 3) % 5 < 3;
+          addBox(acceso ? geosLuci : geosFac, Mshop, ww - 0.04, wh - 0.04, 0.02,
+            acceso ? '#5c5046' : '#2f3842', cx, yc, zF + 0.005);
+          if (acceso) {
+            // Tende chiare raccolte ai lati e mantovana: di giorno stoffa, di notte luce calda
+            for (const sgn of [-1, 1]) {
+              addBox(geosLuci, Mshop, ww * 0.2, wh - 0.1, 0.02, '#ead8b4', cx + sgn * (ww * 0.38 - 0.02), yc, zF + 0.02);
+            }
+            addBox(geosLuci, Mshop, ww - 0.06, 0.16, 0.02, '#e2cda4', cx, y0 + wh - 0.11, zF + 0.022);
+          }
+          // Vetro con riflesso del cielo nella parte alta
+          addBox(geosVetri, Mshop, ww - 0.06, wh - 0.06, 0.01, '#bcd3e3', cx, yc, zF + 0.035);
+          // Telaio, montante e traverso
+          const t = 0.09, dz = zF + 0.05;
+          addBox(geosFac, Mshop, ww + 2 * t, t, 0.1, ST.telaio, cx, y0 - t * 0.5, dz);
+          addBox(geosFac, Mshop, ww + 2 * t, t, 0.1, ST.telaio, cx, y0 + wh + t * 0.5, dz);
+          addBox(geosFac, Mshop, t, wh, 0.1, ST.telaio, cx - ww * 0.5 - t * 0.5, yc, dz);
+          addBox(geosFac, Mshop, t, wh, 0.1, ST.telaio, cx + ww * 0.5 + t * 0.5, yc, dz);
+          addBox(geosFac, Mshop, 0.05, wh, 0.06, ST.telaio, cx, yc, zF + 0.045);
+          addBox(geosFac, Mshop, ww, 0.05, 0.06, ST.telaio, cx, y0 + wh * 0.72, zF + 0.045);
+          // Davanzale sporgente e architrave
+          addBox(geosFac, Mshop, ww + 0.34, 0.08, 0.24, ST.pietra, cx, y0 - t - 0.04, zF + 0.1);
+          addBox(geosFac, Mshop, ww + 0.36, 0.14, 0.16, ST.pietra, cx, y0 + wh + t + 0.07, zF + 0.08);
+          // Persiane aperte ai lati (stile ticinese)
+          if (ST.persiane) {
+            for (const sgn of [-1, 1]) {
+              addBox(geosFac, Mshop, ww * 0.5, wh + 0.04, 0.05, ST.persiane, cx + sgn * (ww * 0.75 + t + 0.03), yc, zF + 0.03);
+            }
+          }
+          // Ringhiera alla francese al primo piano
+          if (ST.ringhiera && pf === 1) {
+            const yR = y0 + 0.12;
+            addBox(geosFac, Mshop, ww + 0.1, 0.04, 0.04, ST.ringhiera, cx, yR + 0.82, zF + 0.2);
+            addBox(geosFac, Mshop, ww + 0.1, 0.03, 0.03, ST.ringhiera, cx, yR + 0.08, zF + 0.2);
+            for (let b = 0; b <= 6; b++) {
+              addBox(geosFac, Mshop, 0.022, 0.76, 0.022, ST.ringhiera, cx - (ww + 0.06) * 0.5 + b * (ww + 0.06) / 6, yR + 0.45, zF + 0.2);
+            }
+          }
+        }
       }
     }
 

@@ -50,7 +50,7 @@ export function creaInterni41(T,o){
   const a=o.aziende[l.ci],tipo=o.tipoInterno((a?.type||'')+' '+(a?.name||'')),idx=Math.max(0,tipi.indexOf(tipo)),t=testi[idx],rot=l.rot||0;
   const isLab=idx>=7;
   const z=l.d*.5+(isLab?.10:.215),y=isLab?1.49:1.5;
-  const wV=isLab?Math.max(4.0,l.w-1.1):Math.max(2.6,Math.min(l.w*.84,13.5)-1.6),hV=isLab?2.54:2.35;
+  const wV=isLab?Math.max(4.0,Math.min(l.w,9.6)-1.1):Math.max(2.6,Math.min(l.w*.84,13.5)-1.6),hV=isLab?2.54:2.35;
   M.makeRotationY(rot);M.setPosition(l.x+Math.sin(rot)*z,y,l.z+Math.cos(rot)*z);mesh.setMatrixAt(i,M);
   attr.iSize41.setXY(i,wV,hV);attr.iType41.setX(i,idx);attr.iOff41.setX(i,isLab?0:((i*37)%101)/101);
   color.set(a?.color||'#888888');attr.iTint41.setXYZ(i,color.r,color.g,color.b);
