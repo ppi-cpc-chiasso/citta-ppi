@@ -2480,6 +2480,10 @@ function _0x2071a8() {
     const bordo=QUARTIERI107.attivi?315:215; // PATCH 03.12 (compito 107): stessa mappa, volume esteso
     Object.assign(_0x3882f9.shadow.camera, { left:-bordo, right:bordo, top:bordo, bottom:-bordo, near:20, far:QUARTIERI107.attivi?900:760 });
     _0x3882f9.shadow.camera.updateProjectionMatrix();
+    // citta-nuova-79: normalBias proporzionale al texel della mappa (0,8 texel).
+    // Con 0,04 fisso su ±315 m (texel 0,15 m in alta, 0,31 in media) marciapiedi e prati
+    // avevano righe di "acne d'ombra" che sfarfallavano muovendo la vista.
+    _0x3882f9.shadow.normalBias = Math.max(0.04, 0.8 * (2 * bordo) / (_0x3882f9.shadow.mapSize.x || 2048));
     _0x3882f9.target.position.set(0, 0, 0);
     _0x3882f9.position.copy(_0x5b5138).multiplyScalar(380);
     OMBRE.direzione.copy(_0x5b5138);
