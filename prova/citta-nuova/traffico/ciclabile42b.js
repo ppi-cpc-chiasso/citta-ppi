@@ -7,6 +7,87 @@ import {area35,geometria35,nastro35} from './viabilita35.js';
 import clip from './poligoni39.js';
 
 export const larghezzaPista42b=2.5;
+// --- citta-nuova-83 quota attraversamenti inizio ---
+export const QUOTA_PISTA_83=.130;
+export const QUOTA_ATTRAV_83=.207;
+export const QUOTA_BORDO_RAMPA_83=.1995;
+export const LUN_RAMPA_83=1.5;
+export const LUN_RACCORDO_IN_83=.25;
+export const FRANCO_RUOTA_83=.005;
+
+function smoothstep83(t){
+  if(t<=0)return 0;
+  if(t>=1)return 1;
+  return t*t*(3-2*t);
+}
+function dentroAnello83(x,z,p){
+  let v=false;
+  for(let i=0,j=p.length-1;i<p.length;j=i++)
+    if((p[i][1]>z)!==(p[j][1]>z)&&x<(p[j][0]-p[i][0])*(z-p[i][1])/(p[j][1]-p[i][1])+p[i][0])v=!v;
+  return v;
+}
+function dentroAsfalto83(mp,x,z){
+  return mp.some(([est,...fori])=>dentroAnello83(x,z,est)&&!fori.some(f=>dentroAnello83(x,z,f)));
+}
+function bordoAsfalto83(c,contiene,u,lato){
+  let lo=c.hw*.5,hi=c.hw+1.5;
+  if(!contiene(...scarto(c,u,lato*lo)))return c.hw;
+  if(contiene(...scarto(c,u,lato*hi)))return hi;
+  for(let k=0;k<12;k++){
+    const m=(lo+hi)*.5;
+    if(contiene(...scarto(c,u,lato*m)))lo=m;else hi=m;
+  }
+  return lo;
+}
+export function profiliAttraversamenti83(m,contiene,nu=8){
+  const tutti=[...(m.attraversamenti42b||[]),...(m.attraversamentiAnello75||[])];
+  const h=larghezzaPista42b/2;
+  const fn=typeof contiene==='function'?contiene
+    :Array.isArray(contiene)?(x,z)=>dentroAsfalto83(contiene,x,z):null;
+  return tutti.map(c=>{
+    const vNeg=new Float64Array(nu+1),vPos=new Float64Array(nu+1);
+    for(let k=0;k<=nu;k++){
+      const u=-h+(2*h*k)/nu;
+      vNeg[k]=fn?-bordoAsfalto83(c,fn,u,-1):-c.hw;
+      vPos[k]=fn?bordoAsfalto83(c,fn,u,1):c.hw;
+    }
+    return {c,h,nu,vNeg,vPos};
+  });
+}
+function interpBordo83(arr,u,h,nu){
+  const t=Math.max(0,Math.min(1,(u+h)/(2*h)))*nu;
+  const i=Math.min(nu-1,Math.floor(t)),f=t-i;
+  return arr[i]+(arr[i+1]-arr[i])*f;
+}
+export function quotaAttraversamenti83(profili,x,z,base=QUOTA_PISTA_83){
+  if(!profili?.length||base<QUOTA_PISTA_83-.05)return base;
+  let y=base;
+  for(let i=0;i<profili.length;i++){
+    const p=profili[i],c=p.c;
+    const dx=x-c.cx,dz=z-c.cz;
+    const u=dx*c.tx+dz*c.tz;
+    if(Math.abs(u)>p.h+.08)continue;
+    const v=dx*c.px+dz*c.pz;
+    const vNeg=interpBordo83(p.vNeg,u,p.h,p.nu);
+    const vPos=interpBordo83(p.vPos,u,p.h,p.nu);
+    const d=v>vPos?v-vPos:v<vNeg?vNeg-v:-Math.min(vPos-v,v-vNeg);
+    if(d>=LUN_RAMPA_83)continue;
+    let q;
+    if(d>0){
+      const s=smoothstep83((LUN_RAMPA_83-d)/LUN_RAMPA_83);
+      q=QUOTA_PISTA_83+(QUOTA_BORDO_RAMPA_83-QUOTA_PISTA_83+FRANCO_RUOTA_83)*s;
+    }else if(d>-LUN_RACCORDO_IN_83){
+      const s=smoothstep83(-d/LUN_RACCORDO_IN_83);
+      const yBordo=QUOTA_BORDO_RAMPA_83+FRANCO_RUOTA_83;
+      q=yBordo+(QUOTA_ATTRAV_83+FRANCO_RUOTA_83-yBordo)*s;
+    }else{
+      q=QUOTA_ATTRAV_83+FRANCO_RUOTA_83;
+    }
+    if(q>y)y=q;
+  }
+  return y;
+}
+// --- citta-nuova-83 quota attraversamenti fine ---
 const distanzaZebra=3.1;
 const hlZebra=1.5;
 
@@ -20,7 +101,9 @@ function rettangolo(c,u0,u1,v0,v1){
 export function varchiCordolo42b(m){
   const tutti=[...(m.sottopassi51?.zebre||m.attraversamenti42b||[]),...(m.attraversamentiAnello75||[])];
   return tutti.flatMap(c=>{
-    const lato=c.hw+.8;
+    // --- citta-nuova-83 varco cordolo fari inizio ---
+    const lato=c.hw+(c.soloBici75?1.5:.8);
+    // --- citta-nuova-83 varco cordolo fari fine ---
     const spostamento=c.versoZebra*distanzaZebra;
     const intervalli=c.sottopasso51?[[spostamento,hlZebra]]:c.soloBici75?[[0,larghezzaPista42b/2]]:[[0,larghezzaPista42b/2],[spostamento,hlZebra]];
     return intervalli.map(([u,w])=>[rettangolo(c,u-w-.08,u+w+.08,-lato,lato)]);
@@ -271,6 +354,52 @@ export function disegnaPiste42b(T,merge,m,piano,materiale){
       for(const u of [-h,h-.35])quadri.push([rettangolo(c,u,u+.35,v,v+.44)]);
     aggiungi(clip.intersection(quadri,asfalto),.211,white);
   }
+// --- citta-nuova-83 rampe attraversamenti inizio ---
+  // Raccordi morbidi da 1,5 m (0,130 -> 0,1995 m) prima e dopo ogni attraversamento rosso,
+  // fusi nella stessa mesh 42b (0 draw call extra) per eliminare il gradino tra sede e carreggiata.
+  {
+    const profili83=profiliAttraversamenti83(m,piano.contiene?((x,z)=>piano.contiene(x,z)):asfalto,8);
+    const nv=6,pos=[],norm=[],uvs=[],cols=[];
+    col.set(red);
+    const spingiTri=(a,b,c)=>{
+      const ax=b[0]-a[0],ay=b[1]-a[1],az=b[2]-a[2],bx=c[0]-a[0],by=c[1]-a[1],bz=c[2]-a[2];
+      let nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx;
+      if(ny<0){nx=-nx;ny=-ny;nz=-nz;const t=b;b=c;c=t;}
+      const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
+      for(const p of [a,b,c]){pos.push(p[0],p[1],p[2]);norm.push(nx,ny,nz);uvs.push(p[0],-p[2]);cols.push(col.r,col.g,col.b);}
+    };
+    for(const p of profili83){
+      const {c,h,nu,vNeg,vPos}=p;
+      for(const lato of [-1,1]){
+        const bordi=lato<0?vNeg:vPos;
+        for(let iu=0;iu<nu;iu++){
+          const u0=-h+(2*h*iu)/nu,u1=-h+(2*h*(iu+1))/nu;
+          const b0=Math.abs(bordi[iu]),b1=Math.abs(bordi[iu+1]);
+          for(let iv=0;iv<nv;iv++){
+            const t0=iv/nv,t1=(iv+1)/nv;
+            const d0=(1-t0)*LUN_RAMPA_83-t0*.02,d1=(1-t1)*LUN_RAMPA_83-t1*.02;
+            const y0=QUOTA_PISTA_83+(QUOTA_BORDO_RAMPA_83-QUOTA_PISTA_83)*smoothstep83(t0);
+            const y1=QUOTA_PISTA_83+(QUOTA_BORDO_RAMPA_83-QUOTA_PISTA_83)*smoothstep83(t1);
+            const q00=scarto(c,u0,lato*(b0+d0)),q10=scarto(c,u1,lato*(b1+d0));
+            const q01=scarto(c,u0,lato*(b0+d1)),q11=scarto(c,u1,lato*(b1+d1));
+            const p00=[q00[0],y0,q00[1]],p10=[q10[0],y0,q10[1]];
+            const p01=[q01[0],y1,q01[1]],p11=[q11[0],y1,q11[1]];
+            spingiTri(p00,p10,p11);
+            spingiTri(p00,p11,p01);
+          }
+        }
+      }
+    }
+    if(pos.length){
+      const gRampa=new T.BufferGeometry();
+      gRampa.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+      gRampa.setAttribute('normal',new T.Float32BufferAttribute(norm,3));
+      gRampa.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));
+      gRampa.setAttribute('color',new T.Float32BufferAttribute(cols,3));
+      parti.push(gRampa);
+    }
+  }
+// --- citta-nuova-83 rampe attraversamenti fine ---
 // --- citta-nuova-45 disegno-piazze inizio ---
   const sabbia='#d9cfb5';
   for(const p of m.piazze45||[]){

@@ -840,7 +840,9 @@ function valutaIncrocio(mot, v, vTarget) {
   if (blocca) {
     mot.ferma = distFront;
     if (distFront < 28) {
-      const alvo = distFront > 0 ? distFront * 1.25 : 0;
+      // --- citta-nuova-82 frenata-morbida-incrocio inizio ---
+      const alvo = distFront > 0 ? (tr.sDenti82 != null ? Math.min(distFront * 1.25, Math.sqrt(10 * distFront)) : distFront * 1.25) : 0;
+      // --- citta-nuova-82 frenata-morbida-incrocio fine ---
       if (alvo < vTarget) {
         vTarget = alvo;
         v.motivo = perRosso ? 3 : 2;
@@ -868,11 +870,31 @@ function valutaRotonda(mot, v, vTarget) {
   const rete = mot.rete;
   if (tr.tipo === 0 && typeof tr.raccordoRotondaId === 'number') {
     const rem = tr.lunghezza - v.s;
-    const distStop = tr.arresto67 == null ? rem - v.semiL - 0.9 : tr.arresto67 - v.semiL - v.s;
-    if (rem < 22 || distStop < Math.max(6, v.v * v.v / 10 + 3.0)) {
-      const racc = rete.tratti[tr.raccordoRotondaId];
+    const racc = rete.tratti[tr.raccordoRotondaId];
+    // --- citta-nuova-82 arresto-rotonda-corsia inizio ---
+    let distStop = tr.arresto67 == null ? rem - v.semiL - 0.9 : tr.arresto67 - v.semiL - v.s;
+    let incrocioUscitaAttivo = false;
+    if (racc && racc.incrociaUscita82) {
+      for (let k = 0; k < racc.incrociaUscita82.length; k++) {
+        const ic = racc.incrociaUscita82[k];
+        const rOut = rete.tratti[ic.raccOutId];
+        if (!rOut || !rOut.veicoli.length) continue;
+        for (let j = 0; j < rOut.veicoli.length; j++) {
+          const u = rOut.veicoli[j];
+          if (!u.fantasma && u.s < ic.sMaxOut) {
+            const dHold = tr.lunghezza + ic.sStopPrimaIn - v.semiL - v.s;
+            if (dHold >= -0.05 && dHold < distStop) { distStop = dHold; incrocioUscitaAttivo = true; }
+            break;
+          }
+        }
+      }
+    }
+    const haDenti82 = tr.sDenti82 != null;
+    const superatoLinea = haDenti82 && tr.arresto67 - v.semiL > 0.1 && distStop < -0.15 && v.v > 0.5 && !incrocioUscitaAttivo;
+    const sogliaAttivazione = haDenti82 ? Math.max(12, v.v * v.v / 6 + 4.0) : Math.max(6, v.v * v.v / 10 + 3.0);
+    if (!superatoLinea && (rem < 22 || distStop < sogliaAttivazione)) {
       const dist = rem + (racc ? racc.lunghezza : 7);
-      let libera = rotondaLiberaPerIngresso(rot, v.ramoInIdx, v, rete, dist);
+      let libera = incrocioUscitaAttivo ? false : rotondaLiberaPerIngresso(rot, v.ramoInIdx, v, rete, dist);
       if (v.rotondaTratto !== tr.id) {
         v.rotondaTratto = tr.id;
         v.sRotonda = v.s;
@@ -889,15 +911,15 @@ function valutaRotonda(mot, v, vTarget) {
       if (!libera && (v.attesaFerma > 6 || v.attesaRotonda > 8)) libera = true;
 // --- citta-nuova-39 attesa-anello-dopo inizio ---
 */
-      if (!mot.rete.viabilita39 && !libera && (v.attesaFerma > 6 || v.attesaRotonda > 8)) libera = true;
+      if (!mot.rete.viabilita39 && !incrocioUscitaAttivo && !libera && (v.attesaFerma > 6 || v.attesaRotonda > 8)) libera = true;
 // --- citta-nuova-39 attesa-anello-dopo fine ---
 // --- citta-nuova-71 sblocco-bus-rotonda inizio ---
       // Dopo 5-7 s di attesa all'ingresso, entra non appena la bocca dell'anello è fisicamente libera.
       const sogliaSblocco = v.lungo ? 5 : 7;
-      if (!libera && (v.attesaFerma > sogliaSblocco || v.attesaRotonda > sogliaSblocco) && immissioneSicura71(rot, v.ramoInIdx, v, rete)) libera = true;
+      if (!incrocioUscitaAttivo && !libera && (v.attesaFerma > sogliaSblocco || v.attesaRotonda > sogliaSblocco) && immissioneSicura71(rot, v.ramoInIdx, v, rete)) libera = true;
 // --- citta-nuova-71 sblocco-bus-rotonda fine ---
       if (!libera) {
-        const alvo = distStop > 0 ? distStop * 1.3 : 0;
+        const alvo = distStop > 0 ? (haDenti82 ? Math.min(distStop * 1.3, Math.sqrt(9 * distStop)) : distStop * 1.3) : 0;
         if (alvo < vTarget) {
           vTarget = alvo;
           v.motivo = 5;
@@ -905,25 +927,63 @@ function valutaRotonda(mot, v, vTarget) {
         mot.ferma = Math.min(mot.ferma, distStop);
       }
     }
+    // --- citta-nuova-82 arresto-rotonda-corsia fine ---
   } else if (tr.tipo === 3 && tr.sottoTipo === 'ingresso') {
     const rem = tr.lunghezza - v.s;
     // Sul raccordo il muso raggiunge la zona di conflitto a sConflitto74 - semiL:
-    // ci si ferma PRIMA di invadere l'anello, mai in mezzo alla corsia della rotatoria.
+    // ci si ferma PRIMA dei triangoli (arresto82) e comunque prima di invadere l'anello.
     const sConf = tr.sConflitto74 != null ? tr.sConflitto74 : Math.max(0, tr.lunghezza - 4.0);
-    const sLimiteStop = Math.max(0, sConf - v.semiL - 0.6);
-    const sbalzo = v.lungo && rete.tratti[tr.ingressoId]?.arresto67 != null ? v.semiL : 0;
-    if (v.s < sLimiteStop) {
+    // --- citta-nuova-82 arresto-rotonda-raccordo inizio ---
+    const sLimiteConfRaw = sConf - v.semiL - 0.6;
+    const haArresto82 = tr.arresto82 != null;
+    let sLimiteRaw = haArresto82 ? Math.min(tr.arresto82 - v.semiL, sLimiteConfRaw) : sLimiteConfRaw;
+    let incrocioUscitaAttivo = false;
+    if (tr.incrociaUscita82) {
+      for (let k = 0; k < tr.incrociaUscita82.length; k++) {
+        const ic = tr.incrociaUscita82[k];
+        const rOut = rete.tratti[ic.raccOutId];
+        if (!rOut || !rOut.veicoli.length) continue;
+        for (let j = 0; j < rOut.veicoli.length; j++) {
+          const u = rOut.veicoli[j];
+          if (!u.fantasma && u.s < ic.sMaxOut) {
+            const sHold = ic.sStopPrimaIn - v.semiL;
+            if (sHold > 0.05 && v.s <= sHold + 0.05 && sHold < sLimiteRaw) { sLimiteRaw = sHold; incrocioUscitaAttivo = true; }
+            break;
+          }
+        }
+      }
+    }
+    const sLimiteStop = Math.max(0, sLimiteRaw);
+    const sbalzo = !haArresto82 && v.lungo && rete.tratti[tr.ingressoId]?.arresto67 != null ? v.semiL : 0;
+    const primaDelLimite = haArresto82 ? (sLimiteRaw > 0.05 && v.s <= sLimiteStop + 0.05) : (v.s < sLimiteStop);
+    if (primaDelLimite) {
+      if (haArresto82) {
+        if (v.rotondaTratto !== tr.id) {
+          v.rotondaTratto = tr.id;
+          v.sRotonda = v.s;
+          v.attesaRotonda = 0;
+        } else if (v.s > v.sRotonda + 2) {
+          v.sRotonda = v.s;
+          v.attesaRotonda = 0;
+        } else {
+          v.attesaRotonda += mot.dt;
+        }
+      }
 // --- citta-nuova-71 raccordo-bus-impegnato inizio ---
-      let libera = v.lungo && v.s > 1.5
+      let libera = incrocioUscitaAttivo ? false
+        : (!haArresto82 && v.lungo && v.s > 1.5)
         ? immissioneSicura71(rot, tr.ramoIdx, v, rete)
         : rotondaLiberaPerIngresso(rot, tr.ramoIdx, v, rete, Math.max(0, rem - sbalzo));
-      if (!libera && (v.lungo ? v.attesaFerma > 2 : v.attesaFerma > 6)) {
+      const sogliaSblocco = haArresto82 ? (v.lungo ? 5 : 7) : (v.lungo ? 2 : 6);
+      if (!incrocioUscitaAttivo && !libera && (v.attesaFerma > sogliaSblocco || (haArresto82 && v.attesaRotonda > sogliaSblocco))) {
         if (immissioneSicura71(rot, tr.ramoIdx, v, rete) || !mot.rete.viabilita39) libera = true;
       }
 // --- citta-nuova-71 raccordo-bus-impegnato fine ---
       if (!libera) {
-        const distStop = sLimiteStop - v.s;
-        const alvo = distStop > 0 ? Math.min(distStop * 1.45, Math.sqrt(8 * distStop)) : 0;
+        const distStop = Math.max(0, sLimiteStop - v.s);
+        const alvo = distStop > 0
+          ? (haArresto82 ? Math.min(distStop * 1.3, Math.sqrt(9 * distStop)) : Math.min(distStop * 1.45, Math.sqrt(8 * distStop)))
+          : 0;
         if (alvo < vTarget) {
           vTarget = alvo;
           v.motivo = 5;
@@ -931,6 +991,7 @@ function valutaRotonda(mot, v, vTarget) {
         mot.ferma = Math.min(mot.ferma, distStop);
       }
     }
+    // --- citta-nuova-82 arresto-rotonda-raccordo fine ---
   } else if (tr.tipo === 3 && tr.sottoTipo === 'uscita') {
     // Il raccordo è corto: fermarsi in fondo mette il muso sulla corsia di uscita.
     if ((!mot.gapOk || mot.gap > 2.8) && vTarget < 1.6) vTarget = 1.6;
@@ -1555,6 +1616,22 @@ function boccaLibera(mot, racc, v) {
   for (let i = 0; i < racc.veicoli.length; i++) {
     if (!racc.veicoli[i].fantasma) return false;
   }
+  // --- citta-nuova-82 bocca-incrocio-attesa inizio ---
+  if (racc.incrociaIngresso82) {
+    for (let k = 0; k < racc.incrociaIngresso82.length; k++) {
+      const ic = racc.incrociaIngresso82[k];
+      if (ic.soloLungo && !v.lungo) continue;
+      const rIn = mot.rete.tratti[ic.raccInId];
+      if (!rIn || !rIn.veicoli.length) continue;
+      for (let j = 0; j < rIn.veicoli.length; j++) {
+        const a = rIn.veicoli[j];
+        if (a.fantasma) continue;
+        if (ic.soloLungo && !a.lungo) continue;
+        if (a.s + a.semiL > ic.sMinIn) return false;
+      }
+    }
+  }
+  // --- citta-nuova-82 bocca-incrocio-attesa fine ---
   const lane = mot.rete.tratti[racc.uscitaId];
   if (!lane || lane.tipo !== 0) return false;
   const lista = lane.veicoli;
