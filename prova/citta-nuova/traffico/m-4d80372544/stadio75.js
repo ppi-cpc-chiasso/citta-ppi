@@ -617,11 +617,12 @@ export function creaStadio75(THREE, opz = {}) {
       for (let sxP = x0 + 4.2; sxP <= x1 - 5.2; sxP += 2.85) {
         addQuadXZ(struttura, 0.11, 4.9, sxP - 1.425, 0.15, zf, 0xf2f2ec);
         stalli1++;
-        if (rand() < 0.66) {
+        { // Compito 88: un'auto per ogni stallo; ordine87 decide chi c'è (tutti con la partita, pochi senza)
+          const ordine87 = rand();
           autoStadio.push({
             x: sxP, z: zf, y: 0.14, rot: rotA,
             colore: paletteAutoSt[Math.floor(rand() * paletteAutoSt.length)],
-            lotto: -1, stadio75: true, area: 'P1-Ovest'
+            lotto: -1, stadio75: true, ordine87, area: 'P1-Ovest'
           });
           auto1++;
         }
@@ -630,7 +631,7 @@ export function creaStadio75(THREE, opz = {}) {
     }
     areeParcheggio.push({ nome: 'Parcheggio Ovest', x0, x1, z0, z1, stalli: stalli1, auto: auto1 });
     // Raccordo asfaltato P1-Ovest -> Area Bus / Piazzale Ovest + strisce pedonali
-    addBox(struttura, 6.2, 0.10, 8.0, 153.0, 0.09, pz, 0x4c5158);
+    addBox(struttura, 6.2, 0.10, 8.0, 153.0, 0.105, pz, 0x4c5158);
     addZebra(153.0, pz, 2.4, 7.2, true);
   }
 
@@ -684,11 +685,12 @@ export function creaStadio75(THREE, opz = {}) {
         if (zf > pz && sxP > 323.0 && sxP < 332.5) continue;
         addQuadXZ(struttura, 0.11, 5.0, sxP - 1.40, 0.15, zf, 0xf2f2ec);
         stalli2++;
-        if (rand() < 0.65) {
+        { // Compito 88: un'auto per ogni stallo; ordine87 decide chi c'è (tutti con la partita, pochi senza)
+          const ordine87 = rand();
           autoStadio.push({
             x: sxP, z: zf, y: 0.14, rot: rotA,
             colore: paletteAutoSt[Math.floor(rand() * paletteAutoSt.length)],
-            lotto: -1, stadio75: true, area: 'P2-Sud'
+            lotto: -1, stadio75: true, ordine87, area: 'P2-Sud'
           });
           auto2++;
         }
@@ -696,10 +698,9 @@ export function creaStadio75(THREE, opz = {}) {
     }
     areeParcheggio.push({ nome: 'Parcheggio Sud', x0, x1, z0, z1, stalli: stalli2, auto: auto2 });
     // Due passaggi pedonali dal parcheggio sud al piazzale principale dello stadio
-    addBox(struttura, 7.0, 0.10, 2.2, 267.5, 0.09, -82.5, 0x4c5158);
-    addZebra(267.5, -82.5, 2.2, 6.2, false);
-    addBox(struttura, 7.0, 0.10, 2.2, 307.0, 0.09, -82.5, 0x4c5158);
-    addZebra(307.0, -82.5, 2.2, 6.2, false);
+    // Compito 88: passaggi pedonali parcheggio → piazzale in pietra chiara, poco sopra il piazzale (niente sfarfallio)
+    addBox(struttura, 7.0, 0.14, 2.2, 267.5, 0.08, -82.5, 0xe3dfd4);
+    addBox(struttura, 7.0, 0.14, 2.2, 307.0, 0.08, -82.5, 0xe3dfd4);
   }
 
   // --- AREA 3: Parcheggio Sud-Est [316..340, -56..-30] (24 × 26 m, 2 file + corsia centrale collegata a via-collina-e-2) ---
@@ -721,11 +722,12 @@ export function creaStadio75(THREE, opz = {}) {
       for (let szP = z0 + 3.2; szP <= z1 - 3.2; szP += 2.85) {
         addQuadXZ(struttura, 5.0, 0.11, xf, 0.15, szP - 1.425, 0xf2f2ec);
         stalli3++;
-        if (rand() < 0.65) {
+        { // Compito 88: un'auto per ogni stallo; ordine87 decide chi c'è (tutti con la partita, pochi senza)
+          const ordine87 = rand();
           autoStadio.push({
             x: xf, z: szP, y: 0.14, rot: rotA,
             colore: paletteAutoSt[Math.floor(rand() * paletteAutoSt.length)],
-            lotto: -1, stadio75: true, area: 'P3-SudEst'
+            lotto: -1, stadio75: true, ordine87, area: 'P3-SudEst'
           });
           auto3++;
         }
@@ -734,15 +736,35 @@ export function creaStadio75(THREE, opz = {}) {
     }
     areeParcheggio.push({ nome: 'Parcheggio Sud-Est', x0, x1, z0, z1, stalli: stalli3, auto: auto3 });
     // Raccordo nord verso P2-Sud (x 324,5..331,5, z -59..-56)
-    addBox(struttura, 7.0, 0.10, 3.2, 328.0, 0.09, -57.5, 0x4c5158);
+    addBox(struttura, 7.0, 0.10, 3.2, 328.0, 0.105, -57.5, 0x4c5158);
     // Passo carraio sud verso via-collina-e-2 (si ferma al bordo asfalto a z = -12,5) + strisce pedonali
-    addBox(struttura, 6.4, 0.10, 17.6, 328.0, 0.09, -21.2, 0x4c5158);
+    addBox(struttura, 6.4, 0.10, 17.6, 328.0, 0.105, -21.2, 0x4c5158);
     addZebra(328.0, -14.2, 2.2, 5.8, false);
   }
 
   // --- Accesso Sud-Ovest da via-collina-e-1 / r-ne verso il piazzale d'ingresso ---
-  addBox(struttura, 5.8, 0.10, 12.5, 182.5, 0.09, -89.8, 0x4c5158);
-  addZebra(182.5, -85.0, 2.2, 5.4, false);
+  // Compito 88: accesso pedonale in pietra chiara (prima asfalto scuro con strisce sull'erba)
+  addBox(struttura, 5.8, 0.14, 12.5, 182.5, 0.08, -89.8, 0xe3dfd4);
+
+  // Compito 88: lampioni dei parcheggi (pali alti 8 m a doppia testa) lungo i bordi lunghi di ogni area.
+  // Pali e teste nella struttura, lenti accese nella mesh notturna, pozze di luce negli aloni: 0 disegni in più.
+  const pozzeParcheggi = [];
+  for (const ar of areeParcheggio) {
+    const lungoX = (ar.x1 - ar.x0) >= (ar.z1 - ar.z0);
+    const L = lungoX ? ar.x1 - ar.x0 : ar.z1 - ar.z0;
+    const n = Math.max(2, Math.round(L / 17) + 1);
+    for (let i = 0; i < n; i++) {
+      const t = (i + 0.5) / n;
+      for (const lato of [0, 1]) {
+        const lx = lungoX ? ar.x0 + t * (ar.x1 - ar.x0) : (lato ? ar.x1 - 0.75 : ar.x0 + 0.75);
+        const lz = lungoX ? (lato ? ar.z1 - 0.75 : ar.z0 + 0.75) : ar.z0 + t * (ar.z1 - ar.z0);
+        addBox(struttura, 0.18, 8.0, 0.18, lx, 4.15, lz, 0x3d4248);
+        addBox(struttura, lungoX ? 0.5 : 1.6, 0.16, lungoX ? 1.6 : 0.5, lx, 8.12, lz, 0x4a4f56);
+        addBox(luciNotte, lungoX ? 0.42 : 1.45, 0.05, lungoX ? 1.45 : 0.42, lx, 8.02, lz, 0xfff1c8);
+        pozzeParcheggi.push([lx, lz]);
+      }
+    }
+  }
 
   // =========================================================================
   // 8. ASSEMBLAGGIO MESH (2 diurne in bassa, 3 in media/alta + 2 notturne)
@@ -780,10 +802,12 @@ export function creaStadio75(THREE, opz = {}) {
       name: 'stadio75-copertura',
       vertexColors: true,
       transparent: true,
-      opacity: 0.62,
+      // Compito 88: più coprente e con depthWrite, così i pannelli dietro non si mescolano a quelli davanti
+      // e le tribune sotto non cambiano aspetto ruotando la vista.
+      opacity: 0.86,
       roughness: 0.30,
       metalness: 0.08,
-      depthWrite: false,
+      depthWrite: true,
       side: THREE.DoubleSide
     });
     matCopertura.userData.noPastello = true;
@@ -824,7 +848,7 @@ export function creaStadio75(THREE, opz = {}) {
     depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide
   });
   const geoAlone = new THREE.PlaneGeometry(18, 18);
-  const aloni = new THREE.InstancedMesh(geoAlone, matAlone, centriFari.length * 2);
+  const aloni = new THREE.InstancedMesh(geoAlone, matAlone, centriFari.length * 2 + pozzeParcheggi.length);
   aloni.name = 'Stadio 75 · aloni fari';
   aloni.visible = false;
   aloni.castShadow = false;
@@ -841,6 +865,15 @@ export function creaStadio75(THREE, opz = {}) {
     dAl.updateMatrix();
     aloni.setMatrixAt(i * 2 + 1, dAl.matrix);
   });
+  // Compito 88: pozze di luce calde sotto i lampioni dei parcheggi (piano 18 m scalato a ~11 m).
+  pozzeParcheggi.forEach(([lx, lz], i) => {
+    dAl.position.set(lx, 0.2, lz);
+    dAl.rotation.set(-Math.PI / 2, 0, 0);
+    dAl.scale.set(0.95, 0.95, 0.95);
+    dAl.updateMatrix();
+    aloni.setMatrixAt(centriFari.length * 2 + i, dAl.matrix);
+  });
+  dAl.scale.set(1, 1, 1);
   aloni.instanceMatrix.needsUpdate = true;
   aloni.computeBoundingSphere();
   gruppo.add(aloni);
@@ -882,6 +915,13 @@ export function creaStadio75(THREE, opz = {}) {
     misure: MISURE_STADIO75,
     cx, cz,
     autoParcheggiate: autoStadio,
+    lampioniParcheggi: pozzeParcheggi.map(([x, z]) => ({ x, z })),
+    // Compito 88b: i 3 pannelli blu dell'ingresso Sud diventano schermi LED (vetrata dell'atrio + fasce delle torri).
+    schermi88: [
+      { x: cx, y: 5.65, z: zFronteS + 3.0, w: 30.0, h: 4.5 },
+      { x: cx - 20.5, y: 11.2, z: zFronteS + 3.70, w: 1.6, h: 14.0 },
+      { x: cx + 20.5, y: 11.2, z: zFronteS + 3.70, w: 1.6, h: 14.0 }
+    ],
     busParcheggiati,
     areeParcheggio,
     fermataBus: { x: bxBus, z: bzBus },
