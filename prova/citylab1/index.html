@@ -39339,6 +39339,11 @@ function aggiornaInverno(tempo) {
       if (!I.spazzaneve) creaSpazzaneve();
     }
     // --- citta-nuova-71 spazzaneve-solo-con-neve fine ---
+    // --- citta-nuova-78 cumuli-aggiorna inizio ---
+    if (CITTA_NUOVA && !I.cumuli && I.creaCumuliNuova78 && (I.intensita > 0.01 || I.manto.value > 0.05)) {
+      I.creaCumuliNuova78();
+    }
+    // --- citta-nuova-78 cumuli-aggiorna fine ---
     if (I.cumuli) { I.cumuli.scale.y = Math.max(0.001, I.manto.value); I.cumuli.visible = I.manto.value > 0.05; } }
   const pioggia = pioggiaMeteo();
   I.punti.visible = I.intensita > 0.001 || pioggia > 0.001;
@@ -39429,7 +39434,9 @@ async function preparaNatale() {
   };
 // --- citta-nuova-58 addobbi-nuovi inizio ---
   if (addobbiNuovi58) {
-    addobbiNuovi58(N, C, bassa, { agg, filo, punto });
+// --- citta-nuova-78 strumenti-pista inizio ---
+    addobbiNuovi58(N, C, bassa, { agg, box, filo, punto, solido, gruppo });
+// --- citta-nuova-78 strumenti-pista fine ---
   } else {
 // --- citta-nuova-58 addobbi-nuovi fine ---
   // INVERNO: 15 × 8 m sul lato ovest; i giochi vengono ripianificati dagli ingombri esistenti.
@@ -39604,29 +39611,56 @@ async function preparaNatale() {
 // --- citta-nuova-58 natale-solo-addobbi inizio ---
   if (addobbiNuovi58) {
     gruppo.traverse(o => { o.userData.cittaNuova = 1; o.castShadow = false; });
-    aggiornaNatale(0);
-    return N;
+// --- citta-nuova-78 pattinatori-nuova inizio ---
+    if (!N.pista) {
+      aggiornaNatale(0);
+      return N;
+    }
+// --- citta-nuova-78 pattinatori-nuova fine ---
   }
 // --- citta-nuova-58 natale-solo-addobbi fine ---
   // INVERNO: personaggi UAL già caricati, tavolozze per vertice e un solo materiale condiviso.
   const matPersona = new C.MeshLambertMaterial({ vertexColors: true }); applicaLuceLampioniMat(matPersona, "persona");
   const quanti = LEGGERA || bassa ? 6 : _0x5bbe6d === "media" ? 8 : 10;
+// --- citta-nuova-78 contenitore-pattinatori inizio ---
+  const contenitorePatt = addobbiNuovi58 ? (N.gruppoPattinatori = new C.Group()) : gruppo;
+  if (addobbiNuovi58) {
+    contenitorePatt.name = "Inverno: pattinatori città nuova";
+    contenitorePatt.userData.cittaNuova = 1;
+    _0x51bee6.add(contenitorePatt);
+  }
+// --- citta-nuova-78 contenitore-pattinatori fine ---
   for (let i = 0; i < quanti; i++) {
     if (performance.now() >= scadenzaAvvio) await pausaAvvio();
     const kind = ["casual_f", "bambina", "casual_m", "bambino", "casual2_f", "casual2_m"][i % 6];
     if (!_0x42af30[kind]) continue;
     const p = _0x2e7649(kind, { nome: ["Anna", "Sofia", "Luca", "Elia", "Emma", "Paolo"][i % 6], semeNeve: i + 11 }, casualeNatale, matPersona, false, true), wrap = new C.Group(); wrap.add(p.body);
-    wrap.scale.setScalar(STATURA[kind] || 1); gruppo.add(wrap);
+    wrap.scale.setScalar(STATURA[kind] || 1); contenitorePatt.add(wrap);
     const baseGeo = p.sm.geometry;
     p.sm.geometry = aggiungiLamePattini(p, baseGeo, creaGeoAnimataLab(kind, i % 3, i % 4, baseGeo));
     p.cuoci = { kind, varIdx: i % 3, pelle: i % 4, lame: true };
     INVERNO.cuoci.push(p);
     Object.assign(p, { g: wrap, kind, want: "Idle", wsp: 0, fasePattino: i * 0.9, angoloPattino: i * Math.PI * 2 / quanti, post: posaPattinatore });
-    p.info = { name: ["Anna", "Sofia", "Luca", "Elia", "Emma", "Paolo"][i % 6], role: "Pattina sul ghiaccio", place: "Pista di Piazza Grande", p };
+// --- citta-nuova-78 posa-iniziale-pattinatore inizio ---
+    if (addobbiNuovi58) {
+      p.corsiaPattino = i % 2 ? 0.84 : 1.0;
+      const a0 = p.angoloPattino, rx0 = (N.pista.rx ?? 6.1) * p.corsiaPattino, rz0 = (N.pista.rz ?? 3.2) * p.corsiaPattino;
+      wrap.position.set(N.pista.x + Math.cos(a0) * rx0, N.pista.y + 0.05 * wrap.scale.x, N.pista.z - Math.sin(a0) * rz0);
+      wrap.rotation.y = Math.atan2(-rx0 * Math.sin(a0), -rz0 * Math.cos(a0));
+    }
+// --- citta-nuova-78 posa-iniziale-pattinatore fine ---
+    p.info = { name: ["Anna", "Sofia", "Luca", "Elia", "Emma", "Paolo"][i % 6], role: "Pattina sul ghiaccio", place: (N.pista && N.pista.luogo) || "Pista di Piazza Grande", p };
     wrap.userData.person = p.info;
     const hit = new C.Mesh(_0x3d621b, _0x4112bc); wrap.add(hit); _0x5ecd33.push(wrap); _0x58a2b3.push(wrap);
     N.pattinatori.push(p);
   }
+// --- citta-nuova-78 chiusura-natale-nuova inizio ---
+  if (addobbiNuovi58) {
+    contenitorePatt.traverse(o => { o.userData.cittaNuova = 1; o.castShadow = false; });
+    aggiornaNatale(0);
+    return N;
+  }
+// --- citta-nuova-78 chiusura-natale-nuova fine ---
   gruppo.traverse(o => { o.userData.piazzaVivaMobile = true; o.castShadow = false; });
   aggiornaNatale(0);
 }
@@ -39673,14 +39707,18 @@ function aggiornaNatale(dt) {
   N.u.uTempo.value = N.t; N.u.uNotte.value = _0x2c0457.MathUtils.smoothstep(INT.night.value, 0, 0.35);
   N.u.uScala.value = innerHeight * QA.pr * 0.5;
 // --- citta-nuova-58 natale-senza-pattinatori inizio ---
-  if (CITTA_NUOVA && N.festoni58) return;
+// --- citta-nuova-78 aggiorna-pattinatori inizio ---
+  if (CITTA_NUOVA && N.festoni58 && !N.pista) return;
+// --- citta-nuova-78 aggiorna-pattinatori fine ---
 // --- citta-nuova-58 natale-senza-pattinatori fine ---
-  const vis = orarioGiochi() && Math.hypot(_0x3f79d1.position.x + 12, _0x3f79d1.position.y, _0x3f79d1.position.z - 8.5) < 130;
+  const px = N.pista ? N.pista.x : -12, pz = N.pista ? N.pista.z : 8.5, py = N.pista ? N.pista.y : 0.27;
+  const rx0 = N.pista && N.pista.rx != null ? N.pista.rx : 2.7, rz0 = N.pista && N.pista.rz != null ? N.pista.rz : 6.05;
+  const vis = orarioGiochi() && Math.hypot(_0x3f79d1.position.x - px, _0x3f79d1.position.y, _0x3f79d1.position.z - pz) < 130;
   for (const p of N.pattinatori) {
     impostaVisibileBassa(p.g, vis); if (!vis) continue;
     p.angoloPattino += dt * 0.24; p.fasePattino += dt;
-    const a = p.angoloPattino, rx = 2.7, rz = 6.05;
-    p.g.position.set(-12 + Math.cos(a) * rx, 0.27 + 0.05 * p.g.scale.x, 8.5 - Math.sin(a) * rz);
+    const a = p.angoloPattino, k = p.corsiaPattino || 1, rx = rx0 * k, rz = rz0 * k;
+    p.g.position.set(px + Math.cos(a) * rx, py + 0.05 * p.g.scale.x, pz - Math.sin(a) * rz);
     p.g.rotation.y = Math.atan2(-rx * Math.sin(a), -rz * Math.cos(a));
     p.accPattino = (p.accPattino || 0) + dt;
     if (p.accPattino >= (_0x5bbe6d === "bassa" ? 1 / 20 : 1 / 40)) { _0x2764b8(p, Math.min(p.accPattino, 0.1)); p.accPattino = 0; }
@@ -78712,17 +78750,400 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
         .some(p => Math.hypot(x-p.x,z-p.z) < r+.65));
     const festoni58 = ambiente58.pianoFestoni58(mappa, piano32, liberoNatale58, bassa);
     const abeti58 = alberi23.alberi.filter(a => a.origine === "scuola");
+// --- citta-nuova-78 pista-pattinaggio inizio ---
+    // Pista di pattinaggio 16 x 10 m con angoli arrotondati, sponda bianca e rossa,
+    // lucine sulla sponda (accese di notte) e casetta noleggio pattini in Piazza Fontana Est.
+    const pisteBici78 = [
+      ...(rapporto.mobilita?.ciclabile?.disegni || []),
+      ...((mappa.piste32 || []).map(p => p.punti)),
+      ...(mappa.lungolago?.pistaBici ? [mappa.lungolago.pistaBici] : []),
+      ...(mappa.lungolago?.pistaBiciPenisole || [])
+    ].filter(v => Array.isArray(v) && v.length >= 2);
+    const distPoli78 = (x, z, pts) => {
+      let m = Infinity;
+      for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1], b = pts[i], dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz || 1;
+        const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / l2));
+        const d = Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t);
+        if (d < m) m = d;
+      }
+      return m;
+    };
+    const puntoPistaLibero78 = (x, z, marg) => liberoNatale58(x, z, marg, 0)
+      && liberoNatale58(x, z, marg, 2.5)
+      && !piano32.contiene(x, z, marg + 0.5)
+      && !inZonaStradale(x, z, marg + 0.5)
+      && !inCampusScuola(x, z, marg + 2)
+      && !segPista10.some(s => distSeg(x, z, s).d < marg + 1.6)
+      && !pisteBici78.some(v => distPoli78(x, z, v) < marg + 1.6)
+      && !riserveFermate09.some(f => Math.hypot(x - f.x, z - f.z) < marg + 5)
+      && !(parcheggi37?.piazzole || []).some(q => {
+        const cs = Math.cos(q.rot || 0), sn = Math.sin(q.rot || 0), dx = x - q.x, dz = z - q.z;
+        return Math.abs(dx * cs - dz * sn) < q.w / 2 + marg + 1 && Math.abs(dx * sn + dz * cs) < q.d / 2 + marg + 1;
+      });
+    const rettPistaLibero78 = (cx, cz, hw, hd, marg) => {
+      for (let u = -hw; u <= hw + 1e-6; u += 1.0) {
+        for (let v = -hd; v <= hd + 1e-6; v += 1.0) {
+          if (!puntoPistaLibero78(cx + u, cz + v, marg)) return false;
+        }
+      }
+      return true;
+    };
+    const zonaPiazzaEst78 = (mappa.zone || []).find(z => z.id === "piazza-est");
+    let pianoPista78 = null;
+    if (zonaPiazzaEst78) {
+      const candidati78 = [[202, 108], [202, 109], [202, 110], [204, 108], [200, 108]];
+      for (const [cx, cz] of candidati78) {
+        const hx = cx, hz = cz - 7.15;
+        if (!dentro(cx, cz, zonaPiazzaEst78.punti)) continue;
+        if (!rettPistaLibero78(cx, cz, 8, 5, 1.0)) continue;
+        if (!rettPistaLibero78(hx, hz, 1.55, 1.1, 0.8)) continue;
+        pianoPista78 = {
+          x: cx, z: cz, w: 16, d: 10, r: 2.2, y: 0.16, rx: 6.1, rz: 3.2,
+          piazza: zonaPiazzaEst78.id, luogo: "Pista di Piazza Fontana Est",
+          casetta: { x: hx, z: hz, w: 3.0, d: 2.1 }
+        };
+        break;
+      }
+    }
+    const montaPista78 = (N, C, qualitaBassa, { box, filo, punto, solido, gruppo: gNat }, p78) => {
+      if (!p78) return;
+      N.pista = { x: p78.x, z: p78.z, w: p78.w, d: p78.d, r: p78.r, y: p78.y, rx: p78.rx, rz: p78.rz, piazza: p78.piazza, luogo: p78.luogo };
+      N.noleggio = { ...p78.casetta };
+      // Pedana bassa in pietra chiara che raccorda pista e casetta al prato (y = -0,02 -> 0,14).
+      box(p78.x, 0.05, p78.z - 1.45, p78.w + 2.2, 0.18, p78.d + 4.9, "#c9c2b6");
+      const forma = new C.Shape(), r = p78.r, hx = p78.w / 2, hz = p78.d / 2;
+      forma.moveTo(-hx + r, -hz); forma.lineTo(hx - r, -hz);
+      forma.absarc(hx - r, -hz + r, r, -Math.PI / 2, 0, false); forma.lineTo(hx, hz - r);
+      forma.absarc(hx - r, hz - r, r, 0, Math.PI / 2, false); forma.lineTo(-hx + r, hz);
+      forma.absarc(-hx + r, hz - r, r, Math.PI / 2, Math.PI, false); forma.lineTo(-hx, -hz + r);
+      forma.absarc(-hx + r, -hz + r, r, Math.PI, Math.PI * 1.5, false);
+      const segs = qualitaBassa ? 5 : 8;
+      const ghiaccio = new C.Mesh(
+        new C.ShapeGeometry(forma, segs).rotateX(-Math.PI / 2),
+        qualitaBassa
+          ? new C.MeshPhongMaterial({ color: "#c7e7ef", shininess: 95, specular: "#d7ecff" })
+          : new C.MeshStandardMaterial({ color: "#c7e7ef", roughness: 0.16, metalness: 0.25, envMapIntensity: 1.25 })
+      );
+      ghiaccio.position.set(p78.x, p78.y, p78.z);
+      ghiaccio.name = "Inverno: ghiaccio della pista";
+      ghiaccio.receiveShadow = true;
+      gNat.add(ghiaccio);
+      N.ghiaccio = ghiaccio;
+      // Sponda bassa bianca e rossa + lucine natalizie sul bordo (accese di notte).
+      const bordo = forma.getPoints(segs);
+      for (let i = 1; i < bordo.length; i++) {
+        const a = bordo[i - 1], b = bordo[i];
+        const x = p78.x + (a.x + b.x) / 2, z = p78.z - (a.y + b.y) / 2;
+        const lung = a.distanceTo(b), ry = Math.atan2(b.y - a.y, b.x - a.x);
+        box(x, 0.40, z, lung + 0.015, 0.52, 0.14, "#f5eee4", ry);
+        box(x, 0.70, z, lung + 0.018, 0.10, 0.17, "#b64c50", ry);
+        const pa = [p78.x + a.x, 0.78, p78.z - a.y], pb = [p78.x + b.x, 0.78, p78.z - b.y];
+        filo(pa, pb);
+        const nL = Math.max(1, Math.round(lung / (qualitaBassa ? 1.15 : 0.75)));
+        for (let k = 0; k < nL; k++) {
+          const t = (k + 0.5) / nL;
+          punto([pa[0] + (pb[0] - pa[0]) * t, 0.80, pa[2] + (pb[2] - pa[2]) * t], (i + k) % 3 === 0 ? "#ffd38c" : "#ffe2a0", 0);
+        }
+      }
+      solido({ x0: p78.x - hx - 0.15, x1: p78.x + hx + 0.15, z0: p78.z - hz - 0.15, z1: p78.z + hz + 0.15, top: 0.80, box: 1, natale: true });
+      // Due festoni leggeri sopra la pista, con pali appoggiati all'interno del collider della sponda.
+      for (const ox of [-5.6, 5.6]) {
+        const xp = p78.x + ox;
+        for (const oz of [-4.85, 4.85]) box(xp, 2.2, p78.z + oz, 0.09, 4.1, 0.09, "#646361");
+        let prec = [xp, 4.25, p78.z - 4.85];
+        const passiF = qualitaBassa ? 16 : 24;
+        for (let i = 1; i <= passiF; i++) {
+          const u = i / passiF, succ = [xp, 4.25 - Math.sin(Math.PI * u) * 0.58, p78.z - 4.85 + u * 9.7];
+          filo(prec, succ);
+          if (i % (qualitaBassa ? 3 : 2) === 0) punto([succ[0], succ[1] - 0.08, succ[2]], "#ffe2a0", 0);
+          prec = succ;
+        }
+      }
+      // Casetta noleggio pattini sul lato nord della pista, rivolta verso il ghiaccio (+z).
+      const cx = p78.casetta.x, cz = p78.casetta.z;
+      box(cx, 1.24, cz, 3.0, 2.2, 2.1, "#b69b7d");
+      box(cx, 1.64, cz + 1.07, 2.1, 0.8, 0.04, "#344958");
+      box(cx, 1.19, cz + 1.22, 2.4, 0.12, 0.45, "#ece3d4");
+      // Tetto in legno scuro (coerente con citta-nuova-71: non forzato bianco a secco).
+      for (const s of [-1, 1]) box(cx + s * 0.78, 2.43, cz, 1.85, 0.14, 2.5, "#6f4d3b", 0);
+      for (const dx of [-0.7, -0.2, 0.3]) {
+        box(cx + dx, 1.35, cz + 1.34, 0.15, 0.23, 0.3, "#f3eee8");
+        box(cx + dx, 1.23, cz + 1.36, 0.03, 0.05, 0.34, "#697f8c");
+      }
+      // Lucine sulla gronda frontale della casetta.
+      filo([cx - 1.55, 2.34, cz + 1.24], [cx + 1.55, 2.34, cz + 1.24]);
+      for (let i = 0; i <= 6; i++) punto([cx - 1.5 + i * 0.5, 2.32, cz + 1.26], "#ffe2a0", 0);
+      solido({ x0: cx - 1.65, x1: cx + 1.65, z0: cz - 1.2, z1: cz + 1.48, top: 2.55, box: 1, natale: true });
+    };
+// --- citta-nuova-78 pista-pattinaggio fine ---
     const natale58 = await preparaNatale((N,C,qualitaBassa,strumenti) => {
       N.festoni58 = festoni58; N.abeti58 = abeti58;
       ambiente58.addobbi58(C,festoni58,abeti58,sagomaNatale,qualitaBassa,strumenti);
+// --- citta-nuova-78 monta-pista inizio ---
+      montaPista78(N, C, qualitaBassa, strumenti, pianoPista78);
+// --- citta-nuova-78 monta-pista fine ---
     });
     if (natale58) {
       gruppo.add(natale58.gruppo);
       rapporto.natale58 = natale58;
+// --- citta-nuova-78 rapporto-pista inizio ---
+      rapporto.pista78 = natale58.pista || null;
+// --- citta-nuova-78 rapporto-pista fine ---
       rapporto.disegni += natale58.gruppo.children.length;
     }
   }
 // --- citta-nuova-58 inverno-nuova fine ---
+// --- citta-nuova-78 cumuli-neve-nuova inizio ---
+  // Cumuli e cordoni di neve lungo i margini stradali della città nuova: una sola InstancedMesh,
+  // generatore con seme proprio, nascosti con manto <= 0,05 e scalati con INVERNO.manto.
+  {
+    const creaCumuliNeveNuova78 = () => {
+      if (INVERNO.cumuli) return INVERNO.cumuli;
+      const C = THREE, basso78 = bassa || LEGGERA;
+      let seme = 78122026;
+      const rnd = () => { seme = (Math.imul(seme, 1664525) + 1013904223) >>> 0; return seme / 4294967296; };
+
+      // Raccolta di tutte le zone vietate (zebre, rotatorie e ingressi, fermate bus, parcheggi, ciclabili, porte negozi).
+      const zebre78 = [...zoneZebre, ...(piano32.rete?.zebre33 || [])];
+      const rotonde78 = (mappa.nodi || []).filter(n => n.tipo === "rotonda");
+      const incroci78 = zoneIncrocio || [];
+      const gocce78 = (rapporto.segnaletica?.vernice69?.segni || [])
+        .filter(s => s.tipo === "isola-bordo69" && Array.isArray(s.punti35) && s.punti35.length)
+        .map(s => {
+          let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+          for (const [px, pz] of s.punti35) { if (px < x0) x0 = px; if (px > x1) x1 = px; if (pz < z0) z0 = pz; if (pz > z1) z1 = pz; }
+          return { x0: x0 - 4.0, x1: x1 + 4.0, z0: z0 - 4.0, z1: z1 + 4.0 };
+        });
+      const fermate78 = [
+        ...riserveFermate09.map(f => ({ x: f.x, z: f.z })),
+        ...(rapporto.serviziBus || []).flatMap(s => (s.linea?.fermate || []).map(f => ({ x: f.x, z: f.z })))
+      ];
+      const parcheggi78 = parcheggi37?.piazzole || [];
+      const accessiPark78 = [
+        ...(pianta42?.lots || []).map(q => ({ x: q.px, z: q.pz, r: 6.2 })),
+        ...(parcheggi37?.case || []).map(c => {
+          const p = c.punti?.[c.punti.length - 1];
+          return p ? { x: Array.isArray(p) ? p[0] : p.x, z: Array.isArray(p) ? p[1] : p.z, r: 2.2 } : null;
+        }).filter(Boolean)
+      ];
+      const varchiBox78 = [
+        ...accessi42.varchiOspedale43(mappa.ospedale32),
+        ...accessi42.varchiAutosilo45b(),
+        ...viab32.varchiCordolo42b(mappa)
+      ].map(pol => {
+        const ring = Array.isArray(pol[0]?.[0]) ? pol[0] : pol;
+        let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+        for (const [px, pz] of ring) { if (px < x0) x0 = px; if (px > x1) x1 = px; if (pz < z0) z0 = pz; if (pz > z1) z1 = pz; }
+        return { x0: x0 - 2.5, x1: x1 + 2.5, z0: z0 - 2.5, z1: z1 + 2.5 };
+      });
+      const biciSegs78 = [];
+      const aggiungiPoliBici = (pts) => {
+        if (!Array.isArray(pts) || pts.length < 2) return;
+        for (let i = 1; i < pts.length; i++) {
+          const a = pts[i - 1], b = pts[i];
+          biciSegs78.push({ ax: a[0], az: a[1], bx: b[0], bz: b[1], x0: Math.min(a[0], b[0]) - 2.8, x1: Math.max(a[0], b[0]) + 2.8, z0: Math.min(a[1], b[1]) - 2.8, z1: Math.max(a[1], b[1]) + 2.8 });
+        }
+      };
+      for (const s of segPista10) biciSegs78.push({ ax: s.ax, az: s.az, bx: s.bx, bz: s.bz, x0: Math.min(s.ax, s.bx) - 2.8, x1: Math.max(s.ax, s.bx) + 2.8, z0: Math.min(s.az, s.bz) - 2.8, z1: Math.max(s.az, s.bz) + 2.8 });
+      for (const via of (rapporto.mobilita?.ciclabile?.disegni || [])) aggiungiPoliBici(via);
+      for (const p of (mappa.piste32 || [])) aggiungiPoliBici(p.punti);
+      aggiungiPoliBici(mappa.lungolago?.pistaBici);
+      for (const via of (mappa.lungolago?.pistaBiciPenisole || [])) aggiungiPoliBici(via);
+
+      const frontiNegozi78 = lottiAziende.map(l => {
+        const rot = l.rot || 0, cs = Math.cos(rot), sn = Math.sin(rot);
+        // Centro della fascia davanti alla vetrina/porta del negozio (lato +z locale).
+        const fx = l.x + sn * (l.d / 2 + 2.8), fz = l.z + cs * (l.d / 2 + 2.8);
+        return { cx: fx, cz: fz, cs, sn, hw: l.w / 2 + 1.5, hd: 3.4 };
+      });
+      const arredi78 = [
+        ...posLampioni,
+        ...posPanchine,
+        ...(rapporto.viabilita32?.semafori?.segnali || []),
+        ...(rapporto.viabilita32?.semafori?.pedonali || [])
+      ];
+      const pistaNat78 = INVERNO.natale?.pista || null;
+
+      const puntoCumuloOk78 = (x, z, r = 0.45) => {
+        if (!inTerra(x, z)) return false;
+        if (piano32.inGiunzione && piano32.inGiunzione(x, z)) return false;
+        for (const n of rotonde78) if (Math.hypot(x - n.x, z - n.z) < (n.raggio || 12) + 14.5 + r) return false;
+        for (const q of incroci78) if (Math.hypot(x - q.x, z - q.z) < (q.r || 8) + 2.6 + r) return false;
+        for (const g of gocce78) if (x >= g.x0 - r && x <= g.x1 + r && z >= g.z0 - r && z <= g.z1 + r) return false;
+        for (const zb of zebre78) {
+          const dx = x - zb.cx, dz = z - zb.cz;
+          const vx = zb.dx ?? zb.tx ?? 1, vz = zb.dz ?? zb.tz ?? 0;
+          if (Math.abs(dx * vx + dz * vz) <= (zb.hl || 2) + 2.4 + r && Math.abs(-dx * vz + dz * vx) <= (zb.hw || 4) + 2.8 + r) return false;
+        }
+        for (const f of fermate78) if (Math.hypot(x - f.x, z - f.z) < 9.5 + r) return false;
+        for (const q of parcheggi78) {
+          const cs = Math.cos(q.rot || 0), sn = Math.sin(q.rot || 0), dx = x - q.x, dz = z - q.z;
+          if (Math.abs(dx * cs - dz * sn) < q.w / 2 + 3.0 + r && Math.abs(dx * sn + dz * cs) < q.d / 2 + 3.0 + r) return false;
+          if (Array.isArray(q.accesso) && q.accesso.length >= 2) {
+            for (let i = 1; i < q.accesso.length; i++) {
+              const a = q.accesso[i - 1], b = q.accesso[i];
+              if (distSeg(x, z, { ax: a[0], az: a[1], bx: b[0], bz: b[1] }).d < 5.0 + r) return false;
+            }
+          }
+        }
+        for (const a of accessiPark78) if (Math.hypot(x - a.x, z - a.z) < a.r + r) return false;
+        for (const v of varchiBox78) if (x >= v.x0 - r && x <= v.x1 + r && z >= v.z0 - r && z <= v.z1 + r) return false;
+        if (mod51.riserva51(scavi51, x, z, 2.5 + r)) return false;
+        for (const s of biciSegs78) {
+          if (x < s.x0 - r || x > s.x1 + r || z < s.z0 - r || z > s.z1 + r) continue;
+          if (distSeg(x, z, s).d < 2.6 + r) return false;
+        }
+        for (const p of porte) if (Math.hypot(x - p.x, z - p.z) < 5.0 + r) return false;
+        for (const fn of frontiNegozi78) {
+          const dx = x - fn.cx, dz = z - fn.cz;
+          if (Math.abs(dx * fn.cs - dz * fn.sn) <= fn.hw + r && Math.abs(dx * fn.sn + dz * fn.cs) <= fn.hd + r) return false;
+        }
+        for (const b of edificiOBB11) {
+          if (b.tipo === "esclusa14") continue;
+          const dx = x - b.cx, dz = z - b.cz;
+          if (Math.abs(dx * b.cs - dz * b.sn) <= b.hw + 1.0 + r && Math.abs(dx * b.sn + dz * b.cs) <= b.hd + 1.0 + r) return false;
+        }
+        for (const a of arredi78) if (Math.hypot(x - a.x, z - a.z) < 0.9 + r) return false;
+        if (pistaNat78 && Math.abs(x - pistaNat78.x) < pistaNat78.w / 2 + 2.5 && Math.abs(z - pistaNat78.z) < pistaNat78.d / 2 + 4.5) return false;
+        return true;
+      };
+
+      const pose = [];
+      let nCordoni = 0, nMucchi = 0;
+      const passoBase = basso78 ? 22 : 16;
+      const maxCumuli = basso78 ? 185 : 270;
+      const troppoVicino = (x, z, dMin) => pose.some(q => Math.hypot(q.x - x, q.z - z) < dMin);
+
+      for (const loop of (piano32.bordo || [])) {
+        if (!Array.isArray(loop) || loop.length < 3) continue;
+        let acc = rnd() * passoBase * 0.5;
+        let prevValido = false, ultimoValido = null;
+        const nPts = loop.length;
+        for (let i = 0; i < nPts && pose.length < maxCumuli; i++) {
+          const a = loop[i], b = loop[(i + 1) % nPts];
+          const dx = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dx, dz);
+          if (len < 0.15) continue;
+          const tx = dx / len, tz = dz / len;
+          // Scarta vertici con curva brusca rispetto al segmento adiacente.
+          const c = loop[(i + 2) % nPts];
+          const dx2 = c[0] - b[0], dz2 = c[1] - b[1], l2 = Math.hypot(dx2, dz2) || 1;
+          const curvaStretta = (tx * dx2 + tz * dz2) / l2 < 0.90;
+
+          const nx = -tz, nz = tx;
+          const mx0 = (a[0] + b[0]) * 0.5, mz0 = (a[1] + b[1]) * 0.5;
+          const inP = piano32.contiene(mx0 + nx * 0.45, mz0 + nz * 0.45);
+          const inM = piano32.contiene(mx0 - nx * 0.45, mz0 - nz * 0.45);
+          if (inP === inM) { prevValido = false; continue; }
+          const outX = inP ? -nx : nx, outZ = inP ? -nz : nz;
+
+          let s = 0;
+          while (s < len && pose.length < maxCumuli) {
+            const step = Math.min(2.0, len - s);
+            const t = (s + step * 0.5) / len;
+            const px = a[0] + dx * t, pz = a[1] + dz * t;
+            const cx = px + outX * 0.08, cz = pz + outZ * 0.08;
+            const validoQui = !curvaStretta && puntoCumuloOk78(cx, cz, 0.45);
+            if (validoQui) {
+              acc += step;
+              if (!prevValido && rnd() < 0.40 && pose.length < maxCumuli) {
+                // Mucchio più alto all'inizio di un tratto libero (dove la lama riprende o si ferma).
+                const mx = px + tx * 1.1 + outX * 0.04, mz = pz + tz * 1.1 + outZ * 0.04;
+                if (puntoCumuloOk78(mx, mz, 0.75) && !troppoVicino(mx, mz, 4.2)) {
+                  pose.push({
+                    x: mx, z: mz, tipo: "mucchio",
+                    l: 0.95 + rnd() * 0.42, h: 0.46 + rnd() * 0.24, w: 0.52 + rnd() * 0.16,
+                    ry: Math.atan2(-tz, tx) + (rnd() - 0.5) * 0.45
+                  });
+                  nMucchi++;
+                }
+              }
+              if (acc >= passoBase) {
+                const l = 2.4 + rnd() * 1.4;
+                const e1x = cx + tx * l, e1z = cz + tz * l;
+                const e2x = cx - tx * l, e2z = cz - tz * l;
+                if (puntoCumuloOk78(e1x, e1z, 0.45) && puntoCumuloOk78(e2x, e2z, 0.45)
+                  && !troppoVicino(cx, cz, l * 2.15)) {
+                  pose.push({
+                    x: cx, z: cz, tipo: "cordone",
+                    l, h: 0.22 + rnd() * 0.18, w: 0.30 + rnd() * 0.10,
+                    ry: Math.atan2(-tz, tx) + (rnd() - 0.5) * 0.08
+                  });
+                  nCordoni++;
+                  acc = 0;
+                }
+              }
+              ultimoValido = { x: px, z: pz, tx, tz, outX, outZ };
+            } else {
+              if (prevValido && ultimoValido && rnd() < 0.40 && pose.length < maxCumuli) {
+                const mx = ultimoValido.x - ultimoValido.tx * 1.1 + ultimoValido.outX * 0.04;
+                const mz = ultimoValido.z - ultimoValido.tz * 1.1 + ultimoValido.outZ * 0.04;
+                if (puntoCumuloOk78(mx, mz, 0.75) && !troppoVicino(mx, mz, 4.2)) {
+                  pose.push({
+                    x: mx, z: mz, tipo: "mucchio",
+                    l: 0.95 + rnd() * 0.42, h: 0.46 + rnd() * 0.24, w: 0.52 + rnd() * 0.16,
+                    ry: Math.atan2(-ultimoValido.tz, ultimoValido.tx) + (rnd() - 0.5) * 0.45
+                  });
+                  nMucchi++;
+                }
+              }
+              acc = 0;
+            }
+            prevValido = validoQui;
+            s += step;
+          }
+        }
+      }
+
+      if (!pose.length) return null;
+      // Cupola sfaccettata low-poly (15 triangoli per istanza), stessa estetica di City Lab 1.
+      const geo = new C.SphereGeometry(1, 5, 2, 0, Math.PI * 2, 0, Math.PI / 2);
+      const posAttr = geo.attributes.position, col = new Float32Array(posAttr.count * 3);
+      for (let i = 0; i < posAttr.count; i++) {
+        const x = posAttr.getX(i), y = posAttr.getY(i), z = posAttr.getZ(i);
+        if (y > 0.01) {
+          const k = 1 + 0.16 * Math.sin(x * 5.3 + z * 3.1) * Math.cos(z * 4.7 - x * 1.9);
+          posAttr.setXYZ(i, x * k, y * (0.9 + 0.2 * Math.sin(x * 7.1 + z * 2.3)), z * k);
+        }
+        const c = 0.80 + 0.17 * Math.min(1, y * 1.6);
+        col[i * 3] = c; col[i * 3 + 1] = c * 1.005; col[i * 3 + 2] = c * 1.02;
+      }
+      geo.setAttribute("color", new C.BufferAttribute(col, 3));
+      geo.computeVertexNormals();
+
+      const mat = basso78
+        ? new C.MeshLambertMaterial({ color: "#f4f7fb", vertexColors: true })
+        : new C.MeshStandardMaterial({ color: "#f4f7fb", vertexColors: true, roughness: 0.97, metalness: 0 });
+      const mesh = new C.InstancedMesh(geo, mat, pose.length), o = new C.Object3D();
+      for (let i = 0; i < pose.length; i++) {
+        const q = pose[i];
+        o.position.set(q.x, 0, q.z);
+        o.rotation.set(0, q.ry, 0);
+        o.scale.set(q.l, q.h, q.w);
+        o.updateMatrix();
+        mesh.setMatrixAt(i, o.matrix);
+      }
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.position.set(0, 0.145, 0);
+      mesh.name = "Inverno: cumuli di neve";
+      mesh.receiveShadow = true;
+      mesh.castShadow = false;
+      mesh.userData.cittaNuova = 1;
+      mesh.userData.pose78 = pose;
+      const mantoIniz78 = INVERNO.manto ? INVERNO.manto.value : mantoNeve();
+      mesh.scale.y = Math.max(0.001, mantoIniz78);
+      mesh.visible = mantoIniz78 > 0.05;
+      scena.add(mesh);
+      INVERNO.cumuli = mesh;
+      rapporto.cumuli78 = { mesh, totale: pose.length, cordoni: nCordoni, mucchi: nMucchi, triangoli: pose.length * ((geo.index?.count || posAttr.count) / 3) };
+      return mesh;
+    };
+    INVERNO.creaCumuliNuova78 = creaCumuliNeveNuova78;
+    if (INVERNO.punti && (INVERNO.attivo || !METEO.fallito || PARAMETRI_INVERNO.get("neve") === "1")) {
+      creaCumuliNeveNuova78();
+    }
+  }
+// --- citta-nuova-78 cumuli-neve-nuova fine ---
 // --- citta-nuova-31 unione-e-matrici inizio ---
   await cedi31(89.5, "Città nuova · unione e matrici");
   // 1) Congela le matrici locali di tutti gli oggetti fermi della città nuova, della scuola e della ferrovia.
