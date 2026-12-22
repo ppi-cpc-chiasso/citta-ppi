@@ -449,17 +449,58 @@ export function* passiVernice72(piano,m,p,zebre,lotti,superficie) {
     if(pol.every(Boolean))posa(pol,'arresto-asse69',s.id,.35,{nodoId:n.id});
   }
   // La freccia è un unico simbolo con le direzioni abilitate sulla corsia.
+// --- citta-nuova-73 frecce-incroci inizio ---
+  const arrestiTratto73=new Map((piano.arrestiCorsia||[]).map(a=>[a.trattoId,a.s]));
+  const ostacoliFrecce73=sagome(segni
+    .filter(s=>['precedenza35','arresto69','arresto-asse69','dente-asse69','dente-anello69','triangolo-anticipo69','isola-bordo69'].includes(s.tipo))
+    .map(s=>[s.punti35]));
+  const campiona73=(t,s)=>{
+    const u=Math.max(0,Math.min(t.lunghezza,s));
+    let i=1;
+    while(i<t.nPunti-1&&t.s[i]<u)i++;
+    const ds=t.s[i]-t.s[i-1]||1, k=(u-t.s[i-1])/ds;
+    const fx=t.tx[i-1]+(t.tx[i]-t.tx[i-1])*k, fz=t.tz[i-1]+(t.tz[i]-t.tz[i-1])*k;
+    const fl=Math.hypot(fx,fz)||1;
+    return {x:t.x[i-1]+(t.x[i]-t.x[i-1])*k, z:t.z[i-1]+(t.z[i]-t.z[i-1])*k, fx:fx/fl, fz:fz/fl};
+  };
+  const areaParti73=parti=>parti.reduce((acc,[c,...fori])=>
+    acc+Math.abs(area35(aperto(c)))-fori.reduce((h,f)=>h+Math.abs(area35(aperto(f))),0),0);
   for(const f of piano.frecce){
     const t=p.rete.tratti[f.trattoId];
     const n=p.rete.nodi[t.nodoA];
-    if(t.corsiePerSenso<2&&n.tipo!=='rotonda')continue;
+    const nodoMappa=nodi.get(n.id);
+    const incrocio73=t.corsiePerSenso<2&&n.tipo==='incrocio'&&(nodoMappa?.bivio68||n.id==='j-valle');
+    if(t.corsiePerSenso<2&&n.tipo!=='rotonda'&&!incrocio73)continue;
     const direzioni=new Set(p.rete.tratti.filter(m=>m.tipo===1&&m.ingressoId===t.id).map(m=>m.freccia));
     const avanti=n.tipo==='rotonda'||direzioni.has(0);
     const tipo=avanti
-      ?direzioni.has(-1)?'dritto-sinistra':direzioni.has(1)?'dritto-destra':'dritto'
-      :direzioni.has(-1)?'sinistra':'destra';
+      ?(direzioni.has(-1)&&direzioni.has(1)?'dritto':direzioni.has(-1)?'dritto-sinistra':direzioni.has(1)?'dritto-destra':'dritto')
+      :(direzioni.has(-1)&&direzioni.has(1)?'sinistra-destra':direzioni.has(-1)?'sinistra':'destra');
+    if(incrocio73){
+      const sRef=arrestiTratto73.get(t.id)??t.lunghezza;
+      const tagli73=[...vincoli,...ostacoliFrecce73];
+      let posata=false;
+      for(const arretra of [6,7.5,9,10.5,12,14,16,18]){
+        const s=sRef-arretra;
+        if(s<3||s>t.lunghezza-1.5)continue;
+        const q=campiona73(t,s);
+        const tris=improntaFreccia56({...q,ang:Math.atan2(q.fx,q.fz),tipo});
+        const tagliate=tris.map(pol=>({pol,parti:ritaglia(pol,tagli73)}));
+        if(tagliate.every(({pol,parti})=>areaParti73(parti)>=Math.abs(area35(pol))*.98)){
+          for(const {parti} of tagliate)aggiungi(parti,'freccia69',t.stradaId,undefined,{trattoId:t.id,tipoFreccia73:tipo});
+          posata=true;
+          break;
+        }
+      }
+      if(!posata){
+        for(const pol of improntaFreccia56({...f,ang:Math.atan2(f.fx,f.fz),tipo}))
+          aggiungi(ritaglia(pol,tagli73),'freccia69',t.stradaId,undefined,{trattoId:t.id,tipoFreccia73:tipo});
+      }
+      continue;
+    }
     for(const pol of improntaFreccia56({...f,ang:Math.atan2(f.fx,f.fz),tipo}))
-      posa(pol,'freccia69',t.stradaId,undefined,{trattoId:t.id});
+      posa(pol,'freccia69',t.stradaId,undefined,{trattoId:t.id,tipoFreccia73:tipo});
   }
+// --- citta-nuova-73 frecce-incroci fine ---
   return {segni,ingressi};
 }

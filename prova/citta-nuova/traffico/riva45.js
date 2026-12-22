@@ -202,17 +202,21 @@ function collegaMarciapiede(m, centro, meta) {
   return null;
 }
 
-// Piazzola tonda in fondo ai rami della penisola, con il collegamento al marciapiede.
+// Piazzole di sosta agli innesti, con rastrelliere di lato alla sede ciclabile.
 export function piazzeCiclabile45(m) {
   const pass = [m.lungolago?.passeggiata, ...(m.lungolago?.passeggiataPenisole || [])].filter(Boolean);
   const piazze = [];
   for (const v of (m.piste32 || []).slice(1)) {
-    const fine = v.punti.at(-1);
-    const meta = puntoVicino(fine, pass);
-    const collegamento = collegaMarciapiede(m, fine, meta);
+    const [x, z] = v.punti.at(-1);
+    const laghetto = v.id === 'anello-laghetto';
+    const lato = -Math.sign(x);
+    const centro = laghetto ? [x, z + .65] : [x + lato * .65, z];
+    // Ai fari si raggiunge il marciapiede sullo stesso lato del collo.
+    const meta = laghetto ? puntoVicino(centro, pass) : [x - lato * 1.9, z - 5];
+    const collegamento = collegaMarciapiede(m, centro, meta);
     piazze.push({
-      id: v.id, x: fine[0], z: fine[1], r: 3, collegamento,
-      rastrelliera: [fine[0] + 2.15, fine[1] + 0.35]
+      id: v.id, x: centro[0], z: centro[1], r: 3, collegamento,
+      rastrelliera: laghetto ? [x + 1.65, z + 2.3] : [x + lato * 2.35, z + 1.25]
     });
   }
   m.piazze45 = piazze;
@@ -260,19 +264,23 @@ export function tornante45(h, montagne, THREE) {
   }
   if (punti.length < 3) {
     let x = x0, z = z0, y = q0.y, lato = 1;
+    const partenzaPiana = q0.ny > 0.99;
     for (let passo = 0; passo < 42; passo++) {
       const rest = Math.hypot(meta[0] - x, meta[1] - z);
       const vicino = quota(x, z);
-      if (rest < 8 || (vicino && vicino.ny > 0.92 && passo > 2)) break;
+      if (rest < 8 || (vicino && vicino.ny > 0.92 && passo > 2 && (!partenzaPiana || y < q0.y - 1))) break;
       const camp = [quota(x + 4, z), quota(x - 4, z), quota(x, z + 4), quota(x, z - 4)];
       if (camp.some(c => !c)) break;
       const gx = (camp[0].y - camp[1].y) / 8, gz = (camp[2].y - camp[3].y) / 8, g = Math.hypot(gx, gz);
-      if (g < 0.07) break;
-      const dx = -gx / g, dz = -gz / g, px = -dz, pz = dx;
+      const piano = g < 0.07;
+      const dx = piano ? (meta[0] - x) / rest : -gx / g;
+      const dz = piano ? (meta[1] - z) / rest : -gz / g;
+      const px = -dz, pz = dx;
       let messo = false;
       for (const scala of [1, 0.55, 0.3]) {
-        const lung = 12 * scala, avanzo = lung * 0.15;
-        const nx = x + px * lato * lung + dx * avanzo, nz = z + pz * lato * lung + dz * avanzo;
+        const lung = 12 * scala, avanzo = piano ? lung : lung * 0.15;
+        const traverso = piano ? 0 : lato * lung;
+        const nx = x + px * traverso + dx * avanzo, nz = z + pz * traverso + dz * avanzo;
         const nCamp = Math.max(1, Math.ceil(Math.hypot(nx - x, nz - z) / 4));
         const acc = [];
         let ok = true;

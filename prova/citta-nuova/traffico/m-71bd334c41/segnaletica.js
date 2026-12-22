@@ -82,13 +82,25 @@ export function compilaSegnaletica(rete, mappa, zebre, postoLibero = () => true,
 // --- citta-nuova-32 arretra-chiudi fine ---
 // --- citta-nuova-42 ricerca-bordo inizio ---
       if (!posto && rete.viabilita32) {
-        // Sulla curva la prima fila del marciapiede può coincidere con il raccordo.
-        cerca: for (const lato of [.55,1.1]) {
+        // Sulla curva la prima fila del marciapiede può coincidere con il raccordo o la ciclabile esterna.
+        const piste75 = mappa.lungolago?.pistaBiciPenisole || [];
+        const suPista75 = (x, z, m = 1.65) => piste75.some(tr => { const pts = Array.isArray(tr) ? tr : tr?.punti; return pts && pts.slice(1).some((p, i) => distanzaSegmento(x, z, pts[i], p) < m); });
+        cerca: for (const lato of [-0.55, -0.35, .55, 1.1]) {
           for (let arretra=3;arretra<=Math.min(38,esterna.lunghezza-1);arretra++) {
             const p=bordo(esterna,esterna.lunghezza-arretra);
             p.x-=p.fz*lato;
             p.z+=p.fx*lato;
             if(posizioneLibera(p.x,p.z)){posto=p;break cerca;}
+          }
+        }
+        if (!posto) {
+          cercaCiglio: for (const lato of [-0.35, -0.28, -0.20, -0.10, 0]) {
+            for (let arretra=3;arretra<=Math.min(38,esterna.lunghezza-1);arretra++) {
+              const p=bordo(esterna,esterna.lunghezza-arretra);
+              p.x-=p.fz*lato;
+              p.z+=p.fx*lato;
+              if(!suPista75(p.x,p.z,1.25) && posizioneLibera(p.x,p.z,0.2,true)){posto=p;break cercaCiglio;}
+            }
           }
         }
       }
@@ -119,13 +131,27 @@ export function compilaSegnaletica(rete, mappa, zebre, postoLibero = () => true,
     }
   }
   // Nomi leggibili: una targa per strada, sul marciapiede, parallela alla tangente locale.
+  const pisteNomi75 = mappa.lungolago?.pistaBiciPenisole || [];
+  const suPistaNome75 = (x, z, m = 1.75) => pisteNomi75.some(tr => { const pts = Array.isArray(tr) ? tr : tr?.punti; return pts && pts.slice(1).some((p, i) => distanzaSegmento(x, z, pts[i], p) < m); });
   for (const strada of mappa.strade) {
     const len = lunghezzaVia(strada.punti);
+    let messoNome = false;
     for (const delta of [0, -8, 8, -16, 16]) {
       const p = puntoVia(strada.punti, len / 2 + delta, strada.larghezza / 2 + 0.9);
-      if (!posizioneLibera(p.x, p.z)) continue;
+      if (suPistaNome75(p.x, p.z) || !posizioneLibera(p.x, p.z)) continue;
       const nome = strada.nome || strada.id.replace(/^ll-/, 'Lungolago ').replace(/-/g, ' ').replace(/^./, c => c.toUpperCase());
-      segnali.push({ ...p, tipo: 'nome', nome, stradaId: strada.id }); break;
+      segnali.push({ ...p, tipo: 'nome', nome, stradaId: strada.id }); messoNome = true; break;
+    }
+    if (!messoNome) {
+      cercaNome: for (const off of [0.65, -0.65, 0.9, -0.9]) {
+        const marg = off > 0 ? strada.larghezza / 2 + off : -strada.larghezza / 2 + off;
+        for (const delta of [0, -8, 8, -16, 16, -24, 24]) {
+          const p = puntoVia(strada.punti, Math.max(4, Math.min(len - 4, len / 2 + delta)), marg);
+          if (suPistaNome75(p.x, p.z, 1.55) || !posizioneLibera(p.x, p.z, 0.2, true)) continue;
+          const nome = strada.nome || strada.id.replace(/^ll-/, 'Lungolago ').replace(/-/g, ' ').replace(/^./, c => c.toUpperCase());
+          segnali.push({ ...p, tipo: 'nome', nome, stradaId: strada.id }); break cercaNome;
+        }
+      }
     }
     // Spezzoni di 1 m: tangente alle curve e interruzioni a tutte le bocche/zebre.
     for (let s = 1; s < len - 1; s += 1) {

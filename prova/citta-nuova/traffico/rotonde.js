@@ -491,6 +491,22 @@ export function* passiCompilaRotonde34(rete) {
         raccordiIngresso.push(raccIn);
         inLn.raccordoRotondaId = raccIn.id;
         r.raccordiIngressoIds.push(raccIn.id);
+// --- citta-nuova-74 zona-conflitto-raccordo inizio ---
+        let sConf74 = raccIn.lunghezza;
+        let thetaConf74 = r.thetaIngresso;
+        for (let pIdx = 0; pIdx < raccIn.nPunti; pIdx++) {
+          const dCentro = Math.hypot(raccIn.x[pIdx] - nodo.x, raccIn.z[pIdx] - nodo.z);
+          if (Math.abs(dCentro - rCorsia) <= 2.45) {
+            sConf74 = raccIn.s[pIdx];
+            thetaConf74 = normalizzaAngolo2Pi(Math.atan2(raccIn.z[pIdx] - nodo.z, raccIn.x[pIdx] - nodo.x));
+            break;
+          }
+        }
+        const dAngZona = normalizzaAngolo2Pi(thetaConf74 - r.thetaIngresso);
+        raccIn.sConflitto74 = sConf74;
+        raccIn.thetaConflitto74 = dAngZona < Math.PI ? thetaConf74 : r.thetaIngresso;
+        raccIn.arcZona74 = dAngZona < Math.PI ? dAngZona * rCorsia : 0;
+// --- citta-nuova-74 zona-conflitto-raccordo fine ---
       }
       if (r.raccordiIngressoIds.length > 0) {
         r.raccordoIngressoId = r.raccordiIngressoIds[0];
@@ -544,6 +560,17 @@ export function* passiCompilaRotonde34(rete) {
         raccordiUscita.push(raccOut);
         outLn.raccordoRotondaUscitaId = raccOut.id;
         r.raccordiUscitaIds.push(raccOut.id);
+// --- citta-nuova-74 zona-uscita-raccordo inizio ---
+        let sLib74 = Math.min(6.5, raccOut.lunghezza);
+        for (let pIdx = 0; pIdx < raccOut.nPunti; pIdx++) {
+          const dCentro = Math.hypot(raccOut.x[pIdx] - nodo.x, raccOut.z[pIdx] - nodo.z);
+          if (Math.abs(dCentro - rCorsia) > 2.45) {
+            sLib74 = raccOut.s[pIdx];
+            break;
+          }
+        }
+        raccOut.sLibero74 = sLib74;
+// --- citta-nuova-74 zona-uscita-raccordo fine ---
       }
       if (r.raccordiUscitaIds.length > 0) {
         r.raccordoUscitaId = r.raccordiUscitaIds[0];
@@ -583,12 +610,36 @@ export function* passiCompilaRotonde34(rete) {
  *   è ancora quasi sovrapposto all'anello),
  * - i veicoli sui raccordi di ingresso che confluiscono negli archi davanti (fino a 8.0 m dalla fine).
  */
+// --- citta-nuova-74 precedenza-e-inseguimento-rotonda inizio ---
+function veicoloIgnorato74(a, veicolo) {
+  return !a || a === veicolo || (a.fantasma && !a.inAtterraggio);
+}
+
+function raccordoDiVeicolo74(rotonda, indiceRamoIngresso, veicolo, rete) {
+  const tr = veicolo && veicolo.tratto;
+  if (tr && tr.tipo === 3 && tr.sottoTipo === 'ingresso') return tr;
+  if (tr && typeof tr.raccordoRotondaId === 'number') return rete.tratti[tr.raccordoRotondaId] || null;
+  const ramoIn = rotonda.rami[indiceRamoIngresso];
+  return ramoIn && typeof ramoIn.raccordoIngressoId === 'number' ? rete.tratti[ramoIn.raccordoIngressoId] || null : null;
+}
+
+function tempoPercorso74(dist, v0, vMax, acc) {
+  if (dist <= 0) return 0;
+  const vStart = v0 > 0 ? Math.min(v0, vMax) : 0;
+  const dAcc = (vMax * vMax - vStart * vStart) / (2 * acc);
+  if (dist <= dAcc) {
+    return (-vStart + Math.sqrt(vStart * vStart + 2 * acc * dist)) / acc;
+  }
+  return (vMax - vStart) / acc + (dist - dAcc) / vMax;
+}
+
 export function distanzaDavantiInRotonda(rotonda, veicolo, rete, out, orizzonteMetri = 24.0) {
   let minGap = Infinity;
   let velDavanti = 0;
 
   const tr = veicolo.tratto;
   const lungoV = veicolo._lungo || 2.2;
+  const maxArco = Math.min(orizzonteMetri, rotonda.circonferenza * 0.45);
 
   // 1. Stesso tratto (già ordinato per s crescente)
   const vList = tr.veicoli;
@@ -596,7 +647,7 @@ export function distanzaDavantiInRotonda(rotonda, veicolo, rete, out, orizzonteM
     if (vList[i] === veicolo) {
       for (let k = i + 1; k < vList.length; k++) {
         const dav = vList[k];
-        if (dav.fantasma) continue;
+        if (veicoloIgnorato74(dav, veicolo)) continue;
         const gap = dav.s - veicolo.s - (lungoV + (dav._lungo || 2.2));
         if (gap < minGap) {
           minGap = gap;
@@ -616,11 +667,11 @@ export function distanzaDavantiInRotonda(rotonda, veicolo, rete, out, orizzonteM
     for (let k = 0; k < ramoOut.raccordiUscitaIds.length; k++) {
       const raccOut = rete.tratti[ramoOut.raccordiUscitaIds[k]];
       if (!raccOut || raccOut === tr) continue;
+      const sogliaOut = Math.max(6.5, raccOut.sLibero74 || 6.5);
       for (let j = 0; j < raccOut.veicoli.length; j++) {
         const uVeic = raccOut.veicoli[j];
-        if (uVeic === veicolo || uVeic.fantasma) continue;
-        // Nei primi ~6.5 m il raccordo di uscita è ancora adiacente/quasi sovrapposto all'anello
-        if (uVeic.s <= 6.5) {
+        if (veicoloIgnorato74(uVeic, veicolo)) continue;
+        if (uVeic.s <= sogliaOut) {
           const gap = distFinoFineArco + uVeic.s - (lungoV + (uVeic._lungo || 2.2));
           if (gap < minGap) {
             minGap = gap;
@@ -651,6 +702,23 @@ export function distanzaDavantiInRotonda(rotonda, veicolo, rete, out, orizzonteM
         const ramoOut = rotonda.rami[veicolo.uscitaRotonda];
         const idOut = ramoOut ? (ramoOut.raccordiUscitaIds[0] ?? ramoOut.raccordoUscitaId) : -1;
         nextTr = rete.tratti[idOut] || null;
+        // Nei primi metri del raccordo di uscita la sagoma sfiora ancora l'inizio dell'arco successivo dell'anello.
+        const arcoCont = rete.tratti[currTr.prossimoArcoId];
+        if (arcoCont && arcoCont.veicoli.length > 0) {
+          const sogliaCont = Math.max(6.5, (nextTr && nextTr.sLibero74) || 6.5);
+          for (let k = 0; k < arcoCont.veicoli.length; k++) {
+            const cVeic = arcoCont.veicoli[k];
+            if (veicoloIgnorato74(cVeic, veicolo)) continue;
+            if (cVeic.s <= sogliaCont) {
+              const gap = distAccumulata + cVeic.s - (lungoV + (cVeic._lungo || 2.2));
+              if (gap < minGap) {
+                minGap = gap;
+                velDavanti = cVeic.v;
+              }
+            }
+            break;
+          }
+        }
       } else {
         nextTr = rete.tratti[currTr.prossimoArcoId] || null;
       }
@@ -662,7 +730,7 @@ export function distanzaDavantiInRotonda(rotonda, veicolo, rete, out, orizzonteM
 
     for (let k = 0; k < nextTr.veicoli.length; k++) {
       const primo = nextTr.veicoli[k];
-      if (primo === veicolo || primo.fantasma) continue;
+      if (veicoloIgnorato74(primo, veicolo)) continue;
       const gap = distAccumulata + primo.s - (lungoV + (primo._lungo || 2.2));
       if (gap < minGap) {
         minGap = gap;
@@ -671,38 +739,112 @@ export function distanzaDavantiInRotonda(rotonda, veicolo, rete, out, orizzonteM
       break;
     }
 
-    // Se l'arco successivo ha un raccordo di uscita alla sua fine, considera i veicoli nei primi ~6.5 m
     if (nextTr.tipo === 2) {
       controllaRaccordiUscitaSuArco(nextTr, distAccumulata + nextTr.lunghezza);
     }
 
-    // Se l'arco successivo parte da un punto di immissione `ramoIdx`, controlla eventuali veicoli
-    // negli ultimi 8.0 m del raccordo di ingresso di quel ramo
-    if (nextTr.tipo === 2 && nextTr.indiceArco % 2 === 1) {
-      const ramoIdx = nextTr.indiceArco >> 1;
-      const ramo = rotonda.rami[ramoIdx];
-      if (ramo && ramo.raccordiIngressoIds) {
-        for (let r = 0; r < ramo.raccordiIngressoIds.length; r++) {
-          const racc = rete.tratti[ramo.raccordiIngressoIds[r]];
-          if (!racc || racc === tr) continue;
-          for (let j = 0; j < racc.veicoli.length; j++) {
-            const entr = racc.veicoli[j];
-            if (entr === veicolo || entr.fantasma) continue;
-            const remEntr = racc.lunghezza - entr.s;
-            if (remEntr <= 8.0) {
-              const gap = distAccumulata - remEntr - (lungoV + (entr._lungo || 2.2));
-              if (gap < minGap) {
-                minGap = gap;
-                velDavanti = entr.v;
-              }
+    distAccumulata += nextTr.lunghezza;
+    currTr = nextTr;
+  }
+
+  // 3. Interazione geometrica nell'anello: veicoli sull'anello vedono chi è già impegnato
+  //    nella zona di confluenza di un raccordo di ingresso, e chi sta confluendo vede chi precede sull'anello.
+  const thetaV = normalizzaAngolo2Pi(Math.atan2(veicolo.z - rotonda.cz, veicolo.x - rotonda.cx));
+  const rCorsia = rotonda.rCorsia;
+
+  if (tr.tipo === 2) {
+    const raccordiIn = rotonda.raccordiIngresso;
+    for (let r = 0; r < raccordiIn.length; r++) {
+      const racc = raccordiIn[r];
+      const vRacc = racc.veicoli;
+      if (!vRacc.length) continue;
+      const sConf = racc.sConflitto74 != null ? racc.sConflitto74 : Math.max(0, racc.lunghezza - 8.0);
+      for (let j = 0; j < vRacc.length; j++) {
+        const entr = vRacc[j];
+        if (veicoloIgnorato74(entr, veicolo)) continue;
+        const lEntr = entr._lungo || 2.2;
+        if (entr.s < sConf - lEntr - 0.5) continue;
+        const thetaE = normalizzaAngolo2Pi(Math.atan2(entr.z - rotonda.cz, entr.x - rotonda.cx));
+        const distArco = normalizzaAngolo2Pi(thetaV - thetaE) * rCorsia;
+        if (distArco <= 0.1 || distArco >= maxArco) continue;
+        const projAvanti = (entr.x - veicolo.x) * veicolo.fx + (entr.z - veicolo.z) * veicolo.fz;
+        if (projAvanti < -0.5) continue;
+        const gap = distArco - (lungoV + lEntr);
+        if (gap < minGap) {
+          minGap = gap;
+          velDavanti = entr.v;
+        }
+      }
+    }
+    // Controlla anche veicoli su qualsiasi raccordo di uscita ancora nella fascia dell'anello
+    const raccordiOut = rotonda.raccordiUscita;
+    for (let r = 0; r < raccordiOut.length; r++) {
+      const rOut = raccordiOut[r];
+      const vOut = rOut.veicoli;
+      if (!vOut.length) continue;
+      const sogliaOut = Math.max(6.5, rOut.sLibero74 || 6.5);
+      for (let j = 0; j < vOut.length; j++) {
+        const u = vOut[j];
+        if (veicoloIgnorato74(u, veicolo) || u.s > sogliaOut) continue;
+        const dCentro = Math.hypot(u.x - rotonda.cx, u.z - rotonda.cz);
+        if (Math.abs(dCentro - rCorsia) > 2.45) continue;
+        const thetaU = normalizzaAngolo2Pi(Math.atan2(u.z - rotonda.cz, u.x - rotonda.cx));
+        const distArco = normalizzaAngolo2Pi(thetaV - thetaU) * rCorsia;
+        if (distArco <= 0.1 || distArco >= maxArco) continue;
+        const projAvanti = (u.x - veicolo.x) * veicolo.fx + (u.z - veicolo.z) * veicolo.fz;
+        if (projAvanti < -0.5) continue;
+        const gap = distArco - (lungoV + (u._lungo || 2.2));
+        if (gap < minGap) {
+          minGap = gap;
+          velDavanti = u.v;
+        }
+      }
+    }
+  } else if (tr.tipo === 3 && tr.sottoTipo === 'ingresso') {
+    const sConfSelf = tr.sConflitto74 != null ? tr.sConflitto74 : Math.max(0, tr.lunghezza - 8.0);
+    if (veicolo.s >= sConfSelf - lungoV - 1.5) {
+      const archi = rotonda.archi;
+      for (let i = 0; i < archi.length; i++) {
+        const vArco = archi[i].veicoli;
+        for (let j = 0; j < vArco.length; j++) {
+          const a = vArco[j];
+          if (veicoloIgnorato74(a, veicolo)) continue;
+          const thetaA = normalizzaAngolo2Pi(Math.atan2(a.z - rotonda.cz, a.x - rotonda.cx));
+          const distArco = normalizzaAngolo2Pi(thetaV - thetaA) * rCorsia;
+          if (distArco <= 0.1 || distArco >= maxArco) continue;
+          const projAvanti = (a.x - veicolo.x) * veicolo.fx + (a.z - veicolo.z) * veicolo.fz;
+          if (projAvanti < -0.5) continue;
+          const gap = distArco - (lungoV + (a._lungo || 2.2));
+          if (gap < minGap) {
+            minGap = gap;
+            velDavanti = a.v;
+          }
+        }
+      }
+      // Controlla anche veicoli in uscita sui raccordi di uscita ancora vicini alla zona di confluenza
+      const raccordiOut = rotonda.raccordiUscita;
+      for (let i = 0; i < raccordiOut.length; i++) {
+        const rOut = raccordiOut[i];
+        const vOut = rOut.veicoli;
+        if (!vOut.length) continue;
+        const sogliaOut = Math.max(8.0, rOut.sLibero74 || 8.0);
+        for (let j = 0; j < vOut.length; j++) {
+          const u = vOut[j];
+          if (veicoloIgnorato74(u, veicolo) || u.s > sogliaOut) continue;
+          const dx = u.x - veicolo.x;
+          const dz = u.z - veicolo.z;
+          const proj = dx * veicolo.fx + dz * veicolo.fz;
+          const lat = Math.abs(-dx * veicolo.fz + dz * veicolo.fx);
+          if (proj > 0 && proj < orizzonteMetri && lat < 3.6) {
+            const gap = proj - (lungoV + (u._lungo || 2.2));
+            if (gap < minGap) {
+              minGap = gap;
+              velDavanti = u.v;
             }
           }
         }
       }
     }
-
-    distAccumulata += nextTr.lunghezza;
-    currTr = nextTr;
   }
 
   out[0] = minGap;
@@ -720,12 +862,15 @@ export function immissioneSicura71(rotonda, indiceRamoIngresso, veicolo, rete) {
   if (!ramoIn) return true;
   const rCorsia = rotonda.rCorsia;
   const thetaIn = ramoIn.thetaIngresso;
+  const raccIn = raccordoDiVeicolo74(rotonda, indiceRamoIngresso, veicolo, rete);
+  const thetaConf = raccIn && raccIn.thetaConflitto74 != null ? raccIn.thetaConflitto74 : thetaIn;
+  const deltaZona = normalizzaAngolo2Pi(thetaConf - thetaIn);
   const largoVeicolo = (veicolo && veicolo._lungo ? veicolo._lungo : 2.2) * 2;
   const arcoImm = rete.tratti[ramoIn.arcoIngressoId];
   if (arcoImm && arcoImm.veicoli.length > 0) {
     for (let k = 0; k < arcoImm.veicoli.length; k++) {
       const primo = arcoImm.veicoli[k];
-      if (primo === veicolo || primo.fantasma) continue;
+      if (veicoloIgnorato74(primo, veicolo)) continue;
       const lPrimo = (primo._lungo || 2.2) * 2;
       if (primo.s - lPrimo * 0.5 < largoVeicolo * 0.5 + 2.5) return false;
       break;
@@ -737,23 +882,62 @@ export function immissioneSicura71(rotonda, indiceRamoIngresso, veicolo, rete) {
     const vList = arco.veicoli;
     for (let j = 0; j < vList.length; j++) {
       const a = vList[j];
-      if (a === veicolo || a.fantasma) continue;
+      if (veicoloIgnorato74(a, veicolo)) continue;
       const u = arco.lunghezza > 1e-4 ? a.s / arco.lunghezza : 0;
       const thetaA = normalizzaAngolo2Pi(arco.thetaInizio - u * arco.deltaAngolo);
-      const deltaMonte = normalizzaAngolo2Pi(thetaA - thetaIn);
+      const lA = (a._lungo || 2.2) * 2;
+      if (deltaZona > 1e-4 && normalizzaAngolo2Pi(thetaConf - thetaA) <= deltaZona + 0.06) return false;
+      const deltaMonte = normalizzaAngolo2Pi(thetaA - thetaConf);
       const distMonte = deltaMonte * rCorsia;
       const deltaValle = normalizzaAngolo2Pi(thetaIn - thetaA);
       const distValle = deltaValle * rCorsia;
-      const lA = (a._lungo || 2.2) * 2;
-      if (distValle < (lA + largoVeicolo) * 0.5 + 2.2) return false;
-      if (distMonte < (lA + largoVeicolo) * 0.5 + 6.0) {
+      if (distValle < (lA + largoVeicolo) * 0.5 + 2.5) return false;
+      const vA = a.v > 1.5 ? a.v : 3.5;
+      const sogliaMonte = (lA + largoVeicolo) * 0.5 + Math.max(5.0, vA * 1.25);
+      if (distMonte < sogliaMonte) {
         if (typeof a.uscitaRotonda === 'number' && a.uscitaRotonda >= 0 && a.uscitaRotonda < rami.length) {
           const thetaOutA = rami[a.uscitaRotonda].thetaUscita;
           const deltaFinoUscitaA = normalizzaAngolo2Pi(thetaA - thetaOutA);
-          if (deltaFinoUscitaA + 0.08 < deltaMonte) continue;
+          if (deltaFinoUscitaA + 0.12 < deltaMonte) continue;
         }
         return false;
       }
+    }
+  }
+  // Controlla anche raccordi di altri rami già impegnati in confluenza subito a monte
+  const raccordiIn = rotonda.raccordiIngresso;
+  for (let i = 0; i < raccordiIn.length; i++) {
+    const rIn = raccordiIn[i];
+    if (rIn.ramoIdx === indiceRamoIngresso) continue;
+    const sConfR = rIn.sConflitto74 != null ? rIn.sConflitto74 : Math.max(0, rIn.lunghezza - 8.0);
+    const vList = rIn.veicoli;
+    for (let j = 0; j < vList.length; j++) {
+      const a = vList[j];
+      if (veicoloIgnorato74(a, veicolo)) continue;
+      if (a.s < sConfR - (a._lungo || 2.2) - 0.5) continue;
+      const thetaA = normalizzaAngolo2Pi(Math.atan2(a.z - rotonda.cz, a.x - rotonda.cx));
+      const distMonte = normalizzaAngolo2Pi(thetaA - thetaConf) * rCorsia;
+      const lA = (a._lungo || 2.2) * 2;
+      if (distMonte < (lA + largoVeicolo) * 0.5 + 7.5) return false;
+    }
+  }
+  // Controlla anche veicoli in uscita vicini alla bocca di immissione
+  const raccordiOut = rotonda.raccordiUscita;
+  for (let i = 0; i < raccordiOut.length; i++) {
+    const rOut = raccordiOut[i];
+    const vList = rOut.veicoli;
+    if (!vList.length) continue;
+    const sogliaOut = Math.max(6.5, rOut.sLibero74 || 6.5);
+    for (let j = 0; j < vList.length; j++) {
+      const u = vList[j];
+      if (veicoloIgnorato74(u, veicolo) || u.s > sogliaOut) continue;
+      const dCentro = Math.hypot(u.x - rotonda.cx, u.z - rotonda.cz);
+      if (Math.abs(dCentro - rCorsia) > 2.45) continue;
+      const thetaU = normalizzaAngolo2Pi(Math.atan2(u.z - rotonda.cz, u.x - rotonda.cx));
+      const distMonte = normalizzaAngolo2Pi(thetaU - thetaConf) * rCorsia;
+      const distValle = normalizzaAngolo2Pi(thetaIn - thetaU) * rCorsia;
+      const lU = (u._lungo || 2.2) * 2;
+      if (distMonte < (lU + largoVeicolo) * 0.5 + 5.0 || distValle < (lU + largoVeicolo) * 0.5 + 2.5) return false;
     }
   }
   return true;
@@ -766,49 +950,67 @@ export function rotondaLiberaPerIngresso(rotonda, indiceRamoIngresso, veicolo, r
 
   const rCorsia = rotonda.rCorsia;
   const thetaIn = ramoIn.thetaIngresso;
-  const largoVeicolo = (veicolo && veicolo._lungo ? veicolo._lungo : 2.2) * 2;
-  const distAlConflitto = metriAlPuntoImmissione > 0 ? metriAlPuntoImmissione : 0;
+  const raccIn = raccordoDiVeicolo74(rotonda, indiceRamoIngresso, veicolo, rete);
+  const sConf = raccIn && raccIn.sConflitto74 != null ? raccIn.sConflitto74 : Math.max(0, (raccIn ? raccIn.lunghezza : 7.0) - 4.0);
+  const thetaConf = raccIn && raccIn.thetaConflitto74 != null ? raccIn.thetaConflitto74 : thetaIn;
+  const deltaZona = normalizzaAngolo2Pi(thetaConf - thetaIn);
+  const arcZona = raccIn && raccIn.arcZona74 != null ? raccIn.arcZona74 : (deltaZona < Math.PI ? deltaZona * rCorsia : 0);
 
-  const velIngresso = veicolo && veicolo.v > 3.2 ? Math.min(veicolo.v, VELOCITA_RACCORDO) : 4.8;
-  const distEff = Math.min(distAlConflitto, 12.0);
-  const tArrivoIngresso = distEff / velIngresso;
+  const semiL = veicolo && veicolo._lungo ? veicolo._lungo : 2.2;
+  const largoVeicolo = semiL * 2;
+  const distToEnd = metriAlPuntoImmissione > 0 ? metriAlPuntoImmissione : 0;
+  const remAfterConf = raccIn ? Math.max(0, raccIn.lunghezza - sConf) : 4.0;
+  const distToConf = Math.max(0, distToEnd - remAfterConf - semiL);
+
+  const v0 = veicolo && veicolo.v > 0 ? veicolo.v : 0;
+  const accIn = veicolo && veicolo.tipo === 'bus' ? 1.8 : 3.0;
+  const tStart = tempoPercorso74(distToConf, v0, VELOCITA_RACCORDO, accIn);
+  const tEnd = tempoPercorso74(distToConf + Math.min(largoVeicolo, 7.5) + 1.5, v0, VELOCITA_RACCORDO, accIn);
+
   const attesa = Math.max(veicolo?.attesaRotonda || 0, veicolo?.attesaFerma || 0);
-  const finestraSicurezza = largoVeicolo > 6.5 ? (attesa > 5 ? 1.8 : 2.3) : (attesa > 5 ? 1.7 : 2.2);
+  const margT = largoVeicolo > 6.5 ? (attesa > 4 ? 0.65 : 0.90) : (attesa > 5 ? 0.60 : 0.90);
 
-  // 1. Controlla i raccordi di ingresso (incluso il proprio ramo e i rami a monte in movimento)
+  // 1. Controlla i raccordi di ingresso (proprio ramo e rami a monte in movimento o impegnati)
   const raccordiIn = rotonda.raccordiIngresso;
   for (let i = 0; i < raccordiIn.length; i++) {
     const rIn = raccordiIn[i];
+    const sConfR = rIn.sConflitto74 != null ? rIn.sConflitto74 : Math.max(0, rIn.lunghezza - 6.0);
     const vList = rIn.veicoli;
     for (let j = 0; j < vList.length; j++) {
       const a = vList[j];
-      if (a === veicolo || a.fantasma) continue;
+      if (veicoloIgnorato74(a, veicolo)) continue;
 
       if (rIn.ramoIdx === indiceRamoIngresso) {
         const remA = rIn.lunghezza - a.s;
-        if (remA < distAlConflitto) {
-          const gap = distAlConflitto - remA - ((a._lungo || 2.2) * 2 + largoVeicolo * 0.5);
-          if (gap < 5.5) return false;
+        if (rIn === raccIn && veicolo.tratto === rIn) continue;
+        if (remA < distToEnd + 2.0) {
+          const gap = Math.abs(distToEnd - remA) - ((a._lungo || 2.2) * 2 + semiL);
+          if (gap < 5.0) return false;
         }
         continue;
       }
 
-      if (a.v < 0.4 && rIn.lunghezza - a.s > 3.0) continue;
+      const impegnato = a.s >= sConfR - (a._lungo || 2.2) - 0.5;
+      if (!impegnato && a.v < 0.4 && rIn.lunghezza - a.s > 3.0) continue;
 
       const ramoA = rami[rIn.ramoIdx];
       if (!ramoA) continue;
-      const deltaRami = normalizzaAngolo2Pi(ramoA.thetaIngresso - thetaIn);
+      const deltaRami = normalizzaAngolo2Pi(ramoA.thetaIngresso - thetaConf);
       const distArcoTraRami = deltaRami * rCorsia;
-      if (distArcoTraRami > Math.min(rotonda.circonferenza * 0.65, 44)) continue;
+      if (distArcoTraRami > Math.min(rotonda.circonferenza * 0.65, 48)) continue;
 
       if (typeof a.uscitaRotonda === 'number' && a.uscitaRotonda >= 0 && a.uscitaRotonda < rami.length) {
         const deltaUscitaA = normalizzaAngolo2Pi(ramoA.thetaIngresso - rami[a.uscitaRotonda].thetaUscita);
-        if (deltaUscitaA + 0.08 < deltaRami) continue;
+        if (deltaUscitaA + 0.14 < deltaRami) continue;
       }
 
-      const velA = a.v > 2.5 ? a.v : 4.5;
-      const tArrivoA = (rIn.lunghezza - a.s) / velA + distArcoTraRami / VELOCITA_ANELLO;
-      if (Math.abs(tArrivoA - tArrivoIngresso) < finestraSicurezza) {
+      const lA = (a._lungo || 2.2) * 2;
+      const remA = Math.max(0, rIn.lunghezza - a.s);
+      const vMaxA = Math.max(a.v, Math.min(a.vmax || VELOCITA_ANELLO, VELOCITA_ANELLO));
+      const vMinA = a.v > 2.2 ? a.v : 4.0;
+      const tFastA = Math.max(0, remA + distArcoTraRami - (lA + largoVeicolo) * 0.5) / vMaxA;
+      const tSlowA = (remA + distArcoTraRami + (lA + largoVeicolo) * 0.5) / vMinA;
+      if (tFastA <= tEnd + margT && tSlowA >= tStart - margT) {
         return false;
       }
     }
@@ -819,9 +1021,9 @@ export function rotondaLiberaPerIngresso(rotonda, indiceRamoIngresso, veicolo, r
   if (arcoImm && arcoImm.veicoli.length > 0) {
     for (let k = 0; k < arcoImm.veicoli.length; k++) {
       const primo = arcoImm.veicoli[k];
-      if (primo === veicolo || primo.fantasma) continue;
+      if (veicoloIgnorato74(primo, veicolo)) continue;
       const lPrimo = (primo._lungo || 2.2) * 2;
-      const soglia = primo.v > 2.5 ? largoVeicolo * 0.5 + 3.0 : largoVeicolo + 3.0;
+      const soglia = primo.v > 2.5 ? semiL + 3.0 : largoVeicolo + 3.0;
       if (primo.s - lPrimo < soglia) {
         return false;
       }
@@ -839,7 +1041,7 @@ export function rotondaLiberaPerIngresso(rotonda, indiceRamoIngresso, veicolo, r
         const corsiaOut = ramoOut.uscenti[0];
         for (let k = 0; k < corsiaOut.veicoli.length; k++) {
           const primoOut = corsiaOut.veicoli[k];
-          if (primoOut === veicolo || primoOut.fantasma) continue;
+          if (veicoloIgnorato74(primoOut, veicolo)) continue;
           const lOut = (primoOut._lungo || 2.2) * 2;
           const spazioMin = Math.min(corsiaOut.lunghezza * 0.55, largoVeicolo * 0.65 + 2.5);
           if (primoOut.v < 2.5 && primoOut.s - lOut * 0.5 < spazioMin) {
@@ -852,49 +1054,90 @@ export function rotondaLiberaPerIngresso(rotonda, indiceRamoIngresso, veicolo, r
   }
 
   // 4. Controllo temporale e spaziale sui veicoli già presenti negli archi dell'anello
-  const maxOrizzonteMonte = Math.min(rotonda.circonferenza * 0.72, 48.0);
+  const maxOrizzonteMonte = Math.min(rotonda.circonferenza * 0.78, 56.0);
   const archi = rotonda.archi;
   for (let i = 0; i < archi.length; i++) {
     const arco = archi[i];
     const vList = arco.veicoli;
     for (let j = 0; j < vList.length; j++) {
       const a = vList[j];
-      if (a === veicolo || a.fantasma) continue;
+      if (veicoloIgnorato74(a, veicolo)) continue;
 
       const u = arco.lunghezza > 1e-4 ? a.s / arco.lunghezza : 0;
       const thetaA = normalizzaAngolo2Pi(arco.thetaInizio - u * arco.deltaAngolo);
+      const lA = (a._lungo || 2.2) * 2;
+      const sommaMezzi = (lA + largoVeicolo) * 0.5;
 
-      const deltaMonte = normalizzaAngolo2Pi(thetaA - thetaIn);
-      const distMonte = deltaMonte * rCorsia;
+      // Se `a` è già dentro la zona di confluenza [thetaConf .. thetaIn]
+      if (deltaZona > 1e-4 && normalizzaAngolo2Pi(thetaConf - thetaA) <= deltaZona + 0.06) {
+        const distClear = normalizzaAngolo2Pi(thetaA - thetaIn) * rCorsia + sommaMezzi + 2.5;
+        const tClear = a.v > 1.5 ? distClear / a.v : 99;
+        if (tClear > Math.max(0, tStart - 0.8)) return false;
+        continue;
+      }
 
       const deltaValle = normalizzaAngolo2Pi(thetaIn - thetaA);
       const distValle = deltaValle * rCorsia;
-      const lA = (a._lungo || 2.2) * 2;
-
-      if (distValle < 12.0 && distAlConflitto < 14.0) {
-        if (distValle + distAlConflitto - (lA + largoVeicolo) * 0.5 < 5.0) {
+      if (distValle < 14.0 && distToEnd < 24.0) {
+        if (distValle < sommaMezzi + 3.0 && (a.v < VELOCITA_RACCORDO * 0.9 || distToConf < 8.0)) {
           return false;
         }
       }
 
+      const deltaMonte = normalizzaAngolo2Pi(thetaA - thetaConf);
+      const distMonte = deltaMonte * rCorsia;
       if (distMonte > maxOrizzonteMonte) continue;
 
       if (typeof a.uscitaRotonda === 'number' && a.uscitaRotonda >= 0 && a.uscitaRotonda < rami.length) {
         const thetaOutA = rami[a.uscitaRotonda].thetaUscita;
         const deltaFinoUscitaA = normalizzaAngolo2Pi(thetaA - thetaOutA);
-        if (deltaFinoUscitaA + 0.08 < deltaMonte) {
+        if (deltaFinoUscitaA + 0.14 < deltaMonte) {
           continue;
         }
       }
 
-      if (distMonte - (lA + largoVeicolo) * 0.5 < 8.5 && distAlConflitto < 12.0) {
+      if (distMonte - sommaMezzi < 6.0 && distToConf < 10.0) {
         return false;
       }
 
-      const velA = a.v > 2.2 ? a.v : 2.5;
-      const tArrivoA = distMonte / velA;
-      if (Math.abs(tArrivoA - tArrivoIngresso) < finestraSicurezza) {
+      const vMaxA = Math.max(a.v, Math.min(a.vmax || VELOCITA_ANELLO, VELOCITA_ANELLO));
+      const vMinA = a.v > 2.2 ? a.v : 4.0;
+      const tFastA = Math.max(0, distMonte - sommaMezzi) / vMaxA;
+      const tSlowA = (distMonte + sommaMezzi) / vMinA;
+      if (tFastA <= tEnd + margT && tSlowA >= tStart - margT) {
         return false;
+      }
+    }
+  }
+
+  // 5. Controllo sui raccordi di uscita ancora vicini alla fascia dell'anello / bocca di ingresso
+  const raccordiOut = rotonda.raccordiUscita;
+  for (let i = 0; i < raccordiOut.length; i++) {
+    const rOut = raccordiOut[i];
+    const vList = rOut.veicoli;
+    if (!vList.length) continue;
+    const sogliaOut = Math.max(6.5, rOut.sLibero74 || 6.5);
+    for (let j = 0; j < vList.length; j++) {
+      const u = vList[j];
+      if (veicoloIgnorato74(u, veicolo)) continue;
+      // Compito 75: sullo stesso ramo, un mezzo lungo (bus/camion) in uscita impegna la curva della bocca;
+      // chi arriva dalla corsia opposta attende un istante prima di impegnare il raccordo d'ingresso.
+      const lU = (u._lungo || 2.2) * 2;
+      if (rOut.ramoIdx === indiceRamoIngresso && lU > 6.5 && u.s < rOut.lunghezza - 1.0 && distToEnd < (raccIn ? raccIn.lunghezza + 5.0 : 24.0)) {
+        return false;
+      }
+      if (u.s > sogliaOut) continue;
+      const dCentro = Math.hypot(u.x - rotonda.cx, u.z - rotonda.cz);
+      if (Math.abs(dCentro - rCorsia) > 2.45) continue;
+      const thetaU = normalizzaAngolo2Pi(Math.atan2(u.z - rotonda.cz, u.x - rotonda.cx));
+      const sommaMezzi = (lU + largoVeicolo) * 0.5;
+      const inZona = deltaZona > 1e-4 && normalizzaAngolo2Pi(thetaConf - thetaU) <= deltaZona + 0.08;
+      const distMonte = normalizzaAngolo2Pi(thetaU - thetaConf) * rCorsia;
+      const distValle = normalizzaAngolo2Pi(thetaIn - thetaU) * rCorsia;
+      if (inZona || (distMonte < sommaMezzi + 5.5 && distToConf < 10.0) || (distValle < sommaMezzi + 2.5 && distToEnd < 18.0)) {
+        const distClear = Math.max(0, sogliaOut - u.s) + sommaMezzi;
+        const tClear = u.v > 1.5 ? distClear / u.v : 99;
+        if (tClear > Math.max(0, tStart - 0.6)) return false;
       }
     }
   }
@@ -902,3 +1145,4 @@ export function rotondaLiberaPerIngresso(rotonda, indiceRamoIngresso, veicolo, r
   return true;
 }
 // --- citta-nuova-71 precedenza-rotonda fine ---
+// --- citta-nuova-74 precedenza-e-inseguimento-rotonda fine ---
