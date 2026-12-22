@@ -61849,12 +61849,20 @@ async function montaCittaNuova() {
     const origCompile = copia.onBeforeCompile;
     const origKey = copia.customProgramCacheKey;
     copia.userData.neveSenzaTaglioQuota = true;
-    copia.customProgramCacheKey = () => origKey.call(copia) + ":cn21-nq";
+    // citta-nuova-86: sulle montagne la neve resta solo sopra il limite delle nevi (470-600 m, bordo ondulato):
+    // prima le copriva tutte e dall'alto sembravano un cielo grigio a triangoli.
+    const soloCime86 = /montagne/.test(mat.name || "");
+    copia.customProgramCacheKey = () => origKey.call(copia) + ":cn21-nq" + (soloCime86 ? ":cime86" : "");
     copia.onBeforeCompile = (shader, renderer) => {
       origCompile.call(copia, shader, renderer);
       shader.fragmentShader = shader.fragmentShader.replace(
         "neveCoperta *= 1.0 - step(0.01, vNeveWp.y) * (1.0 - step(0.145, vNeveWp.y));",
         "// citta-nuova-21: nessun taglio quota 0.01..0.145"
+      );
+      if (soloCime86) shader.fragmentShader = shader.fragmentShader.replace(
+        "diffuseColor.rgb = mix(diffuseColor.rgb, uBiancoNeve, neveCoperta);",
+        "neveCoperta *= smoothstep(470.0, 600.0, vNeveWp.y + sin(vNeveWp.x * 0.011) * 45.0 + sin(vNeveWp.z * 0.013) * 45.0);\n" +
+        "diffuseColor.rgb = mix(diffuseColor.rgb, uBiancoNeve, neveCoperta);"
       );
     };
     return copia;
@@ -74337,11 +74345,12 @@ return {creaLungolago, creaCasualeDefault};
       const a=catena17[i][j],b=catena17[i+1][j],c=catena17[i][j+1],d=catena17[i+1][j+1];
       const faccia=(a,b,c)=>{
         const y=(a.y+b.y+c.y)/3,n=new THREE.Vector3().subVectors(b,a).cross(new THREE.Vector3().subVectors(c,a)).normalize();
-        const neve=y>(inverno?190:570)+28*Math.sin(i*1.8+j*.7);
+        // citta-nuova-86: d'inverno neve solo sulle cime (prima da 190 m: montagne tutte bianco-grigie, "cielo a triangoli").
+        const neve=y>(inverno?470:570)+28*Math.sin(i*1.8+j*.7);
         const roccia=y>430||(y>160&&Math.abs(n.y)<.62),oliva=y>65;
         const tipo=neve?"neve":roccia?"roccia":oliva?"oliva":"prato";classi18[tipo]++;
         const pal=neve?["#f6f7f3","#e4ebee","#ffffff"]:roccia?["#8b9398","#a6adb0","#747f87"]:
-          inverno?["#a8b9b0","#c5d1c9","#dfe7e3"]:oliva?["#627349","#768253","#566b46"]:["#8ba65c","#a0b970","#789b56"];
+          inverno?(oliva?["#5b6a50","#687556","#4f5e4a"]:["#869777","#95a484","#7a8c6c"]):oliva?["#627349","#768253","#566b46"]:["#8ba65c","#a0b970","#789b56"];
         // Azzurro crescente verso il fondo, poi la foschia reale segue anche notte e neve.
         const foschia=Math.max(0,Math.min(.24,(passi18[j]-440)/3200));
         const col=tinta(pal[Math.floor(rnd17()*pal.length)]).lerp(azzurro18,foschia);
