@@ -19,6 +19,198 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+
+<script id="cl-scelta-script">
+// citta-nuova-81: mostra la scelta tra City Lab 1 e City Lab 2 quando manca ?citta e fuori da /citylab1/
+(function () {
+  var loc = window.location;
+  var percorso = String(loc && loc.pathname || "/");
+  if (/\/citylab1(?:\/|$)/i.test(percorso)) return;
+  var parametri = new URLSearchParams(loc && loc.search || "");
+  if (parametri.has("citta")) return;
+
+  // citta-nuova-81: interrompe il caricamento della pagina prima di importmap, modulepreload e modulo 3D
+  if (typeof window.stop === "function") window.stop();
+
+  function indirizzoCitta(valore) {
+    var p = new URLSearchParams(loc && loc.search || "");
+    p.set("citta", valore);
+    var q = p.toString().replace(/=(?=&|$)/g, "");
+    return percorso + (q ? "?" + q : "") + (loc && loc.hash || "");
+  }
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  var link1 = indirizzoCitta("1");
+  var link2 = indirizzoCitta("nuova");
+  var img1 = "assets/anteprime/citylab1.webp";
+  var img2 = "assets/anteprime/citylab2.webp";
+  var logoUri = "data:image/webp;base64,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";
+
+  var css = [
+    "/* citta-nuova-81: schermata iniziale */",
+    ":root{--cl-ink:#161b26;--cl-ink2:#364154;--cl-acc:#1c3370;--cl-acc2:#2764eb;--cl-font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',Inter,'Segoe UI',Roboto,Arial,sans-serif;color-scheme:light}",
+    "*{box-sizing:border-box}",
+    "html,body{margin:0;min-height:100%;font-family:var(--cl-font);color:var(--cl-ink);background:#dceefb;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}",
+    ".cl-sfondo{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:linear-gradient(180deg,#b7dbf6 0%,#dfeffc 48%,#fbf7f0 100%)}",
+    ".cl-sfondo-img{position:absolute;inset:-32px;width:calc(100% + 64px);height:calc(100% + 64px);object-fit:cover;filter:blur(24px) saturate(1.08);transform:scale(1.06);opacity:0;transition:opacity 1.8s ease-in-out}",
+    ".cl-sfondo-img.attiva{opacity:.28}",
+    ".cl-sfondo::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(184,220,247,.58) 0%,rgba(232,244,252,.46) 46%,rgba(252,248,241,.84) 100%)}",
+    ".cl-pagina{position:relative;z-index:1;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(22px,3.6vh,38px);padding:clamp(24px,4vh,44px) clamp(16px,3.5vw,40px)}",
+    ".cl-testa{text-align:center}",
+    ".cl-marchio{display:inline-flex;align-items:center;justify-content:center;gap:14px}",
+    ".cl-logo{flex:none;width:48px;height:48px;border-radius:50%;background:url(" + logoUri + ") center/cover;box-shadow:0 4px 14px rgba(28,51,112,.18),0 0 0 2.5px rgba(255,255,255,.92)}",
+    ".cl-testa h1{margin:0;font-size:clamp(32px,4.6vw,48px);line-height:1.05;font-weight:800;letter-spacing:-.03em;color:var(--cl-ink)}",
+    ".cl-testa h1 span{color:var(--cl-acc)}",
+    ".cl-sottotitolo{margin:10px 0 0;font-size:clamp(16px,2vw,19px);font-weight:500;color:var(--cl-ink2);letter-spacing:-.01em}",
+    ".cl-griglia{width:100%;max-width:1120px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,2.6vw,28px)}",
+    ".cl-slot{animation:clEntra 400ms cubic-bezier(.2,.8,.2,1) both}",
+    ".cl-slot:nth-child(2){animation-delay:140ms}",
+    "@keyframes clEntra{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}",
+    ".cl-scheda{position:relative;display:block;width:100%;aspect-ratio:16/10;min-height:290px;border-radius:20px;overflow:hidden;text-decoration:none;color:var(--cl-ink);background:#26487a;border:1px solid rgba(255,255,255,.82);box-shadow:0 18px 42px rgba(20,38,82,.14),0 4px 12px rgba(20,38,82,.07);transition:transform 280ms cubic-bezier(.2,.8,.2,1),box-shadow 280ms cubic-bezier(.2,.8,.2,1),border-color 280ms cubic-bezier(.2,.8,.2,1)}",
+    ".cl-scheda-2{background:#1c3370}",
+    ".cl-scheda:hover,.cl-scheda:focus-visible{transform:translateY(-6px);box-shadow:0 26px 56px rgba(20,38,82,.22),0 8px 20px rgba(20,38,82,.10);border-color:#fff}",
+    ".cl-scheda:focus-visible{outline:3px solid var(--cl-acc);outline-offset:4px}",
+    ".cl-foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform 420ms cubic-bezier(.2,.8,.2,1)}",
+    ".cl-scheda:hover .cl-foto,.cl-scheda:focus-visible .cl-foto{transform:scale(1.05)}",
+    ".cl-ripiego{display:none;position:absolute;inset:0 0 96px 0;place-items:center;padding:20px;text-align:center;font-size:clamp(24px,3vw,32px);font-weight:700;letter-spacing:-.02em;color:#fff}",
+    ".cl-scheda.senza-img .cl-foto{display:none}",
+    ".cl-scheda.senza-img .cl-ripiego{display:grid}",
+    ".cl-nuova{position:absolute;top:14px;right:14px;z-index:2;overflow:hidden;display:inline-flex;align-items:center;padding:6px 13px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#fff;background:linear-gradient(135deg,var(--cl-acc) 0%,var(--cl-acc2) 100%);box-shadow:0 6px 18px rgba(28,51,112,.38),0 0 0 1.5px rgba(255,255,255,.7)}",
+    ".cl-nuova::after{content:'';position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.55) 50%,transparent 62%);transform:translateX(-130%);animation:clBrilla 5.2s cubic-bezier(.2,.8,.2,1) infinite}",
+    "@keyframes clBrilla{0%,68%{transform:translateX(-130%)}86%,100%{transform:translateX(130%)}}",
+    ".cl-fascia{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:14px 18px 16px;background:rgba(255,255,255,.92);border-top:1px solid rgba(255,255,255,.78);display:flex;flex-direction:column;gap:8px}",
+    "@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.cl-fascia{background:rgba(255,255,255,.78);-webkit-backdrop-filter:saturate(185%) blur(16px);backdrop-filter:saturate(185%) blur(16px)}}",
+    ".cl-riga{display:flex;align-items:center;justify-content:space-between;gap:12px}",
+    ".cl-nomi{min-width:0}",
+    ".cl-nomi h2{margin:0;font-size:clamp(20px,2.2vw,24px);line-height:1.15;font-weight:700;letter-spacing:-.02em;color:var(--cl-ink)}",
+    ".cl-desc{margin:2px 0 0;font-size:14px;font-weight:500;color:var(--cl-ink2)}",
+    ".cl-entra{flex:none;display:inline-flex;align-items:center;padding:7px 14px;border-radius:999px;background:var(--cl-acc);color:#fff;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 4px 12px rgba(28,51,112,.26);opacity:0;transform:translateX(-8px);transition:opacity 220ms cubic-bezier(.2,.8,.2,1),transform 220ms cubic-bezier(.2,.8,.2,1)}",
+    ".cl-scheda:hover .cl-entra,.cl-scheda:focus-visible .cl-entra{opacity:1;transform:translateX(0)}",
+    "@media (hover:none){.cl-entra{opacity:1;transform:none}}",
+    ".cl-tag-lista{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}",
+    ".cl-tag{font-size:12px;font-weight:600;color:var(--cl-acc);background:rgba(28,51,112,.10);border:1px solid rgba(28,51,112,.16);border-radius:999px;padding:3px 10px;line-height:1.35;white-space:nowrap}",
+    ".cl-piede{font-size:13px;font-weight:500;color:var(--cl-ink2);letter-spacing:.01em;text-align:center}",
+    "@media (max-width:700px){.cl-pagina{justify-content:flex-start;padding:24px 16px 28px;gap:20px}.cl-griglia{grid-template-columns:1fr;max-width:540px;gap:18px}.cl-logo{width:40px;height:40px}.cl-scheda{aspect-ratio:auto;min-height:0;width:100%;height:min(371px,calc((100vw - 32px)*11/16))}.cl-fascia{padding:12px 14px 14px;gap:7px}.cl-entra{opacity:1;transform:none;padding:6px 12px;font-size:12.5px}.cl-tag{font-size:11.5px;padding:2px 8px}}",
+    "@media (prefers-reduced-motion:reduce){.cl-slot,.cl-scheda,.cl-foto,.cl-entra,.cl-sfondo-img,.cl-nuova::after{animation:none!important;transition:none!important}}"
+  ].join("\n");
+
+  var html =
+    '<div class="cl-sfondo" aria-hidden="true">' +
+      '<img class="cl-sfondo-img attiva" src="' + img1 + '" alt="" decoding="async">' +
+      '<img class="cl-sfondo-img" src="' + img2 + '" alt="" decoding="async">' +
+    '</div>' +
+    '<main class="cl-pagina">' +
+      '<header class="cl-testa">' +
+        '<div class="cl-marchio">' +
+          '<span class="cl-logo" aria-hidden="true"></span>' +
+          '<h1>City <span>Lab</span></h1>' +
+        '</div>' +
+        '<p class="cl-sottotitolo">Scegli la tua città</p>' +
+      '</header>' +
+      '<nav class="cl-griglia" aria-label="Scegli la versione di City Lab">' +
+        '<div class="cl-slot">' +
+          '<a class="cl-scheda cl-scheda-1" data-cl-sfondo="0" href="' + esc(link1) + '">' +
+            '<img class="cl-foto" src="' + img1 + '" alt="" width="1280" height="800" decoding="async">' +
+            '<span class="cl-ripiego" aria-hidden="true">City Lab 1</span>' +
+            '<div class="cl-fascia">' +
+              '<div class="cl-riga">' +
+                '<div class="cl-nomi"><h2>City Lab 1</h2><p class="cl-desc">La città di sempre</p></div>' +
+                '<span class="cl-entra" aria-hidden="true">Entra →</span>' +
+              '</div>' +
+              '<ul class="cl-tag-lista" aria-label="Caratteristiche di City Lab 1">' +
+                '<li class="cl-tag">Griglia classica</li>' +
+                '<li class="cl-tag">Lungolago</li>' +
+                '<li class="cl-tag">Stadio</li>' +
+              '</ul>' +
+            '</div>' +
+          '</a>' +
+        '</div>' +
+        '<div class="cl-slot">' +
+          '<a class="cl-scheda cl-scheda-2" data-cl-sfondo="1" href="' + esc(link2) + '">' +
+            '<img class="cl-foto" src="' + img2 + '" alt="" width="1280" height="800" decoding="async">' +
+            '<span class="cl-ripiego" aria-hidden="true">City Lab 2</span>' +
+            '<span class="cl-nuova">Nuova</span>' +
+            '<div class="cl-fascia">' +
+              '<div class="cl-riga">' +
+                '<div class="cl-nomi"><h2>City Lab 2</h2><p class="cl-desc">La città nuova</p></div>' +
+                '<span class="cl-entra" aria-hidden="true">Entra →</span>' +
+              '</div>' +
+              '<ul class="cl-tag-lista" aria-label="Caratteristiche di City Lab 2">' +
+                '<li class="cl-tag">Rotatorie</li>' +
+                '<li class="cl-tag">Pista di pattinaggio</li>' +
+                '<li class="cl-tag">Roadster volante</li>' +
+              '</ul>' +
+            '</div>' +
+          '</a>' +
+        '</div>' +
+      '</nav>' +
+      '<footer class="cl-piede">Laboratorio PPI · CPC Chiasso</footer>' +
+    '</main>';
+
+  var stile = document.createElement("style");
+  stile.id = "cl-scelta-css";
+  stile.textContent = css;
+  var testa = document.head || document.documentElement;
+  if (testa && testa.appendChild) testa.appendChild(stile);
+
+  var corpo = document.body;
+  if (!corpo) {
+    corpo = document.createElement("body");
+    if (document.documentElement && document.documentElement.appendChild) document.documentElement.appendChild(corpo);
+  }
+  corpo.className = "cl-scelta-body";
+  corpo.innerHTML = html;
+
+  // citta-nuova-81: ripiego pulito se un'anteprima manca e dissolvenza sfondo ogni 6 s
+  if (corpo.querySelectorAll) {
+    var foto = corpo.querySelectorAll(".cl-foto");
+    for (var i = 0; i < foto.length; i++) {
+      (function (img) {
+        if (!img.addEventListener) return;
+        img.addEventListener("error", function () {
+          var card = img.parentNode;
+          if (card && card.classList) card.classList.add("senza-img");
+        });
+      })(foto[i]);
+    }
+    var sfondi = corpo.querySelectorAll(".cl-sfondo-img");
+    for (var j = 0; j < sfondi.length; j++) {
+      (function (img) {
+        if (!img.addEventListener) return;
+        img.addEventListener("error", function () { img.style.display = "none"; });
+      })(sfondi[j]);
+    }
+    var motoRidotto = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    if (!motoRidotto && sfondi.length === 2 && typeof setInterval === "function") {
+      var attiva = 0;
+      var mostraSfondo = function (indice) {
+        attiva = indice % 2;
+        if (sfondi[0].classList) sfondi[0].classList.toggle("attiva", attiva === 0);
+        if (sfondi[1].classList) sfondi[1].classList.toggle("attiva", attiva === 1);
+      };
+      var timer = setInterval(function () { mostraSfondo(attiva + 1); }, 6000);
+      var schede = corpo.querySelectorAll(".cl-scheda");
+      for (var k = 0; k < schede.length; k++) {
+        (function (a, idx) {
+          if (!a.addEventListener) return;
+          var sincronizza = function () {
+            mostraSfondo(idx);
+            if (typeof clearInterval === "function") {
+              clearInterval(timer);
+              timer = setInterval(function () { mostraSfondo(attiva + 1); }, 6000);
+            }
+          };
+          a.addEventListener("mouseenter", sincronizza);
+          a.addEventListener("focus", sincronizza);
+        })(schede[k], k);
+      }
+    }
+  }
+})();
+</script>
+
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js">
@@ -2480,6 +2672,10 @@ function _0x2071a8() {
     const bordo=QUARTIERI107.attivi?315:215; // PATCH 03.12 (compito 107): stessa mappa, volume esteso
     Object.assign(_0x3882f9.shadow.camera, { left:-bordo, right:bordo, top:bordo, bottom:-bordo, near:20, far:QUARTIERI107.attivi?900:760 });
     _0x3882f9.shadow.camera.updateProjectionMatrix();
+    // citta-nuova-79: normalBias proporzionale al texel della mappa (0,8 texel).
+    // Con 0,04 fisso su ±315 m (texel 0,15 m in alta, 0,31 in media) marciapiedi e prati
+    // avevano righe di "acne d'ombra" che sfarfallavano muovendo la vista.
+    _0x3882f9.shadow.normalBias = Math.max(0.04, 0.8 * (2 * bordo) / (_0x3882f9.shadow.mapSize.x || 2048));
     _0x3882f9.target.position.set(0, 0, 0);
     _0x3882f9.position.copy(_0x5b5138).multiplyScalar(380);
     OMBRE.direzione.copy(_0x5b5138);
@@ -8742,6 +8938,24 @@ function aggiornaGettiFlip(c, dtRaw, rx) {
   gf.latoAttivo = acceso ? latoAttivo : 0;
   gf.intensita = acceso ? intensita : 0;
 }
+// --- citta-nuova-80 materiali-getti-sotto inizio ---
+// Materiali condivisi per i 4 getti verticali sotto la scocca della Roadster (zero materiali per singola auto).
+const RD_MAT_SOTTO80 = {
+  blu: null,
+  alone: null,
+  ottieni() {
+    if (!this.blu) {
+      this.blu = new _0x2c0457.MeshBasicMaterial({ color: "#bfefff", transparent: true, opacity: 0.70, depthWrite: false });
+      this.blu.userData.condiviso80 = 1;
+      this.blu.userData.noPastello = 1;
+      this.alone = new _0x2c0457.MeshBasicMaterial({ color: "#7fc4ff", transparent: true, opacity: 0.34, depthWrite: false });
+      this.alone.userData.condiviso80 = 1;
+      this.alone.userData.noPastello = 1;
+    }
+    return this;
+  }
+};
+// --- citta-nuova-80 materiali-getti-sotto fine ---
 // Roadster "Rocket": sagoma e misure originali 8f2cca5 (~4,22 m) + cupola bronzata con interni, inserti rame/oro, cerchi forgiati
 function V_roadster(colore = "#ecebe7") {
   const basso = vBasso();
@@ -9005,10 +9219,13 @@ function V_roadster(colore = "#ecebe7") {
     const f = new _0x2c0457.Mesh(new _0x2c0457.ConeGeometry(r, h, 8).rotateZ(_0x32fba9 / 2), m);
     f.position.set(-2.32 - h / 2, 0.56, z); f.visible = false; f.userData.rear = 1; g.add(f); F.push(f);
   }
-  for (const x of [-0.95, 0.95]) for (const z of [-0.62, 0.62]) for (const [m, r, h] of [[blu, 0.12, 1.8], [alone, 0.26, 2.6]]) {
-    const f = new _0x2c0457.Mesh(new _0x2c0457.ConeGeometry(r, h, 10).rotateX(_0x32fba9), m);
-    f.position.set(x, 0.12 - h / 2, z); f.visible = false; g.add(f); F.push(f);
+  // --- citta-nuova-80 getti-sotto-vecchia inizio ---
+  const matSotto80V = RD_MAT_SOTTO80.ottieni();
+  for (const x of [-0.95, 0.95]) for (const z of [-0.62, 0.62]) for (const [m, r, h, isAl] of [[matSotto80V.blu, 0.12, 1.8, 0], [matSotto80V.alone, 0.26, 2.6, 1]]) {
+    const f = new _0x2c0457.Mesh(new _0x2c0457.ConeGeometry(r, h, 10).rotateX(_0x32fba9).translate(0, -h / 2, 0), m);
+    f.position.set(x, 0.12, z); f.visible = false; f.userData.sotto80 = 1; f.userData.alone80 = isAl; g.add(f); F.push(f);
   }
+  // --- citta-nuova-80 getti-sotto-vecchia fine ---
   g.userData.flames = F;
   const aria = new _0x2c0457.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.0, depthWrite: false });
   const T = [];
@@ -9477,13 +9694,18 @@ function V_roadsterNuova(colore = "#f2f2f0") {
     g.add(f);
     F.push(f);
   }
-  for (const x of [-0.88, 0.88]) for (const z of [-0.58, 0.58]) for (const [m, r, h] of [[blu, 0.11, 1.8], [alone, 0.24, 2.6]]) {
-    const f = new _0x2c0457.Mesh(new _0x2c0457.ConeGeometry(r, h, 10).rotateX(_0x32fba9), m);
-    f.position.set(x, 0.12 - h / 2, z);
+  // --- citta-nuova-80 getti-sotto-nuova inizio ---
+  const matSotto80N = RD_MAT_SOTTO80.ottieni();
+  for (const x of [-0.88, 0.88]) for (const z of [-0.58, 0.58]) for (const [m, r, h, isAl] of [[matSotto80N.blu, 0.11, 1.8, 0], [matSotto80N.alone, 0.24, 2.6, 1]]) {
+    const f = new _0x2c0457.Mesh(new _0x2c0457.ConeGeometry(r, h, 10).rotateX(_0x32fba9).translate(0, -h / 2, 0), m);
+    f.position.set(x, 0.12, z);
     f.visible = false;
+    f.userData.sotto80 = 1;
+    f.userData.alone80 = isAl;
     g.add(f);
     F.push(f);
   }
+  // --- citta-nuova-80 getti-sotto-nuova fine ---
   g.userData.flames = F;
 
   // Sbuffi turbo in accelerazione dai due terminali rettangolari
@@ -16329,6 +16551,7 @@ await (async function () {
   _0x377e5f.scale.set(6.2, 7.3, 1);
   _0x377e5f.position.set(_0x17da1c, _0x484ccc + 8, _0x4ef5f5);
   _0x377e5f.userData.school = 1;
+  _0x377e5f.renderOrder = 8; // citta-nuova-84
   _0x51bee6.add(_0x377e5f);
   _0x152890.push(_0x377e5f);
 })();
@@ -30704,6 +30927,8 @@ await perOgniAvvio(_0x3c70b3, (_0x5def41, _0x58b070) => {
   _0x2e2f15.position.set(_0x364c90.x, _0x364c90.top + 3, _0x364c90.z);
   _0x2e2f15.userData.company = _0x58b070;
   _0x2e2f15.userData.baseY = _0x364c90.top + 3;
+  // citta-nuova-84: i segnaposto si disegnano dopo le altre superfici trasparenti (acqua delle fontane, vetri).
+  _0x2e2f15.renderOrder = 8;
   _0x51bee6.add(_0x2e2f15);
   _0x20908f.push(_0x2e2f15);
   SPRITE_LOGHI_AVVIO.set(_0x58b070, _0x2e2f15);
@@ -31656,13 +31881,23 @@ function _0x116f4e(_0xedb949) {
   const _0x42bf76 = _0x504907.bd;
   if (_0x395812.mode === "fly") {
     _0x395812.follow = null;
-    const _0x21a6c7 = _0x42bf76.toWorld(0, 4);
-    _0x21a6c7.y = _0x42bf76.base + 4;
-    _0xaf149f(_0x21a6c7, {
-      r: _0xedb949 === 2 ? 80 : _0xedb949 === 5 ? 75 : 52,
-      th: Math.atan2(_0x42bf76.fx, _0x42bf76.fz) + 0.25,
-      ph: 1.1
-    });
+    // citta-nuova-85: "Vola qui" si ferma davanti all'attività (vetrina, officina, ingresso),
+    // vista bassa sul piano terra come "Vai a piedi"; il segnaposto sul tetto resta fuori campo.
+    const nomeAz = String(_0x504907.name || "").trim().toLowerCase();
+    const neg = (globalThis.NEGOZI_LAB76?.negozi || []).find(n => String(n.chiave || "").trim().toLowerCase() === nomeAz);
+    if (neg) {
+      const sx = Math.sin(neg.rot), cz = Math.cos(neg.rot);
+      const t = new _0x295fe7(neg.x + sx * (neg.d / 2), _0x42bf76.base + 2.4, neg.z + cz * (neg.d / 2));
+      _0xaf149f(t, { r: 17, th: neg.rot, ph: 1.36 });
+    } else {
+      const _0x21a6c7 = _0x42bf76.toWorld(0, 4);
+      _0x21a6c7.y = _0x42bf76.base + 2.6;
+      _0xaf149f(_0x21a6c7, {
+        r: _0xedb949 === 2 ? 34 : _0xedb949 === 5 ? 32 : 21,
+        th: Math.atan2(_0x42bf76.fx, _0x42bf76.fz) + 0.12,
+        ph: 1.33
+      });
+    }
   } else {
     for (const [_0x1dc6bf, _0x1a5f94] of [[3.2, 8.5], [-3.2, 8.5], [3, 6], [0, 5], [0, 3]]) {
       const _0x17d223 = _0x42bf76.toWorld(_0x1dc6bf, _0x1a5f94);
@@ -57582,7 +57817,7 @@ CITY.gfx = {
       _0x51bee6.remove(vecchia);
       vecchia.traverse(o => { if (o.isMesh && o.geometry) o.geometry.dispose(); });
       if (vecchia.userData.turbo && vecchia.userData.turbo.aria) vecchia.userData.turbo.aria.dispose();
-      for (const fm of new Set((vecchia.userData.flames || []).map(f => f.material))) if (fm) fm.dispose();
+      for (const fm of new Set((vecchia.userData.flames || []).map(f => f.material))) if (fm && !fm.userData?.condiviso80) fm.dispose();
       const gfVecchia = vecchia.userData.gettiFlip;
       if (gfVecchia) {
         if (gfVecchia.matNucleo) gfVecchia.matNucleo.dispose();
@@ -68281,29 +68516,29 @@ return {creaLungolago, creaCasualeDefault};
     }
   };
 // --- citta-nuova-72 worker geometria fine ---
-  const viab32 = await import(base32 + "m-be97076b1f/viabilita32.js");
+  const viab32 = await import(base32 + "m-560ad2bb79/viabilita32.js");
 // --- citta-nuova-58 modulo inizio ---
-  const ambiente58 = await import(base32 + "m-be97076b1f/ambiente58.js");
+  const ambiente58 = await import(base32 + "m-560ad2bb79/ambiente58.js");
 // --- citta-nuova-58 modulo fine ---
 // --- citta-nuova-45 import inizio ---
-  const riva45 = await import(base32 + "m-be97076b1f/riva45.js");
+  const riva45 = await import(base32 + "m-560ad2bb79/riva45.js");
 // --- citta-nuova-45 import fine ---
 // --- citta-nuova-35 mappa inizio ---
-  const viab35 = await import(base32 + "m-be97076b1f/viabilita35.js");
+  const viab35 = await import(base32 + "m-560ad2bb79/viabilita35.js");
 // --- citta-nuova-69 modulo inizio ---
-  const segni69 = await import(base32 + "m-be97076b1f/segnaletica69.js");
+  const segni69 = await import(base32 + "m-560ad2bb79/segnaletica69.js");
 // --- citta-nuova-69 modulo fine ---
   viab35.preparaMappa35(mappa);
 // --- citta-nuova-35 mappa fine ---
   viab32.preparaMappa32(mappa);
 // --- citta-nuova-51 sottopassi inizio ---
-  const mod51=await import(base32 + "m-be97076b1f/sottopassi51.js");
+  const mod51=await import(base32 + "m-560ad2bb79/sottopassi51.js");
   const scavi51=mod51.preparaSottopassi51(mappa);
 // --- citta-nuova-51 sottopassi fine ---
 // --- citta-nuova-42 pianta inizio ---
-  const accessi42=await import(base32 + "m-be97076b1f/accessi42.js");
+  const accessi42=await import(base32 + "m-560ad2bb79/accessi42.js");
 // --- citta-nuova-50 palazzi inizio ---
-  const mod50 = await import(base32 + "m-be97076b1f/palazzi50.js");
+  const mod50 = await import(base32 + "m-560ad2bb79/palazzi50.js");
 // --- citta-nuova-50 palazzi fine ---
 // --- citta-nuova-43 pianta-prima inizio ---
 /*
@@ -68316,12 +68551,12 @@ return {creaLungolago, creaCasualeDefault};
 // --- citta-nuova-56 vialetti inizio ---
   // Vialetti dritti dalla porta: uscita perpendicolare alla facciata e al massimo una svolta a 90° (Gemini, 19.12).
   if(!globalThis.__SENZA56&&!(typeof location!=="undefined"&&/[?&]senza56\b/.test(location.search))){
-    const mod56=await import(base32 + "m-be97076b1f/vialetti56.js");
+    const mod56=await import(base32 + "m-560ad2bb79/vialetti56.js");
     pianta42.paths=mod56.raddrizzaVialettiSicuro56(pianta42.paths);
   }
   // P+R della stazione: il parcheggio a raso piccolo su via-nord diventa Park & Rail da 28 posti (Gemini, compito 8).
   if(!globalThis.__SENZA56&&!(typeof location!=="undefined"&&/[?&]senza56\b/.test(location.search))){
-    const pr56=await import(base32 + "m-be97076b1f/pr56.js");
+    const pr56=await import(base32 + "m-560ad2bb79/pr56.js");
     // Nella città nuova (compito 43) il vecchio parcheggio di via-nord non c'è più: il P+R si aggiunge in fondo
     // all'elenco (gli indici dei posti già assegnati non cambiano), sul prato a ovest della strada d'accesso.
     // Un solo passo carrabile a senso alternato tra la zebra e la mini-rotatoria.
@@ -68351,13 +68586,13 @@ return {creaLungolago, creaCasualeDefault};
 // --- citta-nuova-34 cache-carica inizio ---
   let cache34=null,cache34Attesa=Promise.resolve(null);
   try {
-    const native34=await import(base32 + "m-be97076b1f/precalc34.js");
+    const native34=await import(base32 + "m-560ad2bb79/precalc34.js");
     const mese34=(typeof dataInverno==="function"?dataInverno():new Date()).getMonth();
     const stagione34=mese34>=8&&mese34<=10?"autunno":"estate";
     const inv34=typeof INVERNO!=="undefined"&&INVERNO.attivo;
     const profilo34=(bassa?"bassa":_0x5bbe6d)+"-"+(inv34?"inverno":stagione34);
     const input34=aziende.map(a=>[a.name,a.type,a.sign,a.color,a.fg,a.icon,a.esterna,a.place]);
-    const moduli34=await Promise.all([import(base32 + "m-be97076b1f/rete.js"),import(base32 + "m-be97076b1f/incroci.js"),import(base32 + "m-be97076b1f/rotonde.js")]);
+    const moduli34=await Promise.all([import(base32 + "m-560ad2bb79/rete.js"),import(base32 + "m-560ad2bb79/incroci.js"),import(base32 + "m-560ad2bb79/rotonde.js")]);
 // --- citta-nuova-35 firma-prima inizio ---
 /*
 // --- citta-nuova-35 firma-prima fine ---
@@ -68370,21 +68605,21 @@ return {creaLungolago, creaCasualeDefault};
     const codice34=montaCittaNuova.toString()+[viab32,viab35,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
 // --- citta-nuova-42 firma-dopo inizio ---
 */
-    const segnali42=await import(base32 + "m-be97076b1f/segnaletica.js");
+    const segnali42=await import(base32 + "m-560ad2bb79/segnaletica.js");
 // --- citta-nuova-42b firma-prima inizio ---
 /*
 // --- citta-nuova-42b firma-prima fine ---
     const codice34=montaCittaNuova.toString()+[viab32,viab35,accessi42,segnali42,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
 // --- citta-nuova-42b firma-dopo inizio ---
 */
-    const mobilita42b=await import(base32 + "m-be97076b1f/piste-mobilita.js");
+    const mobilita42b=await import(base32 + "m-560ad2bb79/piste-mobilita.js");
 // --- citta-nuova-45 firma-prima inizio ---
 /*
 // --- citta-nuova-45 firma-prima fine ---
     const codice34=montaCittaNuova.toString()+[viab32,viab35,accessi42,segnali42,mobilita42b,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
 // --- citta-nuova-45 firma-dopo inizio ---
 */
-    const arredo09=await import(base32 + "m-be97076b1f/arredo-segnaletica.js");
+    const arredo09=await import(base32 + "m-560ad2bb79/arredo-segnaletica.js");
     const codice34=montaCittaNuova.toString()+[viab32,viab35,accessi42,segnali42,mobilita42b,riva45,mod51,arredo09,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
 // --- citta-nuova-45 firma-dopo fine ---
 // --- citta-nuova-42b firma-dopo fine ---
@@ -69676,7 +69911,7 @@ return {creaLungolago, creaCasualeDefault};
   // Prima degli arredi: nessun albero, lampione o panca verrà creato nello spazio di attesa.
   const baseRiserva09 = typeof window !== "undefined" && window.__TRAFFICO_BASE ? window.__TRAFFICO_BASE : new URL("citta-nuova/traffico/", document.baseURI).href;
   const [reteRis09, incRis09, rotRis09, busRis09] = await Promise.all([
-    import(baseRiserva09 + "m-be97076b1f/rete.js"), import(baseRiserva09 + "m-be97076b1f/incroci.js"), import(baseRiserva09 + "m-be97076b1f/rotonde.js"), import(baseRiserva09 + "m-be97076b1f/servizio-bus.js")
+    import(baseRiserva09 + "m-560ad2bb79/rete.js"), import(baseRiserva09 + "m-560ad2bb79/incroci.js"), import(baseRiserva09 + "m-560ad2bb79/rotonde.js"), import(baseRiserva09 + "m-560ad2bb79/servizio-bus.js")
   ]);
 // --- citta-nuova-34 rete-fermate-prima inizio ---
 /*
@@ -71481,10 +71716,11 @@ return {creaLungolago, creaCasualeDefault};
         _0x395812.follow = null;
         const [tx, tz] = scuolaMondo(0, 6);
         if (typeof _0xaf149f === "function" && typeof _0x295fe7 === "function") {
-          _0xaf149f(new _0x295fe7(tx, 7, tz), {
-            r: 62,
-            th: SCUOLA_NUOVA.rot + 0.16,
-            ph: 1.12
+          // citta-nuova-85: davanti alla facciata e alla scalinata, vista più bassa e vicina.
+          _0xaf149f(new _0x295fe7(tx, 6, tz), {
+            r: 44,
+            th: SCUOLA_NUOVA.rot + 0.08,
+            ph: 1.27
           });
         }
       } else if (typeof _0x2f1be1 === "function") {
@@ -71653,7 +71889,7 @@ return {creaLungolago, creaCasualeDefault};
 
 // --- citta-nuova-44 sistema inizio ---
   {
-    const mod44 = await import(base32 + "m-be97076b1f/edifici44.js");
+    const mod44 = await import(base32 + "m-560ad2bb79/edifici44.js");
     // Distanza al bordo della carreggiata vera (griglia di piano32), non all'asse.
     // Prova d'asfalto veloce ed esatta (griglia di celle): prima 31 s di avvio sul Mac.
     const suAsf44 = piano32.__rapido44 || (piano32.__rapido44 = mod44.contieneRapido44(piano32));
@@ -71878,7 +72114,7 @@ return {creaLungolago, creaCasualeDefault};
   }
 
   // Compito 76: negozi al piano terra delle 5 aziende del laboratorio (facciate, vetrine 3D, bandiere, luci)
-  const modNegozi76 = await import(base32 + "m-be97076b1f/negozi76.js");
+  const modNegozi76 = await import(base32 + "m-560ad2bb79/negozi76.js");
   const bandiereLab76 = modNegozi76.calcolaBandiereLab76(lottiAziende, edificiOBB11);
   const negozi76 = modNegozi76.creaNegozi76(THREE, {
     lotti: lottiAziende,
@@ -72099,7 +72335,7 @@ return {creaLungolago, creaCasualeDefault};
 // --- citta-nuova-20 montaggio inizio ---
   // Riserve della sede ciclabile realmente libera: la fascia teorica passa anche dentro le aziende.
   const [{compilaTerreno:terrenoPiazze20},{preparaPiste:pistePiazze20}] = await Promise.all([
-    import(baseRiserva09 + "m-be97076b1f/pedoni-bici.js"),import(baseRiserva09 + "m-be97076b1f/piste-mobilita.js")]);
+    import(baseRiserva09 + "m-560ad2bb79/pedoni-bici.js"),import(baseRiserva09 + "m-560ad2bb79/piste-mobilita.js")]);
 // --- citta-nuova-38 terreno-piazze-prima inizio ---
 /*
 // --- citta-nuova-38 terreno-piazze-prima fine ---
@@ -74663,7 +74899,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
 // --- citta-nuova-45 alberi-sorgente fine ---
 // --- citta-nuova-44 alberi inizio ---
     {
-      const mod44 = await import(base32 + "m-be97076b1f/edifici44.js");
+      const mod44 = await import(base32 + "m-560ad2bb79/edifici44.js");
       const suAsf44 = piano32.__rapido44 || (piano32.__rapido44 = mod44.contieneRapido44(piano32));
       const distBordo44 = (x, z) => {
         if (suAsf44(x, z)) return 0;
@@ -76150,8 +76386,40 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
     if(taglio){p.punti=[...pts.slice(1,taglio.i),[taglio.x,taglio.z]];p.tagliato56=true;}
   }
 // --- citta-nuova-56 vialetti-taglio fine ---
+// --- citta-nuova-83 vialetti-ciclabile inizio ---
+  // I vialetti in ghiaia (y 0,2175) si fermano al bordo esterno della pista rossa (y 0,130),
+  // così non invadono gli anelli ciclabili dei fari dove affonderebbero le ruote.
+  if(mappa.piste32?.length){
+    const suPista83=(x,z)=>mappa.piste32.some(v=>viab32.distanza32(x,z,v.punti)<1.57);
+    for(const p of piano37.paths){
+      if(p.orfano56||!p.punti.length)continue;
+      const pts=[p.porta,...p.punti];
+      if(!pts.some(q=>suPista83(q[0],q[1]))){
+        let tocca=false;
+        for(let i=1;i<pts.length&&!tocca;i++){
+          const [ax,az]=pts[i-1],[bx,bz]=pts[i],n=Math.max(1,Math.ceil(Math.hypot(bx-ax,bz-az)/.4));
+          for(let k=1;k<=n;k++)if(suPista83(ax+(bx-ax)*k/n,az+(bz-az)*k/n)){tocca=true;break;}
+        }
+        if(!tocca)continue;
+      }
+      let taglio=null,ultimo={i:1,x:pts[0][0],z:pts[0][1],ok:false};
+      for(let i=1;i<pts.length&&!taglio;i++){
+        const [ax,az]=pts[i-1],[bx,bz]=pts[i],L=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.ceil(L/.2));
+        for(let k=1;k<=n;k++){
+          const x=ax+(bx-ax)*k/n,z=az+(bz-az)*k/n;
+          if(suPista83(x,z)){taglio=ultimo;break;}
+          ultimo={i,x,z,ok:true};
+        }
+      }
+      if(taglio){
+        p.punti=taglio.ok?[...pts.slice(1,taglio.i),[taglio.x,taglio.z]]:[];
+        p.tagliato83=true;
+      }
+    }
+  }
+// --- citta-nuova-83 vialetti-ciclabile fine ---
 // --- citta-nuova-73 lotti-vialetti inizio ---
-  for(const p of piano37.paths){await cedi34();if(!p.orfano56)vialetto37([p.porta,...p.punti],.6);}
+  for(const p of piano37.paths){await cedi34();if(!p.orfano56&&p.punti.length)vialetto37([p.porta,...p.punti],.6);}
 // --- citta-nuova-73 lotti-vialetti fine ---
   // Anche le casette del panorama hanno piazzola, fondazione e sentiero sulle facce reali del terreno.
   const panorama37=piano37.panorama||[];
@@ -76236,7 +76504,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
   }
   await cedi34();
   // Compito 75 (punti 5 e 6): stadio ovale a proporzioni reali (105×68 m campo, 34 m torri faro) + parcheggi a pettine.
-  const modStadio75 = await import(base32 + "m-be97076b1f/stadio75.js");
+  const modStadio75 = await import(base32 + "m-560ad2bb79/stadio75.js");
   const stadio75 = modStadio75.creaStadio75(THREE, { bassa });
   gruppo.add(stadio75.gruppo);
   registraSolidoBox(stadio75.cx, stadio75.cz, stadio75.obb.w, stadio75.obb.d, stadio75.obb.h);
@@ -76249,7 +76517,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
   // con LOD a 120 m: oltre 120 m resta il blocco semplice autoMesh37; ombre solo in qualità alta.
   const autoGeo37=modelli37.auto(THREE,mergeGeometries),autoMesh37=new THREE.InstancedMesh(autoGeo37,mat37,Math.max(1,auto37.length)),obj37=new THREE.Object3D(),col37=new THREE.Color();
   autoMesh37.name='37: auto parcheggiate';autoMesh37.castShadow=(qualitaLago12==='alta');autoMesh37.receiveShadow=true;
-  const modAuto56 = await import(base32 + "m-be97076b1f/auto56.js");
+  const modAuto56 = await import(base32 + "m-560ad2bb79/auto56.js");
   const matAuto56 = creaMatCN({name:'auto56',vertexColors:true,color:0xffffff,flatShading:false,...(qualitaLago12==='bassa'?{}:{roughness:.44,metalness:.14})});
   matAuto56.userData.noPastello = true;
   matAuto56.onBeforeCompile = (shader) => {
@@ -76345,7 +76613,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
 // --- citta-nuova-56 pr inizio ---
   // P+R: siepe, percorso, stalli disabili e cartello alla quota delle auto parcheggiate del lotto.
   if(globalThis.__PR56){
-    const pr56=await import(base32 + "m-be97076b1f/pr56.js"),L=globalThis.__PR56.lotto;
+    const pr56=await import(base32 + "m-560ad2bb79/pr56.js"),L=globalThis.__PR56.lotto;
     const vicine=auto37.filter(p=>Math.hypot(p.x-L.x,p.z-L.z)<L.w/2+2),quota56=vicine.length?vicine.reduce((s,p)=>s+p.y,0)/vicine.length:.04;
     const g56=pr56.disegnaPR56(THREE,globalThis.__PR56,quota56);g56.userData.cittaNuova=1;gruppo.add(g56);
     registraSolidoRuotato(globalThis.__PR56.cartello.x,globalThis.__PR56.cartello.z,.2,.2,2.6,0);
@@ -76512,6 +76780,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
   rapporto.barche22=barche22;
   rapporto.stadio75=stadio75;
   rapporto.negozi76=negozi76;
+  globalThis.NEGOZI_LAB76 = negozi76; // citta-nuova-85: per "Vola qui" davanti alla vetrina
   rapporto.auto56={tipi:tipiAuto56,gruppi:gruppiAuto56,lod:autoMesh37,aggiornaLOD:aggiornaAuto56LOD};
   rapporto.luciSera75={lampioni:(posLampioni.length+(stile15.liste.lampioni||[]).length+(lago12.gruppo.userData.lampioni||[]).length),aloni:stile15.gruppo?.getObjectByName("Stile 15 · aloni")?.count||0};
 // --- citta-nuova-22 rapporto fine ---
@@ -77145,10 +77414,10 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
           ? new URL("citta-nuova/traffico/", document.baseURI).href
           : "./citta-nuova/traffico/";
       const [reteMod, incMod, rotMod, motMod] = await Promise.all([
-        import(baseTraffico + "m-be97076b1f/rete.js"),
-        import(baseTraffico + "m-be97076b1f/incroci.js"),
-        import(baseTraffico + "m-be97076b1f/rotonde.js"),
-        import(baseTraffico + "m-be97076b1f/motore.js")
+        import(baseTraffico + "m-560ad2bb79/rete.js"),
+        import(baseTraffico + "m-560ad2bb79/incroci.js"),
+        import(baseTraffico + "m-560ad2bb79/rotonde.js"),
+        import(baseTraffico + "m-560ad2bb79/motore.js")
       ]);
 // --- citta-nuova-34 rete-traffico-prima inizio ---
 /*
@@ -77183,7 +77452,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
       await cedi34();
 // --- citta-nuova-34 motore-pausa fine ---
       const [segnali09, bus09, disegno09] = await Promise.all([
-        import(baseTraffico + "m-be97076b1f/segnaletica.js"), import(baseTraffico + "m-be97076b1f/servizio-bus.js"), import(baseTraffico + "m-be97076b1f/arredo-segnaletica.js")
+        import(baseTraffico + "m-560ad2bb79/segnaletica.js"), import(baseTraffico + "m-560ad2bb79/servizio-bus.js"), import(baseTraffico + "m-560ad2bb79/arredo-segnaletica.js")
       ]);
 // --- citta-nuova-72 griglia arredo inizio ---
       // Le ricerche dei cartelli leggono registri ormai completi. L'AABB della
@@ -77277,7 +77546,9 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
 // --- citta-nuova-34 segnali-pausa fine ---
 // --- citta-nuova-32 semafori inizio ---
 // --- citta-nuova-67 collega-arresti inizio ---
-      viab32.collegaArresti32(motore,lineeArresto,zoneZebre,piano09.arrestiCorsia);
+// --- citta-nuova-82 arresto-triangoli inizio ---
+      viab32.collegaArresti32(motore,lineeArresto,zoneZebre,piano09.arrestiCorsia,piano09.vernice69);
+// --- citta-nuova-82 arresto-triangoli fine ---
 // --- citta-nuova-67 collega-arresti fine ---
 // --- citta-nuova-32 semafori fine ---
 // --- citta-nuova-36 linea-scuola-prima inizio ---
@@ -77309,6 +77580,130 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
       const rngTraff = rngDi("citta-nuova-traffico-06");
       const rngVolo = rngDi("citta-nuova-roadster-06");
       const camp6 = new Float64Array(5);
+// --- citta-nuova-80 stato-rotonde-sbuffi inizio ---
+      // Generatore casuale locale dedicato ai salti di rotatoria e ai getti (non tocca il generatore della città).
+      const rngRot80 = rngDi("citta-nuova-roadster-rot80");
+      const campOut80 = new Float64Array(5);
+      // Altezza massima dell'arredo di ciascuna isola di rotatoria (fontana, getti, alberelli, solidi).
+      const altIsolaRot80 = new Map();
+      if (rete && Array.isArray(rete.rotonde)) {
+        for (let ri = 0; ri < rete.rotonde.length; ri++) {
+          const rot = rete.rotonde[ri];
+          const infoIso = typeof isole !== "undefined" && isole && isole.get ? isole.get(rot.id) : null;
+          const rCheck = (infoIso ? infoIso.rIsola : rot.rCorsia * 0.65) + 1.5;
+          let hMax = 3.8;
+          if (typeof solidiNuoviCer !== "undefined" && Array.isArray(solidiNuoviCer)) {
+            for (let k = 0; k < solidiNuoviCer.length; k++) {
+              const s = solidiNuoviCer[k];
+              if (s && Math.hypot(s.x - rot.cx, s.z - rot.cz) <= rCheck && Number.isFinite(s.top) && s.top > hMax) hMax = s.top;
+            }
+          }
+          if (typeof rotonde30 !== "undefined" && rotonde30 && rotonde30.liste && Array.isArray(rotonde30.liste.chiome)) {
+            for (let k = 0; k < rotonde30.liste.chiome.length; k++) {
+              const ch = rotonde30.liste.chiome[k];
+              if (ch && ch.isola === rot.id && ch.y + 1.15 > hMax) hMax = ch.y + 1.15;
+            }
+          }
+          if (typeof fontane36 !== "undefined" && Array.isArray(fontane36)) {
+            for (let k = 0; k < fontane36.length; k++) {
+              const fn = fontane36[k];
+              if (fn && Math.hypot(fn.x - rot.cx, fn.z - rot.cz) <= rCheck && (fn.y || 0.2) + 3.8 > hMax) hMax = (fn.y || 0.2) + 3.8;
+            }
+          }
+          altIsolaRot80.set(rot.id, hMax);
+        }
+      }
+      // Pool unico condiviso di sbuffi di aria/vapore a terra durante l'atterraggio stabilizzato (1 InstancedMesh, 0 materiali per auto).
+      const sbuffiAtterr80 = (() => {
+        const cap = 12;
+        const geo = new THREE.IcosahedronGeometry(0.32, bassa ? 0 : 1);
+        const mat = new THREE.MeshBasicMaterial({ color: "#eef8ff", transparent: true, opacity: 0.0, depthWrite: false });
+        mat.userData.noPastello = 1;
+        mat.userData.cittaNuova = 1;
+        const mesh = new THREE.InstancedMesh(geo, mat, cap);
+        mesh.name = "Roadster 80 · sbuffi atterraggio";
+        mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        const zero = new THREE.Matrix4().makeScale(0, 0, 0);
+        for (let i = 0; i < cap; i++) mesh.setMatrixAt(i, zero);
+        mesh.instanceMatrix.needsUpdate = true;
+        mesh.visible = false;
+        mesh.frustumCulled = false;
+        mesh.castShadow = false;
+        mesh.receiveShadow = false;
+        mesh.raycast = () => {};
+        scena.add(mesh);
+        const pool = Array.from({ length: cap }, () => ({
+          attivo: false, age: 0, vita: 0.62, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, s0: 1, rot: 0
+        }));
+        return {
+          mesh, mat, pool, cursore: 0, vivi: 0, sporco: false, emessiTot: 0,
+          zero, m: new THREE.Matrix4(), p: new THREE.Vector3(), q: new THREE.Quaternion(), e: new THREE.Euler(), s: new THREE.Vector3(),
+          emetti(x, z, fx, fz, angBase) {
+            const sb = pool[this.cursore];
+            this.cursore = (this.cursore + 1) % cap;
+            const a = angBase + (rngRot80() - 0.5) * 0.65;
+            const ca = Math.cos(a), sa = Math.sin(a);
+            const spd = 2.1 + rngRot80() * 1.4;
+            sb.attivo = true;
+            sb.age = 0;
+            sb.vita = 0.52 + rngRot80() * 0.22;
+            sb.x = x + ca * 0.55 - fx * 0.15;
+            sb.y = Y_STRADA + 0.14;
+            sb.z = z + sa * 0.55 - fz * 0.15;
+            sb.vx = ca * spd;
+            sb.vy = 0.35 + rngRot80() * 0.20;
+            sb.vz = sa * spd;
+            sb.s0 = 0.72 + rngRot80() * 0.32;
+            sb.rot = rngRot80() * Math.PI * 2;
+            this.sporco = true;
+            this.emessiTot++;
+          },
+          aggiorna(dt) {
+            if (this.vivi === 0 && !this.sporco) {
+              if (mesh.visible) mesh.visible = false;
+              return;
+            }
+            const dtS = Math.min(Math.max(dt, 0), 0.1);
+            const drag = Math.exp(-3.4 * dtS);
+            const dragY = Math.exp(-4.5 * dtS);
+            let vivi = 0, maxRim = 0;
+            for (let i = 0; i < cap; i++) {
+              const sb = pool[i];
+              if (!sb.attivo) { mesh.setMatrixAt(i, this.zero); continue; }
+              sb.age += dtS;
+              if (sb.age >= sb.vita) { sb.attivo = false; mesh.setMatrixAt(i, this.zero); continue; }
+              sb.vx *= drag;
+              sb.vz *= drag;
+              sb.vy *= dragY;
+              sb.x += sb.vx * dtS;
+              sb.y += sb.vy * dtS;
+              sb.z += sb.vz * dtS;
+              const u = sb.age / sb.vita;
+              const sc = sb.s0 * (0.65 + 1.35 * u) * Math.pow(1 - u, 0.35);
+              this.p.set(sb.x, sb.y, sb.z);
+              this.e.set(0, sb.rot + u * 1.1, 0);
+              this.q.setFromEuler(this.e);
+              this.s.set(sc * 1.65, sc * 0.46, sc * 1.65);
+              this.m.compose(this.p, this.q, this.s);
+              mesh.setMatrixAt(i, this.m);
+              vivi++;
+              if (1 - u > maxRim) maxRim = 1 - u;
+            }
+            this.vivi = vivi;
+            this.sporco = vivi > 0;
+            mesh.visible = vivi > 0;
+            if (vivi > 0) {
+              mat.opacity = 0.48 * Math.min(1, maxRim * 1.4);
+              mesh.instanceMatrix.needsUpdate = true;
+            } else {
+              mat.opacity = 0;
+            }
+          }
+        };
+      })();
+      const statRot80 = { saltiRotonda: 0, tentativiRotonda: 0, atterraggiRotonda: 0, altIsola: altIsolaRot80, sbuffi: sbuffiAtterr80 };
+      rapporto.roadster80 = statRot80;
+// --- citta-nuova-80 stato-rotonde-sbuffi fine ---
 
       const escluso6 = (c) => {
         if (!c || !c.g) return true;
@@ -77879,10 +78274,165 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
         return 0;
       };
 
+      // --- citta-nuova-80 funzioni-salto-rotonda inizio ---
+      // Curva non lineare di atterraggio stabilizzato (ultimo ~25% del volo): rallenta dolcemente fino a velocità verticale 0.
+      const curvaDiscesa80 = (d) => {
+        const cl = d <= 0 ? 0 : d >= 1 ? 1 : d;
+        const s = 1 - Math.pow(1 - cl, 1.35);
+        return 1 - s * s * (3 - 2 * s);
+      };
+      // Trasferisce il veicolo logico `ev` su un nuovo tratto mantenendo ordinate le liste di corsia e gli indici `_idx`.
+      const spostaEvSuTratto80 = (ev, trDest, sDest, iPercDest) => {
+        const orig = ev.tratto && ev.tratto.veicoli;
+        if (orig) {
+          let pos = ev._idx >= 0 && orig[ev._idx] === ev ? ev._idx : orig.indexOf(ev);
+          if (pos >= 0) {
+            for (let k = pos; k < orig.length - 1; k++) { orig[k] = orig[k + 1]; orig[k]._idx = k; }
+            orig.length--;
+          }
+        }
+        ev.tratto = trDest;
+        ev.s = sDest;
+        ev.sAvanti = sDest;
+        if (iPercDest >= 0) ev.iPerc = iPercDest;
+        const dest = trDest.veicoli;
+        let ins = dest.length;
+        dest.push(ev);
+        while (ins > 0 && dest[ins - 1].s > sDest) {
+          dest[ins] = dest[ins - 1];
+          dest[ins]._idx = ins;
+          ins--;
+        }
+        dest[ins] = ev;
+        ev._idx = ins;
+        reteMod.campionaTratto(trDest, sDest, campOut80);
+        ev.x = campOut80[0];
+        ev.z = campOut80[1];
+        ev.fx = campOut80[2];
+        ev.fz = campOut80[3];
+        ev.vCurva = campOut80[4];
+        ev.xVis = ev.x;
+        ev.zVis = ev.z;
+        ev.fxVis = ev.fx;
+        ev.fzVis = ev.fz;
+        ev.yawVis = Math.atan2(-ev.fz, ev.fx);
+        ev._cambio33 = null;
+        ev.prenotato = false;
+        ev.impegno = 0;
+        ev.manovra = null;
+        ev.rotonda = null;
+        ev.ramoInIdx = -1;
+        ev.uscitaRotonda = -1;
+        ev.attesaFerma = 0;
+        ev.attesaRotonda = 0;
+        ev.fermoPerRosso = false;
+      };
+      // Valuta il salto della rotatoria prima della linea di dare precedenza (v >= 6 m/s, ~35 % con rng locale, uscita libera entro 12 m).
+      const pianificaSaltoRotonda80 = (c, ev) => {
+        const tr = ev.tratto;
+        if (!tr || tr.tipo !== 0 || typeof tr.raccordoRotondaId !== "number") return null;
+        const rot = ev.rotonda || tr._rotonda;
+        if (!rot || !rot.rami || rot.rami.length < 2) return null;
+        const sStop = tr.arresto67 != null ? tr.arresto67 : tr.lunghezza - 0.9;
+        const distStop = sStop - ev.semiL - ev.s;
+        if (distStop <= 0.5 || distStop > 22.0) return null;
+        if (ev.v < 6.0) return null;
+        if (c._rotDecisa80 === tr.id) return null;
+        // Individua la corsia di uscita già prevista nel piano di percorso della Roadster.
+        const perc = ev.percorso;
+        if (!perc || !perc.length) return null;
+        let raccIn = null, raccOut = null, iOut = -1;
+        for (let k = ev.iPerc + 1; k < perc.length; k++) {
+          const t = rete.tratti[perc[k]];
+          if (!t) break;
+          if (!raccIn) {
+            if (t.tipo === 0 && t.stradaId === tr.stradaId && t.senso === tr.senso) continue;
+            if (t.tipo === 3 && t.sottoTipo === "ingresso" && t.rotondaId === rot.id) { raccIn = t; continue; }
+            break;
+          }
+          if (t.tipo === 2 && t.rotondaId === rot.id) continue;
+          if (t.tipo === 3 && t.sottoTipo === "uscita" && t.rotondaId === rot.id) {
+            raccOut = t;
+            iOut = k;
+            break;
+          }
+          break;
+        }
+        if (!raccIn || !raccOut || raccOut.ramoIdx === raccIn.ramoIdx) return null;
+        const trOut = rete.tratti[raccOut.uscitaId];
+        if (!trOut || trOut.tipo !== 0 || trOut.lunghezza < 12.0) return null;
+        const iPercOut = (iOut + 1 < perc.length && perc[iOut + 1] === trOut.id) ? iOut + 1 : -1;
+        if (iPercOut < 0) return null;
+        c._rotDecisa80 = tr.id;
+        statRot80.tentativiRotonda++;
+        if (rngRot80() >= 0.35) return null;
+        // Evita decolli a ridosso di un veicolo lento subito davanti sulla corsia di ingresso.
+        const listaIn = tr.veicoli;
+        for (let k = 0; k < listaIn.length; k++) {
+          const o = listaIn[k];
+          if (o === ev || o.fantasma) continue;
+          const ds = o.s - ev.s;
+          if (ds > 0 && ds - ev.semiL - o.semiL < 4.5) return null;
+        }
+        const sLand = Math.min(Math.max(4.2, ev.semiL + 2.2), trOut.lunghezza - ev.semiL - 2.5);
+        reteMod.campionaTratto(trOut, sLand, campOut80);
+        const x1 = campOut80[0], z1 = campOut80[1], fx1 = campOut80[2], fz1 = campOut80[3];
+        const x0 = c.x, z0 = c.z, fx0 = c.fx, fz0 = c.fz;
+        const d0 = Math.hypot(rot.cx - x0, rot.cz - z0);
+        const d1 = Math.hypot(x1 - rot.cx, z1 - rot.cz);
+        const l0 = Math.max(4.0, Math.min(d0 * 0.72, 26.0));
+        const l1 = Math.max(4.0, Math.min(d1 * 0.72, 26.0));
+        const c1x = x0 + fx0 * l0, c1z = z0 + fz0 * l0;
+        const c2x = x1 - fx1 * l1, c2z = z1 - fz1 * l1;
+        let lungArco = 0, pxP = x0, pzP = z0;
+        for (let s = 1; s <= 16; s++) {
+          const w = s / 16, om = 1 - w;
+          const bx = om * om * om * x0 + 3 * om * om * w * c1x + 3 * om * w * w * c2x + w * w * w * x1;
+          const bz = om * om * om * z0 + 3 * om * om * w * c1z + 3 * om * w * w * c2z + w * w * w * z1;
+          lungArco += Math.hypot(bx - pxP, bz - pzP);
+          pxP = bx; pzP = bz;
+        }
+        const vVolo = Math.max(ev.v, Math.min(13.2, Math.max(10.5, ev.vmax || 12.0)));
+        const dur = Math.max(2.6, Math.min(5.2, lungArco / vVolo));
+        // Non saltare se la corsia di uscita è occupata entro 12 m dal punto di atterraggio (o lo sarà all'arrivo).
+        const ve = motore.veicoli;
+        for (let k = 0; k < ve.length; k++) {
+          const o = ve[k];
+          if (o === ev || o.fantasma) continue;
+          if (o.tratto === trOut) {
+            if (Math.abs(o.s - sLand) <= 12.0 + ev.semiL + o.semiL) return null;
+            const sPred = o.s + o.v * dur;
+            if (Math.abs(sPred - sLand) <= 10.0 + ev.semiL + o.semiL) return null;
+          } else if (o.tratto === raccOut) {
+            const sPred = o.s + Math.max(o.v, 4.5) * dur - raccOut.lunghezza;
+            if (sPred >= -6.0 && sPred <= sLand + 12.0 + ev.semiL + o.semiL) return null;
+          }
+          const dxL = o.x - x1, dzL = o.z - z1;
+          if (dxL * dxL + dzL * dzL <= 12.0 * 12.0) return null;
+        }
+        // Evita che due Roadster atterrino contemporaneamente sulla stessa corsia di uscita.
+        for (let k = 0; k < _0x1dd0ff.length; k++) {
+          const alt = _0x1dd0ff[k];
+          if (alt && alt !== c && alt.saltoRot80 && alt.saltoRot80.trOut === trOut) return null;
+        }
+        const altObj = altIsolaRot80.get(rot.id) || 4.0;
+        const hArco = Math.max(6.8, altObj - Y_STRADA + 2.6);
+        const sr = c._srBuf80 || (c._srBuf80 = {});
+        sr.rot = rot; sr.trOut = trOut; sr.raccOut = raccOut; sr.iPercOut = iPercOut; sr.sLand = sLand;
+        sr.x0 = x0; sr.z0 = z0; sr.c1x = c1x; sr.c1z = c1z; sr.c2x = c2x; sr.c2z = c2z;
+        sr.x1 = x1; sr.z1 = z1; sr.fx1 = fx1; sr.fz1 = fz1;
+        sr.t = 0; sr.dur = dur; sr.hArco = hArco; sr.altObj = altObj;
+        sr.vVolo = vVolo; sr.vAtterr = Math.min(vVolo, trOut.vLimite || 10.0);
+        sr.sbuffiEmessi = 0; sr.estendi = false; sr.hyPrev = Y_STRADA; sr.yMax = Y_STRADA;
+        return sr;
+      };
+      // --- citta-nuova-80 funzioni-salto-rotonda fine ---
+
       // Aggiorna posizione, orientamento, ruote, volo/flip/alettone/fiamme Roadster (zero allocazioni).
       let tickScheda6 = 0;
       const applica6 = (dt) => {
         const dtSic = dt > 1e-4 ? dt : 1e-4;
+        let maxLumSotto80 = 0;
         for (let i = 0; i < _0x1dd0ff.length; i++) {
           const c = _0x1dd0ff[i];
           const ev = c && c._ev;
@@ -77903,12 +78453,32 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
           let hy = Y_STRADA;
           let rx = 0;
           let rz = 0;
+          let inSaltoRot80 = false;
 
           if (c.rocket || u.veicolo === "rd") {
             if (dt > 0 && c.cool > 0) c.cool = Math.max(0, c.cool - dt);
+            if (c._rotDecisa80 != null && c._rotDecisa80 !== ev.tratto.id) c._rotDecisa80 = -1;
+// --- citta-nuova-80 salto-rotonde-e-getti inizio ---
+            // 1) Decollo sopra una rotatoria: prima della linea di dare precedenza, v >= 6 m/s, ~35 % con rng locale.
+            if (dt > 0 && !c.fly && !c.saltoRot80 && c.cool <= 0 && !c.flipForzato) {
+              const srNuovo = pianificaSaltoRotonda80(c, ev);
+              if (srNuovo) {
+                ev.fantasma = true;
+                ev.inAtterraggio = false;
+                spostaEvSuTratto80(ev, srNuovo.trOut, srNuovo.sLand, srNuovo.iPercOut);
+                c.saltoRot80 = srNuovo;
+                c.fly = 0.001;
+                c.hold = 0;
+                c.discesa = 0;
+                c.flip = false;
+                c.flipForzato = false;
+                c._sbuffiEmessi80 = 0;
+                statRot80.saltiRotonda++;
+              }
+            }
 // --- citta-nuova-74 roadster-sicura-rotonde inizio ---
             // Decollo Roadster: sopra un veicolo rallentato davanti sulla stessa corsia, o di tanto in tanto in corsa.
-            if (dt > 0 && !c.fly && c.cool <= 0 && ev.tratto.tipo === 0) {
+            if (dt > 0 && !c.fly && !c.saltoRot80 && c.cool <= 0 && ev.tratto.tipo === 0) {
               const remTr74 = ev.tratto.lunghezza - ev.s;
               let decolla = false;
               const lista = ev.tratto.veicoli;
@@ -77927,6 +78497,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
                 c.fly = 0.001;
                 c.hold = 0;
                 c.discesa = 0;
+                c._sbuffiEmessi80 = 0;
                 ev.fantasma = true;
                 ev.inAtterraggio = false;
                 if (!c.flipForzato) c.flip = rngVolo() < 0.45;
@@ -77934,21 +78505,151 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
             }
             let gettiSotto = false;
             let gettiDietro = false;
-            if (c.fly > 0) {
+            let spintaSotto = 0.85;
+            let lumSotto = 1.0;
+            if (c.saltoRot80) {
+              // Salto della rotatoria lungo l'arco di Bézier sopra l'isola centrale fino alla corsia di uscita.
+              const sr = c.saltoRot80;
+              inSaltoRot80 = true;
+              if (!ev.fantasma) ev.fantasma = true;
+              // Mantiene il veicolo logico ancorato al punto di atterraggio previsto mentre vola sull'isola.
+              if (ev.tratto !== sr.trOut) spostaEvSuTratto80(ev, sr.trOut, sr.sLand, sr.iPercOut);
+              else {
+                ev.s = sr.sLand;
+                ev.sAvanti = sr.sLand;
+                ev.x = sr.x1; ev.z = sr.z1; ev.fx = sr.fx1; ev.fz = sr.fz1;
+              }
+              sr.t += dt;
+              const uArc = Math.min(1, sr.t / sr.dur);
+              c.fly = Math.max(0.001, sr.t);
+              const om = 1 - uArc;
+              const px = om * om * om * sr.x0 + 3 * om * om * uArc * sr.c1x + 3 * om * uArc * uArc * sr.c2x + uArc * uArc * uArc * sr.x1;
+              const pz = om * om * om * sr.z0 + 3 * om * om * uArc * sr.c1z + 3 * om * uArc * uArc * sr.c2z + uArc * uArc * uArc * sr.z1;
+              const dtx = 3 * om * om * (sr.c1x - sr.x0) + 6 * om * uArc * (sr.c2x - sr.c1x) + 3 * uArc * uArc * (sr.x1 - sr.c2x);
+              const dtz = 3 * om * om * (sr.c1z - sr.z0) + 6 * om * uArc * (sr.c2z - sr.c1z) + 3 * uArc * uArc * (sr.z1 - sr.c2z);
+              const dl = Math.hypot(dtx, dtz);
+              const tx = dl > 1e-4 ? dtx / dl : sr.fx1;
+              const tz = dl > 1e-4 ? dtz / dl : sr.fz1;
+              c.x = px; c.z = pz; c.fx = tx; c.fz = tz; c.v = sr.vVolo;
+              gettiDietro = true;
+              gettiSotto = true;
+              if (uArc < 0.25) {
+                const k = uArc / 0.25;
+                hy = Y_STRADA + (1 - Math.pow(1 - k, 2.5)) * sr.hArco;
+                rz = 0.12 * Math.sin(Math.PI * k);
+                rx = 0;
+                spintaSotto = 1.32 - 0.18 * k;
+                lumSotto = 1.12;
+                ev.inAtterraggio = false;
+              } else if (uArc < 0.75) {
+                const m = (uArc - 0.25) / 0.5;
+                const sm = Math.sin(Math.PI * m);
+                hy = Y_STRADA + sr.hArco + 0.7 * sm * sm;
+                rz = 0;
+                rx = 0;
+                spintaSotto = 0.85;
+                lumSotto = 1.0;
+                ev.inAtterraggio = false;
+              } else {
+                // Ultimo 25 % del salto: verifica sicurezza e atterraggio stabilizzato morbido.
+                const d = (uArc - 0.75) / 0.25;
+                if (!sr.estendi) {
+                  const margCheck = d < 0.35 ? 3.0 : 1.6;
+                  const libero = motMod.spazioLiberoAtterraggio(motore, ev, margCheck, 0.4, true, 0);
+                  if (!libero) sr.estendi = true;
+                }
+                if (sr.estendi) {
+                  const targetH = Y_STRADA + 6.0;
+                  hy = sr.hyPrev + Math.max(-6.0 * dt, Math.min(8.0 * dt, targetH - sr.hyPrev));
+                  rz = hy < targetH - 0.1 ? 0.06 : 0;
+                  rx = 0;
+                  spintaSotto = 1.0;
+                  lumSotto = 1.05;
+                  ev.inAtterraggio = false;
+                } else {
+                  hy = Y_STRADA + curvaDiscesa80(d) * sr.hArco;
+                  rx = 0;
+                  rz = d < 0.72 ? -0.055 * Math.sin(Math.PI * d / 0.72) : 0;
+                  spintaSotto = 0.85 * 1.42;
+                  lumSotto = 1.4;
+                  ev.inAtterraggio = d >= 0.15 || hy < Y_STRADA + 2.4;
+                  if (sr.sbuffiEmessi === 0 && d >= 0.40) { sbuffiAtterr80.emetti(px, pz, tx, tz, 0.4); sr.sbuffiEmessi = 1; }
+                  else if (sr.sbuffiEmessi === 1 && d >= 0.64) { sbuffiAtterr80.emetti(px, pz, tx, tz, 2.5); sr.sbuffiEmessi = 2; }
+                  else if (sr.sbuffiEmessi === 2 && d >= 0.84) { sbuffiAtterr80.emetti(px, pz, tx, tz, 4.6); sr.sbuffiEmessi = 3; }
+                }
+              }
+              sr.hyPrev = hy;
+              if (hy > sr.yMax) sr.yMax = hy;
+              if (uArc >= 1.0) {
+                const sicuroOra = !sr.estendi && motMod.spazioLiberoAtterraggio(motore, ev, 1.4, 0.35, true, 0);
+                ev.tratto = sr.trOut;
+                ev.s = sr.sLand;
+                ev.sAvanti = sr.sLand;
+                ev.iPerc = sr.iPercOut;
+                ev.x = sr.x1; ev.z = sr.z1; ev.fx = sr.fx1; ev.fz = sr.fz1;
+                ev.xVis = sr.x1; ev.zVis = sr.z1; ev.fxVis = sr.fx1; ev.fzVis = sr.fz1;
+                ev.yawVis = Math.atan2(-sr.fz1, sr.fx1);
+                ev.v = sr.vAtterr;
+                ev._prevTratto33 = sr.raccOut;
+                ev._cambio33 = null;
+                ev.attesaFerma = 0;
+                c.x = sr.x1; c.z = sr.z1; c.fx = sr.fx1; c.fz = sr.fz1; c.v = sr.vAtterr;
+                c.saltoRot80 = null;
+                if (sicuroOra) {
+                  c.fly = 0;
+                  c.discesa = 0;
+                  c.hold = 0;
+                  c.cool = 6;
+                  c.flip = false;
+                  c.flipForzato = false;
+                  c._sbuffiEmessi80 = 0;
+                  ev.fantasma = false;
+                  ev.inAtterraggio = false;
+                  hy = Y_STRADA;
+                  rx = 0;
+                  rz = 0;
+                  gettiDietro = false;
+                  gettiSotto = false;
+                  statRot80.atterraggiRotonda++;
+                } else {
+                  // Corsia di uscita occupata all'ultimo: prosegue in volo sulla corsia di uscita senza scatti.
+                  c.fly = 2.6;
+                  c.discesa = 0;
+                  c.hold = 0;
+                  c.flip = false;
+                  c.flipForzato = false;
+                  c._sbuffiEmessi80 = 0;
+                  ev.fantasma = true;
+                  ev.inAtterraggio = false;
+                  hy = Math.max(hy, Y_STRADA + 4.5);
+                  rx = 0;
+                  rz = 0;
+                  gettiDietro = true;
+                  gettiSotto = true;
+                  spintaSotto = 0.9;
+                  lumSotto = 1.0;
+                }
+              }
+            } else if (c.fly > 0) {
               if (!ev.fantasma) ev.fantasma = true;
               if (c.fly < 0.06 && !c.flipForzato && !c.flip) c.flip = rngVolo() < 0.45;
               const tSal = 1.1, tCro = 2.6, tDis = 1.2, maxHold = 6.0;
               gettiDietro = true;
+              // I 4 getti sotto la scocca restano SEMPRE accesi per tutta la durata del volo (decollo, quota/flip, discesa).
+              gettiSotto = true;
               if (c.fly < tSal) {
                 c.fly += dt;
                 const k = Math.min(1, c.fly / tSal);
                 hy = Y_STRADA + (1 - Math.pow(1 - k, 2.5)) * 6;
-                rz = 0.1;
-                gettiSotto = true;
+                rz = 0.1 * Math.sin(Math.PI * k);
+                spintaSotto = 1.32 - 0.18 * k;
+                lumSotto = 1.12;
                 ev.inAtterraggio = false;
               } else if (c.fly < tCro) {
                 c.fly += dt;
                 hy = Y_STRADA + 6;
+                spintaSotto = 0.85;
+                lumSotto = 1.0;
                 ev.inAtterraggio = false;
                 if (c.flip) {
                   const k = Math.min(1, (c.fly - tSal) / (tCro - tSal));
@@ -77974,36 +78675,50 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
                       c.cool = 6;
                       c.flip = false;
                       c.flipForzato = false;
+                      c._sbuffiEmessi80 = 0;
                       ev.fantasma = false;
                       ev.inAtterraggio = false;
                       ev.sAvanti = ev.s;
                       ev.attesaFerma = 0;
                       hy = Y_STRADA;
+                      rx = 0;
+                      rz = 0;
                       gettiDietro = false;
+                      gettiSotto = false;
                     } else {
                       c.discesa = Math.max(0, tDis - dt * 3);
                       c.hold = (c.hold || 0) + dt;
-                      const k = c.discesa / tDis;
-                      hy = Y_STRADA + (1 - k * k * (3 - 2 * k)) * 6;
-                      rz = 0.06;
-                      gettiSotto = true;
+                      const d = c.discesa / tDis;
+                      hy = Y_STRADA + curvaDiscesa80(d) * 6;
+                      rz = 0.05;
+                      spintaSotto = 1.2;
+                      lumSotto = 1.25;
                     }
                   } else {
-                    const k = c.discesa / tDis;
-                    hy = Y_STRADA + (1 - k * k * (3 - 2 * k)) * 6;
-                    rz = -0.06;
-                    gettiSotto = true;
+                    const d = c.discesa / tDis;
+                    hy = Y_STRADA + curvaDiscesa80(d) * 6;
+                    rx = 0;
+                    rz = d < 0.72 ? -0.055 * Math.sin(Math.PI * d / 0.72) : 0;
+                    spintaSotto = 0.85 * 1.42;
+                    lumSotto = 1.4;
+                    if ((c._sbuffiEmessi80 || 0) === 0 && d >= 0.40) { sbuffiAtterr80.emetti(c.x, c.z, c.fx, c.fz, 0.4); c._sbuffiEmessi80 = 1; }
+                    else if (c._sbuffiEmessi80 === 1 && d >= 0.64) { sbuffiAtterr80.emetti(c.x, c.z, c.fx, c.fz, 2.5); c._sbuffiEmessi80 = 2; }
+                    else if (c._sbuffiEmessi80 === 2 && d >= 0.84) { sbuffiAtterr80.emetti(c.x, c.z, c.fx, c.fz, 4.6); c._sbuffiEmessi80 = 3; }
                   }
                 } else {
                   c.hold = (c.hold || 0) + dt;
                   if (c.discesa > 0) {
                     c.discesa = Math.max(0, c.discesa - dt * 1.6);
-                    const k = c.discesa / tDis;
-                    hy = Y_STRADA + (1 - k * k * (3 - 2 * k)) * 6;
-                    rz = 0.08;
-                    gettiSotto = true;
+                    const d = c.discesa / tDis;
+                    if (d < 0.35) c._sbuffiEmessi80 = 0;
+                    hy = Y_STRADA + curvaDiscesa80(d) * 6;
+                    rz = 0.06;
+                    spintaSotto = 1.15;
+                    lumSotto = 1.15;
                   } else {
                     hy = Y_STRADA + 6;
+                    spintaSotto = 0.85;
+                    lumSotto = 1.0;
                   }
                 }
                 ev.inAtterraggio = !!(c.fly > 0 && c.discesa > 0 && hy < Y_STRADA + 2.4);
@@ -78012,6 +78727,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
               ev.inAtterraggio = false;
             }
 // --- citta-nuova-74 roadster-sicura-rotonde fine ---
+// --- citta-nuova-80 salto-rotonde-e-getti fine ---
             if (typeof aggiornaGettiFlip === "function") aggiornaGettiFlip(c, dt, rx);
             const ala = u.ala;
             if (ala) {
@@ -78040,18 +78756,31 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
               ala.position.y = 0.78 + A.t * 0.55;
               for (let m = 0; m < A.mont.length; m++) A.mont[m].scale.y = 0.02 + A.t * 0.45;
             }
+            // --- citta-nuova-80 fiamme-sotto inizio ---
             const fiamme = u.flames;
             if (fiamme) {
+              if (gettiSotto && lumSotto > maxLumSotto80) maxLumSotto80 = lumSotto;
               for (let f = 0; f < fiamme.length; f++) {
                 const fl = fiamme[f];
-                const vis = fl.userData.rear ? gettiDietro : gettiSotto;
-                fl.visible = vis;
-                if (vis) {
-                  const k = 0.75 + rngVolo() * 0.5;
-                  fl.scale.set(k, k, k);
+                if (fl.userData.rear) {
+                  fl.visible = gettiDietro;
+                  if (gettiDietro) {
+                    const k = 0.75 + rngVolo() * 0.5;
+                    fl.scale.set(k, k, k);
+                  }
+                } else {
+                  fl.visible = gettiSotto;
+                  if (gettiSotto) {
+                    const tremL = 0.90 + rngRot80() * 0.20;
+                    const tremR = 0.94 + rngRot80() * 0.12;
+                    const scL = spintaSotto * tremL;
+                    const scR = (0.85 + 0.15 * spintaSotto) * tremR;
+                    fl.scale.set(scR, scL, scR);
+                  }
                 }
               }
             }
+            // --- citta-nuova-80 fiamme-sotto fine ---
           }
 
           c.hy = hy;
@@ -78062,7 +78791,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
           c.g.rotation.x = rx;
           c.g.rotation.z = rz;
 // --- citta-nuova-33 posa-fluida-veicoli inizio ---
-          if (ev.xVis != null && ev.zVis != null && ev.yawVis != null) {
+          if (!inSaltoRot80 && ev.xVis != null && ev.zVis != null && ev.yawVis != null) {
             c.x = ev.xVis;
             c.z = ev.zVis;
             c.fx = ev.fxVis;
@@ -78080,6 +78809,14 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
             }
           }
         }
+        // --- citta-nuova-80 aggiorna-materiali-sbuffi inizio ---
+        if (typeof RD_MAT_SOTTO80 !== "undefined" && RD_MAT_SOTTO80 && RD_MAT_SOTTO80.blu && maxLumSotto80 > 0) {
+          const tremOp = 0.90 + rngRot80() * 0.20;
+          RD_MAT_SOTTO80.blu.opacity = Math.min(1.0, 0.70 * maxLumSotto80 * tremOp);
+          RD_MAT_SOTTO80.alone.opacity = Math.min(0.75, 0.34 * maxLumSotto80 * tremOp);
+        }
+        sbuffiAtterr80.aggiorna(dt);
+        // --- citta-nuova-80 aggiorna-materiali-sbuffi fine ---
 
         // Aggiorna la velocità in tempo reale nella scheda se un veicolo è aperto.
         if (dt > 0 && typeof _0x4e25f2 !== "undefined" && _0x4e25f2 && _0x4e25f2.v && typeof _0xad5652 !== "undefined" && _0xad5652 && !_0xad5652.hidden) {
@@ -78104,7 +78841,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
       // --- citta-nuova-10 inizio ---
       let mobilita10 = null, aggiornaMobilita10 = () => {}, posaMobilita10 = () => {};
       if (typeof _0x229859 !== "undefined" && Array.isArray(_0x229859)) {
-        const mod10 = await import(baseTraffico + "m-be97076b1f/pedoni-bici.js");
+        const mod10 = await import(baseTraffico + "m-560ad2bb79/pedoni-bici.js");
         const ingombri10 = {
           box: solidiNuoviBox, ruotati: solidiPedoniRuotati10,
           cer: [...solidiNuoviCer, ...posLampioni.map(p => ({...p,r:.22})),
@@ -78688,7 +79425,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
   }
   // --- citta-nuova-06 fine ---
 // --- citta-nuova-41 vetrine inizio ---
-  const modInterni41=await import(base32 + "m-be97076b1f/interni41.js");
+  const modInterni41=await import(base32 + "m-560ad2bb79/interni41.js");
   const hide41={value:bassa||QA.i<=1?1:0};
   INT.sagomeQualita.push(hide41);
   const interni41=modInterni41.creaInterni41(THREE,{

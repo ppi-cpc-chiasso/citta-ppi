@@ -1,3 +1,4 @@
+import { geometriaSegni69 } from './segnaletica69.js';
 import { inZebra } from './segnaletica.js';
 import { distanza32 } from './viabilita32.js';
 
@@ -8,7 +9,17 @@ export function stessoBraccio(a, b) {
   return (a.tipo === 'nome' || b.tipo === 'nome' ? Math.abs(verso) : verso) > .7;
 }
 
-export function preparaPali(piano, linea, { viabilita, postoLibero = () => true, zebre = [] } = {}) {
+// --- citta-nuova-72 posa dei cartelli inizio ---
+function termina72(passi) {
+  let passo;
+  do { passo = passi.next(); } while (!passo.done);
+  return passo.value;
+}
+
+export function preparaPali(...argomenti) {
+  return termina72(passiPali72(...argomenti));
+}
+function* passiPali72(piano, linea, { viabilita, postoLibero = () => true, zebre = [] } = {}) {
   const distanza = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   const ordine = { fermata: 0, semaforo: 1, precedenza: 2, freccia: 3, attraversamento51: 4, divieto51: 4, preavviso51: 4, nome: 5 };
   const manovre = new Map();
@@ -48,32 +59,94 @@ export function preparaPali(piano, linea, { viabilita, postoLibero = () => true,
   // Si posano prima i pali vincolati ai portali e alle pensiline, poi quelli sui bracci.
   gruppi.sort((a, b) => Number(b[0].y51 != null) - Number(a[0].y51 != null));
   const pali = [];
-  const cigli = (viabilita?.bordo || []).map(p => [...p, p[0]]);
-  const passi = Array.from({ length: 20 }, (_, i) => (i + 1) * .5);
+  // Basta il ciglio più vicino: la seconda prova escludeva ogni ciglio sotto 50 cm.
+  const celle = new Map(), lato = 4, fascia = .75;
+  for (const anello of viabilita?.bordo || []) {
+    for (let i = 0, j = anello.length - 1; i < anello.length; j = i++) {
+      const a = anello[j], b = anello[i], segmento = [a,b];
+      for (let x = Math.floor((Math.min(a[0],b[0])-fascia)/lato); x <= Math.floor((Math.max(a[0],b[0])+fascia)/lato); x++) {
+        for (let z = Math.floor((Math.min(a[1],b[1])-fascia)/lato); z <= Math.floor((Math.max(a[1],b[1])+fascia)/lato); z++) {
+          const chiave = x + "," + z;
+          if (!celle.has(chiave)) celle.set(chiave, []);
+          celle.get(chiave).push(segmento);
+        }
+      }
+    }
+  }
+  const aDistanzaDalCiglio = (x,z) => {
+    let minima = Infinity;
+    for (const s of celle.get(Math.floor(x/lato) + "," + Math.floor(z/lato)) || []) {
+      minima = Math.min(minima, distanza32(x,z,s));
+    }
+    return minima >= .5 && minima <= fascia;
+  };
+// --- citta-nuova-73 pali-cono-zebra inizio ---
+  const celleArchi73 = new Map(), rCono73 = .85;
+  for (const b of viabilita?.bocche || []) {
+    const arco = b.arco?.length > 4 ? b.arco.slice(2, -2) : b.arco;
+    if (!arco || arco.length < 2) continue;
+    for (let i = 1; i < arco.length; i++) {
+      const a = arco[i - 1], c = arco[i], seg = [a, c];
+      for (let x = Math.floor((Math.min(a[0], c[0]) - rCono73) / lato); x <= Math.floor((Math.max(a[0], c[0]) + rCono73) / lato); x++) {
+        for (let z = Math.floor((Math.min(a[1], c[1]) - rCono73) / lato); z <= Math.floor((Math.max(a[1], c[1]) + rCono73) / lato); z++) {
+          const chiave = x + "," + z;
+          if (!celleArchi73.has(chiave)) celleArchi73.set(chiave, []);
+          celleArchi73.get(chiave).push(seg);
+        }
+      }
+    }
+  }
+  const inConoSvolta73 = (x, z) => {
+    for (const s of celleArchi73.get(Math.floor(x / lato) + "," + Math.floor(z / lato)) || []) {
+      if (distanza32(x, z, s) < rCono73) return true;
+    }
+    return false;
+  };
+  const zebreVicine73 = ref => {
+    const cands = zebre.filter(zb => {
+      if (Math.hypot(zb.cx - ref.x, zb.cz - ref.z) > 12) return false;
+      const tx = zb.tx ?? zb.dx ?? 1, tz = zb.tz ?? zb.dz ?? 0;
+      if (Math.abs(tx * ref.fx + tz * ref.fz) <= .7) return false;
+      return (ref.x - zb.cx) * ref.fx + (ref.z - zb.cz) * ref.fz <= 2;
+    });
+    if (!cands.length) return [];
+    cands.sort((a, b) => Math.hypot(a.cx - ref.x, a.cz - ref.z) - Math.hypot(b.cx - ref.x, b.cz - ref.z));
+    return [cands[0]];
+  };
+  const passi = Array.from({ length: 24 }, (_, i) => (i + 1) * .5);
   const traversi = [0, ...Array.from({ length: 14 }, (_, i) => [-(i + 1) * .15, (i + 1) * .15]).flat()];
   for (const supporti of gruppi) {
+    yield;
     const [s] = supporti;
     let posto = s;
-    const trovaPosto = (ref, paliEsistenti) => {
+    const trovaPosto = (ref, paliEsistenti, lista = [ref]) => {
       const libero = (x, z) => paliEsistenti.every(p => !stessoBraccio(p, ref) || distanza(p, { x, z }) >= 6) &&
         !inZebra(x, z, zebre, .1) && postoLibero(x, z, .14);
+      const vuolePedoni = lista.some(v => v.tipo === 'attraversamento51');
+      const vuoleFuoriCono = vuolePedoni || lista.some(v => v.tipo === 'precedenza');
+      const zbRef = vuolePedoni ? zebreVicine73(ref) : [];
+      const arretrato = (x, z) => !zbRef.length || zbRef.every(zb => {
+        const bordo = zb.tx != null ? (zb.hl || 1.5) + .35 : Math.max(1.85, (zb.hl || 2) - .15);
+        return (x - zb.cx) * ref.fx + (z - zb.cz) * ref.fz <= -bordo;
+      });
+      const modi = vuoleFuoriCono
+        ? [[true, true, vuolePedoni], [true, false, vuolePedoni], [true, false, false], [false, false, false]]
+        : [[true, false, false], [false, false, false]];
       // Il contorno unito coincide con il ciglio visibile, anche sui raccordi dei nodi.
-      for (const vicino of [true, false]) {
+      for (const [vicino, fuoriCono, primaZebra] of modi) {
         for (const u of [0, ...passi.map(d => -d), ...passi]) for (const v of traversi) {
           const x = ref.x + ref.fx * u - ref.fz * v, z = ref.z + ref.fz * u + ref.fx * v;
           if (!libero(x, z)) continue;
-          if (vicino && !cigli.some(p => {
-            const d = distanza32(x, z, p);
-            return d >= .5 && d <= .75;
-          })) continue;
-          if (vicino && cigli.some(p => distanza32(x, z, p) < .5)) continue;
+          if (vicino && !aDistanzaDalCiglio(x, z)) continue;
+          if (primaZebra && !arretrato(x, z)) continue;
+          if (fuoriCono && inConoSvolta73(x, z)) continue;
           return { ...ref, x, z };
         }
       }
       return null;
     };
     if (viabilita && s.y51 == null) {
-      const trovato = trovaPosto(s, pali);
+      const trovato = trovaPosto(s, pali, supporti);
       if (trovato) posto = trovato;
     }
     const basePalo = { ...posto, supporti, base: s.y51 ?? (s.tipo === 'fermata' ? .18 : .119), fine: 0 };
@@ -82,7 +155,7 @@ export function preparaPali(piano, linea, { viabilita, postoLibero = () => true,
       ? supporti.filter(x => x.tipo === 'attraversamento51') : [];
     if (pedoni.length) {
       const pRef = pedoni[0];
-      const postoPedoni = trovaPosto(pRef, [...pali, basePalo]);
+      const postoPedoni = trovaPosto(pRef, [...pali, basePalo], pedoni);
       if (postoPedoni) {
         basePalo.supporti = supporti.filter(x => x.tipo !== 'attraversamento51');
         pali.push(basePalo);
@@ -92,14 +165,19 @@ export function preparaPali(piano, linea, { viabilita, postoLibero = () => true,
     }
     pali.push(basePalo);
   }
+// --- citta-nuova-73 pali-cono-zebra fine ---
   return pali;
 }
 
 // Compito 09: geometrie della segnaletica e delle fermate, raccolte per materiale.
-export function disegnaSegnaletica(C, merge, piano, linea, parent, informazioni, stalliSeparati, opzioni) {
+export function disegnaSegnaletica(...argomenti) {
+  return termina72(passiArredo72(...argomenti));
+}
+export function* passiArredo72(C, merge, piano, linea, parent, informazioni, stalliSeparati, opzioni) {
+// --- citta-nuova-72 posa dei cartelli fine ---
   const g = new C.Group(); g.name = 'Città nuova · segnaletica e Linea 1'; parent.add(g);
   const opache = [], terra = [], vetri = [], targhe = [], luci = [], ostacoli = [], col = new C.Color();
-  const posa = new C.Object3D(), cartelli = [], pali = preparaPali(piano, linea, opzioni);
+  const posa = new C.Object3D(), cartelli = [], pali = yield* passiPali72(piano, linea, opzioni);
   function aggiungi(geo, lista, colore, x, y, z, ry = 0) {
     let b = geo.index ? geo.toNonIndexed() : geo;
     if (b !== geo) geo.dispose();
@@ -120,21 +198,27 @@ export function disegnaSegnaletica(C, merge, piano, linea, parent, informazioni,
       aggiungi(geo, lista, colore, x, y, z, ry);
     } else box(x, y, z, w, 0.18, l, colore, ry, lista);
   };
-  for (const l of piano.linee) {
-    if (l.curva49c) {
-      const geo = new C.BufferGeometry();
-      geo.setAttribute('position', new C.Float32BufferAttribute(l.punti35.flatMap(([x,z]) => [x,l.y,z]), 3));
-      geo.setIndex([0,2,1,0,3,2]);
-      geo.computeVertexNormals();
-      aggiungi(geo, terra, '#ffffff', 0, 0, 0);
-    } else tratto(l.a, l.b, l.larghezza, l.tipo === "bici" ? "#fff4c8" : "#f5f1de", terra, l.y || 0.19);
-  }
+  if (piano.vernice69) {
+    aggiungi(geometriaSegni69(C,piano.vernice69.segni),terra,'#ffffff',0,0,0);
+  } else {
+    for (const l of piano.linee) {
+      if (l.curva49c) {
+        const geo = new C.BufferGeometry();
+        geo.setAttribute('position', new C.Float32BufferAttribute(l.punti35.flatMap(([x,z]) => [x,l.y,z]), 3));
+        const indici=[];
+        for(let i=2;i<l.punti35.length;i++)indici.push(0,i,i-1);
+        geo.setIndex(indici);
+        geo.computeVertexNormals();
+        aggiungi(geo, terra, '#ffffff', 0, 0, 0);
+      } else tratto(l.a, l.b, l.larghezza, l.tipo === "bici" ? "#fff4c8" : "#f5f1de", terra, l.y || 0.19);
+    }
 // --- citta-nuova-35 triangoli inizio ---
-  for(const t of piano.triangoli35||[]){const geo=new C.BufferGeometry();geo.setAttribute('position',new C.Float32BufferAttribute(t.punti.flatMap(p=>[p[0],.207,p[1]]),3));geo.setIndex([0,2,1]);geo.computeVertexNormals();aggiungi(geo,terra,'#ffffff',0,0,0);}
+    for(const t of piano.triangoli35||[]){const geo=new C.BufferGeometry();geo.setAttribute('position',new C.Float32BufferAttribute(t.punti.flatMap(p=>[p[0],.207,p[1]]),3));geo.setIndex([0,2,1]);geo.computeVertexNormals();aggiungi(geo,terra,'#ffffff',0,0,0);}
 // --- citta-nuova-35 triangoli fine ---
-  // Zebre e arresti appartengono al solo disegno del compito 08.
+  }
+  // Le frecce dei piani precedenti conservano la loro geometria.
   function simbolo(p, dx, dz) { return { x: p.x + p.fx * dx - p.fz * dz, z: p.z + p.fz * dx + p.fx * dz }; }
-  for (const f of piano.frecce) for (const dir of f.direzioni) {
+  for (const f of piano.vernice69 ? [] : piano.frecce) for (const dir of f.direzioni) {
     const laterale = (f.direzioni.indexOf(dir) - (f.direzioni.length - 1) / 2) * 0.65;
     const a = simbolo(f, -1.5, laterale), b = simbolo(f, dir ? 0.1 : 1.1, laterale), c = simbolo(f, dir ? 0.5 : 1.5, laterale + dir * 0.5);
     tratto(a, b, 0.16); tratto(b, c, 0.16);
@@ -143,6 +227,7 @@ export function disegnaSegnaletica(C, merge, piano, linea, parent, informazioni,
     tratto(c, simbolo(p, -0.6, -0.4), 0.18); tratto(c, simbolo(p, -0.6, 0.4), 0.18);
   }
   for (const p of piano.bici) {
+    yield;
     for (const off of [-0.65, 0.65]) {
       const c = simbolo(p, off, 0);
       for (let i = 0; i < 12; i++) {
@@ -331,6 +416,7 @@ export function disegnaSegnaletica(C, merge, piano, linea, parent, informazioni,
     return h;
   }
   for (const palo of pali) {
+    yield;
     const segnale = palo.supporti.find(s => s.tipo === 'semaforo');
     const fermata = palo.supporti.some(s => s.tipo === 'fermata') && informazioni;
     let sotto = palo.base + 2.22;
@@ -373,6 +459,7 @@ export function disegnaSegnaletica(C, merge, piano, linea, parent, informazioni,
   }
   let contatto = null;
   for (const f of linea.fermate) {
+    yield;
     const ry = Math.atan2(-f.fz, f.fx);
     const p = (u, v) => simbolo(f, u, v);
     const base = p(0, 0); box(base.x, 0.14, base.z, 7, 0.08, 1.7, '#c7c5bd', ry);

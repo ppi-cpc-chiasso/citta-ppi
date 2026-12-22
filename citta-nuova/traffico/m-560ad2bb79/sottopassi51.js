@@ -3,6 +3,7 @@ import clip from './poligoni39.js';
 import {area35, geometria35, nastro35, offset35} from './viabilita35.js';
 import {dentro32, distanza32} from './viabilita32.js';
 import {puntoVia} from './segnaletica.js';
+import {SEMILATO_SEGNI68} from './bivi68.js';
 
 export const QUOTA_PISTA = .130;
 export const INTRADOSSO = -.30;
@@ -84,13 +85,17 @@ export function preparaSottopassi51(mappa) {
     };
     return {...c,inizio:stazione(a),fine:stazione(b),profondita};
   });
-  const inizio = portali[0].inizio-54;
-  const fine = portali[1].fine+54;
+  // Anticipa la discesa sotto il bordo della rotatoria est e conserva la quota dei portali.
+  const lunghezzaDiscesa = 60, lunghezzaSalita = 54;
+  const inizio = portali[0].inizio-lunghezzaDiscesa;
+  const fine = portali[1].fine+lunghezzaSalita;
   if(inizio<0||fine>lunghezza)throw Error('Spazio insufficiente per le rampe 51');
   const quota = s => {
-    const t = Math.max(0,Math.min(1,(s-inizio)/54,(fine-s)/54));
-    // Raccordo verticale simmetrico di 2 m: pendenza massima 2,97/52.
-    const r=2/54, u=Math.min(t,1-t);
+    const latoDiscesa = s < portali[0].inizio;
+    const lunghezzaRampa = latoDiscesa ? lunghezzaDiscesa : lunghezzaSalita;
+    const t = Math.max(0,Math.min(1,(latoDiscesa ? s-inizio : fine-s)/lunghezzaRampa));
+    // Raccordo verticale simmetrico di 2 m: pendenza massima della salita 2,97/52.
+    const r=2/lunghezzaRampa, u=Math.min(t,1-t);
     const f=u<r ? u*u/(2*r*(1-r)) : (u-r/2)/(1-r);
     return QUOTA_PISTA+(FONDO-QUOTA_PISTA)*(t>.5?1-f:f);
   };
@@ -239,6 +244,7 @@ export function incidiLungolago51(T,gruppo,p) {
 // La linea si misura dal primo bordo incontrato. La sagoma finisce sull'asse
 // locale e viene ritagliata solo dove la carreggiata si stringe o curva.
 export function arresti51(T,mappa,piano,zb,y,posa) {
+  if (zb.bivio68) return [];
   const strada=mappa.strade.find(s=>s.id===zb.stradaId);
   const asf=piano.asfalto51??=asfalto(piano);
   return [1,-1].map(dir=>{
@@ -247,9 +253,12 @@ export function arresti51(T,mappa,piano,zb,y,posa) {
     const {x,z,fx,fz}=puntoVia(strada.punti,sDist);
     const c={cx:x,cz:z,tx:fx,tz:fz,px:-fz,pz:fx};
     const larg=strada.larghezza/2;
-    const pol=[proietta(c,-.225,0),proietta(c,.225,0),proietta(c,.225,larg*dir),proietta(c,-.225,larg*dir)];
+    const margine=mappa.nodi.some(n=>n.bivio68
+      && Math.abs(x-n.x)<SEMILATO_SEGNI68 && Math.abs(z-n.z)<SEMILATO_SEGNI68) ? .30 : 0;
+    const min=margine*dir, max=(larg-margine)*dir;
+    const pol=[proietta(c,-.225,min),proietta(c,.225,min),proietta(c,.225,max),proietta(c,-.225,max)];
     const impronta=clip.intersection([[pol]],asf);
-    posa(geometria35(T,aperti(impronta),[],y),'strisce');
+    posa?.(geometria35(T,aperti(impronta),[],y),'strisce');
     const [sx,sz]=proietta(c,0,larg*dir/2);
     return {x:sx,z:sz,tx:fx,tz:fz,dir,larg,stradaId:zb.stradaId,sDist,spessore:.45,punti35:pol,
       impronta,versoNodo:zb.dirVersoNodo===0||zb.dirVersoNodo===dir};

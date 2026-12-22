@@ -1,6 +1,9 @@
 // Compito 10: corsie bidirezionali in sede propria e collegamenti geometrici ai flussi auto.
 import { campionaTratto } from './rete.js';
 import {quotaPista51,QUOTA_PISTA} from './sottopassi51.js';
+// --- citta-nuova-83 import attraversamenti inizio ---
+import {profiliAttraversamenti83,quotaAttraversamenti83} from './ciclabile42b.js';
+// --- citta-nuova-83 import attraversamenti fine ---
 function profilo(punti) { const s=[0];for(let i=1;i<punti.length;i++)s.push(s[i-1]+Math.hypot(punti[i][0]-punti[i-1][0],punti[i][1]-punti[i-1][1]));return {punti,s,lunghezza:s.at(-1)}; }
 function punto(p,s,out){let i=1;while(i<p.s.length-1&&p.s[i]<s)i++;const a=p.punti[i-1],b=p.punti[i],l=p.s[i]-p.s[i-1],u=Math.max(0,Math.min(1,(s-p.s[i-1])/l));out[0]=a[0]+(b[0]-a[0])*u;out[1]=a[1]+(b[1]-a[1])*u;out[2]=(b[0]-a[0])/l;out[3]=(b[1]-a[1])/l;return out;}
 export function circuitoPista(punti) {
@@ -38,7 +41,16 @@ export function preparaPiste(mappa,terreno) {
     }
 // --- citta-nuova-42b innesti-dopo fine ---
     const pista=circuitoPista(via);pista.id=0;
-    if(mappa.sottopassi51)pista.y51=Float32Array.from(pista.x,(x,i)=>quotaPista51(mappa.sottopassi51,x,pista.z[i]));
+    // --- citta-nuova-83 quote pista attraversamenti inizio ---
+    const asfalto83=mappa.sottopassi51?.asfalto||(terreno?.leggi?((x,z)=>Boolean(terreno.leggi(x,z)&1)):null);
+    const profili83=profiliAttraversamenti83(mappa,asfalto83,8);
+    if(mappa.sottopassi51||profili83.length){
+      pista.y51=Float32Array.from(pista.x,(x,i)=>{
+        const base=mappa.sottopassi51?quotaPista51(mappa.sottopassi51,x,pista.z[i]):QUOTA_PISTA;
+        return quotaAttraversamenti83(profili83,x,pista.z[i],base);
+      });
+    }
+    // --- citta-nuova-83 quote pista attraversamenti fine ---
 // --- citta-nuova-42b doppio-senso inizio ---
     if(mappa.attraversamenti42b)pista.doppiaSede42b=true;
 // --- citta-nuova-42b doppio-senso fine ---

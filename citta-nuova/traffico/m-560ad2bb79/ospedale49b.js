@@ -120,28 +120,18 @@ function arcoSinistra(P, h, R, ang) {
 function raccordoValle(s, n, rov) {
   const angolo = 34 * Math.PI / 180;
   const pts = s.punti.map((p) => [p[0], p[1]]);
-  let taglio = 1;
-  let A = pts[1];
-  let h0 = 0;
-  let acc = 0;
-  for (let i = 1; i < pts.length; i++) {
-    const passo = ipot(pts[i], pts[i - 1]);
-    if (acc + passo >= 28) {
-      const u = (28 - acc) / (passo || 1);
-      A = [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * u, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * u];
-      h0 = Math.atan2(pts[i][1] - pts[i - 1][1], pts[i][0] - pts[i - 1][0]);
-      taglio = i;
-      break;
-    }
-    acc += passo;
-  }
+  // --- citta-nuova-71 braccio-valle-radiale inizio ---
+  // Esce radiale da r-ovest a -165° con tratto rettilineo di 30 m così entrambi i raccordi (14 e 17 m)
+  // tangono il braccio dritto, senza rigonfiamenti né perdita della zebra, arrivando a j-valle a 34°.
+  const h0 = -165 * Math.PI / 180;
+  const A = [rov.x + Math.cos(h0) * 30, rov.z + Math.sin(h0) * 30];
   const dh = angoloNorm(angolo + Math.PI - h0);
   let scelto = null;
-  for (let decimi = 460; decimi <= 560; decimi += 2) {
+  for (let decimi = 50; decimi <= 650; decimi += 2) {
     const a = decimi / 10 * Math.PI / 180;
     const b = a - dh;
-    if (b < 0.2) continue;
-    const p1 = arcoDestra(A, h0, 12, a);
+    if (b < 0.05) continue;
+    const p1 = arcoDestra(A, h0, 14, a);
     const p2 = arcoSinistra(p1[p1.length - 1], h0 + a, 14, b);
     const E = p2[p2.length - 1];
     const dx = E[0] - n.x;
@@ -155,7 +145,8 @@ function raccordoValle(s, n, rov) {
   const S = [n.x + Math.cos(angolo) * scelto.lungo, n.z + Math.sin(angolo) * scelto.lungo];
   const curva = dedup([...scelto.p1, ...scelto.p2.slice(1)]);
   curva[curva.length - 1] = S;
-  const out = dedup([...pts.slice(0, taglio), A, ...curva, [n.x, n.z]]);
+  const out = dedup([[rov.x, rov.z], A, ...curva, [n.x, n.z]]);
+  // --- citta-nuova-71 braccio-valle-radiale fine ---
   out[0] = [rov.x, rov.z];
   out[out.length - 1] = [n.x, n.z];
   return out;

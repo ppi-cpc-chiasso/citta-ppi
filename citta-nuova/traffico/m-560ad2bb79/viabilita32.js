@@ -15,9 +15,13 @@ import {compilaIncroci, costruisciAdiacenzeGrafo} from './incroci.js';
 import {compilaRotonde} from './rotonde.js';
 import {puntoVia} from './segnaletica.js';
 // --- citta-nuova-35 import-piano inizio ---
-import {compilaPiano35} from './viabilita35.js';
+import {compilaPiano35, fontiSuperfici35, unione35} from './viabilita35.js';
+// --- citta-nuova-71 import-marciapiedi inizio ---
+import {arrotondaMarciapiedi71} from './raccordi70.js';
+// --- citta-nuova-71 import-marciapiedi fine ---
 // --- citta-nuova-35 import-piano fine ---
 import {preparaBivi49} from './bivi49.js';
+import {preparaBivi68} from './bivi68.js';
 import {preparaOspedale49b} from './ospedale49b.js';
 import {preparaCurve49c} from './curve49c.js';
 
@@ -70,6 +74,8 @@ export function preparaMappa32(m) {
     ]
   };
 // --- citta-nuova-43 ospedale-mappa fine ---
+  // Dopo lo smoothing: la rotatoria e i T non vengono più raddrizzati.
+  if(m.viabilita39)preparaBivi49(m);
   // Una rete continua sul lago. I frammenti dei viali vengono soppressi, non chiusi a circuito.
   // I due rami già previsti sulle penisole si innestano sul punto più vicino della dorsale.
   const main=m.lungolago.pistaBici;
@@ -81,11 +87,20 @@ export function preparaMappa32(m) {
 // --- citta-nuova-42b itinerario inizio ---
   if(m.viabilita39)deviaPiste42b(m);
 // --- citta-nuova-42b itinerario fine ---
-  // Dopo lo smoothing: la rotatoria e i T non vengono più raddrizzati.
-  if(m.viabilita39)preparaBivi49(m);
   // Via continua davanti all'ospedale: dopo i bivi, così la curva non viene riscritta.
   preparaOspedale49b(m);
   if(m.viabilita39)preparaCurve49c(m);
+  if(m.viabilita39)preparaBivi68(m);
+  if(m.viabilita35) {
+    const rotonde = new Set(m.nodi.filter(n=>n.tipo==='rotonda').map(n=>n.id));
+    for(const s of m.strade) {
+      if(s.larghezza === 14 && s.corsie === 4) s.offsetCorsie32 = [1.65,4.8];
+      if(s.larghezza === 6.5 && (rotonde.has(s.da)||rotonde.has(s.a))) s.larghezza = 7.8;
+      if(s.id==='arco-med-2') s.larghezza = 10;
+      if(s.id==='via-trasv-2') s.larghezza = 9.6;
+      if(s.id==='viale-ovest-3') s.offsetCorsie32 = [2.2];
+    }
+  }
   return m;
 }
 // Raccordo esatto fra cerchio esterno e bordo rettilineo del braccio: R=12 m.
@@ -135,10 +150,35 @@ function* passiViabilita34(m) {
   const rete31=compilaReteStradale(m);compilaIncroci(rete31);compilaRotonde(rete31);costruisciAdiacenzeGrafo(rete31);
 // --- citta-nuova-34 rete-unica-dopo inizio ---
 */
-  const rete31=compilaReteStradale(m);yield;yield* passiCompilaIncroci34(rete31);yield* passiCompilaRotonde34(rete31);costruisciAdiacenzeGrafo(rete31);
+  const rete31=compilaReteStradale(m);
+  yield;
+  yield* passiCompilaIncroci34(rete31);
+  let contorni;
+  if (m.viabilita35) {
+    const f = fontiSuperfici35(m,rete31);
+    const unisci = poligoni => unione35(poligoni,m.viabilita39).map(p=>
+      p.filter((v,i)=>Math.hypot(v[0]-p[(i+p.length-1)%p.length][0],v[1]-p[(i+p.length-1)%p.length][1])>.0001)
+    ).filter(p=>p.length>=3);
+    const bordo = unisci(f.asfalto.map(s=>s.punti));
+    const spigoli = bordo.flatMap(p=>p.map((b,i)=>[p[(i+p.length-1)%p.length],b]));
+    // --- citta-nuova-71 vie-goccia-cordoli inizio ---
+    rete31.cordoli70 = new Map(f.isole.filter(i=>i.r).map(i=>[i.id, {
+      rIsola:i.r,
+      spigoli:spigoli.filter(e=>distanza32(i.x,i.z,e)<64),
+      vie:new Map(m.strade.filter(s=>s.da===i.id||s.a===i.id).map(s=>[s.id,s.da===i.id?s.punti:s.punti.slice().reverse()]))
+    }]));
+    // --- citta-nuova-71 vie-goccia-cordoli fine ---
+    // --- citta-nuova-71 marciapiedi-lisci inizio ---
+    contorni = {fonti:f.asfalto,bocche:f.bocche,isole:f.isole,aree:f.aree,bordo,mar:arrotondaMarciapiedi71(unisci(f.marciapiedi),m.nodi)};
+    // --- citta-nuova-71 marciapiedi-lisci fine ---
+    yield;
+  }
+  yield* passiCompilaRotonde34(rete31);
+  delete rete31.cordoli70;
+  costruisciAdiacenzeGrafo(rete31);
 // --- citta-nuova-34 rete-unica-dopo fine ---
 // --- citta-nuova-35 piano inizio ---
-  if(m.viabilita35)return compilaPiano35(m,rete31);
+  if(m.viabilita35)return compilaPiano35(m,rete31,contorni);
 // --- citta-nuova-35 piano fine ---
   const asfalto31=[],marciapiedi31=[],bocche31=[],piazzole31=[],corsie31=new Map(),q31=new Float64Array(5);
   const aggiungi31=(p,tipo,tratto=-1,disegna=true)=>{const v={punti:p,tipo,tratto,disegna};asfalto31.push(v);return v;};
@@ -401,7 +441,125 @@ export function creaSemafori32(T,motore,piano,parent,viabilita,zebre,pali=[]) {
   return {mesh,segnali:signals,disegni:1,aggiorna};
 }
 
-export function collegaArresti32(motore,linee,zebre) {
+export function collegaArresti32(motore,linee,zebre,arrestiCorsia,vernice69) {
+  if (arrestiCorsia) {
+    const rete = motore.stat.rete;
+    // --- citta-nuova-82 arresto-dare-precedenza inizio ---
+    const MARGINE_PRECEDENZA82 = 0.55;
+    for (const {trattoId,s} of arrestiCorsia) {
+      const tr = rete.tratti[trattoId];
+      const haSemaforo = !!rete.incrociMap.get(tr.nodoAId)?.semaforo;
+      tr.arresto67 = haSemaforo ? s - 1.5 : s - MARGINE_PRECEDENZA82;
+      if (haSemaforo) tr.stopSemaforo32 = tr.arresto67;
+    }
+    // Allinea i punti di attesa del dare precedenza alla fila reale di triangoli (vernice69).
+    if (vernice69 && Array.isArray(vernice69.segni)) {
+      const areaPol82 = p => {
+        let a = 0;
+        for (let i = 0; i < p.length; i++) {
+          const q = p[(i + 1) % p.length];
+          a += p[i][0] * q[1] - q[0] * p[i][1];
+        }
+        return Math.abs(a) * 0.5;
+      };
+      const dentiTipi82 = new Set(['dente-anello69', 'dente-asse69', 'precedenza35']);
+      const denti82 = vernice69.segni.filter(s => dentiTipi82.has(s.tipo) && Array.isArray(s.punti35) && areaPol82(s.punti35) < 0.4);
+      const gruppi82 = new Map();
+      for (const tr of rete.tratti) {
+        if (tr.tipo !== 0) continue;
+        const nodo = rete.nodi[tr.nodoA];
+        if (!nodo || !['incrocio', 'rotonda'].includes(nodo.tipo)) continue;
+        if (rete.incrociMap.get(nodo.id)?.semaforo) continue;
+        const rot = rete.rotondeMap.get(nodo.id);
+        const dentiNodo = denti82.filter(d => d.nodoId === nodo.id && d.stradaId === tr.stradaId);
+        if (!dentiNodo.length) continue;
+        const key = nodo.id + ':' + tr.stradaId;
+        if (!gruppi82.has(key)) gruppi82.set(key, { denti: dentiNodo, lanes: [] });
+        const racc = rot && typeof tr.raccordoRotondaId === 'number' ? rete.tratti[tr.raccordoRotondaId] : null;
+        const pts = [];
+        for (let i = 0; i < tr.nPunti; i++) pts.push([tr.x[i], tr.z[i], tr.s[i], tr.tx[i], tr.tz[i]]);
+        if (racc) {
+          for (let i = 1; i < racc.nPunti; i++) pts.push([racc.x[i], racc.z[i], tr.lunghezza + racc.s[i], racc.tx[i], racc.tz[i]]);
+        } else {
+          const u = tr.nPunti - 1;
+          for (let d = 0.5; d <= 16; d += 0.5) pts.push([tr.x[u] + tr.tx[u] * d, tr.z[u] + tr.tz[u] * d, tr.lunghezza + d, tr.tx[u], tr.tz[u]]);
+        }
+        gruppi82.get(key).lanes.push({ tr, racc, pts, minS: Infinity });
+      }
+      for (const g of gruppi82.values()) {
+        for (const d of g.denti) {
+          const nV = d.punti35.length;
+          let cx = 0, cz = 0;
+          for (let i = 0; i < nV; i++) { cx += d.punti35[i][0]; cz += d.punti35[i][1]; }
+          cx /= nV; cz /= nV;
+          let bestLane = null, bestLat = Infinity, bestPt = null;
+          for (const ln of g.lanes) {
+            let bd = Infinity, bi = 0;
+            for (let i = 0; i < ln.pts.length; i++) {
+              const dd = Math.hypot(ln.pts[i][0] - cx, ln.pts[i][1] - cz);
+              if (dd < bd) { bd = dd; bi = i; }
+            }
+            const p = ln.pts[bi];
+            const lat = Math.abs(-(cx - p[0]) * p[4] + (cz - p[1]) * p[3]);
+            if (bd < 2.4 && lat < bestLat) { bestLat = lat; bestLane = ln; bestPt = p; }
+          }
+          if (bestLane) {
+            for (const [vx, vz] of d.punti35) {
+              const vs = bestPt[2] + (vx - bestPt[0]) * bestPt[3] + (vz - bestPt[1]) * bestPt[4];
+              if (vs < bestLane.minS) bestLane.minS = vs;
+            }
+          }
+        }
+        for (const ln of g.lanes) {
+          if (!Number.isFinite(ln.minS)) continue;
+          ln.tr.sDenti82 = ln.minS;
+          ln.tr.arresto67 = ln.minS - MARGINE_PRECEDENZA82;
+          if (ln.racc) {
+            ln.racc.sDenti82 = ln.minS - ln.tr.lunghezza;
+            ln.racc.arresto82 = ln.tr.arresto67 - ln.tr.lunghezza;
+          }
+        }
+      }
+      // Rileva eventuali incroci geometrici fra zona di attesa su raccordo d'ingresso e raccordi d'uscita della stessa rotonda.
+      for (const rot of rete.rotonde) {
+        for (const rIn of rot.raccordiIngresso) {
+          if (rIn.arresto82 == null || rIn.arresto82 <= 0) continue;
+          for (const rOut of rot.raccordiUscita) {
+            const stessoRamo = rIn.ramoIdx === rOut.ramoIdx;
+            const soglia = stessoRamo ? 2.75 : 2.8;
+            let firstIn = Infinity, lastOut = -1;
+            for (let i = 0; i < rIn.nPunti; i++) {
+              if (rIn.s[i] > rIn.arresto82) break;
+              for (let j = 0; j < rOut.nPunti; j++) {
+                if (Math.hypot(rIn.x[i] - rOut.x[j], rIn.z[i] - rOut.z[j]) < soglia) {
+                  if (rIn.s[i] < firstIn) firstIn = rIn.s[i];
+                  if (rOut.s[j] > lastOut) lastOut = rOut.s[j];
+                }
+              }
+            }
+            if (Number.isFinite(firstIn)) {
+              if (!rOut.incrociaIngresso82) rOut.incrociaIngresso82 = [];
+              rOut.incrociaIngresso82.push({
+                raccInId: rIn.id,
+                sMinIn: Math.max(0, firstIn - 1.5),
+                soloLungo: stessoRamo
+              });
+              if (!stessoRamo) {
+                if (!rIn.incrociaUscita82) rIn.incrociaUscita82 = [];
+                rIn.incrociaUscita82.push({
+                  raccOutId: rOut.id,
+                  sStopPrimaIn: Math.max(0, firstIn - 2.6),
+                  sMaxOut: Math.min(rOut.lunghezza, lastOut + 2.6)
+                });
+              }
+            }
+          }
+        }
+      }
+    }
+    // --- citta-nuova-82 arresto-dare-precedenza fine ---
+    return;
+  }
   const rete=motore.stat.rete;
   for(const tr of rete.tratti){if(tr.tipo!==0)continue;const sem=rete.incroci.find(i=>i.nodoIdx===tr.nodoA)?.semaforo;if(!sem)continue;
     let best=null,d=Infinity;

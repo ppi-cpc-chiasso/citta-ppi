@@ -121,7 +121,8 @@ function rilevaArredi(T, gruppo, giardini) {
   return arredi;
 }
 
-function pianifica(p, alti, arredi) {
+// --- citta-nuova-72 ricerca rampe a lotti inizio ---
+function* pianifica(p, alti, arredi) {
   const { piano, mappa, edifici, inTerra, parcheggi, porte, percorsi, piazze } = p;
   const asfalto = piano.__rapido44 || contieneRapido44(piano);
   const sulMarciapiede = indiceMarciapiedi(piano, asfalto);
@@ -152,6 +153,7 @@ function pianifica(p, alti, arredi) {
       const { x, z, tx, tz } = ingresso;
       if (distanza(a.edificio, x, z) > 35) continue;
       if (distanzeNodi.some(n => Math.hypot(n.x - x, n.z - z) < n.r + 12.5)) continue;
+      yield;
       for (const [cos, sin] of angoli) {
         const r = { ...ingresso, nx: -tz * cos + tx * sin, nz: tx * cos + tz * sin, scala: 1 / cos };
         const campioni = [-1.75 / cos, 0, 1.75 / cos];
@@ -199,13 +201,14 @@ function pianifica(p, alti, arredi) {
   }
 }
 
-function scegliPalazzi50(T, p) {
+function* scegliPalazzi50(T, p) {
   const arredi = rilevaArredi(T, p.gruppo, p.giardini);
   const alti = p.edifici.filter(b => b.tipo === 'torre' || b.tipo === 'palazzo' && b.portineria50)
     .map(edificio => ({ edificio, porta: edificio.portineria50?.porta }));
-  pianifica(p, alti, arredi);
+  yield* pianifica(p, alti, arredi);
   return { alti, arredi };
 }
+// --- citta-nuova-72 ricerca rampe a lotti fine ---
 
 // Ritaglia i triangoli delle sole superfici a terra, interpolando gli attributi (anche UV dell'acqua).
 // Il bordo risultante è geometrico: vale per il raycast, per la profondità e per la neve.
@@ -312,9 +315,11 @@ function rimuoviArredi(T, arredi, rampe, p) {
   if (rimossi.some(a => piccoli.has(a.o))) p.giardini.aggiornaDistanza(p.camera.x, p.camera.y, p.camera.z, true);
   for (const lista of [p.cerchi, p.giardini.solidi]) for (let i = lista.length - 1; i >= 0; i--) {
     const s = lista[i];
+    // --- citta-nuova-72 restringe la ricerca dei solidi inizio ---
+    if (!rimossi.some(a => distanza(a, s.x, s.z) < .2)) continue;
     if (p.edifici.some(b => distanza(b, s.x, s.z) < .01)) continue;
-    if (rimossi.some(a => distanza(a, s.x, s.z) < .2) &&
-      rampe.some(r => distanza(r.corpo, s.x, s.z) < (s.r || .2))) lista.splice(i, 1);
+    if (rampe.some(r => distanza(r.corpo, s.x, s.z) < (s.r || .2))) lista.splice(i, 1);
+    // --- citta-nuova-72 restringe la ricerca dei solidi fine ---
   }
   return rimossi.length;
 }
@@ -460,13 +465,23 @@ function disegnaAtrio(T, parti, a, p) {
   p.solidoBanco(...desk, .55, base + 1.12);
 }
 
+// --- citta-nuova-72 montaggio rampe a lotti inizio ---
 export function montaPalazzi50(T, p) {
-  const { alti, arredi } = scegliPalazzi50(T, p);
+  const passi = passiPalazzi72(T,p);
+  let passo;
+  do { passo = passi.next(); } while (!passo.done);
+  return passo.value;
+}
+export function* passiPalazzi72(T, p) {
+  const { alti, arredi } = yield* scegliPalazzi50(T, p);
   const rampe = alti.flatMap(a => a.rampa ? [a.rampa] : []);
+  yield;
   const rimossi = rimuoviArredi(T, arredi, rampe, p);
+  yield;
   const tagli = apriSuolo(T, p.gruppo, rampe);
   const parti = { esterni: [], interni: [], vetri: [], luci: [], segnali: [] };
   for (const a of alti) {
+    yield;
     disegnaAtrio(T, parti, a, p);
     if (a.rampa) disegnaRampa(T, parti, a.rampa, p.solido);
   }
@@ -505,3 +520,4 @@ export function montaPalazzi50(T, p) {
   aggiorna();
   return { alti, rimossi, triangoli, disegni: Object.keys(mesh).length, aggiorna };
 }
+// --- citta-nuova-72 montaggio rampe a lotti fine ---

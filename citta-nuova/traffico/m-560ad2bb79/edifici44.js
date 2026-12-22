@@ -491,7 +491,15 @@ function grigliaLotti(lots) {
   };
 }
 
+// --- citta-nuova-72 lotti edifici inizio ---
 export function sistemaEdifici44(ctx) {
+  const passi = passiEdifici72(ctx);
+  let passo;
+  do { passo = passi.next(); } while (!passo.done);
+  return passo.value;
+}
+// --- citta-nuova-72 lotti edifici fine ---
+export function* passiEdifici72(ctx) {
   const edifici = (ctx.edifici || []).filter((b) => b && b.tipo !== "esclusa14");
   const orig = new WeakMap();
   for (const b of edifici) orig.set(b, { cx: b.cx, cz: b.cz, hw: b.hw, hd: b.hd });
@@ -582,6 +590,9 @@ export function sistemaEdifici44(ctx) {
 
   for (let giro = 0; giro < 24; giro++) {
     const coppie = [];
+    // --- citta-nuova-72 pausa edifici inizio ---
+    yield;
+    // --- citta-nuova-72 pausa edifici fine ---
     for (let i = 0; i < edifici.length; i++) {
       const a = edifici[i];
       for (let j = i + 1; j < edifici.length; j++) {
@@ -598,6 +609,9 @@ export function sistemaEdifici44(ctx) {
     const gia = new Set();
     let progresso = 0;
     for (const c of coppie) {
+      // --- citta-nuova-72 pausa edifici inizio ---
+      yield;
+      // --- citta-nuova-72 pausa edifici fine ---
       if (gia.has(c.a) && gia.has(c.b)) continue;
       if (!illegale(misura(c.a, c.b).gap, c.a, c.b)) continue;
       const aperto = obiettivoAperto(c.a, c.b);
@@ -646,6 +660,9 @@ export function sistemaEdifici44(ctx) {
 
   // Ultimo giro: solo gli sconfinamenti, accorciando la faccia che entra nell'altro.
   for (let giro = 0; giro < 6; giro++) {
+    // --- citta-nuova-72 pausa edifici inizio ---
+    yield;
+    // --- citta-nuova-72 pausa edifici fine ---
     let n = 0;
     for (let i = 0; i < edifici.length; i++) for (let j = i + 1; j < edifici.length; j++) {
       const a = edifici[i], b = edifici[j];
@@ -690,6 +707,9 @@ export function sistemaEdifici44(ctx) {
   };
   for (let giro = 0; giro < 40; giro++) {
     const aperti = [];
+    // --- citta-nuova-72 pausa edifici inizio ---
+    yield;
+    // --- citta-nuova-72 pausa edifici fine ---
     for (let i = 0; i < edifici.length; i++) for (let j = i + 1; j < edifici.length; j++) {
       const a = edifici[i], b = edifici[j];
       if (!MOBILE.has(a.tipo) && !MOBILE.has(b.tipo)) continue;
@@ -700,6 +720,9 @@ export function sistemaEdifici44(ctx) {
     if (!aperti.length) break;
     let n = 0;
     for (const c of aperti) {
+      // --- citta-nuova-72 pausa edifici inizio ---
+      yield;
+      // --- citta-nuova-72 pausa edifici fine ---
       const ora = misura(c.a, c.b);
       if (!illegale(ora.gap, c.a, c.b)) continue;
       const obiettivi = ora.gap < 1 ? [TOCCA, obiettivoAperto(c.a, c.b)] : [obiettivoAperto(c.a, c.b), TOCCA];
@@ -739,6 +762,9 @@ export function sistemaEdifici44(ctx) {
   const liste = ctx.geos || [];
   for (const lista of liste) {
     for (const g of lista || []) {
+      // --- citta-nuova-72 pausa edifici inizio ---
+      yield;
+      // --- citta-nuova-72 pausa edifici fine ---
       const c = centroGeo(g);
       if (!c) { geosVuote++; continue; }
       const b = edificioPiuVicino(edifici, c[0], c[1], 1.8);
@@ -822,6 +848,9 @@ export function sistemaEdifici44(ctx) {
     return !dentro(b, x, z, -0.02);
   };
   for (const p of ctx.porte || []) {
+    // --- citta-nuova-72 pausa edifici inizio ---
+    yield;
+    // --- citta-nuova-72 pausa edifici fine ---
     const b = padroni.get(p) || edificioPiuVicino(edifici, p.x, p.z, 3.2);
     if (!b) continue;
     const attuale = { x: p.x, y: p.y || 0, z: p.z, ry: p.ry || 0 };
