@@ -167,6 +167,13 @@ export function collegaBus(rete, bus, linea) {
 // --- citta-nuova-33 soste-dinamiche inizio ---
   if (st.soste.length !== linea.fermate.length) st.soste = linea.fermate.map(() => 0);
 // --- citta-nuova-33 soste-dinamiche fine ---
+// --- citta-nuova-71 stato-passeggeri-bus inizio ---
+  st.saliti = linea.fermate.map(() => 0);
+  st.scesi = linea.fermate.map(() => 0);
+  st.aBordo = 6;
+  st.movimenti = [];
+  st.sostaId = 0;
+// --- citta-nuova-71 stato-passeggeri-bus fine ---
   bus.servizioBus = st;
   bus.ripianificaBus = () => {
     let indice = linea.percorso.indexOf(bus.tratto.id);
@@ -208,14 +215,44 @@ export function collegaBus(rete, bus, linea) {
         st.inRicarica = f.ricarica && st.giri % 2 === 0;
         if (st.inRicarica) st.ricariche++;
         bus.sostaBus = true;
+// --- citta-nuova-71 pianifica-salita-discesa inizio ---
+        st.sostaId++;
+        const nScesi = Math.min(st.aBordo, 1 + ((st.sostaId + st.prossima) % 2));
+        const maxSaliti = Math.max(1, Math.min(2, 11 - (st.aBordo - nScesi)));
+        const nSaliti = Math.min(maxSaliti, 1 + ((st.sostaId + st.prossima + 1) % 2));
+        st.movimenti = [];
+        for (let k = 0; k < nScesi; k++) {
+          const daT = 1.4 + k * 1.1;
+          st.movimenti.push({ fermataIdx: st.prossima, tipo: 'scende', slot: k, porta: 1, daT, aT: daT + 2.2, completato: false });
+        }
+        for (let k = 0; k < nSaliti; k++) {
+          const daT = 2.0 + k * 1.2;
+          st.movimenti.push({ fermataIdx: st.prossima, tipo: 'sale', slot: k, porta: 0, daT, aT: daT + 2.2, completato: false });
+        }
+// --- citta-nuova-71 pianifica-salita-discesa fine ---
       }
       if (st.fase === 'sosta') {
         st.tempo += dt;
         // Ricarica rapida durante la sosta di 14 s; le altre soste durano 10 s.
         const durata = st.inRicarica ? 14 : 10;
         st.porte = Math.max(0, Math.min(1, (st.tempo - 0.4) / 0.8, (durata - st.tempo) / 0.9));
+// --- citta-nuova-71 avanza-salita-discesa inizio ---
+        for (const mov of st.movimenti) {
+          if (!mov.completato && st.tempo >= mov.aT) {
+            mov.completato = true;
+            if (mov.tipo === 'sale') {
+              st.saliti[mov.fermataIdx]++;
+              st.aBordo = Math.min(11, st.aBordo + 1);
+            } else {
+              st.scesi[mov.fermataIdx]++;
+              st.aBordo = Math.max(0, st.aBordo - 1);
+            }
+          }
+        }
+// --- citta-nuova-71 avanza-salita-discesa fine ---
         if (st.tempo >= durata) {
           st.scambi++; st.fase = 'marcia'; st.porte = 0; st.inRicarica = false;
+          st.movimenti = [];
           st.prossima = (st.prossima + 1) % linea.fermate.length;
           if (st.prossima === 0) st.giri++;
           bus.sostaBus = false; bus.arrestoBus = Infinity;

@@ -2502,6 +2502,32 @@ const polygonClipping39 = (function () { 'use strict';
       difference: difference
     };
 
+    // --- citta-nuova-59 safari inizio ---
+    // Safari calcola seni e radici con ultime cifre diverse da Chrome: la libreria può allora fallire
+    // con "Unable to complete output ring" e bloccare l'avvio. Solo in caso di errore riprova con le
+    // coordinate allineate a griglie sempre più grosse; in Chrome (nessun errore) il risultato non cambia.
+    const allinea = (g, q) => Array.isArray(g) && typeof g[0] === "number"
+      ? [Math.round(g[0] * q) / q, Math.round(g[1] * q) / q]
+      : Array.isArray(g) ? g.map(x => allinea(x, q)) : g;
+    const ripiego = {
+      union: (a) => a.flatMap(g => Array.isArray(g[0][0][0]) ? g : [g]),
+      intersection: () => [],
+      xor: (a) => a.flatMap(g => Array.isArray(g[0][0][0]) ? g : [g]),
+      difference: (a) => Array.isArray(a[0][0][0][0]) ? a[0] : [a[0]] // multipoligono così com'è, poligono avvolto
+    };
+    for (const nome of ["union", "intersection", "xor", "difference"]) {
+      const base = index[nome];
+      index[nome] = function (...geoms) {
+        try { return base(...geoms); } catch (e0) {
+          for (const q of [1e6, 1024, 128]) {
+            try { return base(...geoms.map(g => allinea(g, q))); } catch (e) { /* griglia successiva */ }
+          }
+          console.warn("Poligoni: " + nome + " non riuscito, uso un ripiego", e0);
+          return ripiego[nome](geoms);
+        }
+      };
+    }
+    // --- citta-nuova-59 safari fine ---
     return index;
 
 })();

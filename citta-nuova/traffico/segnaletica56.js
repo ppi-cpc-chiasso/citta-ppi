@@ -258,9 +258,11 @@ function aggiungiFreccia(posizioni, freccia, y) {
   const { x, z, ang, tipo } = freccia;
   const cosA = Math.cos(ang), sinA = Math.sin(ang);
   const wAsta = 0.24, wPunta = 0.72, lPunta = 0.92;
+// --- citta-nuova-73 freccia-sx-dx inizio ---
   const conDritto = tipo === "dritto" || tipo === "dritto-destra" || tipo === "dritto-sinistra";
-  const conDestra = tipo === "destra" || tipo === "dritto-destra";
-  const conSinistra = tipo === "sinistra" || tipo === "dritto-sinistra";
+  const conDestra = tipo === "destra" || tipo === "dritto-destra" || tipo === "sinistra-destra";
+  const conSinistra = tipo === "sinistra" || tipo === "dritto-sinistra" || tipo === "sinistra-destra";
+// --- citta-nuova-73 freccia-sx-dx fine ---
 
   if (conDritto) {
     aggiungiSegmentoLocale(posizioni, x, z, cosA, sinA, 0, -1.5, 0, 0.72, wAsta, y);
@@ -281,6 +283,16 @@ function aggiungiFreccia(posizioni, freccia, y) {
   };
   if (conDestra) aggiungiBraccio(-1);
   if (conSinistra) aggiungiBraccio(1);
+}
+
+// Il piano della città nuova ritaglia ogni triangolo sul sedime stradale.
+export function improntaFreccia56(freccia) {
+  const posizioni=[];
+  aggiungiFreccia(posizioni,freccia,0);
+  const triangoli=[];
+  for(let i=0;i<posizioni.length;i+=9)
+    triangoli.push([[posizioni[i],posizioni[i+2]],[posizioni[i+3],posizioni[i+5]],[posizioni[i+6],posizioni[i+8]]]);
+  return triangoli;
 }
 
 /** Triangolo di precedenza VSS (base 0,5 m, altezza 0,6 m, punta verso +Z locale). */

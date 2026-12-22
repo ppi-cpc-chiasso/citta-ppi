@@ -1,6 +1,8 @@
 // Passo 1 - Compilatore rete stradale e corsie curve (JavaScript puro, moduli ES)
 // Sistema di coordinate: x verso est (+), z verso sud (+), y verso alto (+), unità = metri.
 
+import {taglio70} from './raccordi70.js';
+
 const RAGGIO_LUT_METRI = 2.0;
 const ACCELERAZIONE_LATERALE_MAX = 3.2; // m/s^2 per limite velocità in curva
 // --- citta-nuova-33 flag-rete-decl inizio ---
@@ -273,7 +275,7 @@ function calcolaTrimNodo(nodo, larghezzaStrada) {
  * Accorcia una polilinea stradale ai nodi estremi e rimuove eventuali
  * micro-segmenti residui alle estremità (< 2.2 m) per evitare pieghe nell'offset laterale.
  */
-function accorciaPolilineaAiNodi(punti, nodoInizio, nodoFine, larghezzaStrada, avvisi) {
+function accorciaPolilineaAiNodi(punti, nodoInizio, nodoFine, larghezzaStrada, avvisi, stradaId) {
   if (!Array.isArray(punti) || punti.length < 2) {
     return punti ? punti.slice() : [];
   }
@@ -281,7 +283,7 @@ function accorciaPolilineaAiNodi(punti, nodoInizio, nodoFine, larghezzaStrada, a
 // --- citta-nuova-32 trim inizio ---
   if(nodoInizio?.viabilita32||nodoFine?.viabilita32){
     const length=punti.slice(1).reduce((s,p,i)=>s+Math.hypot(p[0]-punti[i][0],p[1]-punti[i][1]),0);
-    const trim=n=>n?.tipo==='rotonda'?(n.raggio||16)+10:n?.tipo==='incrocio'?(n.id==='j-est'?16:n.id==='j-med'?20:n.id==='j-centro'?20:['j-ovest','j-spina','j-arco','j-diag','anello-ovest','anello-est'].includes(n.id)?10:larghezzaStrada>=14?15:11):0;
+    const trim=n=>n?.tipo==='rotonda'?(n.raggio||16)+10:n?.tipo==='incrocio'?(n.id==='j-med'?20:n.id==='j-centro'?20:['j-ovest','j-spina','j-arco','j-diag','anello-ovest','anello-est'].includes(n.id)?10:larghezzaStrada>=14?15:11):0;
 // --- citta-nuova-35 trim-curve-prima inizio ---
 /*
 // --- citta-nuova-35 trim-curve-prima fine ---
@@ -293,7 +295,8 @@ function accorciaPolilineaAiNodi(punti, nodoInizio, nodoFine, larghezzaStrada, a
     // La corda fra le due rotatorie lascia 5 m rettilinei e dà più spazio all'innesto di j-arco.
     const traArcoEOvest=nodoInizio?.id==='j-arco'&&nodoFine?.id==='r-ovest'
       ||nodoFine?.id==='j-arco'&&nodoInizio?.id==='r-ovest';
-    const taglio=n=>traArcoEOvest?(n.id==='j-arco'?21.5:18.5):trim35(n);
+    const taglio=n=>n?.bivio68 ? n.bivio68.ramo===stradaId ? 7 : 12
+      : traArcoEOvest?(n.id==='j-arco'?21.5:18.5):taglio70(n,stradaId)??trim35(n);
     let a=taglio(nodoInizio),b=taglio(nodoFine);const k=traArcoEOvest?1:Math.min(1,length*.8/(a+b||1));a*=k;b*=k;
 // --- citta-nuova-35 trim-curve-dopo fine ---
     const out=[];let d=0;for(let i=1;i<punti.length;i++){
@@ -408,6 +411,7 @@ export function compilaReteStradale(mappa) {
 // --- citta-nuova-32 nodo fine ---
 // --- citta-nuova-35 nodi inizio ---
     if(mappa.viabilita35){nodo.viabilita35=true;nodo.mini35=n.mini35;nodo.isola35=n.isola35;nodo.curva49c=n.curva49c;nodo.rotonda56=n.rotonda56;}
+    nodo.bivio68 = n.bivio68;
 // --- citta-nuova-35 nodi fine ---
     nodi.push(nodo);
     nodiMap.set(nodo.id, nodo);
@@ -465,7 +469,7 @@ export function compilaReteStradale(mappa) {
     const tipoStrada = sRaw.tipo || 'strada';
     const vLimite = sRaw.curva49c ? 30 / 3.6 : velocitaLimitePerTipo(tipoStrada);
 
-    const puntiAccorciati = accorciaPolilineaAiNodi(puntiOrig, nodoDa, nodoA, larghezza, avvisi);
+    const puntiAccorciati = accorciaPolilineaAiNodi(puntiOrig, nodoDa, nodoA, larghezza, avvisi, sRaw.id);
 
     const offsetsSenso = corsiePerSenso >= 2 ? [2.25, 5.25] : [2.5];
 // --- citta-nuova-32 offset inizio ---

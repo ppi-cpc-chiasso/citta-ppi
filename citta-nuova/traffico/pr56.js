@@ -174,10 +174,11 @@ export function pianoPR56(lotto) {
   // Nuove dimensioni: 2 file di stalli da 2,5 × 5 m + corsia da 6 m
   // capacitaPR56 facoltativa: dove lo spazio tra strisce e rotatoria è corto il P+R si accorcia.
   const capacita = Number.isFinite(lotto.capacitaPR56) ? lotto.capacitaPR56 : CAPACITA_PR;
-  const colonne = Math.ceil(capacita / FILE_PR);
+  const varco = !!lotto.varco;
+  const colonne = Math.ceil((capacita + (varco ? 4 : 0)) / FILE_PR);
   // +1,65 m: margini dei lotti a raso della città nuova (controllo manovra del compito 43) -> 17,65 m.
   const nuovaD = FILE_PR * PROFONDITA_STALLO_M + CORSIA_MANOVRA_M + 1.65;
-  const nuovaW = colonne * LARGHEZZA_STALLO_M + MARGINE_LATERALE_TOTALE_M; // 37 m
+  const nuovaW = colonne * LARGHEZZA_STALLO_M + MARGINE_LATERALE_TOTALE_M; // 37 m (22 m per 12 posti con varco)
 
   // Il lato verso la strada (v = +d/2) resta fisso: il centro arretra lungo (fx, fz) di (d_nuova - d_vecchia) / 2
   const deltaD = nuovaD - (Number.isFinite(lotto.d) ? lotto.d : 0);
@@ -280,30 +281,34 @@ export function pianoPR56(lotto) {
   const vEsternoStrada = mezzoD + MARGINE_SIEPE_M;
   const vEsternoOvest = -(mezzoD + MARGINE_SIEPE_M);
 
-  const uIngressoNord = segnoNord * SEMI_VARCO_INGRESSO_M;
-  const uIngressoSud = -segnoNord * SEMI_VARCO_INGRESSO_M;
+  const semiIngresso = lotto.larghezzaPasso ? lotto.larghezzaPasso / 2 : SEMI_VARCO_INGRESSO_M;
+  const uIngressoNord = segnoNord * semiIngresso;
+  const uIngressoSud = -segnoNord * semiIngresso;
   const uVarcoPercorsoEst = segnoNord * (mezzoW - MARGINE_VARCO_PERCORSO_EST_M);
   const vVarcoPercorsoNord = mezzoD - MARGINE_VARCO_PERCORSO_NORD_M;
 
-  // 19.12: niente siepe sul lato strada e lati che finiscono sul bordo del lotto: il marciapiede
-  // davanti al P+R resta tutto libero per i pedoni. Varco pedonale di 2,6 m all'angolo verso la stazione.
+  // La siepe rimane sul bordo del piazzale e lascia un solo varco carrabile al centro.
+  const vFronteSiepe = mezzoD - 0.23;
   const siepe = [
-    localeAMondo(nuovoX, nuovoZ, cosRot, sinRot, uEsternoNord, mezzoD - 2.6),
+    localeAMondo(nuovoX, nuovoZ, cosRot, sinRot, uIngressoNord + segnoNord * 0.4, vFronteSiepe),
+    localeAMondo(nuovoX, nuovoZ, cosRot, sinRot, uEsternoNord, vFronteSiepe),
+    null,
+    localeAMondo(nuovoX, nuovoZ, cosRot, sinRot, uEsternoNord, mezzoD - 1.8),
     localeAMondo(nuovoX, nuovoZ, cosRot, sinRot, uEsternoNord, vEsternoOvest),
     localeAMondo(nuovoX, nuovoZ, cosRot, sinRot, uEsternoSud, vEsternoOvest),
-    localeAMondo(nuovoX, nuovoZ, cosRot, sinRot, uEsternoSud, mezzoD)
+    localeAMondo(nuovoX, nuovoZ, cosRot, sinRot, uEsternoSud, vFronteSiepe),
+    localeAMondo(nuovoX, nuovoZ, cosRot, sinRot, uIngressoSud - segnoNord * 0.4, vFronteSiepe)
   ];
 
-  // Cartello "P+R" (0,45 × 0,45 m): palo vicino all'ingresso, rivolto alla strada; il ciglio è a px + r·f
-  const ux = cosRot;
-  const cartelloX =
-    lotto.px + (lotto.r || 0) * fx +
-    DISTANZA_CARTELLO_CIGLIO_M * fx -
-    segnoNord * SCOSTAMENTO_CARTELLO_INGRESSO_M * ux;
-  const cartelloZ =
-    lotto.pz + (lotto.r || 0) * fz +
-    DISTANZA_CARTELLO_CIGLIO_M * fz -
-    segnoNord * SCOSTAMENTO_CARTELLO_INGRESSO_M * uz;
+  // Cartello "P+R" (0,45 × 0,45 m): dietro il marciapiede, a lato del varco d'ingresso del piazzale
+  const [cartelloX, cartelloZ] = localeAMondo(
+    nuovoX,
+    nuovoZ,
+    cosRot,
+    sinRot,
+    -segnoNord * (semiIngresso + 0.9),
+    vFronteSiepe
+  );
 
   const cartello = {
     x: cartelloX,
