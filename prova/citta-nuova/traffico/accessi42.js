@@ -455,20 +455,22 @@ export function parcoAnelliFaro45b(T, merge) {
     parti.push(colora45b(T, g, hex));
   };
   for (const p of parchi) {
-    parti.push(...nastroPiano45b(T, p.sentiero, 1.6, 0.165, 0xe6decb, 0xc8c1b2));
+    // Compito 88: il prato del parco è a 0,045 m e l'anello pavimentato a 0,119: il vialetto sta appena sopra il prato
+    // e alle estremità passa sotto la pavimentazione (prima galleggiava a 0,165 sopra entrambi).
+    parti.push(...nastroPiano45b(T, p.sentiero, 1.6, 0.06, 0xe6decb, 0xc8c1b2));
     for (const b of p.panchine) {
       const c = Math.cos(b.rot), s = Math.sin(b.rot);
       box(1.75, 0.09, 0.48, b.x, 0.62, b.z, 0xb07d50, b.rot);
       box(1.75, 0.36, 0.08, b.x - s * 0.22, 0.88, b.z - c * 0.22, 0xa27045, b.rot);
       for (const lx of [-0.72, 0.72]) {
-        box(0.10, 0.44, 0.44, b.x + c * lx, 0.38, b.z - s * lx, 0x3f464f, b.rot);
+        box(0.10, 0.55, 0.44, b.x + c * lx, 0.325, b.z - s * lx, 0x3f464f, b.rot); // gambe fino al prato (88)
       }
       solidi.push({ x: b.x, z: b.z, r: 0.95, top: 1.1, tipo: 'panchina45b' });
     }
     for (const a of p.alberi) {
       const hT = 2.0 * a.scala;
       const tr = new T.CylinderGeometry(0.14 * a.scala, 0.22 * a.scala, hT, 6);
-      tr.translate(a.x, 0.16 + hT / 2, a.z);
+      tr.scale(1, (hT + 0.12) / hT, 1); tr.translate(a.x, 0.04 + (hT + 0.12) / 2, a.z); // tronco fino al prato (88)
       parti.push(colora45b(T, tr, 0x7b563a));
       const ch1 = new T.IcosahedronGeometry(1.55 * a.scala, 0);
       ch1.scale(1.0, 0.92, 1.0);
