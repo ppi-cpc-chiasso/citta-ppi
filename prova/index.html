@@ -76252,7 +76252,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
       g.setAttribute("color", new THREE.BufferAttribute(c, 3)); g.deleteAttribute("normal"); g.deleteAttribute("uv");
       return g;
     };
-    const caldo = new THREE.Color(0xffd9a0), fogliaLuce = new THREE.Color(0xd8f07a);
+    const caldo = new THREE.Color(0xffd9a0), fogliaLuce = new THREE.Color(0x8fc85a); // verde: la chioma resta verde, solo più chiara
     for (const is of rotonde30.isole) {
       // La vasca si illumina dall'acqua (shader di creaAcque36); qui solo i sei faretti sul bordo.
       const rF = is.rFontana;
@@ -76267,14 +76267,14 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
       const is = rotonde30.isole.find(i => i.id === t.isola) || { x: t.x, z: t.z };
       const dx = is.x - t.x, dz = is.z - t.z, L = Math.hypot(dx, dz) || 1, fx = t.x + dx / L * .9, fz = t.z + dz / L * .9;
       parti88.push(tingi(new THREE.CircleGeometry(1.7, 20).rotateX(-Math.PI / 2).translate(fx, .21, fz),
-        (x, y, z, c) => { const d = Math.hypot(x - fx, z - fz) / 1.7; c.copy(caldo).multiplyScalar(.3 * Math.max(0, 1 - d) ** 2); }));
+        (x, y, z, c) => { const d = Math.hypot(x - fx, z - fz) / 1.7; c.copy(caldo).multiplyScalar(.2 * Math.max(0, 1 - d) ** 2); }));
       parti88.push(tingi(new THREE.CircleGeometry(.09, 8).rotateX(-Math.PI / 2).translate(fx, .23, fz), (x, y, z, c) => c.setRGB(1, .95, .8)));
       // Guscio appena più grande della chioma: la metà bassa si accende, sfumando verso la cima.
       parti88.push(tingi(new THREE.IcosahedronGeometry(1.15, 1).translate(t.x, t.y, t.z),
-        (x, y, z, c) => c.copy(fogliaLuce).multiplyScalar(.02 + .3 * Math.max(0, Math.min(1, (t.y + .7 - y) / 1.8)) ** 2.2)));
+        (x, y, z, c) => c.copy(fogliaLuce).multiplyScalar(.12 * Math.max(0, Math.min(1, (t.y + .7 - y) / 1.8)) ** 2)));
       // Tronco illuminato dal basso.
       parti88.push(tingi(new THREE.CylinderGeometry(.15, .21, 1.84, 6, 1, true).translate(t.x, 1.12, t.z),
-        (x, y, z, c) => c.copy(caldo).multiplyScalar(.32 * Math.max(0, 1 - (y - .2) / 2.4))));
+        (x, y, z, c) => c.copy(caldo).multiplyScalar(.12 * Math.max(0, 1 - (y - .2) / 2.4))));
     }
     if (parti88.length) {
       const geo88c = mergeGeometries(parti88, false); parti88.forEach(g => g.dispose());
