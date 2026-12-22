@@ -121,6 +121,7 @@ export function fontiSuperfici35(m,rete){
  const asfalto=[],marciapiedi=[],isole=[],aree=[],bocche=[];
  const add=(p,id,tipo)=>{if(area35(p)<0)p=p.slice().reverse();asfalto.push({punti:p,id,tipo});};
  for(const s of m.strade){add(nastroStrada35(m,s,s.larghezza),s.id,'strada');marciapiedi.push(nastroStrada35(m,s,s.larghezza+2*(s.marciapiede||2.4)));}
+ if(m.marciapiedePR56)marciapiedi.push(m.marciapiedePR56);
  for(const n of m.nodi){
   if(n.tipo==='rotonda'){
    const r=n.raggio+2,ri=n.mini35?2.5:n.raggio*.58;

@@ -59,6 +59,13 @@ export const TEMI_LAB76 = {
   }
 };
 
+// Compito 76c: la vetrina non occupa più tutto il piano terra (fino a 13 m per 3,6 m di altezza, cioè
+// schiacciata): al massimo 9,6 m, centrata, come le proporzioni delle schede Gemini (circa 2,2-2,6 : 1).
+export const LARGHEZZA_MAX_LAB76 = 9.6;
+export function larghezzaNegozio76(w) {
+  return Math.min(w, LARGHEZZA_MAX_LAB76);
+}
+
 export function normNomeLab76(nome) {
   return String(nome ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
 }
@@ -118,16 +125,10 @@ export function calcolaBandiereLab76(lotti, edifici) {
     if (!tema || !tema.bandiera) continue;
     const cs = Math.cos(l.rot || 0), sn = Math.sin(l.rot || 0);
     const toW = (lx, lz) => [l.x + cs * lx + sn * lz, l.z - sn * lx + cs * lz];
-    const zF = l.d * 0.5 + 0.24;
-    const [rx, rz] = toW(l.w * 0.5 + 0.65, zF);
-    const [lxP, lzP] = toW(-l.w * 0.5 - 0.65, zF);
-    if (!puntoInAltroEdificio(rx, rz, k, edifici)) {
-      out.set(k, { modo: 'lato', lato: 1, lx: l.w * 0.5 + 0.36, ly: 3.16, lz: zF, w: 0.62, h: 0.54 });
-    } else if (!puntoInAltroEdificio(lxP, lzP, k, edifici)) {
-      out.set(k, { modo: 'lato', lato: -1, lx: -l.w * 0.5 - 0.36, ly: 3.16, lz: zF, w: 0.62, h: 0.54 });
-    } else {
-      out.set(k, { modo: 'avanti', lato: 1, lx: l.w * 0.5 - 0.16, ly: 3.16, lz: l.d * 0.5 + 0.56, w: 0.44, h: 0.54 });
-    }
+    // Compito 76c: bandiera a bandiera (perpendicolare alla facciata) sull'angolo alto della vetrina, come nelle
+    // schede Gemini; la vetrina è più stretta del palazzo, quindi resta sempre sulla facciata del negozio.
+    const ws = larghezzaNegozio76(l.w);
+    out.set(k, { modo: 'avanti', lato: 1, lx: ws * 0.5 - 0.16, ly: 3.16, lz: l.d * 0.5 + 0.72, w: 0.62, h: 0.58 });
   }
   return out;
 }
@@ -191,7 +192,7 @@ export function creaNegozi76(THREE, opts = {}) {
     const tema = TEMI_LAB76[chiave];
     if (!tema) continue;
 
-    const w = lotto.w;
+    const w = larghezzaNegozio76(lotto.w);
     const d = lotto.d;
     const rot = lotto.rot || 0;
     const Mshop = new THREE.Matrix4().makeRotationY(rot);
@@ -304,6 +305,29 @@ export function creaNegozi76(THREE, opts = {}) {
     addBox(geosLuci, Mshop, winW - 0.36, 0.05, 0.06, colLuceCalda, winCxL, yFascia0 - 0.09, zProd + 0.03);
     addBox(geosLuci, Mshop, winW - 0.36, 0.05, 0.06, colLuceCalda, winCxR, yFascia0 - 0.09, zProd + 0.03);
     addBox(geosLuci, Mshop, doorW - 0.40, 0.05, 0.06, colLuceCalda, 0, yFascia0 - 0.09, zProd + 0.02);
+
+    // Compito 76c: vetrine divise in luci alte e strette come nelle schede Gemini (prima erano lastre di 4-5 m larghe
+    // e 2,2 m alte). Montanti ogni ~1,7 m; Royal Parfums e Sapori di casa hanno anche il sopraluce orizzontale.
+    {
+      const colMontante = chiave === 'royal parfums sa' ? '#d4af37'
+        : chiave === 'sapori di casa' ? '#c8a170'
+        : chiave === 'spaceoffice' ? '#2a313a'
+        : chiave === 'sportime' ? '#23282c'
+        : '#1d1f23';
+      const spMont = chiave === 'royal parfums sa' ? 0.07 : 0.06;
+      let nLuci = Math.max(2, Math.ceil(winW / 1.7));
+      if (chiave === 'sportime' && nLuci % 2) nLuci += 1; // il montante centrale esiste già
+      for (const cx of [winCxL, winCxR]) {
+        for (let iM = 1; iM < nLuci; iM++) {
+          if (chiave === 'sportime' && iM * 2 === nLuci) continue;
+          const mx = cx - winW * 0.5 + (winW * iM) / nLuci;
+          addBox(geosFac, Mshop, spMont, hWin, 0.07, colMontante, mx, yWinMid, zBay);
+        }
+        if (chiave === 'royal parfums sa' || chiave === 'sapori di casa') {
+          addBox(geosFac, Mshop, winW, 0.06, 0.07, colMontante, cx, ySill + hWin * 0.78, zBay);
+        }
+      }
+    }
 
     // --- 2. DETTAGLI ARCHITETTONICI & PRODOTTI 3D SPECIFICI ---
     if (chiave === 'royal parfums sa') {

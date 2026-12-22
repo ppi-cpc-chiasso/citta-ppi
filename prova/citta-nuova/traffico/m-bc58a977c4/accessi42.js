@@ -33,7 +33,7 @@ export function larghezzaAccesso42(q) {
   return q.tipo === 'casa' ? 2.3 : 5;
 // --- citta-nuova-43 larghezza-passo-dopo inizio ---
 */
-  return q.tipo === 'casa' ? 2.3 : 6;
+  return q.larghezzaPasso ?? (q.tipo === 'casa' ? 2.3 : 6);
 // --- citta-nuova-43 larghezza-passo-dopo fine ---
 }
 
@@ -173,11 +173,11 @@ export function cordoliAccessi42(T, piano, lotti, unisci) {
 // --- citta-nuova-43 accessi inizio ---
 
 export function stalliRaso43(q) {
-  const file=q.file||1, n=Math.ceil((q.capacita+(q.ospedale?4:0))/file);
+  const file=q.file||1, varco=!!(q.ospedale||q.varco), n=Math.ceil((q.capacita+(varco?4:0))/file);
   const stalli=[];
   for(let fila=0;fila<file;fila++)for(let col=0;col<n;col++){
     const x=(col-(n-1)/2)*2.5;
-    if(q.ospedale&&fila===1&&Math.abs(x)<4.9)continue;
+    if(varco&&fila===1&&Math.abs(x)<4.9)continue;
     stalli.push({x,z:fila===0?-q.d/2+3.95:q.d/2-2.7,rot:fila===0?0:Math.PI});
   }
   return stalli;

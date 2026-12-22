@@ -85,13 +85,17 @@ export function preparaSottopassi51(mappa) {
     };
     return {...c,inizio:stazione(a),fine:stazione(b),profondita};
   });
-  const inizio = portali[0].inizio-54;
-  const fine = portali[1].fine+54;
+  // Anticipa la discesa sotto il bordo della rotatoria est e conserva la quota dei portali.
+  const lunghezzaDiscesa = 60, lunghezzaSalita = 54;
+  const inizio = portali[0].inizio-lunghezzaDiscesa;
+  const fine = portali[1].fine+lunghezzaSalita;
   if(inizio<0||fine>lunghezza)throw Error('Spazio insufficiente per le rampe 51');
   const quota = s => {
-    const t = Math.max(0,Math.min(1,(s-inizio)/54,(fine-s)/54));
-    // Raccordo verticale simmetrico di 2 m: pendenza massima 2,97/52.
-    const r=2/54, u=Math.min(t,1-t);
+    const latoDiscesa = s < portali[0].inizio;
+    const lunghezzaRampa = latoDiscesa ? lunghezzaDiscesa : lunghezzaSalita;
+    const t = Math.max(0,Math.min(1,(latoDiscesa ? s-inizio : fine-s)/lunghezzaRampa));
+    // Raccordo verticale simmetrico di 2 m: pendenza massima della salita 2,97/52.
+    const r=2/lunghezzaRampa, u=Math.min(t,1-t);
     const f=u<r ? u*u/(2*r*(1-r)) : (u-r/2)/(1-r);
     return QUOTA_PISTA+(FONDO-QUOTA_PISTA)*(t>.5?1-f:f);
   };
