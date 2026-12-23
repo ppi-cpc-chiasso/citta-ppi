@@ -29,9 +29,6 @@
   var parametri = new URLSearchParams(loc && loc.search || "");
   if (parametri.has("citta")) return;
 
-  // citta-nuova-81: interrompe il caricamento della pagina prima di importmap, modulepreload e modulo 3D
-  if (typeof window.stop === "function") window.stop();
-
   function indirizzoCitta(valore) {
     var p = new URLSearchParams(loc && loc.search || "");
     p.set("citta", valore);
@@ -149,19 +146,15 @@
       '<footer class="cl-piede">Laboratorio PPI · CPC Chiasso</footer>' +
     '</main>';
 
-  var stile = document.createElement("style");
-  stile.id = "cl-scelta-css";
-  stile.textContent = css;
-  var testa = document.head || document.documentElement;
-  if (testa && testa.appendChild) testa.appendChild(stile);
-
+  // 23.12.2026: niente window.stop(), con Chrome la pagina restava bianca (mai disegnata).
+  // Il corpo lo scrive il parser; <plaintext> trasforma tutto il resto del file in testo nascosto: importmap e modulo 3D non partono.
+  document.write("<" + 'style id="cl-scelta-css">' + css + "<" + "/style><" + 'body class="cl-scelta-body">' + html +
+    "<" + 'plaintext id="cl-resto" style="display:none" aria-hidden="true">');
   var corpo = document.body;
-  if (!corpo) {
-    corpo = document.createElement("body");
-    if (document.documentElement && document.documentElement.appendChild) document.documentElement.appendChild(corpo);
-  }
-  corpo.className = "cl-scelta-body";
-  corpo.innerHTML = html;
+  if (document.addEventListener) document.addEventListener("DOMContentLoaded", function () {
+    var resto = document.getElementById("cl-resto");
+    if (resto) resto.remove();
+  });
 
   // citta-nuova-81: ripiego pulito se un'anteprima manca e dissolvenza sfondo ogni 6 s
   if (corpo.querySelectorAll) {
