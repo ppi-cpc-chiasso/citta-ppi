@@ -1502,7 +1502,8 @@ const CARICAMENTO = {
     AVVIO.fase(testo);
 // --- citta-nuova-72 avanzamento della base inizio ---
     // La preparazione condivisa ha già raggiunto l'87% quando parte la città nuova.
-    const avanzamento = testo.startsWith("Città nuova") ? Math.min(99, 88 + (valore - 82) * 2) : valore;
+    // 96: percentuali in proporzione al tempo misurato, così la barra non si ferma al 98%.
+    const avanzamento = !CITTA_NUOVA ? valore : testo.startsWith("Città nuova") ? 34 + (valore - 82) * 7.2 : valore < 90 ? valore * .38 : valore;
     this.percento = Math.max(this.percento, avanzamento);
 // --- citta-nuova-72 avanzamento della base fine ---
 // --- citta-nuova-34 barra-assente inizio ---
@@ -1697,7 +1698,8 @@ if(CITTA_NUOVA){
 }
 // --- citta-nuova-40 elenco-leggibile fine ---
 // --- citta-nuova-34 bilancio-globale inizio ---
-if(CITTA_NUOVA){budgetAvvio=2;scadenzaAvvio=performance.now()+budgetAvvio;}
+// 96: la città resta dietro la schermata di caricamento finché è completa: fette lunghe, meno pause.
+if(CITTA_NUOVA){budgetAvvio=24;scadenzaAvvio=performance.now()+budgetAvvio;}
 // --- citta-nuova-34 bilancio-globale fine ---
 // --- citta-nuova-04 flag fine ---
 let GLOW;
@@ -1709,7 +1711,7 @@ if (!LEGGERA && !UA_TELEFONO && (_0x5bbe6d === 'bassa' || _0x5bbe6d === 'media' 
   budgetAvvio = 12; scadenzaAvvio = performance.now() + budgetAvvio;
 }
 // --- citta-nuova-34 bilancio-intel inizio ---
-if(CITTA_NUOVA){budgetAvvio=2;scadenzaAvvio=performance.now()+budgetAvvio;}
+if(CITTA_NUOVA){budgetAvvio=24;scadenzaAvvio=performance.now()+budgetAvvio;}
 // --- citta-nuova-34 bilancio-intel fine ---
 // PRECALC (fase 1, 14.12.2026): geometrie ferme/ritagli/LOD precalcolati offline, attivabili solo con ?precalc.
 // Nessun dato privato (nomi, loghi, insegne, dati.json) nei file; impronta solo su codice + layout lotti.
@@ -6434,7 +6436,21 @@ function vDeformaFn(W, o = {}) {
   };
 }
 // estrusione con bordi arrotondati, tumblehome e pianta (steps: 1 riproduce fedelmente le sagome storiche)
+// 96: molte auto hanno le stesse sagome: si calcolano una volta e poi si copiano (ogni auto resta indipendente).
+const ESTRUSI96 = new Map();
+let estrusiRiusati96 = 0;
 function vEstrudi(shape, W, o = {}) {
+  if (Object.values(o).some(v => typeof v === "function")) return vEstrudiNuovo96(shape, W, o);
+  const { shape: punti, holes } = shape.extractPoints(12);
+  const xy = l => l.map(p => p.x + "," + p.y).join(";");
+  const chiave = vBasso() + "|" + W + "|" + JSON.stringify(o) + "|" + xy(punti) + "|" + holes.map(xy).join("/");
+  const pronta = ESTRUSI96.get(chiave);
+  if (pronta) { estrusiRiusati96++; return pronta.clone(); }
+  const g = vEstrudiNuovo96(shape, W, o);
+  if (ESTRUSI96.size < 400) ESTRUSI96.set(chiave, g.clone());
+  return g;
+}
+function vEstrudiNuovo96(shape, W, o = {}) {
   const basso = vBasso();
   const bev = o.bev ?? 0.06;
   const bevSz = o.bevSize ?? bev * 0.85;
@@ -62308,15 +62324,15 @@ async function montaCittaNuova() {
 // --- citta-nuova-34 bilancio inizio ---
   // Budget sul tempo reale, indipendente dalla frequenza RAF e dalla qualità.
   // Le pause interne non alterano l'ordine delle estrazioni o degli inserimenti.
-  const avvio34 = { scadenza: performance.now() + 2, massimo: 0, pause: 0, completo: false };
+  const avvio34 = { budget: 24, scadenza: performance.now() + 24, massimo: 0, pause: 0, completo: false };
   const cedi34 = async () => {
     const ora = performance.now();
     if (ora < avvio34.scadenza) return;
-    avvio34.massimo = Math.max(avvio34.massimo, ora - avvio34.scadenza + 2);
+    avvio34.massimo = Math.max(avvio34.massimo, ora - avvio34.scadenza + avvio34.budget);
     avvio34.pause++;
     if (typeof pausaAvvio === "function") await pausaAvvio();
     else await new Promise(r => setTimeout(r, 0));
-    avvio34.scadenza = performance.now() + 2;
+    avvio34.scadenza = performance.now() + avvio34.budget;
   };
   // Indice conservativo: scarta solo segmenti fuori dall'AABB dilatata.
   const indici34 = new WeakMap();
@@ -73861,7 +73877,7 @@ return {creaLungolago, creaCasualeDefault};
   await cedi34();
 // --- citta-nuova-34 fase-pausa-4 fine ---
 // --- citta-nuova-72 zebre prima dell'unione inizio ---
-  if (terminaZebre72) { await terminaZebre72(); avvio34.scadenza = performance.now() + 2; }
+  if (terminaZebre72) { await terminaZebre72(); avvio34.scadenza = performance.now() + avvio34.budget; }
 // --- citta-nuova-72 zebre prima dell'unione fine ---
   const gruppo = new THREE.Group();
   gruppo.name = "Città nuova";
@@ -74240,32 +74256,12 @@ return {creaLungolago, creaCasualeDefault};
       await cedi34();
     }
     await Promise.all(attese72);
-    avvio34.scadenza = performance.now() + 2;
+    avvio34.scadenza = performance.now() + avvio34.budget;
 // --- citta-nuova-72 shader della base fine ---
-    // Nessuna simulazione viene eseguita mentre i suoi registri sono in costruzione.
-    let ultimo=0;const mostra=t=>{
-      if(st.completo||WEBGL_SOSPESO)return;
-      const dt=ultimo?Math.min(.05,Math.max(0,(t-ultimo)/1000)):0;ultimo=t;
-      _0x7f8741(dt);
-      _0x869079.render(scena,_0x3f79d1);
-      if(!st.visibile){
-        st.visibile=true;st.baseMs=performance.now()-st.inizio;
-        const loader=document.querySelector("#loader");if(loader){loader.setAttribute("aria-busy","false");loader.remove();}
-// --- citta-nuova-72 primo fotogramma inizio ---
-        AVVIO.punto("Pagina → primo render CPU");
-        AVVIO.punto("Città nuova 34 · base navigabile e loader rimosso");
-// --- citta-nuova-72 primo fotogramma fine ---
-        _0xaf149f(new THREE.Vector3(0,0,20),{r:205,th:.35,ph:1.02,dur:3.2});
-      }
-      st.raf=requestAnimationFrame(mostra);
-    };
-    st.raf=requestAnimationFrame(mostra);
-    // Il primo disegno precede davvero il lavoro differito, anche con scheduler.yield.
-// --- citta-nuova-72 lascia dipingere la base inizio ---
-    await new Promise(resolve=>requestAnimationFrame(resolve));
-    // Il seguito parte da un nuovo compito, dopo la rimozione del loader.
+    // 96: prima la città si mostrava qui, incompleta, e acqua, montagne, stadio e notte comparivano a scatti.
+    // Ora il loader si toglie soltanto a città finita (ottavo fotogramma, come City Lab 1).
     await pausaAvvio();
-    avvio34.scadenza=performance.now()+2;
+    avvio34.scadenza=performance.now()+avvio34.budget;
 // --- citta-nuova-72 lascia dipingere la base fine ---
   }
 // --- citta-nuova-34 vista-progressiva fine ---
@@ -78498,7 +78494,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
       piano09.vernice69 = await ritaglia72("vernice", [
         piano09, mappa, {bordo, fonti, isole: isole35, bocche, rete}, zebreDati, pianta42.lots, asfalto69
       ]) ?? await aLotti72(segni69.passiVernice72(piano09,mappa,piano32,zebreDati,pianta42.lots,asfalto69));
-      avvio34.scadenza = performance.now() + 2;
+      avvio34.scadenza = performance.now() + avvio34.budget;
 // --- citta-nuova-72 montaggio vernice fine ---
 // --- citta-nuova-69 vernice fine ---
 // --- citta-nuova-38 piano-segnali-salva inizio ---
@@ -81559,6 +81555,8 @@ CARICAMENTO.aggiorna(90, "Preparazione shader e primo rendering");
 await pausaAvvio();
 await preparaShaderAvvio();
 for (const g of BOX_INTERNI_G2.values()) g.dispose(); BOX_INTERNI_G2.clear();
+AVVIO.punto("Sagome auto: " + ESTRUSI96.size + " calcolate, " + estrusiRiusati96 + " riusate");
+ESTRUSI96.clear();
 async function preparaShaderAvvio() {
   // r160 compile() usa traverse(), ignorando visible. Una vista dei riferimenti
   // originali esclude solo i sorgenti fusi; conserva anche notte/fari ora spenti,
