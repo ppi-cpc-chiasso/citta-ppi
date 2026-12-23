@@ -243,19 +243,20 @@ export function creaStadio75(THREE, opz = {}) {
       }
       if (drawIn && yBot != null && yTopIn > yBot + 0.01) {
         pushQuad(
-          [ix0, yBot, iz0],
+          // 23.12.2026: verso del campo (era rovescio e tra i gradoni si vedeva l'erba).
           [ix1, yBot, iz1],
-          [ix1, yTopIn, iz1],
+          [ix0, yBot, iz0],
           [ix0, yTopIn, iz0],
+          [ix1, yTopIn, iz1],
           hexIn
         );
       }
       if (drawOut && yBot != null && yTopOut > yBot + 0.01) {
         pushQuad(
-          [ox1, yBot, oz1],
           [ox0, yBot, oz0],
-          [ox0, yTopOut, oz0],
+          [ox1, yBot, oz1],
           [ox1, yTopOut, oz1],
+          [ox0, yTopOut, oz0],
           hexOut
         );
       }

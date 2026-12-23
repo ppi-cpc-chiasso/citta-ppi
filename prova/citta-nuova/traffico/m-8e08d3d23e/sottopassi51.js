@@ -237,7 +237,7 @@ export function incidiLungolago51(T,gruppo,p) {
   gruppo.traverse(o=>{
     if(!o.isMesh||o.isInstancedMesh||!['erba','lago-prato','lago-ghiaia','lago-pavimento','lago-legno','lago-sabbia','lago-acqua'].includes(o.material?.name))return;
     const acqua=o.name==='Lungolago · acqua';
-    o.geometry=tagliaSuperficie51(T,o.geometry,(acqua||['erba','lago-prato'].includes(o.material.name))?p.impronta:p.aperto,p.limiti,-.10,.24);
+    o.geometry=tagliaSuperficie51(T,o.geometry,(acqua||['erba','lago-prato','lago-sabbia'].includes(o.material.name))?p.impronta:p.aperto,p.limiti,o.material.name==='lago-sabbia'?-.7:-.10,.24);
   });
 }
 
@@ -349,7 +349,9 @@ export function disegnaSottopassi51(T,merge,p,gruppo) {
       const ya=.15,yb=.15;
       striscia(xyz(ia,a.y-.15),xyz(ib,b.y-.15),xyz(ib,yb),xyz(ia,ya),'#aaa79e');
       striscia(xyz(ea,ya),xyz(ia,ya),xyz(ib,yb),xyz(eb,yb),'#c9c3b5');
-      if(!coperto(s)&&Math.min(a.y,b.y)<-.35){
+      // 23.12.2026: niente ringhiera dove il muro corre sotto la carreggiata (finiva in mezzo alla rotatoria j-est).
+      const inStrada=p.asfalto&&[ea,eb,[(ea[0]+eb[0])/2,(ea[1]+eb[1])/2]].some(q=>contiene(p.asfalto,...q));
+      if(!coperto(s)&&!inStrada&&Math.min(a.y,b.y)<-.35){
         const [fx,fz]=norm(ea,eb);
         for(const y of [.69,1.20]){
           striscia(xyz(ea,y-.0275),xyz(eb,y-.0275),xyz(eb,y+.0275),xyz(ea,y+.0275),'#4b555a');

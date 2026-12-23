@@ -477,7 +477,10 @@ function* passiMobilita34(mappa,geo,motore,solidi) {
         if(!z.attivi.length)z.fineLotto=tempo+1;
         p.cross=z;p.inizioCross=tempo;z.attivi.push(p);p.attesa=0;z.usi++;
       }
-      const vel=e.zebra?Math.max(1.8,p.vel):p.vel,resto=e.l-p.s,ds=Math.min(resto,vel*dt);const xx=e.a.x+(e.b.x-e.a.x)*(p.s+ds)/e.l,zz=e.a.z+(e.b.z-e.a.z)*(p.s+ds)/e.l;
+      // 23.12.2026: due persone che vanno nella stessa direzione non camminano una dentro l'altra: la seconda rallenta.
+      let passo90=1;if(!e.zebra)for(let qi=0;qi<pi;qi++){const o=pedoni[qi];if(o.cross||Math.abs(o.x-p.x)>.8||Math.abs(o.z-p.z)>.8||!(o.v>0))continue;
+        const ex=(e.b.x-e.a.x)/e.l,ez=(e.b.z-e.a.z)/e.l;if(o.fx*ex+o.fz*ez>.2&&(o.x-p.x)*ex+(o.z-p.z)*ez>-.35){passo90=.35;break;}}
+      const vel=e.zebra?Math.max(1.8,p.vel):p.vel*passo90,resto=e.l-p.s,ds=Math.min(resto,vel*dt);const xx=e.a.x+(e.b.x-e.a.x)*(p.s+ds)/e.l,zz=e.a.z+(e.b.z-e.a.z)*(p.s+ds)/e.l;
       if(toccaVeicolo(p,xx,zz)){p.fermo+=dt;if(p.fermo>p.maxFermo)p.maxFermo=p.fermo;
 // --- citta-nuova-29 attraversamento-bloccato inizio ---
         // Se una coda raggiunge una zebra già impegnata, torna al bordo libero subito.

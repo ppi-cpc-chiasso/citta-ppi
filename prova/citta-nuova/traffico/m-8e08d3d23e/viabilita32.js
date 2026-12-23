@@ -100,6 +100,10 @@ export function preparaMappa32(m) {
       if(s.id==='via-trasv-2') s.larghezza = 9.6;
       if(s.id==='viale-ovest-3') s.offsetCorsie32 = [2.2];
     }
+    // 23.12.2026: le due vie di una curva continua hanno la stessa larghezza (a ll-ovest c'era uno scalino di 65 cm per lato).
+    for(const n of m.nodi)if(n.curva49c){const vie=m.strade.filter(s=>s.da===n.id||s.a===n.id),w=Math.max(...vie.map(s=>s.larghezza));for(const s of vie)s.larghezza=w;}
+    // Verso l'ospedale (j-valle) la via prosegue nell'arco esterno: stessa carreggiata e stesso marciapiede, senza scalino.
+    for(const s of m.strade)if(s.id==='via-collina-o'||s.id==='ll-1'){s.larghezza=8.8;s.marciapiede=2.4;}
   }
   return m;
 }

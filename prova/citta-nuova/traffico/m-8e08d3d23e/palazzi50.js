@@ -135,6 +135,7 @@ function* pianifica(p, alti, arredi) {
     nome: tipo, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, hw: (x1 - x0) / 2, hd: (z1 - z0) / 2, cs: 1, sn: 0
   }));
   const divieti = [...edifici.filter(b => b.tipo !== 'esclusa14').map(b => baseEdificio(b, p.torri)), ...arredi.filter(a => !a.rimovibile), ...p.arrediFissi, ...arrediPiazze, ...zebre,
+    ...(p.fontane90 || []).map(q => ({ nome: 'fontana', cx: q.x, cz: q.z, hw: 3.6, hd: 3.6, cs: 1, sn: 0 })),
     ...mappa.piste32.flatMap(v => segmenti(v.punti, 1.5)),
     ...percorsi.flatMap(v => segmenti(v, 1.05)),
     ...parcheggi.piazzole.map(q => ({ cx: q.x, cz: q.z, cs: Math.cos(q.rot), sn: Math.sin(q.rot), hw: q.w / 2 + 1, hd: q.d / 2 + 1 })),
@@ -383,9 +384,9 @@ function disegnaRampa(T, parti, r, solido) {
   box(.09, 2.48, .09, u, 1.24, v, 0x657071);
   box(.70, .70, .085, u, 2.28, v, 0x1954a3, 'segnali');
   const zP = v - .05;
-  box(.073, .45, .02, u - .123, 2.28, zP, 0xffffff, 'segnali');
+  box(.073, .45, .02, u + .123, 2.28, zP, 0xffffff, 'segnali');
   for (const yy of [2.469, 2.281]) box(.25, .073, .02, u, yy, zP, 0xffffff, 'segnali');
-  box(.072, .23, .02, u + .12, 2.382, zP, 0xffffff, 'segnali');
+  box(.072, .23, .02, u - .12, 2.382, zP, 0xffffff, 'segnali');
   const [px, pz] = punto(r, u * r.scala, zP);
   r.cartello = { x: px, z: pz, y: 2.38, nx: r.tz, nz: -r.tx };
   r.quotaFondo = fondo;
