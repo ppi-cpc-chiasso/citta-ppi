@@ -3892,7 +3892,7 @@ function texInterno(tipo) {
   // Compito 76: interni dedicati per i 5 negozi del laboratorio (senza consumare rDeco)
   if (tipo.startsWith("lab_")) {
     const [cm, m] = tela(W, H);
-    const [cp, pp] = _0x5bbe6d === "bassa" ? [null, null] : tela(W, H);
+    const [cp, pp] = _0x5bbe6d === "bassa" && !CITTA_NUOVA ? [null, null] : tela(W, H);
     const bx = 56;
     const luciSoffitto = (colRgba, n = 4) => {
       for (let i = 0; i < n; i++) {
@@ -19178,8 +19178,96 @@ function _costruisciDatiPenisola(nome, ctrl, segnoLato) {
   const xRadMax = Math.max(poly[0][0], poly[poly.length - 1][0]);
   return { nome, segnoLato, poly, norm, innerPoly, lawnPoly, walkPoly, xRadMin, xRadMax, bbox: { xMin, xMax, zMin, zMax } };
 }
+// ---------- Compito 95: porto turistico, spiaggia e lido di City Lab 1 (al posto delle due penisole) ----------
+// Una sola descrizione in pianta, usata da passeggio, quote, minimappa, maschera dell'acqua e modelli 3D.
+// City Lab 2 ha la sua riva: lì PORTO95 è null e il codice della baia resta quello di prima.
+const PORTO95 = CITTA_NUOVA ? null : (() => {
+  const catmull = (P, n) => {
+    const out = [], q = (a, b, c, d, t) => .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+    for (let i = 0; i < P.length - 1; i++) {
+      const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(P.length - 1, i + 2)];
+      for (let k = 0; k < n; k++) out.push([q(a[0], b[0], c[0], d[0], k / n), q(a[1], b[1], c[1], d[1], k / n)]);
+    }
+    out.push(P[P.length - 1].slice()); return out;
+  };
+  const conLunghezza = P => { let s = 0; return P.map((p, i) => { if (i) s += Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]); return [p[0], p[1], s]; }); };
+  const diga = conLunghezza(catmull([[-199, 151], [-204, 178], [-206, 208], [-200, 240], [-182, 266], [-154, 283], [-118, 290], [-82, 291]], 6));
+  const molo = conLunghezza(catmull([[-15, 151], [-15, 182], [-15, 210], [-24, 227], [-50, 243]], 4));
+  // Battigia: ascissa e z della riva, raccordate a curva.
+  const rivaD = catmull([[-12, 207], [20, 198], [60, 194], [100, 198], [135, 208], [172, 217], [208, 215], [238, 206], [264, 197], [300, 180], [345, 160], [372, 151]], 8);
+  const rivaS = catmull([[-372, 151], [-335, 157], [-300, 166], [-262, 175], [-228, 184], [-199, 189]], 8);
+  const interpola = (P, x) => { for (let i = 1; i < P.length; i++) if (x <= P[i][0]) { const a = P[i - 1], b = P[i]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0] || 1); } return P[P.length - 1][1]; };
+  const riva = x => x >= -15 ? interpola(rivaD, Math.max(-12, x)) : x <= -199 ? interpola(rivaS, x) : 152;
+  // Pontili di legno come segmenti [x0, z0, x1, z1, mezza larghezza].
+  const pontili = [], dito = (x0, z, x1) => pontili.push([x0, z, x1, z, .75]);
+  pontili.push([-188, 171, -188, 224, 1.2]); for (const z of [182, 196, 210, 223]) dito(-188, z, -169);
+  for (const x of [-142, -92]) { pontili.push([x, 171, x, 233, 1.3]); for (const z of [184, 198, 212, 226]) { dito(x, z, x - 12); dito(x, z, x + 12); } }
+  pontili.push([-88.5, 233, -66, 233, 1.1]);
+  pontili.push([-28, 171, -28, 220, 1.2]); for (const z of [184, 197, 210]) dito(-28, z, -38); pontili.push([-28, 203, -17, 203, .9]);
+  // Pontile curvo parallelo alla diga.
+  const curvo = diga.filter(p => p[2] > 92 && p[2] < 212).map((p, i, L) => {
+    const a = L[Math.max(0, i - 1)], b = L[Math.min(L.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    return [p[0] + (b[1] - a[1]) / l * 8.6, p[1] - (b[0] - a[0]) / l * 8.6, (b[1] - a[1]) / l, -(b[0] - a[0]) / l, p[0], p[1]];
+  });
+  for (let i = 1; i < curvo.length; i++) pontili.push([curvo[i - 1][0], curvo[i - 1][1], curvo[i][0], curvo[i][1], 1.2]);
+  { const c = curvo[Math.floor(curvo.length / 2)]; pontili.push([c[0], c[1], c[4], c[5], .9]); }
+  const banchine = [[-201, -160, 151, 172], [-146, -16, 151, 172]], scivolo = [-160, -146, 151, 173];
+  const lido = { x0: 138, x1: 232, z0: 158, z1: 201, y: .7, vasca: [154, 200, 173, 189], bar: [160, 212, 159, 166.4], salita: [143, 151], scala: [178, 192] };
+  const percorsoSpiaggia = [];
+  for (let x = -4; x <= 254; x += 6) percorsoSpiaggia.push([x, riva(x) - 6.5]);
+  const passeggiata = [];
+  for (let i = diga.length - 2; i > 2; i--) passeggiata.push([diga[i][0], diga[i][1]]);
+  for (let x = -196; x <= 252; x += 8) passeggiata.push([x, 149.8]);
+  const perc = P => { const punti = conLunghezza(P); return { punti, lunghezza: punti[punti.length - 1][2] }; };
+  const vicino = (P, x, z) => {
+    let d = Infinity, s = 0;
+    for (let i = 1; i < P.length; i++) {
+      const a = P[i - 1], b = P[i], dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1)));
+      const q = Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); if (q < d) { d = q; s = a[2] + (b[2] - a[2]) * t; }
+    }
+    return { d, s };
+  };
+  const suPontile = (x, z, m) => { for (const [a, b, c, d, hw] of pontili) { const dx = c - a, dz = d - b, t = Math.max(0, Math.min(1, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz))); if (Math.hypot(x - a - dx * t, z - b - dz * t) <= hw + m) return true; } return false; };
+  const quotaMolo = s => { const t = Math.max(0, Math.min(1, (s - 2) / 16)); return .306 + .394 * t * t * (3 - 2 * t); };
+  const quotaSabbia = (x, z) => { const d = riva(x) - z; return d >= 15 ? .27 : d >= 0 ? .27 - .62 * Math.pow(1 - d / 15, 1.6) : -.35 + d * .07; };
+  return { attivo: true, diga, molo, hwDiga: 3.6, hwMolo: 3, testaDiga: [-82, 291, 5.6], testaMolo: [-50, 243, 4.6], riva, pontili, curvo, banchine, scivolo, lido, vicino, suPontile, quotaMolo, quotaSabbia,
+    percorsoSpiaggia: perc(percorsoSpiaggia), passeggiata: perc(passeggiata), barche: [], estate: null, mobili: [] };
+})();
+function suRiva95(x, z, m) {
+  const P = PORTO95;
+  if (z < 145) return false;
+  if (Math.abs(x) <= 262 && z <= 152 + m) return true;
+  const L = P.lido;
+  if (Math.abs(x) <= 262 && (x >= -12 || x <= -202) && z >= 150 && z <= P.riva(x) - 2.2 + m) return true;
+  for (const [a, b, c, d] of P.banchine) if (x >= a - m && x <= b + m && z >= c && z <= d + m) return true;
+  if (x > -215 && x < 0) {
+    if (P.vicino(P.diga, x, z).d <= P.hwDiga + m || P.vicino(P.molo, x, z).d <= P.hwMolo + m) return true;
+    for (const [a, b, r] of [P.testaDiga, P.testaMolo]) if (Math.hypot(x - a, z - b) <= r + m) return true;
+    if (z > 170 && P.suPontile(x, z, m)) return true;
+  }
+  return false;
+}
+function quotaRiva95(x, z) {
+  const P = PORTO95, L = P.lido;
+  if (z < 145) return null;
+  if (x >= L.x0 && x <= L.x1 && z >= L.z0 && z <= L.z1) return L.y;
+  if (x >= L.salita[0] && x <= L.salita[1] && z >= 152 && z < L.z0) return .306 + (L.y - .306) * (z - 152) / (L.z0 - 152);
+  if (x >= L.scala[0] && x <= L.scala[1] && z > L.z1 && z < L.z1 + 2) return L.y - (L.y - P.quotaSabbia(x, L.z1 + 2)) * (z - L.z1) / 2;
+  if (z <= 152.3 && Math.abs(x) <= 262) return .306;
+  if (x > -215 && x < 0) {
+    for (const [a, b, r] of [P.testaDiga, P.testaMolo]) if (Math.hypot(x - a, z - b) <= r + .2) return .7;
+    const d = P.vicino(P.diga, x, z); if (d.d <= P.hwDiga + .2) return P.quotaMolo(d.s);
+    const m = P.vicino(P.molo, x, z); if (m.d <= P.hwMolo + .2) return P.quotaMolo(m.s);
+    if (z > 172 && P.suPontile(x, z, .2)) return .24;
+    for (const [a, b, c, e] of P.banchine) if (x >= a && x <= b && z >= c && z <= e + .2) return .306;
+    const s = P.scivolo; if (x > s[0] && x < s[1] && z <= s[3]) return .3 - (z - 152) / 21;
+  }
+  if ((x >= -15 || x <= -199) && z <= P.riva(x) + .4) return P.quotaSabbia(x, z);
+  return null;
+}
 // Inizializzazione immediata delle geometrie 2D delle due penisole (usate da query camminabilità, minimappa, shader e 3D).
 (function initGeometriaPenisoleBaia() {
+  if (PORTO95) { LUNGOLAGO_BAIA.saltaPorticciolo = true; LUNGOLAGO_BAIA.percorsoPedoni = PORTO95.passeggiata; return; }
   const ctrlOvest = [
     [-256, 152], [-238, 168], [-224, 206], [-210, 252], [-180, 294],
     [-132, 316], [-86, 314], [-66, 294], [-74, 270], [-108, 264],
@@ -19246,8 +19334,8 @@ function _costruisciDatiPenisola(nome, ctrl, segnoLato) {
   LUNGOLAGO_BAIA.stats.boccaBaia = +(minXE - maxXO).toFixed(1);
 })();
 
-function campionaPercorsoBaia(s) {
-  const P = LUNGOLAGO_BAIA.percorsoPedoni;
+function campionaPercorsoBaia(s, perc) {
+  const P = perc || LUNGOLAGO_BAIA.percorsoPedoni;
   const pts = P.punti;
   if (!pts.length) return [0, 149.8, 1, 0];
   const sc = Math.max(0, Math.min(P.lunghezza, s));
@@ -19312,6 +19400,7 @@ function puntoSuMoloBaia(x, z, margine = 0) {
 }
 
 function suLungolagoBaia(x, z, margine = -0.35) {
+  if (PORTO95) return suRiva95(x, z, margine);
   if (Math.abs(x) <= 262.0 && z >= 145.0) {
     // Radici delle due penisole: continuità totale attraverso z=152 senza cuciture.
     for (const pen of LUNGOLAGO_BAIA.penisole) {
@@ -19350,6 +19439,7 @@ function suLungolagoBaia(x, z, margine = -0.35) {
 }
 
 function quotaLungolagoBaia(x, z) {
+  if (PORTO95) return quotaRiva95(x, z);
   const D = LUNGOLAGO_BAIA.padiglioneDeck;
   if (x >= D.x0 - 0.2 && x <= D.x1 + 0.2 && z >= D.z0 - 0.2 && z <= D.z1 + 0.2) return D.y;
   const PS = LUNGOLAGO_BAIA.passerella;
@@ -19386,6 +19476,295 @@ function quotaLungolagoBaia(x, z) {
   return null;
 }
 
+// Compito 95: modelli del porto, della spiaggia e del lido. K = costruttori a colori per vertice della baia.
+function creaPorto95(K) {
+  const C = _0x2c0457, B = LUNGOLAGO_BAIA, P = PORTO95, { vcSuolo: S, vcStrutt: T, vcVetri: V, vcFaro: F, rnd, addBoxSolido, addCerSolido, creaAccVC, gruppo } = K;
+  const PIETRA = ["#cfc4b4", "#c6baa9", "#d6ccbd"], MURO = "#948b7e", LEGNO = ["#b98a58", "#ad7f4f", "#c29664"], PRATO = "#5f8a48";
+  const lamp = (x, z, y, rifl = 28) => { B.lampioni.push([x, z, y]); if (rifl) B.lampioniRiflesso.push([x, y + 4.95, z, rifl]); addCerSolido(x, z, .28, y + 5.4); };
+  const panca = (x, z, a, y) => B.panchine.push([x, z, a, y]);
+  const cespuglio = (x, z, y = .3, r = .8) => { T.sfera(r, 1, x, y + r * .55, z, 1, .8, 1, ["#4f7f3c", "#5d9046", "#6aa050"][Math.floor(rnd() * 3)]); };
+  const palma = (x, z) => _0x1b3bd5.push([x, z]);
+  const siepe = (x0, x1, z0, z1, y, h = .95) => { T.box(x1 - x0, h, z1 - z0, (x0 + x1) / 2, y + h / 2, (z0 + z1) / 2, "#4f7f3c"); T.box(x1 - x0 - .12, .1, z1 - z0 - .12, (x0 + x1) / 2, y + h + .04, (z0 + z1) / 2, "#659a4c"); addBoxSolido(x0, x1, z0, z1, y + h); };
+
+  // 1. Passeggiata continua, con cordolo basso verso sabbia e banchina.
+  for (let x = -262; x < 262; x += 2) {
+    S.quad([x, .306, 148.2], [x, .306, 152.3], [x + 2, .306, 152.3], [x + 2, .306, 148.2], [0, 1, 0], (x / 2 & 1) ? "#d6a488" : "#d19e82");
+    if ((x < -202 || x >= -12) && !(x >= P.lido.salita[0] - 1 && x < P.lido.salita[1]) && ((x + 262) % 26) > 3) S.box(2, .5, .42, x + 1, .2, 152.4, "#d8cfc0");
+  }
+
+  // 2. Sabbia: griglia dalla passeggiata a sotto il pelo dell'acqua, con piccole variazioni di tinta.
+  const sabbia = (xa, xb) => {
+    const U = [0, .3, .55, .72, .84, .93, 1, 1.12], pos = [], col = [], c = new C.Color(), chiara = new C.Color("#ecd6a4"), scura = new C.Color("#c9ab74"), nx = Math.ceil((xb - xa) / 4);
+    const h = (i, j) => ((Math.sin(i * 127.1 + j * 311.7) * 43758.5453) % 1 + 1) % 1, pt = (i, j) => { const x = xa + (xb - xa) * i / nx, r = P.riva(x), z = Math.max(151.8, 151.8 + (r - 151.8) * U[j] + (j === 7 ? 4 : 0)); return [x, P.quotaSabbia(x, z), z]; };
+    const metti = (i, j) => { const p = pt(i, j); pos.push(...p); c.copy(chiara).lerp(scura, j >= 6 ? 1 : j === 5 ? .45 : h(i, j) * .16); col.push(c.r, c.g, c.b); };
+    for (let i = 0; i < nx; i++) for (let j = 0; j < 7; j++) { metti(i, j); metti(i, j + 1); metti(i + 1, j); metti(i + 1, j); metti(i, j + 1); metti(i + 1, j + 1); }
+    const g = new C.BufferGeometry(); g.setAttribute("position", new C.Float32BufferAttribute(pos, 3)); g.setAttribute("color", new C.Float32BufferAttribute(col, 3));
+    const n = new Float32Array(pos.length); for (let i = 1; i < n.length; i += 3) n[i] = 1; g.setAttribute("normal", new C.BufferAttribute(n, 3)); S.aggiungiRaw(g);
+  };
+  sabbia(-14, 368); sabbia(-368, -200);
+  // Acqua bassa turchese e schiuma: un disegno trasparente appena sopra il lago.
+  {
+    const pos = [], col = [], c = new C.Color(), fasce = [[-1.1, "#ffffff", 0], [-.2, "#ffffff", .85], [.9, "#e9fbf8", .5], [2.2, "#a4ebe0", .8], [9, "#4fd0c8", .72], [21, "#38b0bf", .45], [40, "#3f9fb8", 0]];
+    const punto = (x, j) => { const [d, k, a] = fasce[j], r = P.riva(x) + d * (j > 3 ? 1 + .18 * Math.sin(x * .05) : 1 + .25 * Math.sin(x * .7)); pos.push(x, d < 1 ? -.27 : -.3, r); c.set(k); col.push(c.r, c.g, c.b, j > 2 ? a * Math.max(.0, Math.min(1, x > -100 ? (x + 12) / 40 : (-206 - x) / 30)) : a); };
+    for (const [xa, xb, passo] of [[-12, 368, 3], [-368, -206, 3]]) for (let x = xa; x < xb; x += passo) for (let j = 0; j < fasce.length - 1; j++) { const e = Math.min(xb, x + passo); punto(x, j); punto(x, j + 1); punto(e, j); punto(e, j); punto(x, j + 1); punto(e, j + 1); }
+    const g = new C.BufferGeometry(), n = new Float32Array(pos.length); for (let i = 1; i < n.length; i += 3) n[i] = 1;
+    g.setAttribute("position", new C.Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new C.BufferAttribute(n, 3)); g.setAttribute("color", new C.Float32BufferAttribute(col, 4));
+    const m = _0x1363b4({ color: "#ffffff", vertexColors: true, roughness: .4, transparent: true, depthWrite: false }); m.userData.noPastello = 1;
+    const mesh = new C.Mesh(g, m); mesh.name = "Porto 95: acqua bassa e schiuma"; P.acqua = m; mesh.renderOrder = 1; mesh.userData.lungolagoBaia = true; mesh.raycast = () => {}; gruppo.add(mesh); B.mesh.push(mesh);
+  }
+
+  // 3. Diga curva con faro e molo interno: lastre, muri, parapetto e scogli all'esterno.
+  const nastro = (L, hw, testa, latoFuori) => {
+    const N = L.map((p, i) => { const a = L[Math.max(0, i - 1)], b = L[Math.min(L.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[1] - a[1]) / l, -(b[0] - a[0]) / l]; });
+    const lato = (i, k) => [L[i][0] + N[i][0] * k, P.quotaMolo(L[i][2]), L[i][1] + N[i][1] * k];
+    for (let i = 0; i < L.length - 1; i++) {
+      const q = Math.max(1, Math.round((L[i + 1][2] - L[i][2]) / 2.6));
+      for (let k = 0; k < q; k++) {
+        const m = (A, D, t) => A.map((v, j) => v + (D[j] - v) * t), a0 = m(lato(i, -hw), lato(i + 1, -hw), k / q), a1 = m(lato(i, -hw), lato(i + 1, -hw), (k + 1) / q), b0 = m(lato(i, hw), lato(i + 1, hw), k / q), b1 = m(lato(i, hw), lato(i + 1, hw), (k + 1) / q);
+        S.quad(a0, b0, b1, a1, [0, 1, 0], PIETRA[(i + k) % 3]);
+      }
+      for (const s of [-1, 1]) {
+        const a = lato(i, s * hw), b = lato(i + 1, s * hw), giu = v => [v[0], -1.2, v[2]], fuori = [N[i][0] * s, 0, N[i][1] * s];
+        S.quad(a, giu(a), giu(b), b, fuori, MURO);
+        const l = Math.hypot(b[0] - a[0], b[2] - a[2]), ang = Math.atan2(b[0] - a[0], b[2] - a[2]), h = s === latoFuori ? .85 : .16;
+        if (L[i][2] > 8) T.box(.45, h, l + .12, (a[0] + b[0]) / 2 - fuori[0] * .22, (a[1] + b[1]) / 2 + h / 2, (a[2] + b[2]) / 2 - fuori[2] * .22, s === latoFuori ? "#d9cfc0" : "#bdb1a0", 0, ang, 0);
+      }
+      // Scogliera sul lato del lago aperto.
+      const passi = Math.round((L[i + 1][2] - L[i][2]) / 1.9);
+      if (L[i][1] > 188) for (let k = 0; k < passi; k++) { const t = (k + rnd() * .6) / passi, a = lato(i, latoFuori * (hw + .5 + rnd() * 1.3)), b = lato(i + 1, latoFuori * (hw + .5 + rnd() * 1.3)), r = .7 + rnd() * .75; T.sfera(r, 0, a[0] + (b[0] - a[0]) * t, -.42 + rnd() * .3, a[2] + (b[2] - a[2]) * t, 1.2, .8, 1, ["#8f8a82", "#a39d93", "#7d7972"][Math.floor(rnd() * 3)]); }
+    }
+    const [tx, tz, r] = testa;
+    S.cil(r, r, 1.9, 28, tx, .7 - .95, tz, "#cfc4b4"); S.cil(r - .5, r - .5, .02, 28, tx, .711, tz, "#dcd3c5");
+    for (let k = 0; k < 14; k++) { const a = k / 14 * 6.283; T.sfera(.75 + rnd() * .5, 0, tx + Math.cos(a) * (r + .5), -.45, tz + Math.sin(a) * (r + .5), 1.2, .8, 1, "#958f86"); }
+    return lato;
+  };
+  // La normale (dz, -dx) guarda verso il bacino sulla diga e verso il porto sul molo: "fuori" è il lato negativo per la diga.
+  const latoD = nastro(P.diga, P.hwDiga, P.testaDiga, -1), latoM = nastro(P.molo, P.hwMolo, P.testaMolo, 1);
+  for (let i = 6; i < P.diga.length - 3; i += 6) { const a = latoD(i, 2.6); lamp(a[0], a[2], a[1], 30); const b = latoD(i + 2, -2.5); panca(b[0], b[2], Math.atan2(a[0] - b[0], a[2] - b[2]), b[1]); }
+  for (const i of [5, 9, 13]) { const a = latoM(i, 2.1); lamp(a[0], a[2], a[1], 26); }
+  {
+    const [fx, fz] = P.testaDiga, y = .7;
+    T.cil(2.7, 2.9, .7, 20, fx, y + .35, fz, "#e6ded1");
+    for (let k = 0; k < 5; k++) { const r0 = 1.95 - k * .17; T.cil(r0 - .17, r0, 1.75, 20, fx, y + .7 + .875 + k * 1.75, fz, k % 2 ? "#f6f2ea" : "#cf3f31"); }
+    T.cil(1.75, 1.35, .3, 20, fx, y + 9.6, fz, "#3f464d"); F.cil(.82, .82, 1.35, 14, fx, y + 10.4, fz, "#fff1c4"); T.cono(1.25, 1, 16, fx, y + 11.55, fz, "#cf3f31"); T.sfera(.16, 1, fx, y + 12.15, fz, 1, 1, 1, "#cf3f31");
+    T.box(.75, 1.7, .12, fx - 1.92, y + 1.5, fz - .2, "#4a5a66", 0, Math.PI / 2, 0); addCerSolido(fx, fz, 2.9, y + 12); B.lampioniRiflesso.push([fx, y + 10.4, fz, 50]);
+    const [mx, mz] = P.testaMolo; T.cil(.5, .65, 2.6, 14, mx, 2, mz, "#f6f2ea"); T.cil(.55, .55, .5, 14, mx, 3.4, mz, "#3c8f5a"); F.sfera(.34, 1, mx, 3.9, mz, 1, 1, 1, "#d8ffe0"); addCerSolido(mx, mz, .7, 4);
+  }
+
+  // 4. Banchina, scivolo per le barche, edifici del porto e parcheggio.
+  for (const [a, b, c, d] of P.banchine) {
+    for (let x = a; x < b; x += 5) for (let z = 152.2; z < d; z += 4.95) S.quad([x, .306, z], [x, .306, Math.min(d, z + 4.95)], [Math.min(b, x + 5), .306, Math.min(d, z + 4.95)], [Math.min(b, x + 5), .306, z], [0, 1, 0], PIETRA[(Math.round(x / 5) * 2 + Math.round(z / 4.95) + 600) % 3]);
+    S.quad([a, .306, d], [a, -1.2, d], [b, -1.2, d], [b, .306, d], [0, 0, 1], MURO); S.box(b - a, .26, .6, (a + b) / 2, .25, d - .22, "#ddd4c6");
+    for (let x = a + 6; x < b - 2; x += 9) { T.cil(.2, .26, .55, 10, x, .58, d - .7, "#3b434b"); T.cil(.3, .3, .1, 10, x, .86, d - .7, "#3b434b"); }
+  }
+  { const [a, b, c, d] = P.scivolo; S.quad([a, .306, 152.2], [a, -.75, d + 2], [b, -.75, d + 2], [b, .306, 152.2], [0, 1, 0], "#a9a297"); for (const x of [a, b]) S.quad([x, .306, 152], [x, -1.2, 152], [x, -1.2, 172], [x, .306, 172], [x === a ? 1 : -1, 0, 0], MURO); }
+  const finestra = (x, y, z, w, h, d = .08) => { T.box(w + .18, h + .18, d, x, y, z, "#f4efe6"); V.box(w, h, d + .05, x, y, z, "#3d5564"); };
+  const casetta = (x, z, w, d, h, muro, tetto) => {
+    T.box(w, h, d, x, .3 + h / 2, z, muro); T.box(w + .1, .35, d + .1, x, .47, z, "#b9ad9c");
+    const g = new C.ConeGeometry(Math.SQRT1_2, 1, 4, 1).rotateY(Math.PI / 4); g.scale(w + 1.2, 2.3, d + 1.2); g.translate(x, .3 + h + 1.15, z); T.aggiungi(g.toNonIndexed(), tetto); T.box(w + 1.2, .14, d + 1.2, x, .3 + h, z, "#efe6d8");
+    addBoxSolido(x - w / 2, x + w / 2, z - d / 2, z + d / 2, h + 2);
+  };
+  // Casetta rossa del custode nel suo giardino.
+  S.box(25, .06, 17, -184, .31, 161, PRATO); casetta(-184, 160, 10, 7.5, 3.4, "#f3e7d3", "#c4492f");
+  finestra(-187, 2.1, 163.78, 1.5, 1.4); finestra(-181, 2.1, 163.78, 1.5, 1.4); T.box(1.2, 2.3, .1, -184, 1.45, 163.78, "#7a4a2f"); S.box(1.8, .03, 6, -184, .36, 167, "#d9cfc0");
+  siepe(-196.4, -171.6, 153, 153.9, .3); siepe(-196.4, -195.5, 154, 169, .3); for (const [x, z] of [[-192, 166], [-176, 166], [-174, 157], [-193, 157]]) cespuglio(x, z); palma(-192.5, 162); palma(-175, 163);
+  // Rimessa scura con due portoni verso l'acqua.
+  T.box(17, 4.6, 11, -133, 2.6, 160.5, "#4c545c"); T.box(17.8, .3, 11.8, -133, 5.05, 160.5, "#e8e2d8"); for (const x of [-137.2, -128.8]) { T.box(6.4, 3.5, .12, x, 2.1, 166.05, "#c9ced2"); for (let k = 1; k < 5; k++) T.box(6.4, .05, .06, x, .4 + k * .7, 166.13, "#9aa2a9"); } addBoxSolido(-141.5, -124.5, 155, 166, 5.2);
+  // Sede del porto: piano terra vetrato, primo piano arretrato, terrazza con tavoli.
+  {
+    const x = -96, z = 160;
+    T.box(30, 3.7, 11, x, 2.15, z, "#f5f0e6"); T.box(31.4, .32, 12.6, x, 4.12, z + .2, "#d8c7ae"); T.box(15, 3.3, 8.6, x - 6, 5.9, z - .6, "#faf7f0"); T.box(16.6, .3, 10.2, x - 6, 7.7, z - .4, "#c9b492");
+    for (let k = 0; k < 7; k++) finestra(x - 12.3 + k * 4.1, 2.15, z + 5.52, 3.5, 2.7); for (let k = 0; k < 4; k++) finestra(x - 11.4 + k * 3.6, 5.95, z + 3.72, 3, 2.1);
+    for (let k = 0; k < 6; k++) finestra(x - 11 + k * 4.4, 2.4, z - 5.52, 1.7, 1.5);
+    T.segmentoRinghiera(x + 1.8, z + 5.8, x + 15.2, z + 5.8, 4.28, "#8b6b48", false); T.segmentoRinghiera(x + 15.2, z - 5.4, x + 15.2, z + 5.8, 4.28, "#8b6b48", false);
+    for (const [a, b, k] of [[4.5, 2.5, "#f3ece0"], [9.4, 2.5, "#d9573f"], [12.6, -2, "#f3ece0"], [6.8, -2.2, "#d9573f"]]) { T.cil(.05, .05, 2.5, 6, x + a, 5.5, z + b, "#8b6b48"); T.cono(1.5, .55, 10, x + a, 6.85, z + b, k); T.cil(.55, .55, .06, 12, x + a, 5.02, z + b, "#e9dfce"); }
+    addBoxSolido(x - 15, x + 15, z - 5.5, z + 5.5, 7.6);
+    // Pergola con bar all'aperto sul fianco.
+    S.box(9, .05, 10, x + 20.5, .32, z + .5, "#b98a58"); for (const a of [16.6, 24.4]) for (const b of [-3.8, 4.8]) T.box(.2, 2.9, .2, x + a, 1.8, z + b, "#8b6b48"); for (let k = 0; k < 9; k++) T.box(8.6, .12, .16, x + 20.5, 3.3, z - 3.8 + k * 1.08, "#a57b50"); for (const [a, b] of [[18.5, -1.5], [22.5, -1.5], [18.5, 2.8], [22.5, 2.8]]) { T.cil(.55, .55, .06, 12, x + a, 1.05, z + b, "#efe7da"); T.cil(.05, .05, .75, 6, x + a, .68, z + b, "#6b5138"); for (const s of [-1, 1]) T.box(.42, .45, .42, x + a + s * .85, .55, z + b, "#d9573f"); }
+  }
+  // Parcheggio del porto.
+  {
+    const a = -68, b = -35; S.box(b - a, .04, 17, (a + b) / 2, .312, 162, "#565b61"); S.box(b - a + .8, .16, .35, (a + b) / 2, .37, 153.4, "#d8cfc0"); S.box(b - a + .8, .16, .35, (a + b) / 2, .37, 170.6, "#d8cfc0");
+    for (let x = a + 1.4; x < b; x += 2.75) for (const z of [156.2, 167.8]) S.box(.1, .012, 5, x, .338, z, "#f2f0ea"); P.stalli = []; for (let k = 0; k < 11; k++) for (const [z, r] of [[156.2, 0], [167.8, Math.PI]]) P.stalli.push([a + 2.78 + k * 2.75, z, r]);
+  }
+  S.box(13, .06, 16.6, -25.6, .31, 161.8, PRATO); siepe(-32, -19.4, 169.2, 170, .3); for (const [x, z] of [[-29, 157], [-22, 166], [-23, 156], [-29.5, 164]]) cespuglio(x, z); palma(-26, 160.5); palma(-22, 162.5); palma(-29.5, 167);
+  for (const x of [-196, -163, -143, -116, -78, -52, -20]) lamp(x, 170.9, .306, 26); for (const x of [-120, -110, -84]) panca(x, 169.4, 0, .306);
+
+  // 5. Pontili di legno con pali e colonnine.
+  for (const [x0, z0, x1, z1, hw] of P.pontili) {
+    const dx = x1 - x0, dz = z1 - z0, l = Math.hypot(dx, dz), a = Math.atan2(dx, dz), n = Math.max(1, Math.round(l / 1.5));
+    for (let k = 0; k < n; k++) { const t = (k + .5) / n; S.box(hw * 2, .12, l / n - .05, x0 + dx * t, .18, z0 + dz * t, LEGNO[k % 3], 0, a, 0); }
+    for (const s of [-1, 1]) S.box(.14, .3, l, (x0 + x1) / 2 + Math.cos(a) * s * hw, .05, (z0 + z1) / 2 - Math.sin(a) * s * hw, "#7d5a37", 0, a, 0);
+    const pali = Math.max(1, Math.round(l / 9)); for (let k = 1; k <= pali; k++) { const t = k / pali; T.cil(.17, .17, 2, 8, x0 + dx * t + Math.cos(a) * (hw - .1), .1, z0 + dz * t - Math.sin(a) * (hw - .1), "#6e4e35"); }
+  }
+  for (const [x, z] of [[-188, 190], [-188, 217], [-142, 178], [-142, 205], [-142, 230], [-92, 178], [-92, 205], [-92, 230], [-28, 190], [-28, 216]]) { T.box(.3, 1, .3, x + .85, .74, z, "#f4f1ea"); F.box(.24, .16, .24, x + .85, 1.3, z, "#ffe9b8"); }
+
+  // 6. Barche: scafi a sezioni con prua svasata, fuse in un solo disegno.
+  const barca = (G, tipo, L, tinta = "#24466b") => {
+    const largo = { yacht: .28, moto: .34, vela: .3, cata: .12 }[tipo], alto = { yacht: .14, moto: .15, vela: .13, cata: .16 }[tipo], W = L * largo / 2, H = L * alto, N = 10, staz = [];
+    for (let i = 0; i <= N; i++) { const t = i / N, z = -L / 2 + L * t, b = W * (t < .55 ? .86 + .14 * Math.sin(t / .55 * 1.57) : Math.sqrt(Math.max(0, 1 - Math.pow((t - .55) / .45, 2.2)))), y = H * (.78 + .34 * t * t); staz.push([z + (t > .9 ? .02 * L : 0), Math.max(b, .02), y]); }
+    const scafo = ox => {
+      const giro = ([z, b, y], s) => [[ox + s * b, y, z], [ox + s * b * .97, y * .72, z], [ox + s * b * .95, y * .56, z], [ox + s * b * .74, -.12, z * .985], [ox, -.4, z * .95]], cols = ["#f8f7f3", tinta, "#f1f0ec", "#7d2f2a"];
+      for (let i = 0; i < N; i++) for (const s of [-1, 1]) { const a = giro(staz[i], s), b = giro(staz[i + 1], s); for (let k = 0; k < 4; k++) G.quad(a[k], a[k + 1], b[k + 1], b[k], [s, k > 2 ? -1 : 0, .001], cols[k]); }
+      { const a = giro(staz[0], -1), b = giro(staz[0], 1); for (let k = 0; k < 4; k++) G.quad(a[k], a[k + 1], b[k + 1], b[k], [0, 0, -1], cols[k]); }
+      for (let i = 0; i < N; i++) { const [z0, b0, y0] = staz[i], [z1, b1, y1] = staz[i + 1]; G.quad([ox - b0, y0 - .04, z0], [ox + b0, y0 - .04, z0], [ox + b1, y1 - .04, z1], [ox - b1, y1 - .04, z1], [0, 1, 0], i < 4 && tipo !== "cata" ? "#c79a63" : "#efece4"); }
+    };
+    const cabina = (z0, z1, w0, w1, y0, h, tetto = "#fbfaf6", vetro = "#22313d") => {
+      // Sovrastruttura rastremata: vetro scuro a fascia, parabrezza inclinato e tetto bianco.
+      const a = (z, w, y) => [[-w, y, z], [w, y, z]], B0 = a(z0, w0, y0), B1 = a(z1, w1, y0), k = h * .55, M0 = a(z0 + .1, w0 * .95, y0 + h), M1 = a(z1 - k * 1.25, w1 * .9, y0 + h);
+      const f = (p, q, r, s, n, c) => G.quad(p, q, r, s, n, c), mix = (p, q, t) => p.map((v, i) => v + (q[i] - v) * t);
+      for (const [p, q, P1, Q1, n] of [[B0[0], B1[0], M0[0], M1[0], [-1, 0, 0]], [B0[1], B1[1], M0[1], M1[1], [1, 0, 0]], [B1[0], B1[1], M1[0], M1[1], [0, .3, 1]], [B0[0], B0[1], M0[0], M0[1], [0, 0, -1]]]) { f(p, q, mix(q, Q1, .3), mix(p, P1, .3), n, "#fbfaf6"); f(mix(p, P1, .3), mix(q, Q1, .3), mix(q, Q1, .84), mix(p, P1, .84), n, vetro); f(mix(p, P1, .84), mix(q, Q1, .84), Q1, P1, n, "#fbfaf6"); }
+      G.quad([-w0, y0 + h, z0 - .25], [w0, y0 + h, z0 - .25], [w1 * .93, y0 + h, z1 - k * 1.25], [-w1 * .93, y0 + h, z1 - k * 1.25], [0, 1, 0], tetto);
+    };
+    if (tipo === "cata") {
+      const o = L * .24; scafo(-o); scafo(o); G.box(o * 2 + W, .3, L * .5, 0, H * .95, -L * .08, "#f6f4ee"); cabina(-L * .28, L * .16, o * .95, o * .8, H * 1.05, L * .13);
+      G.box(o * 2, .04, L * .26, 0, H * .9, L * .28, "#d9dcdc"); G.cil(.07, .1, L * 1.15, 8, 0, H + L * .57, L * .1, "#e6e9ec"); G.cil(.06, .06, L * .42, 6, 0, H + L * .2, -L * .11, "#e6e9ec", Math.PI / 2); G.box(.34, .4, L * .4, 0, H + L * .22, -L * .11, tinta);
+      return;
+    }
+    scafo(0); const y = H * .82;
+    if (tipo === "yacht") {
+      cabina(-L * .28, L * .26, W * .8, W * .5, y, L * .1); cabina(-L * .2, L * .08, W * .66, W * .52, y + L * .1, L * .062); G.box(W * 1.1, .1, L * .2, 0, y + L * .19, -L * .08, "#fbfaf6");
+      for (const s of [-1, 1]) { G.box(.07, L * .03, .07, s * W * .5, y + L * .176, -L * .15, "#d5d9dc"); for (let k = 0; k < 6; k++) G.box(.04, .5, .04, s * W * (.8 - k * k * .02), H * 1.02 + .2, L * (.12 + k * .055), "#d5d9dc"); }
+      G.box(.05, L * .06, .05, 0, y + L * .22, -L * .1, "#d5d9dc"); G.box(W * 1.3, .1, L * .05, 0, .25, -L * .52, "#c79a63"); G.box(W * 1.2, .32, .55, 0, y + .16, -L * .4, "#e9e2d4");
+    } else if (tipo === "moto") {
+      G.quad([-W * .62, y + .1, L * .16], [W * .62, y + .1, L * .16], [W * .52, y + L * .1, L * .06], [-W * .52, y + L * .1, L * .06], [0, .3, 1], "#22313d"); for (const s of [-1, 1]) G.quad([s * W * .62, y + .1, L * .16], [s * W * .52, y + L * .1, L * .06], [s * W * .7, y + L * .06, -L * .04], [s * W * .74, y + .05, -L * .04], [s, .2, 0], "#2c3d4a");
+      G.box(W * 1.2, .3, L * .12, 0, y + .1, L * .23, "#fbfaf6"); for (const s of [-1, 1]) { G.box(W * .5, .34, .55, s * W * .38, y + .1, -L * .06, "#f0e6d4"); G.box(W * .5, .5, .14, s * W * .38, y + .32, -L * .06 - .28, "#f0e6d4"); } G.box(W * 1.4, .36, .55, 0, y + .1, -L * .33, "#f0e6d4"); G.box(W * .55, .75, .6, 0, y * .8, -L * .53, "#33393f");
+    } else {
+      cabina(-L * .08, L * .24, W * .56, W * .34, y, L * .065); const h = L * 1.25; G.cil(.06, .09, h, 8, 0, y + h / 2, L * .1, "#e6e9ec"); G.cil(.05, .05, L * .5, 6, 0, y + L * .16, -L * .15, "#e6e9ec", Math.PI / 2); G.box(.26, .3, L * .46, 0, y + L * .185, -L * .15, tinta); for (const s of [-1, 1]) G.box(.03, .03, Math.hypot(h, W) * .97, s * W * .45, y + h * .48, L * .1, "#c5cbd0", Math.PI / 2 - s * 0, 0, 0);
+      G.box(W * 1.1, .28, .5, 0, y + .1, -L * .3, "#e9e2d4");
+    }
+  };
+  P.modelloBarca = (tipo, L, tinta, vela) => {
+    const G = creaAccVC(); barca(G, tipo, L, tinta);
+    if (vela) { const y = L * .13; for (const [z0, z1, a] of [[L * .08, -L * .38, L * 1.2], [L * .47, L * .13, L * 1.02]]) for (const s of [-1, 1]) G.quad([0, y + L * .17, z0], [s * .02, y + L * .17, z1], [s * .02, y + a, z0 > .3 * L ? L * .12 : L * .07], [0, y + a, z0 > .3 * L ? L * .12 : L * .08], [s, 0, .001], "#faf7ef"); }
+    return G;
+  };
+  const vcBarche = creaAccVC(), TINTE = ["#24466b", "#8a2f2c", "#2f6f73", "#31363c", "#3d6ea5", "#b98a3c"];
+  const ormeggia = (tipo, x, z, a, L, tinta) => {
+    const mesh = P.modelloBarca(tipo, L, tinta || TINTE[Math.floor(rnd() * TINTE.length)], tipo === "vela" && rnd() < .4), g = mesh.fondi(); g.rotateY(a + (rnd() - .5) * .05); g.translate(x, -.42, z); vcBarche.aggiungiRaw(g);
+    B.barche.push({ tipo, x, z }); P.barche.push([x, z, a, L]); const passi = Math.max(1, Math.round(L / 4)); for (let k = 0; k < passi; k++) { const t = (k + .5) / passi - .5; addCerSolido(x + Math.sin(a) * L * t, z + Math.cos(a) * L * t, L * .13, 1.6); }
+  };
+  const E = Math.PI / 2;
+  for (const [z, L] of [[189, 16], [203, 17], [216.4, 16.5], [176.6, 12]]) ormeggia("yacht", -178.6, z, -E, L);
+  for (const x of [-142, -92]) for (const s of [-1, 1]) for (const [i, z] of [177.6, 191, 205, 219].entries()) for (const k of [-1, 1]) {
+    if (x === -92 && s === 1 && i === 3 || rnd() < .2) continue;
+    const r = rnd(), tipo = r < .42 ? "vela" : r < .9 ? "moto" : "yacht", L = tipo === "vela" ? 8.6 + rnd() * 1.6 : tipo === "moto" ? 6.6 + rnd() * 1.8 : 10.5; ormeggia(tipo, x + s * (1.9 + L / 2), z + k * 2.9, rnd() < .7 ? s * E : -s * E, L);
+  }
+  ormeggia("yacht", -77, 237.6, E, 21, "#24466b"); for (const [z, t] of [[178, "moto"], [190.6, "vela"], [203.6, "moto"], [216, "moto"]]) ormeggia(t, -34, z, -E, t === "vela" ? 9 : 7.4);
+  P.curvo.forEach(([x, z, nx, nz], i) => { if (i % 2 || i === 0) return; const n = P.curvo.length, tipo = i >= n - 5 && i <= n - 4 ? "cata" : i > n - 8 && i < n - 5 ? "yacht" : "moto", L = tipo === "cata" ? 13 : tipo === "yacht" ? 12.5 : 7.6; if (i > n - 3) return; ormeggia(tipo, x + nx * (1.7 + L / 2), z + nz * (1.7 + L / 2), Math.atan2(nx, nz), L); });
+
+  // 7. Spiaggia: cabine, campo da pallavolo, torretta di salvataggio, palme.
+  for (const x0 of [20, 74]) { for (let k = 0; k < 10; k++) { const x = x0 + k * 2.15; T.box(1.95, 2.3, 1.9, x, 1.42, 155.6, k % 2 ? "#f6f3ec" : "#7fc0d6"); T.box(.95, 1.8, .06, x, 1.2, 156.58, k % 2 ? "#7fc0d6" : "#f6f3ec"); T.box(1.95, .1, 1.35, x, 2.86, 155.02, "#e9e3d6", -.5); T.box(1.95, .1, 1.35, x, 2.86, 156.18, "#e9e3d6", .5); } addBoxSolido(x0 - 1, x0 + 20.4, 154.6, 156.6, 2.9); }
+  { const x = 118, z = 177; for (const [w, d, a, b] of [[16, .1, 0, -4], [16, .1, 0, 4], [.1, 8, -8, 0], [.1, 8, 8, 0]]) S.box(w, .03, d, x + a, .285, z + b, "#f7f4ec"); for (const s of [-1, 1]) { T.cil(.07, .07, 2.7, 8, x, 1.6, z + s * 4.6, "#6b7077"); addCerSolido(x, z + s * 4.6, .15, 2.8); } for (let k = 0; k < 5; k++) T.box(.03, .035, 9.1, x, 1.75 + k * .25, z, "#f7f4ec"); for (let k = 0; k <= 18; k++) T.box(.025, 1, .025, x, 2.25, z - 4.5 + k * .5, "#f7f4ec"); T.sfera(.16, 1, x + 3, .44, z + 1.4, 1, 1, 1, "#f2c94c"); }
+  { const x = 129, z = 195, y = P.quotaSabbia(x, z); for (const a of [-.95, .95]) for (const b of [-.95, .95]) T.box(.16, 1.6, .16, x + a, y + .8, z + b, "#f4f1ea"); T.box(2.7, .16, 2.9, x, y + 1.65, z, "#f4f1ea"); T.box(2.1, 1.9, 2.1, x, y + 2.65, z - .2, "#d33a2c"); V.box(1.4, .8, .1, x, y + 2.95, z + .86, "#3d5564"); T.box(2.8, .16, 3, x, y + 3.7, z, "#f4f1ea"); for (let k = 0; k < 5; k++) T.box(1, .07, .22, x, y + .28 + k * .3, z + 2.6 - k * .28, "#f4f1ea"); T.cil(.04, .04, 1.8, 6, x + 1.2, y + 4.6, z - 1.2, "#dddddd"); T.box(.03, .5, .8, x + 1.2, y + 5.2, z - .8, "#f2c94c"); addBoxSolido(x - 1.3, x + 1.3, z - 1.4, z + 1.4, y + 3.8); }
+  for (const [x, z] of [[-6, 158], [-7, 168], [-6, 179], [-7, 190], [8, 156], [134, 164], [133, 176], [134.5, 188], [236, 160], [238, 173], [236.5, 187], [250, 162], [256, 176], [-210, 158], [-216, 168], [-232, 159], [-250, 163], [106, 157], [48, 156.5]]) palma(x, z);
+  for (const [a, b] of [[-11, 4], [104, 136]]) { S.box(b - a, .08, 3.6, (a + b) / 2, .28, 154.6, PRATO); for (let x = a + 1.5; x < b; x += 3.4) cespuglio(x, 154.4, .28, .7); }
+
+  // 8. Lido rialzato con piscina, bar, scivoli.
+  {
+    const L = P.lido, y = L.y, [vx0, vx1, vz0, vz1] = L.vasca, [bx0, bx1, bz0, bz1] = L.bar, lastre = ["#e8ddcc", "#e2d5c2", "#ede3d4"];
+    for (let x = L.x0; x < L.x1; x += 4) for (let z = L.z0; z < L.z1; z += 4.3) { const x1 = Math.min(L.x1, x + 4), z1 = Math.min(L.z1, z + 4.3); const pezzi = [[x, x1, z, z1]].flatMap(([a, b, c, d]) => { if (a >= vx1 || b <= vx0 || c >= vz1 || d <= vz0) return [[a, b, c, d]]; const o = []; if (c < vz0) o.push([a, b, c, vz0]); if (d > vz1) o.push([a, b, vz1, d]); const e = Math.max(c, vz0), f = Math.min(d, vz1); if (a < vx0) o.push([a, vx0, e, f]); if (b > vx1) o.push([vx1, b, e, f]); return o; }); for (const [a, b, c, d] of pezzi) S.quad([a, y, c], [a, y, d], [b, y, d], [b, y, c], [0, 1, 0], lastre[(Math.round(x / 4) + Math.round(z / 4.3) * 2) % 3]); }
+    for (const [a, b, c, d, n] of [[L.x0, L.z0, L.x1, L.z0, [0, 0, -1]], [L.x0, L.z1, L.x1, L.z1, [0, 0, 1]], [L.x0, L.z0, L.x0, L.z1, [-1, 0, 0]], [L.x1, L.z0, L.x1, L.z1, [1, 0, 0]]]) S.quad([a, y, b], [a, -.6, b], [c, -.6, d], [c, y, d], n, "#cdbfa9");
+    // Vasca: fondo chiaro, corsie, bordo bianco.
+    S.quad([vx0, y - .16, vz0], [vx0, y - .16, vz1], [vx1, y - .16, vz1], [vx1, y - .16, vz0], [0, 1, 0], "#3fc3de"); const nc = 6, dc = (vz1 - vz0) / nc;
+    for (let k = 0; k < nc; k++) S.box(vx1 - vx0 - 5, .008, .28, (vx0 + vx1) / 2, y - .152, vz0 + dc * (k + .5), "#2390bd");
+    for (let k = 1; k < nc; k++) for (let q = 0; q < 23; q++) S.box(1.9, .07, .1, vx0 + 1 + q * 2, y - .13, vz0 + dc * k, q < 2 || q > 20 ? "#d9473a" : q % 2 ? "#f6f5f0" : "#3d7fc0");
+    for (const [w, d, a, b] of [[vx1 - vx0 + 1.4, .7, 0, -(vz1 - vz0) / 2 - .35], [vx1 - vx0 + 1.4, .7, 0, (vz1 - vz0) / 2 + .35], [.7, vz1 - vz0, -(vx1 - vx0) / 2 - .35, 0], [.7, vz1 - vz0, (vx1 - vx0) / 2 + .35, 0]]) S.box(w, .22, d, (vx0 + vx1) / 2 + a, y - .06, (vz0 + vz1) / 2 + b, "#faf8f3");
+    for (let k = 0; k < nc; k++) T.box(.7, .5, .7, vx0 - .8, y + .25, vz0 + dc * (k + .5), "#f4f1ea"); for (const [a, b] of [[vx0 + 3, vz1 + .1], [vx1 - 3, vz1 + .1]]) for (const s of [-.3, .3]) T.cil(.035, .035, 1, 6, a + s, y + .3, b, "#c9cfd4"); addBoxSolido(vx0, vx1, vz0, vz1, y + .5);
+    // Bar e spogliatoi con tetto piano sporgente e pergola.
+    const bx = (bx0 + bx1) / 2, bz = (bz0 + bz1) / 2; T.box(bx1 - bx0, 3.4, bz1 - bz0, bx, y + 1.7, bz, "#efe3d0"); T.box(bx1 - bx0 + 1.6, .3, bz1 - bz0 + 2.4, bx, y + 3.55, bz + .5, "#dcc9ae"); T.box(16, 1, 5.4, bx - 8, y + 4.2, bz, "#f3e9da"); T.box(17, .22, 6.4, bx - 8, y + 4.8, bz, "#d8c2a4");
+    for (let k = 0; k < 9; k++) { const x = bx0 + 4 + k * 5.5; k % 3 === 1 ? (T.box(1.5, 2.5, .1, x, y + 1.25, bz1 + .05, "#7a4a2f"), T.box(3.2, .12, 1.3, x, y + 2.75, bz1 + .7, "#d9573f")) : finestra(x, y + 1.75, bz1 + .02, 3.6, 1.9); } addBoxSolido(bx0, bx1, bz0, bz1, y + 4.8);
+    // Due scivoli: canale a U lungo una curva, su torretta.
+    const canale = (pti, r, col) => { const cu = new C.CatmullRomCurve3(pti.map(p => new C.Vector3(...p))), n = 34, m = 6, A = []; for (let i = 0; i <= n; i++) { const p = cu.getPointAt(i / n), t = cu.getTangentAt(i / n), l = Math.hypot(t.x, t.z) || 1, sx = t.z / l, sz = -t.x / l; A.push(Array.from({ length: m + 1 }, (_, k) => { const a = Math.PI * (k / m); return [p.x + sx * Math.cos(a) * r, p.y - Math.sin(a) * r * .8, p.z + sz * Math.cos(a) * r]; })); } for (let i = 0; i < n; i++) for (let k = 0; k < m; k++) { const a = Math.PI * ((k + .5) / m), c = cu.getPointAt((i + .5) / n), q = [(A[i][k][0] - c.x), -Math.sin(a), (A[i][k][2] - c.z)]; T.quad(A[i][k], A[i][k + 1], A[i + 1][k + 1], A[i + 1][k], q, col); T.quad(A[i][k], A[i][k + 1], A[i + 1][k + 1], A[i + 1][k], q.map(v => -v), col); } for (let i = 5; i < n - 3; i += 7) { const p = cu.getPointAt(i / n); if (p.y > y + 1) T.cil(.09, .09, p.y - r * .8 - y, 6, p.x, (p.y - r * .8 + y) / 2, p.z, "#e7e9ea"); } };
+    const tx = 220, tz = 177; for (const a of [-1.3, 1.3]) for (const b of [-1.3, 1.3]) T.cil(.11, .11, 5.4, 8, tx + a, y + 2.7, tz + b, "#e7e9ea"); T.box(3.2, .18, 3.2, tx, y + 4.2, tz, "#f4f1ea"); T.cono(2.6, 1.1, 4, tx, y + 5.95, tz, "#d9573f"); for (let k = 0; k < 14; k++) T.box(.34, .08, 1.1, tx + 5.6 - k * .3, y + .3 + k * .29, tz, "#cfd4d6"); addBoxSolido(tx - 1.6, tx + 6, tz - 1.6, tz + 1.6, y + 5);
+    canale([[tx - 1.6, y + 4.3, tz - .7], [tx - 5, y + 4, tz - 2.5], [tx - 7, y + 3.4, tz + .6], [tx - 3.6, y + 2.8, tz + 3.4], [tx - 1.4, y + 2.2, tz + .2], [tx - 6, y + 1.5, tz - 3.4], [tx - 14, y + .8, tz - 1.6], [vx1 - 1.2, y + .45, tz - 1.4]], .62, "#f4c430");
+    canale([[tx - 1, y + 4.3, tz + 1.4], [tx - 1.6, y + 3.8, tz + 5.4], [tx - 6, y + 2.9, tz + 8.4], [tx - 11, y + 1.7, tz + 6], [tx - 16, y + .8, tz + 7.4], [vx1 - 1.2, y + .45, tz + 7.6]], .62, "#3d9bd8");
+    // Bordo del lido: siepi, muretto e scale.
+    siepe(L.x0 + .3, L.x0 + 1.4, L.z0 + 1, L.z1 - .4, y, .8); siepe(L.x1 - 1.5, L.x1 - .3, L.z0 + .4, L.z1 - .4, y, .8); siepe(bx1 + 2, L.x1 - 1.6, L.z0 + .4, L.z0 + 1.5, y, .8); siepe(152, bx0 - .4, L.z0 + .4, L.z0 + 1.5, y, .8);
+    for (const [a, b] of [[L.x0 + 1.4, L.scala[0]], [L.scala[1], L.x1 - 1.6]]) { T.box(b - a, .7, .3, (a + b) / 2, y + .35, L.z1 - .2, "#f1e8da"); addBoxSolido(a, b, L.z1 - .4, L.z1, y + .75); }
+    for (let k = 0; k < 4; k++) S.box(L.scala[1] - L.scala[0], .9, .5, (L.scala[0] + L.scala[1]) / 2, y - .6 - k * .2, L.z1 + .25 + k * .5, k % 2 ? "#d9ccb8" : "#e4d9c7");
+    const [ra, rb] = L.salita; S.quad([ra, .306, 152], [ra, y, L.z0], [rb, y, L.z0], [rb, .306, 152], [0, 1, 0], "#e2d5c2"); for (const x of [ra, rb]) T.box(.3, .8, 6.2, x, .75, 155, "#f1e8da");
+    for (const [x, z] of [[141, 197.6], [229, 197.6], [148, 169], [204, 197.6]]) lamp(x, z, y, 20); lamp(172, 197.8, y, 20);
+  }
+
+  // 9. Ombrelloni e lettini: un solo disegno, visibile solo nella stagione dei bagni (dal 1° maggio a fine settembre).
+  const vcEstate = creaAccVC(), TEL = [["#e2503f", "#fbf7ee"], ["#2f8fc0", "#fbf7ee"], ["#f0b429", "#fbf7ee"], ["#3aa39a", "#fbf7ee"]]; P.lettini = [];
+  const lettino = (x, y, z, a, col) => { const g = (w, h, d, u, v, q, c, r = 0) => { const b = new C.BoxGeometry(w, h, d); if (r) b.rotateX(r); b.translate(u, v, q); b.rotateY(a); b.translate(x, y, z); vcEstate.aggiungi(b, c); }; g(.66, .09, 1.35, 0, .32, .28, col); g(.66, .09, .72, 0, .48, -.66, col, .5); for (const s of [-.28, .28]) for (const q of [-.7, .8]) g(.05, .3, .05, s, .15, q, "#f4f1ea"); P.lettini.push([x, y, z, a]); };
+  const ombrellone = (x, y, z, i) => { const [c1, c2] = TEL[i % TEL.length], n = 10, r = 1.55, h = y + 2.35; vcEstate.cil(.045, .045, 2.4, 6, x, y + 1.2, z, "#f4f1ea"); for (let k = 0; k < n; k++) { const a = k / n * 6.2832, b = (k + 1) / n * 6.2832, p = [x + Math.cos(a) * r, h - .5, z + Math.sin(a) * r], q = [x + Math.cos(b) * r, h - .5, z + Math.sin(b) * r], c = [x, h, z], col = k % 2 ? c1 : c2, n1 = [Math.cos((a + b) / 2) * .4, 1, Math.sin((a + b) / 2) * .4]; vcEstate.quad(c, p, q, c, n1, col); vcEstate.quad(c, p, q, c, n1.map(v => -v), col); vcEstate.quad(p, [p[0], p[1] - .2, p[2]], [q[0], q[1] - .2, q[2]], q, [n1[0], 0, n1[2]], col); } lettino(x - 1.05, y, z + .5, 0, "#f7f3ea"); lettino(x + 1.05, y, z + .5, 0, "#f7f3ea"); };
+  let i95 = 0; for (const [a, b] of [[6, 40], [73, 104]]) for (let z = 163; z <= 185; z += 7.2) for (let x = a; x <= b; x += 6.4) ombrellone(x, P.quotaSabbia(x, z), z, i95++);
+  for (let x = 146; x <= 212; x += 8.2) if (x < 176 || x > 194) ombrellone(x, P.lido.y, 194.8, i95++); for (const z of [172, 180, 188]) ombrellone(144.5, P.lido.y, z, i95++); for (const x of [208, 226]) ombrellone(x, P.lido.y, 169.4, i95++);
+  P.vcEstate = vcEstate; P.vcBarche = vcBarche; P.creaAccVC = creaAccVC;
+}
+// Maschera terra/acqua del porto: distanza con segno dal bordo (positiva sulla terra).
+function sdRiva95(x, z) {
+  const P = PORTO95; let sd = 152 - z;
+  if ((x >= -15 || x <= -199) && z > 152) sd = Math.max(sd, P.riva(x) - z);
+  for (const [a, b, c, d] of P.banchine) sd = Math.max(sd, Math.min(x - a, b - x, d - z));
+  if (x > -222 && x < 6) { sd = Math.max(sd, P.hwDiga - P.vicino(P.diga, x, z).d, P.hwMolo - P.vicino(P.molo, x, z).d); for (const [a, b, r] of [P.testaDiga, P.testaMolo]) sd = Math.max(sd, r - Math.hypot(x - a, z - b)); }
+  return sd;
+}
+// Seconda parte, a personaggi e veicoli pronti: auto del parcheggio, bagnanti, barche in navigazione.
+function completaPorto95() {
+  const P = PORTO95, C = _0x2c0457, B = LUNGOLAGO_BAIA; if (!P || P.completo || !P.vcBarche) return; P.completo = true;
+  const rnd = casualeBaia(9501), mat = (r = .8, m = 0) => { const q = _0x1363b4({ color: "#ffffff", vertexColors: true, roughness: r, metalness: m }); q.userData.noPastello = 1; return q; };
+  const posa = (nome, G, cast, m = mat()) => { const g = G.fondi(); if (!g) return null; const o = new C.Mesh(g, m); o.name = nome; o.castShadow = cast; o.receiveShadow = true; o.userData.lungolagoBaia = true; B.gruppo.add(o); return o; };
+  posa("Porto 95: barche ormeggiate", P.vcBarche, true, mat(.42, .05));
+  // Auto parcheggiate: stessi modelli delle auto in strada.
+  {
+    const G = P.creaAccVC(), tipi = ["compatta", "suv", "berlina", "station"], tinte = ["#e9e7e1", "#30353b", "#8d2f2b", "#33567c", "#9aa1a6", "#d9d2c0"];
+    P.stalli.forEach(([x, z, a]) => { if (rnd() < .4) return; const g = geometriaAutoParcheggio127(tipi[Math.floor(rnd() * 4)]).clone(), c = g.attributes.color, t = new C.Color(tinte[Math.floor(rnd() * 6)]); for (let i = 0; i < c.count; i++) if (c.getX(i) > .99 && c.getY(i) > .99 && c.getZ(i) > .99) c.setXYZ(i, t.r, t.g, t.b); g.rotateY(a); g.translate(x, .33, z); G.aggiungiRaw(g); B.solidi.push({ x0: x - 1, x1: x + 1, z0: z - 2.2, z1: z + 2.2, top: 1.7, box: 1, lungolagoBaia: true }); });
+    posa("Porto 95: auto del parcheggio", G, true, mat(.45, .1));
+  }
+  // Bagnanti: i cittadini di City Lab in costume, fermi sui lettini, in piedi sulla riva, in acqua e in piscina.
+  P.estate = posa("Porto 95: ombrelloni e lettini", P.vcEstate, true);
+  const G = P.creaAccVC(), costumi = ["#e2503f", "#2f8fc0", "#f0b429", "#3aa39a", "#7a4fa0", "#23405f", "#e87a9f"], pelli = ["#e0ac84", "#c98f66", "#f0c8a4", "#8a5a3c"], capelli = ["#4a3020", "#2b1d14", "#c9a15b", "#8a5a2b"];
+  const pronte = new Map(); let nBagnanti = 0;
+  const bagnante = (x, y, z, a, posa94, sdraiato) => {
+    const v = nBagnanti++ % 10, k = posa94 + v; let g = pronte.get(k);
+    if (!g) { const donna = v % 2, pelle = pelli[(v * 7 + 1) % 4], cos = costumi[v % 7]; g = personaFerma94(["sport1_m", "sport1_f", "sport2_m", "sport2_f", "sport3_m", "sport3_f"][v % 6], { skin: pelle, hair: capelli[(v * 3) % 4], shirt: donna ? cos : pelle, pants: cos, shoe: pelle, tie: donna ? cos : pelle }, posa94); if (!g) return; g = g.toNonIndexed();
+      // Gambe e piedi nudi: sotto l'anca il costume diventa pelle.
+      const q = g.attributes.position, w = g.attributes.color, pc = new C.Color(pelle), cc = new C.Color(cos);
+      for (let i = 0; i < q.count; i += 3) { const y = (q.getY(i) + q.getY(i + 1) + q.getY(i + 2)) / 3; if (y < .3 || y < .7 && Math.abs(w.getX(i) - cc.r) + Math.abs(w.getY(i) - cc.g) + Math.abs(w.getZ(i) - cc.b) < .05) for (let j = 0; j < 3; j++) w.setXYZ(i + j, pc.r, pc.g, pc.b); }
+      pronte.set(k, g); }
+    g = g.clone(); if (sdraiato) { g.rotateX(-Math.PI / 2); g.translate(0, .16, .95); } g.rotateY(a); g.translate(x, y, z); G.aggiungiRaw(g);
+  };
+  P.lettini.forEach(([x, y, z, a], i) => { if (i % 5 === 1) bagnante(x, y + .3, z, a, "Idle", true); });
+  for (const [x, d, a] of [[14, 3, 0], [15.4, 3.2, -1], [46, 4, .4], [83, 3, 2.6], [84.6, 2.6, -1.4], [109, 4, 0], [176, 4, .3], [214, 5, 0]]) { const z = P.riva(x) - d; bagnante(x, P.quotaSabbia(x, z), z, a, "Idle"); }
+  for (const [x, d] of [[24, 7], [26, 9], [62, 6], [90, 8], [92.5, 7], [158, 7]]) bagnante(x, -1.35, P.riva(x) + d, x, "Idle");
+  for (const [x, z] of [[160, 175], [171, 184], [182, 178.6], [193, 186.6]]) bagnante(x, P.lido.y - 1.3, z, x, "Idle");
+  for (const [x, z, a] of [[113, 176, 1.57], [123, 178, -1.57], [114, 179, 1.57], [122, 174.6, -1.57], [150, 191.6, 0], [204, 191.4, 3]]) bagnante(x, z > 190 ? P.lido.y : .28, z, a, "Idle");
+  P.bagnanti = posa("Porto 95: bagnanti", G, true); P.triEstate = P.bagnanti ? P.bagnanti.geometry.attributes.position.count / 3 : 0; P.nBagnanti = nBagnanti;
+  // Barche in navigazione: quattro al largo (percorsi già esistenti) e due che escono dal porto; di notte rientrano.
+  const m = mat(.42, .05); m.side = C.FrontSide;
+  _0xf0c9cb.forEach((b, i) => { for (const f of [...b.g.children]) f.visible = false; const g = P.modelloBarca(i % 2 ? "moto" : "vela", i % 2 ? 9 : 11, i % 2 ? "#8a2f2c" : "#24466b", !(i % 2)).fondi(); g.rotateY(Math.PI / 2); const o = new C.Mesh(g, m); o.position.y = -.2; o.userData.lungolagoBaia = true; b.g.add(o); });
+  const giro = new C.CatmullRomCurve3([[-60, 208], [-60, 232], [-66, 258], [-64, 284], [-44, 306], [10, 326], [90, 330], [170, 318], [200, 292], [150, 272], [60, 262], [-6, 270], [-48, 280], [-62, 262], [-56, 234], [-56, 214]].map(([x, z]) => new C.Vector3(x, -.42, z)), true);
+  for (const [i, [tipo, L, t]] of [["moto", 8, "#24466b"], ["vela", 9.5, "#8a2f2c"]].entries()) { const o = new C.Mesh(P.modelloBarca(tipo, L, t, tipo === "vela").fondi(), m); o.name = "Porto 95: barca in uscita"; o.castShadow = false; o.userData.lungolagoBaia = true; B.gruppo.add(o); P.mobili.push({ o, giro, u: i * .5, v: (i ? 3 : 5.2) / giro.getLength() }); }
+  aggiornaPorto95(0, 0);
+  if (DEBUG) { window.__PORTO95 = P; P.prova = { passeggio: _0x3a1e4b, animali: ANIMALI, solido: solidoQui, su: suRiva95, quota: quotaRiva95 }; }
+}
+const _tan95 = new _0x2c0457.Vector3();
+function aggiornaPorto95(dt, t) {
+  const P = PORTO95; if (!P || !P.completo) return;
+  P.notte = _0x3c5d3b;
+  const giorno = _0x3c5d3b < .5, mese = dataInverno().getMonth();
+  // Stagione dei bagni: dal 1° maggio al 30 settembre, solo di giorno.
+  const stagione = mese >= 4 && mese <= 8 && giorno, c = _0x3f79d1.position;
+  if (P.estate) P.estate.visible = stagione;
+  // I bagnanti si disegnano solo entro 210 m: da più lontano restano gli ombrelloni.
+  if (P.bagnanti) P.bagnanti.visible = stagione && Math.hypot(Math.max(0, -4 - c.x, c.x - 230), c.y, c.z - 185) < 210;
+  for (const b of _0xf0c9cb) b.g.visible = giorno;
+  if (P.acqua) P.acqua.opacity = 1 - .8 * _0x3c5d3b;
+  for (const b of P.mobili) { b.o.visible = giorno; if (!giorno) { continue; } b.u = (b.u + b.v * dt) % 1; b.giro.getPointAt(b.u, b.o.position); b.giro.getTangentAt(b.u, _tan95); b.o.position.y = -.42 + Math.sin(t * 1.3 + b.v * 900) * .06; b.o.rotation.set(0, Math.atan2(_tan95.x, _tan95.z), Math.sin(t + b.v * 500) * .025); }
+}
+function disegnaMappa95(g, m, k) {
+  const P = PORTO95, poli = (L, c) => { g.fillStyle = c; g.beginPath(); L.forEach(([x, z], i) => { const [a, b] = m(x, z); i ? g.lineTo(a, b) : g.moveTo(a, b); }); g.closePath(); g.fill(); }, ret = (x0, x1, z0, z1, c) => poli([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], c);
+  for (const [a, b] of [[-14, 370], [-370, -199]]) { const L = [[a, 152]]; for (let x = a; x <= b; x += 6) L.push([x, P.riva(x)]); L.push([b, 152]); poli(L, "#ecd6a4"); }
+  ret(-262, 262, 148.2, 152.4, "#d6a488"); for (const [a, b, c, d] of P.banchine) ret(a, b, c, d, "#cfc4b4"); ret(-68, -35, 154, 171, "#565b61"); ret(-111, -81, 154, 166, "#f5f0e6"); ret(-189, -179, 156, 164, "#c4492f"); ret(-141, -125, 155, 166, "#4c545c");
+  for (const [L, hw] of [[P.diga, P.hwDiga], [P.molo, P.hwMolo]]) { g.strokeStyle = "#cfc4b4"; g.lineWidth = Math.max(2, hw * 2 * k); g.beginPath(); L.forEach(([x, z], i) => { const [a, b] = m(x, z); i ? g.lineTo(a, b) : g.moveTo(a, b); }); g.stroke(); }
+  g.strokeStyle = "#b98a58"; for (const [a, b, c, d, hw] of P.pontili) { g.lineWidth = Math.max(1, hw * 2 * k); g.beginPath(); g.moveTo(...m(a, b)); g.lineTo(...m(c, d)); g.stroke(); }
+  const L = P.lido; ret(L.x0, L.x1, L.z0, L.z1, "#e8ddcc"); ret(...L.vasca, "#3fc3de"); ret(...L.bar, "#dcc9ae");
+  const [fx, fy] = m(...P.testaDiga); g.fillStyle = "#cf3f31"; g.beginPath(); g.arc(fx, fy, Math.max(2, 3 * k), 0, 6.3); g.fill();
+}
 function creaLungolagoBaia() {
   if (LUNGOLAGO_BAIA.pronto) return;
   LUNGOLAGO_BAIA.pronto = true;
@@ -19535,7 +19914,8 @@ function creaLungolagoBaia() {
       B.mesh.push(m);
       return m;
     };
-    return { aggiungi, aggiungiRaw, box, cil, cono, sfera, quad, polyFlat, prismaQuad, segmentoRinghiera, unisci };
+    const fondi = () => { if (!geos.length) return null; const g = mergeGeometries(geos, false); for (const p of geos) p.dispose(); geos.length = 0; return g; };
+    return { aggiungi, aggiungiRaw, box, cil, cono, sfera, quad, polyFlat, prismaQuad, segmentoRinghiera, unisci, fondi };
   };
 
   const vcSuolo = creaAccVC();    // pavimenti, muri, prati, cordoli, spiaggia, moli (receiveShadow, castShadow false)
@@ -19559,6 +19939,8 @@ function creaLungolagoBaia() {
   const addBoxSolido = (x0, x1, z0, z1, top) => B.solidi.push({ x0, x1, z0, z1, top, box: 1, lungolagoBaia: true });
   const addCerSolido = (x, z, r, top) => B.cer.push({ x, z, r, top, x0: x - r, x1: x + r, z0: z - r, z1: z + r, lungolagoBaia: true });
 
+  if (PORTO95) creaPorto95({ vcSuolo, vcStrutt, vcVetri, vcFaro, rnd, addBoxSolido, addCerSolido, creaAccVC, gruppo });
+  if (!PORTO95) {
   // 1. PASSEGGIATA CENTRALE LUNGO z=148.2..152.0 (-262..+262) CON MURO E RINGHIERA SOLO DOVE C'È ACQUA
   const varchiCentrali = [
     [-70.1, -65.9],  // Molo curvo porticciolo
@@ -20145,6 +20527,7 @@ function creaLungolagoBaia() {
     }
   }
 
+  }
   // Helper per creare geometrie singole con vertexColors da usare in InstancedMesh (1 draw call per tipo!).
   const unisciVC = parti => {
     const list = parti.map(([geo, col]) => {
@@ -20224,6 +20607,7 @@ function creaLungolagoBaia() {
     B.stats.panchine = B.panchine.length;
   }
 
+  if (!PORTO95) {
   // 10. 24 BARCHE ORMEGGIATE NEL PORTICCIOLO E AI PONTILI DELLE PENISOLE
   const creaScafo = (len, beam, h, pruaK = 0.36) => {
     const hl = len * 0.5, hb = beam * 0.5, zp = hl - len * pruaK;
@@ -20364,22 +20748,24 @@ function creaLungolagoBaia() {
   ];
   for (const [bx, bz, ba, col] of remiPos) aggiungiRemi(bx, bz, ba, col);
 
+  }
   // 11. TEXTURE MASCHERA TERRA/ACQUA (256x128 DataTexture) PER SHADER NOTTE (matLago e matPozzeLampioni)
   {
     const W = 256, H = 128;
     const [bx0, bx1, bz0, bz1] = B.maskBounds;
+    const SP = B.spiaggia, M = B.moloArco;
     const data = new Uint8Array(W * H * 4);
     for (let j = 0; j < H; j++) {
       const z = bz0 + (j + 0.5) / H * (bz1 - bz0);
       for (let i = 0; i < W; i++) {
         const x = bx0 + (i + 0.5) / W * (bx1 - bx0);
         // Distanza con segno > 0 = terra/passeggiata/spiaggia/molo, < 0 = acqua libera del lago/baia
-        let sd = 152.0 - z;
+        let sd = PORTO95 ? sdRiva95(x, z) : 152.0 - z;
         for (const pen of B.penisole) {
           const sp = sdPenisolaBaia(x, z, pen);
           if (sp > sd) sd = sp;
         }
-        if (x >= SP.x0 - 2 && x <= SP.x1 + 2 && z >= 151.0 && z <= 170.0) {
+        if (!PORTO95 && x >= SP.x0 - 2 && x <= SP.x1 + 2 && z >= 151.0 && z <= 170.0) {
           const sSp = zSpiaggiaBaia(Math.max(SP.x0, Math.min(SP.x1, x))) - z;
           const dX = Math.max(SP.x0 - x, x - SP.x1, 0);
           const sdBeach = dX > 0 ? -Math.hypot(dX, Math.max(0, -sSp)) : sSp;
@@ -22293,6 +22679,35 @@ if (_0x491293) for (const tipo of [..._0x4fe2ac, "bambina", "bambino", ...STILI_
   });
 }
 AVVIO.fine("Personaggi · primo modello CPU");
+// Compito 94: un cittadino fermo in posa come geometria a colori per vertice (piedi a y=0, viso verso +z).
+// Usa lo stesso corpo, la stessa scala e le stesse animazioni dei passanti: serve per portieri e interni.
+function personaFerma94(tipo, opz = 0, posa = "Idle") {
+  const C = _0x2c0457, M = _0x42af30[tipo];
+  if (!M || !M.wrap) { if (DEBUG) console.warn("personaFerma94: modello mancante", tipo); return null; }
+  const tinte = typeof opz === "object" ? opz : (M.pal && M.pal[opz % M.pal.length]) || {};
+  const corpo = _0x352dd5.clone(M.wrap), mixer = new C.AnimationMixer(corpo.children[0]);
+  const clip = _0x1945c3[posa] || _0x1945c3.Idle;
+  mixer.clipAction(clip).play(); mixer.update(Math.min(.5, clip.duration * .4));
+  corpo.updateMatrixWorld(true);
+  const parti = [], v = new C.Vector3(), pelli = { skin: "#e0ac84", hair: "#4a3020", ...tinte };
+  corpo.traverse(o => {
+    if (!o.isSkinnedMesh) return;
+    o.skeleton.update();
+    const g = o.geometry, P = g.attributes.position, U = g.attributes.uv, n = P.count, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), c = new C.Color();
+    for (let i = 0; i < n; i++) {
+      v.fromBufferAttribute(P, i); o.applyBoneTransform(i, v); v.applyMatrix4(o.matrixWorld); v.toArray(pos, i * 3);
+      const s = M.slots[Math.min(M.slots.length - 1, Math.floor((U ? U.getX(i) : 0) * M.slots.length))] || { hex: 0x888888 };
+      c.set(s.role && pelli[s.role] ? pelli[s.role] : s.hex); c.toArray(col, i * 3);
+    }
+    let q = new C.BufferGeometry();
+    q.setAttribute("position", new C.BufferAttribute(pos, 3)); q.setAttribute("color", new C.BufferAttribute(col, 3));
+    if (g.index) q.setIndex(g.index.clone());
+    q = q.index ? q.toNonIndexed() : q; q.computeVertexNormals(); q.setIndex([...Array(q.attributes.position.count).keys()]);
+    parti.push(q);
+  });
+  mixer.stopAllAction();
+  return parti[0] || null;
+}
 function _0x4a303b(_0x4dbc9c) {
   const _0xece64f = _0x4dbc9c.f;
   const _0x3dd4a5 = _0xece64f ? "_f" : "_m";
@@ -39016,7 +39431,8 @@ function disegnaSfondoMini107() {
   _0x24af01.fillStyle = "#d8cfbd";
   _0x24af01.fillRect(_0x2f022b, _0x329a91, _0x26111c * 300, _0x26111c * 7);
   // Sagoma del lungolago a baia con le due penisole curve, spiaggia, porticciolo ampliato, padiglione, faro ed edifici.
-  {
+  if (PORTO95) disegnaMappa95(_0x24af01, _0x7e2462, _0x26111c);
+  else {
     // Fascia passeggiata centrale -262..+262
     _0x24af01.fillStyle = "#d6a488";
     const [bx0, by0] = _0x7e2462(-262, 148.2);
@@ -50567,6 +50983,8 @@ function creaAnimali() {
   const COL = [["#e0a852", "#c4883a"], ["#8a5a3c", "#6b4430"], ["#2b2b2d", "#1e1e20"], ["#eeeeea", "#d8d6cf"], ["#c9a77c", "#f0e6d6"]];
   // padroni: solo chi cammina davvero per strada (si è spostato di parecchio negli ultimi secondi, non è in un edificio)
   const padroni = _0x229859.filter(p => p.g && p.info && p.info.company == null && !/^bambin/.test(p.kind || "") && !p.bike && !p.seated && p.__p0 && Math.hypot(p.g.position.x - p.__p0[0], p.g.position.z - p.__p0[1]) > 4 && !solidoQui(p.g.position.x, p.g.position.z, 0.1));
+  // Compito 95: i quattro della spiaggia hanno il cane per primi (un padrone ogni tre).
+  if (PORTO95) { const c = padroni.filter(p => p.cane95), altri = padroni.filter(p => !p.cane95); padroni.length = 0; c.forEach(p => padroni.push(p, ...altri.splice(0, 2))); padroni.push(...altri); }
   for (let i = 0; i < padroni.length && ANIMALI.cani.length < 16; i += 3) {
     const [a, b] = COL[ANIMALI.cani.length % COL.length];
     const k = creaCane(a, b);
@@ -56310,7 +56728,18 @@ function _0x3a9df1(t) {
     w.corsiaLago ??= w.z;
     if (w.curvoInit === undefined) {
       w.curvoInit = w.corsiaLago >= 148.5;
-      if (w.curvoInit) {
+      const n95 = PORTO95 ? _0x3a1e4b.indexOf(w) : 99;
+      const c95 = _0x3a1e4b.length >= 14 ? 10 : 6, d95 = _0x3a1e4b.length >= 14 ? 4 : 2; // persone in coppia, persone col cane
+      if (n95 < c95 + d95) {
+        // Compito 95: coppie e persone col cane passeggiano sulla spiaggia tutto l'anno (5+4, oppure 3+2 con meno passanti).
+        const coppia = n95 < c95, k = coppia ? n95 >> 1 : n95 - c95, L = PORTO95.percorsoSpiaggia.lunghezza;
+        w.curvoInit = true; w.perc = PORTO95.percorsoSpiaggia; w.lato95 = coppia ? (n95 & 1 ? .62 : -.62) : -2.4; w.dir = k & 1 ? 1 : -1;
+        w.sBaia = L * (coppia ? (k + .35) / (c95 / 2 + .4) : (k + .75) / (d95 + .4)); w.sp = coppia ? .85 + k * .04 : 1.05; p.cane95 = !coppia;
+        if (coppia && n95 & 1) w.capo95 = _0x3a1e4b[n95 - 1];
+        const [sx, sz] = campionaPercorsoBaia(w.sBaia, w.perc);
+        pos.set(sx, quotaLungolagoBaia(sx, sz + w.lato95) ?? .27, sz + w.lato95); w.x = pos.x; w.z = pos.z;
+        p.limitiLago = { x0: -260, x1: 260, z0: 148.0, curvo: true };
+      } else if (w.curvoInit) {
         const Ltot = LUNGOLAGO_BAIA.percorsoPedoni.lunghezza || 1;
         w.sBaia = ((_idxCurvoBaia + 0.5) / _nCurviBaia) * (Ltot - 24) + 12;
         const [sx, sz] = campionaPercorsoBaia(w.sBaia);
@@ -56328,10 +56757,12 @@ function _0x3a9df1(t) {
     const primaX=pos.x,primaZ=pos.z;
     let bersaglioX, bersaglioZ;
     if (w.curvoInit) {
-      const Ltot = LUNGOLAGO_BAIA.percorsoPedoni.lunghezza || 1;
+      const Ltot = (w.perc || LUNGOLAGO_BAIA.percorsoPedoni).lunghezza || 1;
+      if (w.capo95) { w.dir = w.capo95.dir; w.sBaia += Math.max(-1, Math.min(1, w.capo95.sBaia - w.sBaia)) * .1; }
       if (w.sBaia <= 6) w.dir = 1;
       else if (w.sBaia >= Ltot - 6) w.dir = -1;
-      [bersaglioX, bersaglioZ] = campionaPercorsoBaia(w.sBaia + w.dir * 5.5);
+      [bersaglioX, bersaglioZ] = campionaPercorsoBaia(w.sBaia + w.dir * 5.5, w.perc);
+      if (w.lato95) bersaglioZ += w.lato95;
     } else {
       if (Math.abs(pos.x) > 139.8) w.dir = -Math.sign(pos.x);
       bersaglioX = w.dir * 140;
@@ -56344,7 +56775,7 @@ function _0x3a9df1(t) {
       pos.x=x;pos.z=z;
       if (w.curvoInit) {
         pos.y = quotaLungolagoBaia(x, z) ?? 0.306;
-        w.sBaia = Math.max(4, Math.min((LUNGOLAGO_BAIA.percorsoPedoni.lunghezza || 1) - 4, w.sBaia + w.dir * passo));
+        w.sBaia = Math.max(4, Math.min(((w.perc || LUNGOLAGO_BAIA.percorsoPedoni).lunghezza || 1) - 4, w.sBaia + w.dir * passo));
       }
       p.g.rotation.y=_0x1549bc(p.g.rotation.y,Math.atan2(dx,dz),Math.min(1,_0x517dba*6));
       _0x111fc4(p,w.sp,_0x517dba);
@@ -56356,6 +56787,7 @@ function _0x3a9df1(t) {
   for (const _0x1a5ada of _0x537511) {
     if (!_0x1a5ada.p.turnoNegozio?.viaggio && !_0x1a5ada.p.piazzaGestita && !_0x1a5ada.p.chiacchiera && !_0x1a5ada.p.officinaGestita && !_0x1a5ada.p.negozioGestito && !_0x1a5ada.p.mercatoGestito) _0x53fe50(_0x1a5ada.p, _0x3c5635, _0x1a5ada.talk);
   }
+  aggiornaPorto95(_0x517dba, _0x3c5635);
   for (const _0x40fb41 of _0xf0c9cb) {
     _0x40fb41.a += _0x40fb41.sp * _0x517dba * 3;
     // Mantiene le barche mobili al largo delle due penisole (z <= 318) e prima della riva di fronte (z >= 442), zero RNG.
@@ -56816,6 +57248,7 @@ function raccogliSolidi() {
   for(const q of SOTTOPASSI131.solidi) { SOLIDI.box.push(q); solidiAggiungi(q); }
   for(const q of PARCHI_LUNGOLAGO.solidi) { (q.box ? SOLIDI.box : SOLIDI.cer).push(q); solidiAggiungi(q); }
   for(const q of GRATTACIELI.solidi) { SOLIDI.box.push(q); solidiAggiungi(q); }
+  completaPorto95();
   for(const q of LUNGOLAGO_BAIA.solidi) { SOLIDI.box.push(q); solidiAggiungi(q); }
   for(const q of LUNGOLAGO_BAIA.cer) { SOLIDI.cer.push(q); solidiAggiungi(q); }
   const b = new _0x2c0457.Box3(), m = new _0x2c0457.Matrix4(), v = new _0x295fe7(), sc = new _0x295fe7();
@@ -68623,29 +69056,29 @@ return {creaLungolago, creaCasualeDefault};
     }
   };
 // --- citta-nuova-72 worker geometria fine ---
-  const viab32 = await import(base32 + "m-8e08d3d23e/viabilita32.js");
+  const viab32 = await import(base32 + "m-f6b5fa9079/viabilita32.js");
 // --- citta-nuova-58 modulo inizio ---
-  const ambiente58 = await import(base32 + "m-8e08d3d23e/ambiente58.js");
+  const ambiente58 = await import(base32 + "m-f6b5fa9079/ambiente58.js");
 // --- citta-nuova-58 modulo fine ---
 // --- citta-nuova-45 import inizio ---
-  const riva45 = await import(base32 + "m-8e08d3d23e/riva45.js");
+  const riva45 = await import(base32 + "m-f6b5fa9079/riva45.js");
 // --- citta-nuova-45 import fine ---
 // --- citta-nuova-35 mappa inizio ---
-  const viab35 = await import(base32 + "m-8e08d3d23e/viabilita35.js");
+  const viab35 = await import(base32 + "m-f6b5fa9079/viabilita35.js");
 // --- citta-nuova-69 modulo inizio ---
-  const segni69 = await import(base32 + "m-8e08d3d23e/segnaletica69.js");
+  const segni69 = await import(base32 + "m-f6b5fa9079/segnaletica69.js");
 // --- citta-nuova-69 modulo fine ---
   viab35.preparaMappa35(mappa);
 // --- citta-nuova-35 mappa fine ---
   viab32.preparaMappa32(mappa);
 // --- citta-nuova-51 sottopassi inizio ---
-  const mod51=await import(base32 + "m-8e08d3d23e/sottopassi51.js");
+  const mod51=await import(base32 + "m-f6b5fa9079/sottopassi51.js");
   const scavi51=mod51.preparaSottopassi51(mappa);
 // --- citta-nuova-51 sottopassi fine ---
 // --- citta-nuova-42 pianta inizio ---
-  const accessi42=await import(base32 + "m-8e08d3d23e/accessi42.js");
+  const accessi42=await import(base32 + "m-f6b5fa9079/accessi42.js");
 // --- citta-nuova-50 palazzi inizio ---
-  const mod50 = await import(base32 + "m-8e08d3d23e/palazzi50.js");
+  const mod50 = await import(base32 + "m-f6b5fa9079/palazzi50.js");
 // --- citta-nuova-50 palazzi fine ---
 // --- citta-nuova-43 pianta-prima inizio ---
 /*
@@ -68658,12 +69091,12 @@ return {creaLungolago, creaCasualeDefault};
 // --- citta-nuova-56 vialetti inizio ---
   // Vialetti dritti dalla porta: uscita perpendicolare alla facciata e al massimo una svolta a 90° (Gemini, 19.12).
   if(!globalThis.__SENZA56&&!(typeof location!=="undefined"&&/[?&]senza56\b/.test(location.search))){
-    const mod56=await import(base32 + "m-8e08d3d23e/vialetti56.js");
+    const mod56=await import(base32 + "m-f6b5fa9079/vialetti56.js");
     pianta42.paths=mod56.raddrizzaVialettiSicuro56(pianta42.paths);
   }
   // P+R della stazione: il parcheggio a raso piccolo su via-nord diventa Park & Rail da 28 posti (Gemini, compito 8).
   if(!globalThis.__SENZA56&&!(typeof location!=="undefined"&&/[?&]senza56\b/.test(location.search))){
-    const pr56=await import(base32 + "m-8e08d3d23e/pr56.js");
+    const pr56=await import(base32 + "m-f6b5fa9079/pr56.js");
     // Nella città nuova (compito 43) il vecchio parcheggio di via-nord non c'è più: il P+R si aggiunge in fondo
     // all'elenco (gli indici dei posti già assegnati non cambiano), sul prato a ovest della strada d'accesso.
     // Un solo passo carrabile a senso alternato tra la zebra e la mini-rotatoria.
@@ -68693,13 +69126,13 @@ return {creaLungolago, creaCasualeDefault};
 // --- citta-nuova-34 cache-carica inizio ---
   let cache34=null,cache34Attesa=Promise.resolve(null);
   try {
-    const native34=await import(base32 + "m-8e08d3d23e/precalc34.js");
+    const native34=await import(base32 + "m-f6b5fa9079/precalc34.js");
     const mese34=(typeof dataInverno==="function"?dataInverno():new Date()).getMonth();
     const stagione34=mese34>=8&&mese34<=10?"autunno":"estate";
     const inv34=typeof INVERNO!=="undefined"&&INVERNO.attivo;
     const profilo34=(bassa?"bassa":_0x5bbe6d)+"-"+(inv34?"inverno":stagione34);
     const input34=aziende.map(a=>[a.name,a.type,a.sign,a.color,a.fg,a.icon,a.esterna,a.place]);
-    const moduli34=await Promise.all([import(base32 + "m-8e08d3d23e/rete.js"),import(base32 + "m-8e08d3d23e/incroci.js"),import(base32 + "m-8e08d3d23e/rotonde.js")]);
+    const moduli34=await Promise.all([import(base32 + "m-f6b5fa9079/rete.js"),import(base32 + "m-f6b5fa9079/incroci.js"),import(base32 + "m-f6b5fa9079/rotonde.js")]);
 // --- citta-nuova-35 firma-prima inizio ---
 /*
 // --- citta-nuova-35 firma-prima fine ---
@@ -68712,21 +69145,21 @@ return {creaLungolago, creaCasualeDefault};
     const codice34=montaCittaNuova.toString()+[viab32,viab35,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
 // --- citta-nuova-42 firma-dopo inizio ---
 */
-    const segnali42=await import(base32 + "m-8e08d3d23e/segnaletica.js");
+    const segnali42=await import(base32 + "m-f6b5fa9079/segnaletica.js");
 // --- citta-nuova-42b firma-prima inizio ---
 /*
 // --- citta-nuova-42b firma-prima fine ---
     const codice34=montaCittaNuova.toString()+[viab32,viab35,accessi42,segnali42,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
 // --- citta-nuova-42b firma-dopo inizio ---
 */
-    const mobilita42b=await import(base32 + "m-8e08d3d23e/piste-mobilita.js");
+    const mobilita42b=await import(base32 + "m-f6b5fa9079/piste-mobilita.js");
 // --- citta-nuova-45 firma-prima inizio ---
 /*
 // --- citta-nuova-45 firma-prima fine ---
     const codice34=montaCittaNuova.toString()+[viab32,viab35,accessi42,segnali42,mobilita42b,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
 // --- citta-nuova-45 firma-dopo inizio ---
 */
-    const arredo09=await import(base32 + "m-8e08d3d23e/arredo-segnaletica.js");
+    const arredo09=await import(base32 + "m-f6b5fa9079/arredo-segnaletica.js");
     const codice34=montaCittaNuova.toString()+[viab32,viab35,accessi42,segnali42,mobilita42b,riva45,mod51,arredo09,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
 // --- citta-nuova-45 firma-dopo fine ---
 // --- citta-nuova-42b firma-dopo fine ---
@@ -70023,7 +70456,7 @@ return {creaLungolago, creaCasualeDefault};
   // Prima degli arredi: nessun albero, lampione o panca verrà creato nello spazio di attesa.
   const baseRiserva09 = typeof window !== "undefined" && window.__TRAFFICO_BASE ? window.__TRAFFICO_BASE : new URL("citta-nuova/traffico/", document.baseURI).href;
   const [reteRis09, incRis09, rotRis09, busRis09] = await Promise.all([
-    import(baseRiserva09 + "m-8e08d3d23e/rete.js"), import(baseRiserva09 + "m-8e08d3d23e/incroci.js"), import(baseRiserva09 + "m-8e08d3d23e/rotonde.js"), import(baseRiserva09 + "m-8e08d3d23e/servizio-bus.js")
+    import(baseRiserva09 + "m-f6b5fa9079/rete.js"), import(baseRiserva09 + "m-f6b5fa9079/incroci.js"), import(baseRiserva09 + "m-f6b5fa9079/rotonde.js"), import(baseRiserva09 + "m-f6b5fa9079/servizio-bus.js")
   ]);
 // --- citta-nuova-34 rete-fermate-prima inizio ---
 /*
@@ -71431,7 +71864,7 @@ return {creaLungolago, creaCasualeDefault};
 */
     const primoTetto62 = geosTetti11.length;
 // --- citta-nuova-62 azienda-indici-dopo fine ---
-    const eLab76 = !!az.esterna && /^(spaceoffice|royal parfums sa|sapori di casa|sportime|streetwear sa)$/.test(chiave);
+    const eLab76 = true; // Compito 94: tutte le attività hanno il negozio 3D di negozi76.js + negozi93.js
     muroPalazzo(posto.x, posto.z, w, prof, h, posto.rot, colMuro, voce.i, {
       coloreDiretto: !!pref.coloreMuro,
       coloreFascia: az.color || "#243044",
@@ -72018,7 +72451,7 @@ return {creaLungolago, creaCasualeDefault};
 
 // --- citta-nuova-44 sistema inizio ---
   {
-    const mod44 = await import(base32 + "m-8e08d3d23e/edifici44.js");
+    const mod44 = await import(base32 + "m-f6b5fa9079/edifici44.js");
     // Distanza al bordo della carreggiata vera (griglia di piano32), non all'asse.
     // Prova d'asfalto veloce ed esatta (griglia di celle): prima 31 s di avvio sul Mac.
     const suAsf44 = piano32.__rapido44 || (piano32.__rapido44 = mod44.contieneRapido44(piano32));
@@ -72243,7 +72676,7 @@ return {creaLungolago, creaCasualeDefault};
   }
 
   // Compito 76: negozi al piano terra delle 5 aziende del laboratorio (facciate, vetrine 3D, bandiere, luci)
-  const modNegozi76 = await import(base32 + "m-8e08d3d23e/negozi76.js");
+  const modNegozi76 = await import(base32 + "m-f6b5fa9079/negozi76.js");
   const bandiereLab76 = modNegozi76.calcolaBandiereLab76(lottiAziende, edificiOBB11);
   const negozi76 = modNegozi76.creaNegozi76(THREE, {
     lotti: lottiAziende,
@@ -72259,9 +72692,9 @@ return {creaLungolago, creaCasualeDefault};
   const proprietariInsegne11 = [];
   if (lottiAziende.length && typeof document !== "undefined" && document.createElement) {
     const scalaS = bassa ? 0.5 : 1;
-    const cellW = Math.round(512 * scalaS), cellH = Math.round(96 * scalaS), n = lottiAziende.length;
+    const cellW = Math.round(1024 * scalaS), cellH = Math.round(96 * scalaS), n = lottiAziende.length;
     // Compito 76c: misure dell'insegna dei negozi del laboratorio, usate sia per disegnarla sia per posarla.
-    const INSEGNA76C = { quotaBandiera: 0.2, altezza: 0.72, larghezza: (w) => Math.min(modNegozi76.larghezzaNegozio76(w) - 1.24, 9.4) };
+    const INSEGNA76C = { quotaBandiera: 0.1, altezza: 0.72, larghezza: (w) => Math.min(modNegozi76.larghezzaNegozio76(w) - 1.24, 9.4) };
     const tela = document.createElement("canvas");
     tela.width = cellW;
     tela.height = cellH * n;
@@ -72342,6 +72775,33 @@ return {creaLungolago, creaCasualeDefault};
           ctx.textAlign = "left";
           ctx.textBaseline = "middle";
           ctx.fillText(titolo, x0 + lw + gap, cellH * 0.53, tw);
+          ctx.restore();
+          return;
+        }
+        {
+          // Compito 94: insegna delle altre 16 attività, disegnata nella proporzione vera del pannello (mai stirata).
+          const wPan = INSEGNA76C.larghezza(lotto.w), k = (cellW / cellH) / (wPan / INSEGNA76C.altezza), VW = cellW / k;
+          const testo = lotto.fg || "#ffffff", nome = lotto.insegna || lotto.nome;
+          ctx.save();
+          ctx.beginPath(); ctx.rect(0, y0, cellW, cellH); ctx.clip();
+          ctx.translate(0, y0); ctx.scale(k, 1);
+          ctx.fillStyle = lotto.colore || "#243044"; ctx.fillRect(0, 0, VW, cellH);
+          const segno = String(lotto.tipo === "Farmacia" ? "+" : lotto.numero || ""), r = cellH * 0.33;
+          let fs = cellH * 0.56;
+          const carattere = (px) => "700 " + Math.round(px) + "px 'Avenir Next','Segoe UI','Helvetica Neue',Arial,sans-serif";
+          ctx.font = carattere(fs);
+          const spazio = segno ? 2 * r + fs * 0.42 : 0, larg = () => { const q = ctx.measureText ? ctx.measureText(nome) : null; return q && q.width > 0 ? q.width : nome.length * fs * 0.56; };
+          let tw = larg();
+          if (tw + spazio > VW * 0.95) { fs *= (VW * 0.95 - spazio) / tw; ctx.font = carattere(fs); tw = Math.min(larg(), VW * 0.95 - spazio); }
+          const x0 = (VW - tw - spazio) / 2;
+          ctx.textBaseline = "middle"; ctx.fillStyle = testo;
+          if (segno) {
+            ctx.beginPath(); ctx.arc(x0 + r, cellH / 2, r, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = lotto.colore || "#243044"; ctx.textAlign = "center"; ctx.font = carattere(r * (segno.length > 1 ? 1.05 : 1.25));
+            ctx.fillText(segno, x0 + r, cellH * 0.525);
+            ctx.fillStyle = testo; ctx.font = carattere(fs);
+          }
+          ctx.textAlign = "left"; ctx.fillText(nome, x0 + spazio, cellH * 0.53, tw);
           ctx.restore();
           return;
         }
@@ -72436,12 +72896,12 @@ return {creaLungolago, creaCasualeDefault};
             }
           }
         } else {
-          const wSign = Math.min(lotto.w * 0.88, 9.6);
+          const wSign = INSEGNA76C.larghezza(lotto.w);
           // Insegna principale ben leggibile sopra la vetrina del piano terra
-          aggiungiPannello(wSign, 1.18, 3.72, lotto.d * 0.5 + 0.2);
+          aggiungiPannello(wSign, INSEGNA76C.altezza, 3.19, lotto.d * 0.5 + 0.455);
           // Seconda insegna in sommità sugli edifici alti (es. Hotel Riva Verbano, Studio Rezzonico)
           if (lotto.piani >= 6) {
-            aggiungiPannello(Math.min(lotto.w * 0.9, 11.2), 1.45, 0.2 + lotto.h - 0.85, lotto.d * 0.5 + 0.16);
+            aggiungiPannello(9.9, 9.9 * INSEGNA76C.altezza / wSign, 0.2 + lotto.h + 0.78, lotto.d * 0.5 - 0.03);
           }
         }
       });
@@ -72464,7 +72924,7 @@ return {creaLungolago, creaCasualeDefault};
 // --- citta-nuova-20 montaggio inizio ---
   // Riserve della sede ciclabile realmente libera: la fascia teorica passa anche dentro le aziende.
   const [{compilaTerreno:terrenoPiazze20},{preparaPiste:pistePiazze20}] = await Promise.all([
-    import(baseRiserva09 + "m-8e08d3d23e/pedoni-bici.js"),import(baseRiserva09 + "m-8e08d3d23e/piste-mobilita.js")]);
+    import(baseRiserva09 + "m-f6b5fa9079/pedoni-bici.js"),import(baseRiserva09 + "m-f6b5fa9079/piste-mobilita.js")]);
 // --- citta-nuova-38 terreno-piazze-prima inizio ---
 /*
 // --- citta-nuova-38 terreno-piazze-prima fine ---
@@ -72857,9 +73317,11 @@ return {creaLungolago, creaCasualeDefault};
     }
     // Il lato -z della tenda coincide con la facciata. La larghezza lascia il portone centrale libero.
     if(!bassa)for(const az of lottiAziende){
+      // Compito 94: tavolini solo dove si mangia o si beve, fuori dalla sporgenza della vetrina.
+      if(!/ristor|hotel|panett|bar\b|caff|pasticc/i.test(az.tipo))continue;
       if(liste.dehors.length>=8)break;
       const fx=Math.sin(az.rot),fz=Math.cos(az.rot);
-      const front={x:az.x+fx*az.d/2,z:az.z+fz*az.d/2};
+      const front={x:az.x+fx*(az.d/2+.46),z:az.z+fz*(az.d/2+.46)};
       const via=stradeDisegnate.filter(d=>d.s.tipo==="viale").map(d=>({d,distanza:distanzaVia12(front.x,front.z,d.pts)}));
       // La via di fronte è il viale più vicino alla facciata; gli edifici rimangono quelli originali.
       const vicina=via.sort((a,b)=>a.distanza-b.distanza)[0];
@@ -75037,7 +75499,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
 // --- citta-nuova-45 alberi-sorgente fine ---
 // --- citta-nuova-44 alberi inizio ---
     {
-      const mod44 = await import(base32 + "m-8e08d3d23e/edifici44.js");
+      const mod44 = await import(base32 + "m-f6b5fa9079/edifici44.js");
       const suAsf44 = piano32.__rapido44 || (piano32.__rapido44 = mod44.contieneRapido44(piano32));
       const distBordo44 = (x, z) => {
         if (suAsf44(x, z)) return 0;
@@ -76780,7 +77242,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
   }
   await cedi34();
   // Compito 75 / 87: stadio a due anelli come riferimento (105×68 m campo, 175×134 m, torri 38 m) + 3 parcheggi + bus.
-  const modStadio75 = await import(base32 + "m-8e08d3d23e/stadio75.js");
+  const modStadio75 = await import(base32 + "m-f6b5fa9079/stadio75.js");
   const stadio75 = modStadio75.creaStadio75(THREE, { bassa });
   gruppo.add(stadio75.gruppo);
   if (Array.isArray(stadio75.solidiBox) && stadio75.solidiBox.length) {
@@ -76898,7 +77360,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
   // con LOD a 120 m: oltre 120 m resta il blocco semplice autoMesh37; ombre solo in qualità alta.
   const autoGeo37=modelli37.auto(THREE,mergeGeometries),autoMesh37=new THREE.InstancedMesh(autoGeo37,mat37,Math.max(1,auto37.length)),obj37=new THREE.Object3D(),col37=new THREE.Color();
   autoMesh37.name='37: auto parcheggiate';autoMesh37.castShadow=(qualitaLago12==='alta');autoMesh37.receiveShadow=true;
-  const modAuto56 = await import(base32 + "m-8e08d3d23e/auto56.js");
+  const modAuto56 = await import(base32 + "m-f6b5fa9079/auto56.js");
   const matAuto56 = creaMatCN({name:'auto56',vertexColors:true,color:0xffffff,flatShading:false,...(qualitaLago12==='bassa'?{}:{roughness:.44,metalness:.14})});
   matAuto56.userData.noPastello = true;
   matAuto56.onBeforeCompile = (shader) => {
@@ -77048,7 +77510,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
 // --- citta-nuova-56 pr inizio ---
   // P+R: siepe, percorso, stalli disabili e cartello alla quota delle auto parcheggiate del lotto.
   if(globalThis.__PR56){
-    const pr56=await import(base32 + "m-8e08d3d23e/pr56.js"),L=globalThis.__PR56.lotto;
+    const pr56=await import(base32 + "m-f6b5fa9079/pr56.js"),L=globalThis.__PR56.lotto;
     const vicine=auto37.filter(p=>Math.hypot(p.x-L.x,p.z-L.z)<L.w/2+2),quota56=vicine.length?vicine.reduce((s,p)=>s+p.y,0)/vicine.length:.04;
     const g56=pr56.disegnaPR56(THREE,globalThis.__PR56,quota56);g56.userData.cittaNuova=1;gruppo.add(g56);
     registraSolidoRuotato(globalThis.__PR56.cartello.x,globalThis.__PR56.cartello.z,.2,.2,2.6,0);
@@ -77073,7 +77535,9 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
     parcheggi: parcheggi37, piazze: piazze20, giardini: giardini26, arrediFissi: arrediFissi50, camera: _0x3f79d1.position, cerchi: solidiNuoviCer,
     fontane90: lago12.solidi.filter(q => q.r === 3.6 && q.top === .5), // le rampe non passano sotto le fontane dei parchi
     percorsi: [...parcheggi37.case.map(p => [p.porta, ...p.punti]), ...lago12.percorsiPedonali],
-    unisci: mergeGeometries, solido: registraSolidoRuotato, solidoBanco: registraSolidoCer, notte: () => NOTTE.uAccese.value
+    unisci: mergeGeometries, solido: registraSolidoRuotato, solidoBanco: registraSolidoCer, notte: () => NOTTE.uAccese.value,
+    sguardo94: (v) => _0x3f79d1.getWorldDirection(v),
+    persona94: typeof personaFerma94 === "function" ? personaFerma94 : null
   }));
 // --- citta-nuova-72 rampe e portinerie a lotti fine ---
   disegni += palazzi50.disegni; triangoli += palazzi50.triangoli;
@@ -77216,6 +77680,8 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
   rapporto.barche22=barche22;
   rapporto.stadio75=stadio75;
   rapporto.negozi76=negozi76;
+  const dir94 = new THREE.Vector3();
+  hooksDisegnaCN.push({ nome: "negozi vicini 94", fn: () => { _0x3f79d1.getWorldDirection(dir94); negozi76.aggiornaVicini(_0x3f79d1.position.x, _0x3f79d1.position.y, _0x3f79d1.position.z, dir94); } });
   globalThis.NEGOZI_LAB76 = negozi76; // citta-nuova-85: per "Vola qui" davanti alla vetrina
   rapporto.auto56={tipi:tipiAuto56,gruppi:gruppiAuto56,lod:autoMesh37,aggiornaLOD:aggiornaAuto56LOD};
   // Compito 88: la mappa che illumina persone e mezzi di notte era calcolata sui lampioni di City Lab 1
@@ -77922,10 +78388,10 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
           ? new URL("citta-nuova/traffico/", document.baseURI).href
           : "./citta-nuova/traffico/";
       const [reteMod, incMod, rotMod, motMod] = await Promise.all([
-        import(baseTraffico + "m-8e08d3d23e/rete.js"),
-        import(baseTraffico + "m-8e08d3d23e/incroci.js"),
-        import(baseTraffico + "m-8e08d3d23e/rotonde.js"),
-        import(baseTraffico + "m-8e08d3d23e/motore.js")
+        import(baseTraffico + "m-f6b5fa9079/rete.js"),
+        import(baseTraffico + "m-f6b5fa9079/incroci.js"),
+        import(baseTraffico + "m-f6b5fa9079/rotonde.js"),
+        import(baseTraffico + "m-f6b5fa9079/motore.js")
       ]);
 // --- citta-nuova-34 rete-traffico-prima inizio ---
 /*
@@ -77960,7 +78426,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
       await cedi34();
 // --- citta-nuova-34 motore-pausa fine ---
       const [segnali09, bus09, disegno09] = await Promise.all([
-        import(baseTraffico + "m-8e08d3d23e/segnaletica.js"), import(baseTraffico + "m-8e08d3d23e/servizio-bus.js"), import(baseTraffico + "m-8e08d3d23e/arredo-segnaletica.js")
+        import(baseTraffico + "m-f6b5fa9079/segnaletica.js"), import(baseTraffico + "m-f6b5fa9079/servizio-bus.js"), import(baseTraffico + "m-f6b5fa9079/arredo-segnaletica.js")
       ]);
 // --- citta-nuova-72 griglia arredo inizio ---
       // Le ricerche dei cartelli leggono registri ormai completi. L'AABB della
@@ -79361,7 +79827,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
       // --- citta-nuova-10 inizio ---
       let mobilita10 = null, aggiornaMobilita10 = () => {}, posaMobilita10 = () => {};
       if (typeof _0x229859 !== "undefined" && Array.isArray(_0x229859)) {
-        const mod10 = await import(baseTraffico + "m-8e08d3d23e/pedoni-bici.js");
+        const mod10 = await import(baseTraffico + "m-f6b5fa9079/pedoni-bici.js");
         // 23.12.2026: ciò che si vede tra 0,38 e 1,5 m (siepi dei parcheggi, rocce, muri, pensiline, pali) in una griglia
         // da 25 cm. Serve solo a potare il grafo dei pedoni quando si genera; poi arriva dal precalcolo.
         const ostacoli90 = () => {
@@ -79554,6 +80020,8 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
           }
           if(stato.azienda) {
             posa29(p,stato.azienda);p.want="Idle";
+            // Compito 94: chi è al lavoro sta dentro il negozio (si vede in vetrina), non in fila sul marciapiede; riappare se lo si segue.
+            p.g.visible=p===_0x395812?.follow;
             const t=p.turnoNegozio;
             if(t){if(t.viaggio){t.presente=t.viaggio.entra;t.viaggio=null;}t.posto.copy(p.g.position);t.posa="Idle";}
             return;
@@ -79976,11 +80444,11 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
   }
   // --- citta-nuova-06 fine ---
 // --- citta-nuova-41 vetrine inizio ---
-  const modInterni41=await import(base32 + "m-8e08d3d23e/interni41.js");
-  const hide41={value:bassa||QA.i<=1?1:0};
-  INT.sagomeQualita.push(hide41);
+  const modInterni41=await import(base32 + "m-f6b5fa9079/interni41.js");
+  // Compito 94: commessi e clienti si vedono a ogni qualità (prima sparivano appena la città rallentava): sono solo 21 vetrine.
+  const hide41={value:0};
   const interni41=modInterni41.creaInterni41(THREE,{
-    lotti:lottiAziende,aziende:_0x3c70b3,scena:gruppo,bassa,
+    lotti:lottiAziende,aziende:_0x3c70b3,scena:gruppo,bassa,alta:_0x5bbe6d==="alta",personaBlocchi,
     tipoInterno,texInterno,fragmentShader:INT_FS,notte:INT.night,tempo:INT.time,
     orari:_0x379830,orologio:_0x26e123,aperta:_0x4034d2,
     forzaNotte:()=>SOLE.forza==="notte",nascondiPersone:hide41

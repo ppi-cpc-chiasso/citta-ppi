@@ -3,6 +3,9 @@
 // 4 draw call totali (+4 <= budget +5): facciate, prodotti 3D in vetrina, vetri trasparenti, luci/neon notturni.
 // Piano terra allineato al marciapiede (y = 0.18 m), sporgenza contenuta dentro il lotto (0 sovrapposizioni marciapiede/strada).
 
+import { soloVicini94 } from './vicino94.js';
+import { TEMI_93, temaPerTipo93, prodotti93 } from './negozi93.js';
+
 export const CHIAVI_LAB76 = [
   'royal parfums sa',
   'sapori di casa',
@@ -72,6 +75,14 @@ export function normNomeLab76(nome) {
 
 export function eAziendaLab76(nome) {
   return Object.prototype.hasOwnProperty.call(TEMI_LAB76, normNomeLab76(nome));
+}
+
+// Compito 94: tema di qualunque attività; le 5 del laboratorio tengono il loro, le altre usano negozi93.js con il colore di aziende.json.
+export function temaNegozio94(lotto) {
+  const k = normNomeLab76(lotto.nome);
+  if (TEMI_LAB76[k]) return TEMI_LAB76[k];
+  const t = temaPerTipo93(k, lotto.tipo);
+  return { ...t, n93: true, colore: lotto.colore || t.colore, testo: lotto.fg || t.testo };
 }
 
 function toNonIdx(geo) {
@@ -187,10 +198,19 @@ export function creaNegozi76(THREE, opts = {}) {
 
   // Costruisce una cornice architettonica base comune (pilastri, zoccolo, porta centrale a vetri, vetrine laterali, fascia insegna)
   // e poi aggiunge gli elementi caratteristici e i prodotti 3D del catalogo per ciascuno dei 5 negozi.
+  // Compito 94: vertici di ogni negozio dentro le mesh unite, per disegnare i dettagli solo da vicino.
+  const elenchi94 = { facciate: geosFac, prodotti: geosProd, vetri: geosVetri, luci: geosLuci }, fatti94 = {}, tratti94 = { facciate: [], prodotti: [], vetri: [], luci: [] };
+  const segna94 = (lotto) => {
+    for (const k in elenchi94) {
+      const f = fatti94[k] ||= { i: 0, v: 0 }, da = f.v;
+      for (; f.i < elenchi94[k].length; f.i++) f.v += elenchi94[k][f.i].attributes.position.count;
+      if (lotto && f.v > da) tratti94[k].push({ x: lotto.x, z: lotto.z, da, n: f.v - da });
+    }
+  };
   for (const lotto of lotti) {
     const chiave = normNomeLab76(lotto.nome);
-    const tema = TEMI_LAB76[chiave];
-    if (!tema) continue;
+    const tema = temaNegozio94(lotto);
+    const n93 = !!tema.n93;
 
     const w = larghezzaNegozio76(lotto.w);
     const d = lotto.d;
@@ -231,12 +251,12 @@ export function creaNegozi76(THREE, opts = {}) {
     // --- 1. STRUTTURA FACCIATA SPECIFICA PER NEGOZIO ---
     const colPil = chiave === 'streetwear sa' ? '#9a9da0' : tema.colore;
     const colFascia = tema.colore;
-    const colCornice = chiave === 'royal parfums sa' ? '#632c55'
+    const colCornice = n93 ? tema.cornice : chiave === 'royal parfums sa' ? '#632c55'
       : chiave === 'sapori di casa' ? '#c45c26'
       : chiave === 'spaceoffice' ? '#d8dde3'
       : chiave === 'sportime' ? '#23282c'
       : '#9a9da0';
-    const ySill = (chiave === 'spaceoffice' || chiave === 'streetwear sa') ? Y0 + 0.14 : Y0 + 0.42;
+    const ySill = n93 ? Y0 + tema.soglia : (chiave === 'spaceoffice' || chiave === 'streetwear sa') ? Y0 + 0.14 : Y0 + 0.42;
     const hWin = yFascia0 - ySill;
     const yWinMid = (ySill + yFascia0) * 0.5;
 
@@ -248,14 +268,14 @@ export function creaNegozi76(THREE, opts = {}) {
       const colMid = chiave === 'streetwear sa' ? '#24262a' : colPil;
       addBox(geosFac, Mshop, midPilW, yFascia0 - Y0, 0.42, colMid, sx * midPilX, (Y0 + yFascia0) * 0.5, zWall + 0.21);
       // Base/zoccolo sotto vetrina
-      const colBase = chiave === 'sapori di casa' ? '#d8bc94'
+      const colBase = n93 ? tema.base : chiave === 'sapori di casa' ? '#d8bc94'
         : chiave === 'spaceoffice' ? '#cfd4da'
         : chiave === 'sportime' ? '#23282c'
         : chiave === 'streetwear sa' ? '#8c9096'
         : '#6b325c';
       addBox(geosFac, Mshop, winW + 0.04, ySill - Y0, 0.42, colBase, sx * ((winInner + winOuter) * 0.5), (Y0 + ySill) * 0.5, zWall + 0.21);
       // Ripiano interno espositore vetrina (appoggiato sullo zoccolo)
-      const colDeck = chiave === 'streetwear sa' ? '#7a7e84'
+      const colDeck = n93 ? tema.deck : chiave === 'streetwear sa' ? '#7a7e84'
         : chiave === 'sapori di casa' ? '#d8bc94'
         : chiave === 'royal parfums sa' ? '#efe4d0'
         : '#eceff2';
@@ -274,7 +294,7 @@ export function creaNegozi76(THREE, opts = {}) {
     addBox(geosFac, Mshop, w - 0.2, 0.08, 0.36, '#f4f2ec', 0, yFascia0 - 0.03, zWall + 0.22);
 
     // Porta centrale a doppia anta a vetri + telai + maniglie
-    const colFrame = chiave === 'royal parfums sa' ? '#5e2952'
+    const colFrame = n93 ? tema.telaio : chiave === 'royal parfums sa' ? '#5e2952'
       : chiave === 'sapori di casa' ? '#c8a170'
       : '#23282e';
     const colManiglia = chiave === 'royal parfums sa' ? '#d4af37' : '#d2d7dc';
@@ -290,7 +310,7 @@ export function creaNegozi76(THREE, opts = {}) {
     }
 
     // Vetri trasparenti: vetrina sx, vetrina dx, porta centrale
-    const colVetro = chiave === 'royal parfums sa' ? '#f6efe2'
+    const colVetro = n93 ? tema.vetro : chiave === 'royal parfums sa' ? '#f6efe2'
       : chiave === 'sapori di casa' ? '#f7f1e6'
       : chiave === 'streetwear sa' ? '#d4dce6'
       : '#dcecf5';
@@ -299,7 +319,7 @@ export function creaNegozi76(THREE, opts = {}) {
     addBox(geosVetri, Mshop, doorW - 0.14, yDoorTop - Y0 - 0.24, 0.02, colVetro, 0, (Y0 + 0.18 + yDoorTop - 0.06) * 0.5, zGlass);
 
     // Barre luminose LED sul soffitto interno di entrambe le vetrine (accese solo di notte!)
-    const colLuceCalda = chiave === 'spaceoffice' ? '#e8f3ff'
+    const colLuceCalda = n93 ? tema.luce : chiave === 'spaceoffice' ? '#e8f3ff'
       : chiave === 'streetwear sa' ? '#e5d4ff'
       : '#ffe2a8';
     addBox(geosLuci, Mshop, winW - 0.36, 0.05, 0.06, colLuceCalda, winCxL, yFascia0 - 0.09, zProd + 0.03);
@@ -309,7 +329,7 @@ export function creaNegozi76(THREE, opts = {}) {
     // Compito 76c: vetrine divise in luci alte e strette come nelle schede Gemini (prima erano lastre di 4-5 m larghe
     // e 2,2 m alte). Montanti ogni ~1,7 m; Royal Parfums e Sapori di casa hanno anche il sopraluce orizzontale.
     {
-      const colMontante = chiave === 'royal parfums sa' ? '#d4af37'
+      const colMontante = n93 ? tema.montante : chiave === 'royal parfums sa' ? '#d4af37'
         : chiave === 'sapori di casa' ? '#c8a170'
         : chiave === 'spaceoffice' ? '#2a313a'
         : chiave === 'sportime' ? '#23282c'
@@ -737,6 +757,70 @@ export function creaNegozi76(THREE, opts = {}) {
       }
     }
 
+    if (n93) {
+      const croma = tema.cornice;
+      for (const sx of [-1, 1]) {
+        const cx = sx > 0 ? winCxR : winCxL;
+        // Telaio della vetrina, base e capitello dei pilastri
+        addBox(geosFac, Mshop, winW, 0.07, 0.07, tema.montante, cx, ySill + 0.035, zBay);
+        addBox(geosFac, Mshop, winW, 0.07, 0.07, tema.montante, cx, yFascia0 - 0.035, zBay);
+        for (const s of [-1, 1]) addBox(geosFac, Mshop, 0.06, hWin, 0.07, tema.montante, cx + s * (winW * 0.5 - 0.03), yWinMid, zBay);
+        addBox(geosFac, Mshop, pilW + 0.06, 0.3, 0.44, tema.base, sx * (w * 0.5 - pilW * 0.5), Y0 + 0.15, zWall + 0.22);
+        addBox(geosFac, Mshop, pilW + 0.06, 0.09, 0.44, croma, sx * (w * 0.5 - pilW * 0.5), yFascia0 - 0.05, zWall + 0.22);
+        if (tema.lanterne) {
+          const lx = sx * midPilX;
+          addBox(geosFac, Mshop, 0.05, 0.05, 0.12, tema.montante, lx, Y0 + 2.12, zBay + 0.05);
+          addCyl(geosFac, Mshop, 0.03, 0.1, 0.08, 6, tema.montante, lx, Y0 + 2.25, zBay + 0.09);
+          addCyl(geosLuci, Mshop, 0.075, 0.06, 0.22, 6, '#ffe099', lx, Y0 + 2.1, zBay + 0.09);
+        }
+        if (tema.vasi) {
+          const vx = sx * (w * 0.5 - 0.27), vz = zWall + 0.62;
+          addCyl(geosFac, Mshop, 0.2, 0.15, 0.38, 8, tema.id === 'hotel' ? '#e9e4da' : '#b85328', vx, Y0 + 0.19, vz);
+          addCyl(geosFac, Mshop, 0.03, 0.04, 0.5, 5, '#6b4a30', vx, Y0 + 0.6, vz);
+          addSph(geosFac, Mshop, 0.27, '#4f8f45', vx, Y0 + 1.02, vz);
+          addSph(geosFac, Mshop, 0.19, '#67a558', vx, Y0 + 1.34, vz);
+        }
+        // Prodotti in vetrina: coordinate rispetto al centro della vetrina e al ripiano
+        const y0 = ySill + 0.06, q = Math.min(1, winW / 2.9);
+        prodotti93(tema, {
+          B: (a, b, c, col, x, y, z, rx = 0, ry = 0, rz = 0) => addBox(geosProd, Mshop, a * q, b, c, col, cx + x * q, y0 + y, zProd + z, rx, ry, rz),
+          C: (a, b, h, n, col, x, y, z, rx = 0, ry = 0, rz = 0) => addCyl(geosProd, Mshop, a, b, h, n, col, cx + x * q, y0 + y, zProd + z, rx, ry, rz),
+          S: (r, col, x, y, z) => addSph(geosProd, Mshop, r, col, cx + x * q, y0 + y, zProd + z),
+          r: (nome, x, y) => regProd(nome, cx + x * q, y0 + y, zProd)
+        }, sx);
+      }
+      // Filetti chiari sopra e sotto la fascia dell'insegna
+      addBox(geosFac, Mshop, w + 0.07, 0.045, 0.47, croma, 0, yFascia0 + 0.025, zWall + 0.235);
+      addBox(geosFac, Mshop, w + 0.07, 0.045, 0.47, croma, 0, yFascia1 - 0.03, zWall + 0.235);
+      if (tema.tenda) {
+        const wT = w - pilW * 1.4, nR = 13, sw = wT / nR;
+        for (let i = 0; i < nR; i++) {
+          const x = -wT * 0.5 + (i + 0.5) * sw, c = tema.tenda[i % 2];
+          addBox(geosFac, Mshop, sw, 0.05, 0.72, c, x, yFascia0 - 0.02, zWall + 0.54, 0.34, 0, 0);
+          addBox(geosFac, Mshop, sw, 0.16, 0.03, c, x, yFascia0 - 0.2, zWall + 0.86);
+        }
+      }
+      if (tema.pensilina) {
+        // Pensilina dell'hotel sopra la porta, con passatoia
+        addBox(geosFac, Mshop, 2.7, 0.1, 0.95, tema.colore, 0, yFascia0 + 0.0, zWall + 0.86);
+        addBox(geosFac, Mshop, 2.74, 0.04, 0.99, croma, 0, yFascia0 + 0.06, zWall + 0.86);
+        addBox(geosLuci, Mshop, 2.3, 0.02, 0.6, '#ffe7b8', 0, yFascia0 - 0.06, zWall + 0.86);
+        addBox(geosFac, Mshop, 1.5, 0.012, 0.36, '#7a2230', 0, Y0 + 0.012, zWall + 0.64);
+      }
+      if (tema.croce) {
+        const xC = w * 0.5 - 0.1, yC = 3.2, zC = zWall + 0.8;
+        addBox(geosFac, Mshop, 0.05, 0.05, 0.4, '#8a9299', xC, yC, zWall + 0.5);
+        addBox(geosLuci, Mshop, 0.1, 0.62, 0.21, '#35c264', xC, yC, zC);
+        addBox(geosLuci, Mshop, 0.1, 0.21, 0.62, '#35c264', xC, yC, zC);
+      }
+      // Insegna sul tetto dei palazzi alti: pannello dietro alla scritta (il testo sta nell'atlante insegne)
+      if (lotto.piani >= 6) {
+        const yI = 0.2 + lotto.h + 0.78;
+        addBox(geosFac, Mshop, 10.2, 1.02, 0.12, tema.colore, 0, yI, zWall - 0.1);
+        for (const x of [-4.2, -1.4, 1.4, 4.2]) addBox(geosFac, Mshop, 0.09, 0.9, 0.09, '#5b636b', x, yI - 0.45, zWall - 0.22);
+      }
+    }
+
     // --- Compito 76d: piani superiori in 3D definito come il negozio ---
     // Lastra di muro liscio sopra la vetrina (copre la texture dipinta), finestre incassate con
     // telaio, montante, traverso, davanzale e architrave in rilievo, marcapiani e cornicione.
@@ -748,7 +832,7 @@ export function creaNegozi76(THREE, opts = {}) {
         'spaceoffice':      { telaio: '#2a313a', pietra: '#9aa3ad', accento: '#1d3a5f', ringhiera: null, ww: 1.75, persiane: null },
         'sportime':         { telaio: '#f5f5f2', pietra: '#dcd8cf', accento: '#125937', ringhiera: null, ww: 1.4, persiane: null },
         'streetwear sa':    { telaio: '#1d1f23', pietra: '#8b8f96', accento: '#7c3aed', ringhiera: null, ww: 1.8, persiane: null }
-      }[chiave];
+      }[chiave] || tema.ST;
       const W = lotto.w, yS = Y0 + H_NEGOZIO, yT = 0.2 + lotto.h;
       const muro = lotto.coloreMuro || '#efe6d6';
       const zF = zWall + 0.06;              // fronte della lastra
@@ -807,7 +891,7 @@ export function creaNegozi76(THREE, opts = {}) {
             }
           }
           // Ringhiera alla francese al primo piano
-          if (ST.ringhiera && pf === 1) {
+          if (ST.ringhiera && (pf === 1 || ST.ringhiere === 'tutte')) {
             const yR = y0 + 0.12;
             addBox(geosFac, Mshop, ww + 0.1, 0.04, 0.04, ST.ringhiera, cx, yR + 0.82, zF + 0.2);
             addBox(geosFac, Mshop, ww + 0.1, 0.03, 0.03, ST.ringhiera, cx, yR + 0.08, zF + 0.2);
@@ -819,11 +903,13 @@ export function creaNegozi76(THREE, opts = {}) {
       }
     }
 
+    segna94(lotto);
     negozi.push({
       chiave,
       nome: lotto.nome,
       ci: lotto.ci,
       colore: tema.colore,
+      n93,
       x: lotto.x,
       z: lotto.z,
       w,
@@ -831,7 +917,7 @@ export function creaNegozi76(THREE, opts = {}) {
       rot,
       yBase: Y0,
       yTop: yFascia1,
-      sporgenzaMax: chiave === 'sapori di casa' ? 0.86 : 0.48,
+      sporgenzaMax: chiave === 'sapori di casa' || tema.tenda ? 0.86 : 0.48,
       prodotti,
       bandiera: bandiereMap.get(chiave) || null,
       porta: toWorld(0, Y0, zGlass)
@@ -892,6 +978,9 @@ export function creaNegozi76(THREE, opts = {}) {
   aggiungiMesh('vetri', '76 · vetri vetrine', geosVetri, matVetri, false, false);
   aggiungiMesh('luci', '76 · luci negozi', geosLuci, matLuci, false, false);
 
+  // Prodotti fino a 60 m, vetri 75, luci 110, facciate 150: oltre restano i palazzi con le loro finestre.
+  const vicini94 = [['facciate', 150], ['luci', 110], ['prodotti', 60], ['vetri', 75]]
+    .filter(([k]) => meshes[k]).map(([k, r]) => soloVicini94(THREE, meshes[k], tratti94[k], r));
   const aggiornaNotte = (acc) => {
     const a = Math.max(0, Math.min(1, Number(acc) || 0));
     const on = a > 0.02;
@@ -908,6 +997,7 @@ export function creaNegozi76(THREE, opts = {}) {
     materiali: { facciate: matFac, prodotti: matProd, vetri: matVetri, luci: matLuci },
     disegni,
     triangoli,
-    aggiornaNotte
+    aggiornaNotte,
+    aggiornaVicini(x, y, z, dir) { for (const f of vicini94) f(x, y, z, dir); }
   };
 }
