@@ -89,6 +89,8 @@
     ".cl-tag-lista{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}",
     ".cl-tag{font-size:12px;font-weight:600;color:var(--cl-acc);background:rgba(28,51,112,.10);border:1px solid rgba(28,51,112,.16);border-radius:999px;padding:3px 10px;line-height:1.35;white-space:nowrap}",
     ".cl-piede{font-size:13px;font-weight:500;color:var(--cl-ink2);letter-spacing:.01em;text-align:center}",
+    // Schede strette affiancate: le etichette di City Lab 2 vanno su due righe; stesso spazio in entrambe, così le anteprime restano allineate.
+    "@media (min-width:701px) and (max-width:900px){.cl-tag-lista{min-height:56px;align-content:flex-start}}",
     "@media (max-width:700px){.cl-pagina{justify-content:flex-start;padding:24px 16px 28px;gap:20px}.cl-griglia{grid-template-columns:1fr;max-width:540px;gap:18px}.cl-logo{width:40px;height:40px}.cl-scheda{aspect-ratio:auto;min-height:0;width:100%;height:min(371px,calc((100vw - 32px)*11/16))}.cl-fascia{padding:12px 14px 14px;gap:7px}.cl-entra{opacity:1;transform:none;padding:6px 12px;font-size:12.5px}.cl-tag{font-size:11.5px;padding:2px 8px}}",
     "@media (prefers-reduced-motion:reduce){.cl-slot,.cl-scheda,.cl-foto,.cl-entra,.cl-sfondo-img,.cl-nuova::after{animation:none!important;transition:none!important}}"
   ].join("\n");
