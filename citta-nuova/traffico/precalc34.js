@@ -71,7 +71,7 @@ export async function preparaCache34({firma,profilo,base,cattura=false,leggi=fet
 // --- citta-nuova-42 scadenza-file inizio ---
       // Il manifesto è piccolo. Il profilo occupa diversi MB sulla rete della scuola.
       clearTimeout(timer);
-      timer=setTimeout(()=>abort.abort(),15000);
+      timer=setTimeout(()=>abort.abort(),30000); // 23.12: scaricato già dall'apertura della pagina
 // --- citta-nuova-42 scadenza-file fine ---
       const r=await leggi(new URL(p.file+'?v='+p.sha256,base),{signal:abort.signal});if(!r.ok)throw Error('file assente');
       const zip=await r.arrayBuffer();if(zip.byteLength>32e6||await firma34(new Uint8Array(zip))!==p.sha256)throw Error('integrità nativa');
@@ -98,7 +98,7 @@ export async function preparaCache34({firma,profilo,base,cattura=false,leggi=fet
     const q=cache.nativa?.domande.get(tag);
     if(q){
       let ok=q.i<q.valori.length&&q.larghezza===input.length;const off=q.i*q.larghezza;
-      for(let j=0;ok&&j<input.length;j++)ok=Object.is(q.input[off+j],input[j]);
+      for(let j=0;ok&&j<input.length;j++)ok=Object.is(q.input[off+j],input[j])||Math.abs(q.input[off+j]-input[j])<1e-7; // 23.12: ultima cifra diversa tra Node e Chrome
       if(ok){cache.hit++;return !!q.valori[q.i++];}
       // Una divergenza non applica mai il risultato a un'altra domanda.
       cache.nativa.domande.delete(tag);
