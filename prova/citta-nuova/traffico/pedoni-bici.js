@@ -338,6 +338,23 @@ function* passiGrafo34(terreno,zebre) {
 // --- citta-nuova-38 grafo-fine-zebre inizio ---
   }
 // --- citta-nuova-38 grafo-fine-zebre fine ---
+  // 23.12.2026: taglia i tratti che passano dentro siepi, rocce, muri e pali (prima si camminava nelle siepi dei parcheggi).
+  if(!mem38&&T.ostacoli90){
+    const pieno=T.ostacoli90(),capi=new Set(attraversamenti.flatMap(z=>[z.a,z.b]));let tagliati=0;
+    const urta=(a,b)=>{const l=Math.hypot(b.x-a.x,b.z-a.z)||1,ux=(b.x-a.x)/l,uz=(b.z-a.z)/l,n=Math.ceil(l/.2);
+      for(let i=0;i<=n;i++){const x=a.x+(b.x-a.x)*i/n,z=a.z+(b.z-a.z)*i/n;if(pieno(x,z)||pieno(x-uz*.2,z+ux*.2)||pieno(x+uz*.2,z-ux*.2))return true;}return false;};
+    for(const n of nodi){if((n.id&1023)===0)yield;const liberi=n.archi.filter(e=>e.zebra||!urta(e.a,e.b));
+      // Un capo delle strisce non resta mai isolato.
+      if(liberi.length===n.archi.length||capi.has(n)&&!liberi.some(e=>!e.zebra))continue;
+      for(const e of n.archi)if(!liberi.includes(e)&&!(capi.has(e.b)&&e.b.archi.filter(x=>!x.zebra).length<2)){e.via=true;const o=e.b.archi.find(x=>x.b===n&&!x.zebra);if(o)o.via=true;tagliati++;}
+    }
+    for(const n of nodi)n.archi=n.archi.filter(e=>!e.via);
+    // Gli avanzi minuscoli senza strisce non accolgono pedoni.
+    const visti=new Uint8Array(nodi.length);
+    for(const n of nodi)if(!visti[n.id]){const c=[n];visti[n.id]=1;for(let i=0;i<c.length;i++)for(const e of c[i].archi)if(!visti[e.b.id]){visti[e.b.id]=1;c.push(e.b);}
+      if(c.length<40&&!c.some(x=>capi.has(x)))for(const x of c){const k=T.indice(x.x,x.z);if(celle[k]===x.id)celle[k]=-1;}}
+    T.tagliati90=tagliati;
+  }
   const componenti=[];
   for(const n of nodi)if(n.componente<0){const c=[n];n.componente=componenti.length;for(let i=0;i<c.length;i++)for(const a of c[i].archi)if(a.b.componente<0){a.b.componente=n.componente;c.push(a.b);}componenti.push(c);}
 // --- citta-nuova-38 grafo-salva inizio ---
@@ -374,7 +391,7 @@ function* passiMobilita34(mappa,geo,motore,solidi) {
 */
   const preparaPiste38=(m,T)=>{bloccaScavi51(T,m.sottopassi51);const cache=geo.cache38,mem=cache?.leggi38?.('ciclabile');if(mem){T.dati.set(mem.terreno);return mem.ciclabile;}
     const ciclabile=preparaPiste(m,T);cache?.salva38?.('ciclabile',{ciclabile,terreno:T.dati});return ciclabile;};
-  const terreno=(yield* passiTerreno34(mappa,geo,solidi)),ciclabile=preparaPiste38(mappa,terreno),grafo=(yield* passiGrafo34(terreno,geo.zebre)),pedoni=[],bici=[],biciPista=[],rng=casuale(10122026),camp=new Float64Array(5);let tempo=0;
+  const terreno=(yield* passiTerreno34(mappa,geo,solidi)),ciclabile=(terreno.ostacoli90=geo.ostacoli90,preparaPiste38(mappa,terreno)),grafo=(yield* passiGrafo34(terreno,geo.zebre)),pedoni=[],bici=[],biciPista=[],rng=casuale(10122026),camp=new Float64Array(5);let tempo=0;
 // --- citta-nuova-38 ciclabile-dopo fine ---
 // --- citta-nuova-34 mobilita-passaggi-dopo fine ---
   // --- citta-nuova-12 panchine inizio ---

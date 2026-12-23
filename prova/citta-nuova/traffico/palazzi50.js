@@ -482,7 +482,8 @@ export function* passiPalazzi72(T, p) {
   const parti = { esterni: [], interni: [], vetri: [], luci: [], segnali: [] };
   for (const a of alti) {
     yield;
-    disegnaAtrio(T, parti, a, p);
+    // 23.12.2026: vetrata col portiere solo alle tre torri; davanti ai palazzi con i negozi stonava.
+    if (a.edificio.tipo === 'torre') disegnaAtrio(T, parti, a, p);
     if (a.rampa) disegnaRampa(T, parti, a.rampa, p.solido);
   }
   const colori = { vertexColors: true, side: T.DoubleSide };
