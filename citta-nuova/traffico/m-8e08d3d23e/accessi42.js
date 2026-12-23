@@ -311,6 +311,12 @@ export function servizioAutosilo45b() {
     strada.push([25.0 + 19.0 * t, -204.0 + 12.4 * s]);
   }
   strada.push([58.0, -191.6], [72.0, -191.6]);
+  // 23.12.2026: la strada finiva nel prato e il parcheggio dello stadio non aveva accesso: ora li collega.
+  for (let i = 1; i <= 10; i++) {
+    const t = i / 10, s = 3 * t * t - 2 * t * t * t;
+    strada.push([72.0 + 24.0 * t, -191.6 + 13.3 * s]);
+  }
+  strada.push([101.4, -178.3]);
   const larg = 7.0, mar = 2.4;
   // Vialetto pedonale da 2 m dall'angolo NW (scala/ascensore) al piazzale della stazione (x = 22).
   const cammino = [[44.3, -219.2], [21.8, -219.2]];
@@ -340,10 +346,6 @@ export function geometriaAutosilo45b(T, servizio = servizioAutosilo45b()) {
   const parti = [];
   // Carreggiata di servizio da fine-nord all'autosilo (7 m) + testata arrotondata.
   parti.push(...nastroPiano45b(T, strada, larg, 0.156, 0x55585d, null));
-  const fine = strada.at(-1);
-  const capAsf = new T.CylinderGeometry(larg / 2, larg / 2, 0.02, 16);
-  capAsf.translate(fine[0], 0.146, fine[1]);
-  parti.push(colora45b(T, capAsf, 0x55585d));
 
   // Marciapiedi su entrambi i lati (2,4 m); sul lato nord lascia aperto il passo carraio x in [55..61].
   const off = larg / 2 + mar / 2;
@@ -360,6 +362,11 @@ export function geometriaAutosilo45b(T, servizio = servizioAutosilo45b()) {
   }
   nordA.push([54.9, -191.6 - off]);
   nordB.push([61.1, -191.6 - off], [72.0, -191.6 - off]);
+  for (let i = 1; i < strada.length - 1; i++) if (strada[i][0] > 73) {
+    const a = strada[i - 1], b = strada[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1;
+    nordB.push([strada[i][0] + dz / l * off, strada[i][1] - dx / l * off]);
+  }
+  nordB.push([99.4, -178.3 - off]); sud[sud.length - 1][0] = 99.4;
   if (nordA.length >= 2) parti.push(...nastroPiano45b(T, nordA, mar, 0.175, 0xd9d2c3, 0xb4afa4));
   if (nordB.length >= 2) parti.push(...nastroPiano45b(T, nordB, mar, 0.175, 0xd9d2c3, 0xb4afa4));
   if (sud.length >= 2) parti.push(...nastroPiano45b(T, sud, mar, 0.175, 0xd9d2c3, 0xb4afa4));

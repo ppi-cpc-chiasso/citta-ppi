@@ -237,7 +237,7 @@ export function incidiLungolago51(T,gruppo,p) {
   gruppo.traverse(o=>{
     if(!o.isMesh||o.isInstancedMesh||!['erba','lago-prato','lago-ghiaia','lago-pavimento','lago-legno','lago-sabbia','lago-acqua'].includes(o.material?.name))return;
     const acqua=o.name==='Lungolago · acqua';
-    o.geometry=tagliaSuperficie51(T,o.geometry,(acqua||['erba','lago-prato'].includes(o.material.name))?p.impronta:p.aperto,p.limiti,-.10,.24);
+    o.geometry=tagliaSuperficie51(T,o.geometry,(acqua||['erba','lago-prato','lago-sabbia'].includes(o.material.name))?p.impronta:p.aperto,p.limiti,o.material.name==='lago-sabbia'?-.7:-.10,.24);
   });
 }
 

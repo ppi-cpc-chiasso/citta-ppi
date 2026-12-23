@@ -243,19 +243,20 @@ export function creaStadio75(THREE, opz = {}) {
       }
       if (drawIn && yBot != null && yTopIn > yBot + 0.01) {
         pushQuad(
-          [ix0, yBot, iz0],
+          // 23.12.2026: verso del campo (era rovescio e tra i gradoni si vedeva l'erba).
           [ix1, yBot, iz1],
-          [ix1, yTopIn, iz1],
+          [ix0, yBot, iz0],
           [ix0, yTopIn, iz0],
+          [ix1, yTopIn, iz1],
           hexIn
         );
       }
       if (drawOut && yBot != null && yTopOut > yBot + 0.01) {
         pushQuad(
-          [ox1, yBot, oz1],
           [ox0, yBot, oz0],
-          [ox0, yTopOut, oz0],
+          [ox1, yBot, oz1],
           [ox1, yTopOut, oz1],
+          [ox0, yTopOut, oz0],
           hexOut
         );
       }
@@ -605,7 +606,9 @@ export function creaStadio75(THREE, opz = {}) {
     addBox(struttura, w, 0.20, 1.5, px, 0.15, z0 + 0.75, 0x6f9e59);
     addBox(struttura, w, 0.20, 1.5, px, 0.15, z1 - 0.75, 0x6f9e59);
     addBox(struttura, w - 8.0, 0.20, 1.8, px, 0.15, pz, 0x6f9e59);
-    addBox(struttura, 1.2, 0.20, d, x0 + 0.6, 0.15, pz, 0x6f9e59);
+    // 23.12.2026: varco d'ingresso (z -182,2..-174,4) in asse con la corsia, dalla strada dell'autosilo.
+    addBox(struttura, 1.2, 0.20, -182.2 - z0, x0 + 0.6, 0.15, (z0 - 182.2) / 2, 0x6f9e59);
+    addBox(struttura, 1.2, 0.20, z1 + 174.4, x0 + 0.6, 0.15, (z1 - 174.4) / 2, 0x6f9e59);
     for (let ax = x0 + 7; ax <= x1 - 7; ax += 11) {
       addAlbero(struttura, ax, z0 + 0.75, 0.90);
       addAlbero(struttura, ax, pz, 0.92);
