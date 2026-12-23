@@ -1,3 +1,4 @@
+import { soloVicini94 } from './vicino94.js';
 import { contieneRapido44, distanza } from './edifici44.js';
 import { area35 } from './viabilita35.js';
 
@@ -406,64 +407,145 @@ function portaTorre(edificio, torri) {
   return { x: torre.x, z: torre.z + fronte, ry: 0, base, arretramentoPodio: soglia ? soglia - fronte : 0 };
 }
 
+// Compito 94: hall vetrata dei tre grattacieli. Porta girevole, reception, ascensori, salottino e persone
+// con lo stesso corpo dei cittadini (p.persona94, facoltativa: nei test senza pagina la hall resta vuota).
+const HALL_94 = {
+  'Torre Vela': { legno: 0x8a5f3c, tinta: 0x1f5a70, divano: 0x2f7f92, portiere: ['suit_f', { shirt: '#1f5a70', pants: '#1f3a4a', hair: '#4a2a18' }], ospite: ['casual_m', 1], seduta: ['casual_f', 0] },
+  'Torre Elica': { legno: 0x6f4c33, tinta: 0x23385c, divano: 0xb8863a, portiere: ['suit_m', { shirt: '#23385c', pants: '#1d2a42', hair: '#2b1d14' }], ospite: ['casual3_f', 1], seduta: ['old_m', 0] },
+  'Torre Terrazze Verdi': { legno: 0xa9794a, tinta: 0x2f6b4a, divano: 0x5d8f5a, portiere: ['suit_m', { shirt: '#2f6b4a', pants: '#26352c', hair: '#8a5a2b' }], ospite: ['casual2_f', 1], seduta: ['casual_m', 2] }
+};
 function disegnaAtrio(T, parti, a, p) {
-  const porta = a.porta || portaTorre(a.edificio, p.torri);
+  const porta = a.porta || portaTorre(a.edificio, p.torri), H = HALL_94[a.edificio.nome] || HALL_94['Torre Vela'];
   const tx = Math.cos(porta.ry), tz = -Math.sin(porta.ry);
   const r = { x: porta.x, z: porta.z, tx, tz, nx: -tz, nz: tx };
-  const base = porta.base ?? .205, tetto = base + 3.26;
-  let d = 2.05;
+  const base = porta.base ?? .205, alt = 4.1, tetto = base + alt, larg = 9.6, mezza = larg / 2;
   const asfalto = p.piano.__rapido44 || contieneRapido44(p.piano);
   const libero = (u, v) => {
     const [x, z] = punto(r, u, v);
     return p.inTerra(x, z) && !asfalto(x, z) &&
       !p.edifici.some(b => b !== a.edificio && b.tipo !== 'esclusa14' && distanza(b, x, z) < .08);
   };
-  while (d > 1.25 && [-1.8, 0, 1.8].some(u => !libero(u, d + .23))) d -= .16;
-  const larg = 3.72, mezza = larg / 2;
-  const { box, quad } = costruttore(T, parti, r);
-  const pietra = 0xe8e3d9, bronzo = 0x596567;
-  box(larg, .15, d + .14, 0, base - .065, d / 2, 0xc2beb0);
-  box(larg + .23, .19, d + .42, 0, tetto, d / 2 + .085, pietra);
-  for (const u of [-mezza, mezza]) {
-    box(.125, 3.18, .16, u, base + 1.59, d, pietra);
-    box(.12, 3.18, .14, u, base + 1.59, .04, pietra);
-    box(.065, .095, d, u, base + .39, d / 2, bronzo);
-    quad([u, base + .07, .08], [u, tetto - .09, .08], [u, tetto - .09, d], [u, base + .07, d], 0xa9cdd5, 'vetri');
+  // Davanti restano almeno 1,8 m di marciapiede prima della strada.
+  let d = 3.3;
+  while (d > 2.1 && [-mezza, -2.4, 0, 2.4, mezza].some(u => !libero(u, d + 1.8))) d -= .15;
+  const c = costruttore(T, parti, r);
+  // Colori degli interni con una luce finta per faccia: il materiale non riceve quella del sole.
+  const box = (w, h, s, u, y, v, tinta, tipo) => c.box(w, h, s, u, base + y, v, tinta, tipo);
+  const M = new T.Matrix4().set(tx, 0, r.nx, r.x, 0, 1, 0, 0, tz, 0, r.nz, r.z, 0, 0, 0, 1);
+  const forma = (g, tinta, u, y, v, tipo = 'interni', rot = 0) => {
+    const q = g.index ? g : (() => { const n = g.attributes.position.count; g.setIndex([...Array(n).keys()]); return g; })();
+    const col = new Float32Array(q.attributes.position.count * 3), t = new T.Color(tinta);
+    for (let i = 0; i < col.length; i += 3) t.toArray(col, i);
+    q.setAttribute('color', new T.BufferAttribute(col, 3)); q.deleteAttribute('uv');
+    if (rot) q.rotateY(rot);
+    q.translate(u, base + y, v).applyMatrix4(M); parti[tipo].push(q);
+  };
+  const cil = (r1, r2, h, n, tinta, u, y, v, tipo) => forma(new T.CylinderGeometry(r1, r2, h, n), tinta, u, y, v, tipo);
+  const pietra = 0xefebe2, bronzo = 0x4c5559, oro = 0xc9a24a;
+  // Pavimento e soffitto. Il volume rientra nella curva della torre, così non restano fessure ai lati.
+  const dietro = 1.5;
+  box(larg + .3, .16, d + dietro + .3, 0, -.07, (d - dietro) / 2, 0xd9d5ca);
+  for (let i = 0; i < 6; i++) for (let k = 0; k < 2; k++) if ((i + k) % 2) box(1.56, .012, d / 2 - .05, -3.95 + i * 1.58, .02, d * (.25 + k * .5), 0xc3beb2, 'interni');
+  box(larg + .5, .34, d + dietro + .95, 0, alt + .12, (d - dietro) / 2 + .33, pietra);
+  box(larg + .56, .07, d + dietro + 1.02, 0, alt - .02, (d - dietro) / 2 + .33, oro);
+  box(larg - .1, .05, d - .1, 0, alt - .09, d / 2, 0xf7f3ea, 'interni');
+  // Pilastri d'angolo e montanti sottili della vetrata
+  for (const s of [-1, 1]) {
+    box(.34, alt, .34, s * (mezza - .02), alt / 2, d - .1, pietra);
+    box(.3, alt, dietro + .1, s * (mezza - .02), alt / 2, -dietro / 2, pietra);
+    c.quad([s * mezza, base, 0], [s * mezza, base + alt, 0], [s * mezza, base + alt, d], [s * mezza, base, d], 0xa9cdd5, 'vetri');
+    for (const u of [1.42, 3.05]) box(.07, alt, .09, s * u, alt / 2, d, bronzo);
+    box(mezza - 1.4, .07, .09, s * (mezza + 1.42) / 2, 2.72, d, bronzo);
+    box(mezza - 1.4, .1, .1, s * (mezza + 1.42) / 2, .05, d, bronzo);
+    c.quad([s * 1.42, base + .1, d], [s * mezza, base + .1, d], [s * mezza, base + alt, d], [s * 1.42, base + alt, d], 0xb9d4db, 'vetri');
   }
-  const anta = (u0, u1, y0, y1, colore) => quad([u0, y0, d], [u1, y0, d], [u1, y1, d], [u0, y1, d], colore, 'vetri');
-  // Passaggio centrale libero, con due campi vetrati e sopraluce.
-  anta(-mezza, -.88, base + .07, tetto - .1, 0xb9d4db);
-  anta(.88, mezza, base + .07, tetto - .1, 0xb9d4db);
-  anta(-.88, .88, base + 2.42, tetto - .1, 0xb9d4db);
-  box(1.88, .065, .085, 0, base + 2.42, d, bronzo);
-  for (const u of [-.88, .88]) box(.065, 2.51, .085, u, base + 1.25, d, bronzo);
-
-  // Banco di legno sul lato destro, portiere affacciato alla vetrata. Sagoma statica a pochi volumi.
-  const u = 1.18, v = Math.min(.52, d * .33), bancone = Math.min(d - .25, v + .53);
-  box(1.04, 1.04, .46, u, base + .52, bancone, 0x795d46, 'interni');
-  box(1.12, .072, .51, u, base + 1.08, bancone, 0xbea185, 'interni');
-  box(.39, .53, .23, u, base + 1.22, v, 0x213247, 'interni');
-  box(.50, .12, .235, u, base + 1.39, v, 0x2b3a50, 'interni');
-  box(.225, .258, .225, u, base + 1.61, v, 0xd2a180, 'interni');
-  box(.263, .087, .26, u, base + 1.749, v, 0x1b293b, 'interni');
-  box(.238, .035, .128, u, base + 1.713, v + .149, 0x263b53, 'interni');
-  box(.083, .061, .012, u + .11, base + 1.373, v + .117, 0xc6b795, 'interni');
-  box(.36, .23, .07, u - .25, base + 1.23, bancone, 0x424849, 'interni');
-  box(1.35, .045, .12, 0, tetto - .115, d - .4, 0xffdd9e, 'luci');
-  if (a.edificio.tipo === 'torre') {
-    box(1.51, 2.35, .08, -.08, base + 1.175, .07, bronzo);
-    box(1.31, 2.2, .085, -.08, base + 1.10, .096, 0x63828a, 'interni');
-    box(.052, 2.22, .11, -.08, base + 1.12, .095, bronzo);
+  // Porta girevole: tamburo in ottone, quattro ante di vetro, pavimento scuro
+  cil(1.36, 1.36, .34, 24, bronzo, 0, 2.62, d - .15); cil(1.39, 1.39, .05, 24, oro, 0, 2.47, d - .15);
+  cil(1.3, 1.3, .03, 24, 0x3a3f42, 0, .02, d - .15, 'interni'); cil(.035, .035, 2.4, 8, oro, 0, 1.25, d - .15);
+  c.quad([-1.42, base + 2.79, d], [1.42, base + 2.79, d], [1.42, base + alt, d], [-1.42, base + alt, d], 0xb9d4db, 'vetri');
+  for (let i = 0; i < 4; i++) {
+    const an = .5 + i * Math.PI / 2, u = Math.cos(an) * 1.24, v = Math.sin(an) * 1.24;
+    c.quad([0, base + .06, d - .15], [u, base + .06, d - .15 + v], [u, base + 2.45, d - .15 + v], [0, base + 2.45, d - .15], 0xcfe4ea, 'vetri');
+    cil(.03, .03, 2.4, 6, bronzo, u, 1.25, d - .15 + v);
   }
-  // Raccordo alla pavimentazione antistante. Sul podio resta un pianerottolo prima della discesa.
-  const inizio = Math.max(d, porta.arretramentoPodio || 0);
-  const fine = inizio + (base > .3 ? 2.1 : .55);
-  const vFine = [fine, inizio + .8, inizio + .25].find(v => [0, -.91, .91].every(u => libero(u, v))) || inizio;
-  if (vFine > inizio) quad([-.94, base + .01, inizio], [-.94, .135, vFine], [.94, .135, vFine], [.94, base + .01, inizio], 0xc6c1b6);
-  a.atrio = { x: porta.x, z: porta.z, ry: porta.ry, tetto, d,
-    banco: punto(r, u, bancone), portiere: punto(r, u, v), quotaVolto: base + 1.61, vetro: punto(r, u, d) };
-  const desk = punto(r, u, bancone);
-  p.solidoBanco(...desk, .55, base + 1.12);
+  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { // pareti curve del tamburo
+    const f = k => [s * Math.cos(-.72 + k * .36) * 1.32, d - .15 + Math.sin(-.72 + k * .36) * 1.32], [u0, v0] = f(i), [u1, v1] = f(i + 1);
+    c.quad([u0, base + .05, v0], [u1, base + .05, v1], [u1, base + 2.45, v1], [u0, base + 2.45, v0], 0xb9d4db, 'vetri');
+  }
+  // Parete di fondo: doghe di legno, due ascensori, insegna in ottone
+  box(larg - .3, alt, .1, 0, alt / 2, .08, 0xe9e2d4, 'interni');
+  for (let i = 0; i < 13; i++) box(.2, alt - .5, .05, -4.42 + i * .265, alt / 2, .15, i % 2 ? H.legno : new T.Color(H.legno).multiplyScalar(.82).getHex(), 'interni');
+  for (const u of [.35, 2.25]) {
+    box(1.56, 2.62, .06, u, 1.31, .15, 0x6b757b, 'interni');
+    for (const s of [-1, 1]) { box(.62, 2.36, .05, u + s * .32, 1.2, .19, 0xb9c4ca, 'interni'); box(.1, 2.36, .055, u + s * .2, 1.2, .19, 0xd3dce0, 'interni'); }
+    box(.34, .13, .05, u, 2.5, .19, 0x1d2428, 'interni'); box(.12, .07, .02, u, 2.5, .225, 0xffb347, 'interni');
+    box(.09, .2, .04, u + .92, 1.2, .16, 0x8a949a, 'interni');
+  }
+  // Quadro alla parete e pianta in fondo a destra
+  box(1.0, 1.3, .05, 4.0, 1.95, .16, 0x3a332c, 'interni'); box(.88, 1.18, .05, 4.0, 1.95, .18, 0xdfe9ea, 'interni');
+  box(.88, .42, .052, 4.0, 1.6, .182, H.tinta, 'interni'); box(.4, .5, .054, 4.12, 1.98, .184, oro, 'interni');
+  // Reception a sinistra
+  const vB = Math.max(1.12, Math.min(1.45, d - 1.0));
+  box(2.5, 1.02, .5, -3.05, .51, vB, H.legno, 'interni'); box(2.2, .62, .03, -3.05, .52, vB + .26, H.tinta, 'interni');
+  box(2.64, .07, .62, -3.05, 1.06, vB, 0xf4f0e6, 'interni'); box(2.5, .05, .52, -3.05, .03, vB, 0x2b2f31, 'interni');
+  box(.46, .3, .04, -3.75, 1.32, vB - .06, 0x23282c, 'interni'); box(.06, .12, .06, -3.75, 1.14, vB - .06, 0x59636a, 'interni');
+  cil(.07, .05, .16, 8, 0xf4f0e6, -2.05, 1.17, vB); for (const [q, y] of [[-.05, 1.33], [.06, 1.36], [0, 1.42]]) forma(new T.IcosahedronGeometry(.07, 0), 0xe88aa4, -2.05 + q, y, vB);
+  cil(.05, .07, .04, 10, oro, -2.5, 1.12, vB + .14);
+  // Salottino a destra: divano, tavolino, tappeto, pianta
+  const vS = .78, xS = 3.15;
+  box(2.6, .015, d - .95, xS, .035, (d - .2) / 2 + .05, new T.Color(H.divano).lerp(new T.Color(0xf2ece0), .62).getHex(), 'interni');
+  box(1.9, .24, .7, xS, .32, vS, H.divano, 'interni'); box(1.9, .52, .18, xS, .62, vS - .3, H.divano, 'interni');
+  for (const s of [-1, 1]) { box(.2, .4, .72, xS + s * .98, .44, vS, new T.Color(H.divano).multiplyScalar(.85).getHex(), 'interni'); box(.84, .1, .56, xS + s * .43, .48, vS + .05, new T.Color(H.divano).lerp(new T.Color(0xffffff), .18).getHex(), 'interni'); }
+  if (d > 2.4) { cil(.36, .36, .04, 16, 0xf4f0e6, xS - .3, .42, vS + 1.05, 'interni'); cil(.03, .03, .4, 6, oro, xS - .3, .22, vS + 1.05); box(.24, .02, .17, xS - .36, .45, vS + 1.05, H.tinta, 'interni'); }
+  for (const [u, v] of [[4.42, .55], [-4.45, .5]]) {
+    cil(.2, .15, .42, 10, 0xf1ede4, u, .22, v); cil(.03, .04, .8, 5, 0x6b4a30, u, .8, v);
+    for (const [q, y, m, t] of [[0, 1.5, .3, 0x4f8f45], [-.16, 1.2, .23, 0x3f7a3c], [.15, 1.28, .22, 0x67a558], [.02, 1.82, .2, 0x5d9a52]]) forma(new T.IcosahedronGeometry(m, 1), t, u + q, y, v);
+  }
+  // Lampade a sospensione (di giorno chiare, di sera accese) e faretti
+  for (const u of [-3.6, -2.5, 2.4, 3.6]) { cil(.012, .012, .9, 4, bronzo, u, alt - .55, d * .5); forma(new T.IcosahedronGeometry(.17, 1), 0xfff1cc, u, alt - 1.1, d * .5); }
+  box(larg - .8, .03, .12, 0, alt - .12, d - .35, 0xffe2ab, 'luci'); box(3.2, .03, .1, -2.9, alt - .3, .25, 0xffe2ab, 'luci');
+  // Fioriere ai lati e zerbino
+  for (const s of [-1, 1]) if (libero(s * 2.6, d + .95)) {
+    box(1.5, .42, .46, s * 2.7, .2, d + .48, 0xcfc9bb); for (let i = 0; i < 4; i++) forma(new T.IcosahedronGeometry(.25, 1), i % 2 ? 0x67a558 : 0x4f8f45, s * 2.7 - .54 + i * .36, .55, d + .48, 'esterni');
+  }
+  // Raccordo alla pavimentazione antistante.
+  const inizio = Math.max(d + .1, porta.arretramentoPodio || 0), fine = inizio + (base > .3 ? 2.1 : .55);
+  const vFine = [fine, inizio + .8, inizio + .25].find(v => [0, -1.4, 1.4].every(u => libero(u, v))) || inizio;
+  if (vFine > inizio) c.quad([-1.45, base + .01, inizio], [-1.45, .135, vFine], [1.45, .135, vFine], [1.45, base + .01, inizio], 0xc6c1b6);
+  // Persone vere della città, ferme in posa
+  const persona = (tipo, opz, u, v, rot, posa) => {
+    const g = p.persona94?.(tipo, opz, posa); if (!g) return false;
+    g.rotateY(rot).translate(u, base + .02, v).applyMatrix4(M); parti.interni.push(g); return true;
+  };
+  const uP = -3.0, vP = Math.max(.42, vB - .72);
+  persona(H.portiere[0], H.portiere[1], uP, vP, .12);
+  persona(H.ospite[0], H.ospite[1], -1.75, Math.min(d - .55, vB + .75), Math.PI + .75);
+  persona(H.seduta[0], H.seduta[1], xS + .35, vS + .12, 0, 'SitDown');
+  a.atrio = { x: porta.x, z: porta.z, ry: porta.ry, tetto, d, larg, fronte: punto(r, 0, d),
+    banco: punto(r, -3.05, vB), portiere: punto(r, uP, vP), quotaVolto: base + 1.6, vetro: punto(r, uP, d) };
+  const centro = punto(r, 0, d / 2);
+  p.solido(...centro, larg + .2, d + .1, tetto, porta.ry);
+}
+// Nome della torre in lettere d'ottone sulla pensilina: una sola tela per le tre torri.
+function insegneTorri94(T, alti, gruppo) {
+  if (typeof document === 'undefined') return null;
+  const T3 = alti.filter(a => a.atrio); if (!T3.length) return null;
+  const tela = document.createElement('canvas'); tela.width = 1024; tela.height = 128 * T3.length;
+  const x = tela.getContext('2d'); if (!x) return null;
+  const pos = [], uv = [], idx = [];
+  T3.forEach((a, i) => {
+    const y = i * 128, A = a.atrio, tx = Math.cos(A.ry), tz = -Math.sin(A.ry), w = 5.6, h = .7;
+    x.fillStyle = '#22303a'; x.fillRect(0, y, 1024, 128); x.strokeStyle = '#c9a24a'; x.lineWidth = 6; x.strokeRect(8, y + 8, 1008, 112);
+    x.fillStyle = '#f0d592'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = "600 68px 'Avenir Next','Segoe UI',Arial,sans-serif";
+    x.fillText(a.edificio.nome.toUpperCase().split('').join('\u200a'), 512, y + 67, 940);
+    const cx = A.fronte[0] - tz * .86, cz = A.fronte[1] + tx * .86, b = A.tetto + .32, n = pos.length / 3;
+    for (const [s, q] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { pos.push(cx + tx * s * w / 2, b + q * h, cz + tz * s * w / 2); uv.push((s + 1) / 2, 1 - (i + 1 - q) / T3.length); }
+    idx.push(n, n + 1, n + 2, n, n + 2, n + 3);
+  });
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  const tex = new T.CanvasTexture(tela); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
+  const m = new T.Mesh(g, new T.MeshBasicMaterial({ map: tex, side: T.DoubleSide })); m.material.userData.noPastello = true;
+  m.name = 'Palazzi 50 · insegne torri'; m.userData.cittaNuova = 1; m.userData.internoMobile = true; gruppo.add(m); return m;
 }
 
 // --- citta-nuova-72 montaggio rampe a lotti inizio ---
@@ -477,15 +559,25 @@ export function* passiPalazzi72(T, p) {
   const { alti, arredi } = yield* scegliPalazzi50(T, p);
   const rampe = alti.flatMap(a => a.rampa ? [a.rampa] : []);
   yield;
-  const rimossi = rimuoviArredi(T, arredi, rampe, p);
+  // Panchine e cestini che finirebbero dentro le hall delle torri (compito 94) si tolgono come davanti alle rampe.
+  const hall = alti.filter(a => a.edificio.tipo === 'torre').map(a => {
+    const q = a.porta || portaTorre(a.edificio, p.torri), cs = Math.cos(q.ry), sn = Math.sin(q.ry);
+    const corpo = { cx: q.x + sn * 1.3, cz: q.z + cs * 1.3, hw: 5.2, hd: 1.6, cs, sn };
+    return { corpo, segnale: corpo };
+  });
+  const rimossi = rimuoviArredi(T, arredi, [...rampe, ...hall], p);
   yield;
   const tagli = apriSuolo(T, p.gruppo, rampe);
   const parti = { esterni: [], interni: [], vetri: [], luci: [], segnali: [] };
+  const tratti94 = []; let fatte94 = 0, indici94 = 0;
   for (const a of alti) {
     yield;
     // 23.12.2026: vetrata col portiere solo alle tre torri; davanti ai palazzi con i negozi stonava.
     if (a.edificio.tipo === 'torre') disegnaAtrio(T, parti, a, p);
     if (a.rampa) disegnaRampa(T, parti, a.rampa, p.solido);
+    const da = indici94;
+    for (; fatte94 < parti.interni.length; fatte94++) indici94 += parti.interni[fatte94].index.count;
+    if (indici94 > da) tratti94.push({ x: a.atrio?.x ?? a.rampa.x, z: a.atrio?.z ?? a.rampa.z, da, n: indici94 - da });
   }
   const colori = { vertexColors: true, side: T.DoubleSide };
   const materiali = {
@@ -495,6 +587,11 @@ export function* passiPalazzi72(T, p) {
     luci: new T.MeshBasicMaterial(colori),
     segnali: new T.MeshBasicMaterial({ ...colori, toneMapped: false })
   };
+  // Luce finta per faccia sugli interni (compito 94): pavimento e piani più chiari, fianchi più scuri.
+  for (const g of parti.interni) {
+    const n = g.attributes.normal, k = g.attributes.color; if (!n || !k) continue;
+    for (let i = 0; i < k.count; i++) { const l = .8 + .2 * n.getY(i) + .1 * Math.abs(n.getZ(i)); k.setXYZ(i, k.getX(i) * l, k.getY(i) * l, k.getZ(i) * l); }
+  }
   const mesh = {};
   let triangoli = tagli;
   for (const [tipo, geos] of Object.entries(parti)) {
@@ -513,8 +610,14 @@ export function* passiPalazzi72(T, p) {
     mesh[tipo] = o;
     triangoli += g.index.count / 3;
   }
+  const insegne = insegneTorri94(T, alti, p.gruppo);
+  if (insegne) { mesh.insegne = insegne; triangoli += insegne.geometry.index.count / 3; }
+  // Interni delle hall solo entro 70 m: oltre si vede la vetrata.
+  const vicini94 = mesh.interni ? soloVicini94(T, mesh.interni, tratti94, 70) : null;
+  const dir94 = new T.Vector3();
   const giorno = new T.Color(0xe6eef6), sera = new T.Color(0xffd7a1);
   const aggiorna = () => {
+    if (vicini94) vicini94(p.camera.x, p.camera.y, p.camera.z, p.sguardo94?.(dir94));
     const n = p.notte();
     materiali.interni.color.copy(giorno).lerp(sera, n);
     if (mesh.luci) mesh.luci.visible = n > .08;
