@@ -11008,6 +11008,14 @@ CARICAMENTO.aggiorna(50, "Preparazione aziende");
 const SPRITE_LOGHI_AVVIO = new Map();
 const LOGHI_AZIENDE = new Array(_0x3c70b3.length).fill(null);
 const HOOKS_LOGHI_CARICATI = [];
+// 24.12.2026 (98): City Lab 1 usa gli stessi negozi e palazzi di City Lab 2 per le 5 aziende del laboratorio.
+// Se i moduli non si caricano restano i negozi di prima.
+const NEGOZI98 = { moduli: null, ci: [], attesa: null, agg: null, notte: null };
+if (!CITTA_NUOVA) {
+  const baseTraffico = window.__TRAFFICO_BASE ? window.__TRAFFICO_BASE : new URL("prova/citta-nuova/traffico/", document.baseURI).href;
+  NEGOZI98.attesa = Promise.all([import(baseTraffico + "m-cfcd7c60c1/negozi76.js"), import(baseTraffico + "m-cfcd7c60c1/interni41.js")])
+    .then(([negozi, interni]) => { NEGOZI98.moduli = { negozi, interni }; }, e => console.warn("negozi del laboratorio", e));
+}
 // PATCH 11.12 (Intel): un solo canvas e URL per logo, condivisi da texture, schede e Riepilogo.
 // Gli URL restano validi per tutta la pagina, anche quando il Riepilogo viene ricostruito.
 const LOGHI_BIANCHI_AVVIO = new Map();
@@ -14549,6 +14557,47 @@ function lottoLibero(i) {
   }
   return { abs: [-156, -20 - (i % 5) * 20], front: "N", w: 14, d: 12, floors: 2, roof: "flat", pal: i % 11 };
 }
+// Stessi colori, piani e tetti di PREF_AZIENDE_11 (City Lab 2).
+const PALAZZI98 = {
+  "spaceoffice": { muro: "#dde5f0", tetto: "piano" },
+  "royal parfums sa": { muro: "#f0e0ec", tetto: "tegole" },
+  "sapori di casa": { muro: "#f6e2d2", tetto: "tegole" },
+  "sportime": { muro: "#dcf0e4", tetto: "piano" },
+  "streetwear sa": { muro: "#e6e4e2", tetto: "tegole" }
+};
+// Toglie il vecchio edificio (già costruito, così le estrazioni casuali non cambiano) e mette il palazzo di City Lab 2.
+function palazzoLab98(az, ci, prima) {
+  const chiave = NEGOZI98.moduli?.negozi.normNomeLab76(az.name), stile = PALAZZI98[chiave], bd = az.bd;
+  if (!stile || !bd) return;
+  [_0x3a912b, _0x2f1171, _0x5c8f52].forEach((lista, i) => { lista.length = prima[i]; });
+  for (const o of [...bd.g.children]) if (o !== bd.f) bd.g.remove(o);
+  bd.f.clear(); bd.f.visible = false;
+  bd.vtBase = null; bd.winBase = null; bd.lab98 = true;
+  const w = 13, d = 16, h = 9.15, y = 0.2 - bd.base;
+  const mat = c => { const m = _0x1363b4({ color: c }); m.userData.noPastello = 1; return m; };
+  const pezzo = (geo, m, py, ombra = true) => { const o = _0x244ffd(geo, m, 0, py, 0, bd.g, ombra); o.userData.st = 1; return o; };
+  pezzo(new _0x2c0457.BoxGeometry(w, h + y, d), mat(stile.muro), (h + y) / 2);
+  let cima = y + h;
+  if (stile.tetto === "tegole") {
+    pezzo(_0x1b19bb(w + 1.3, d + 1.3, 3.1), _0x2e7894[0], cima + 0.1);
+    pezzo(new _0x2c0457.BoxGeometry(w + 1.35, 0.2, d + 1.35), _0x41b760, cima + 0.03, false);
+    cima += 3.2;
+  } else {
+    pezzo(new _0x2c0457.BoxGeometry(w + 0.5, 0.42, d + 0.5), mat("#ded7ca"), cima + 0.2);
+    pezzo(new _0x2c0457.BoxGeometry(w - 0.45, 0.14, d - 0.45), mat("#9aa4b0"), cima + 0.44, false);
+    const unita = pezzo(new _0x2c0457.BoxGeometry(2.6, 0.72, 2), mat("#d2cbc0"), cima + 0.8);
+    unita.position.x = w * 0.16; unita.position.z = -d * 0.14;
+    cima += 1.1;
+  }
+  bd.topLocal = cima; bd.top = cima + bd.base;
+  NEGOZI98.ci.push(ci);
+  (NEGOZI98.lotti ||= []).push({
+    nome: az.name, insegna: az.sign || az.name, tipo: az.type || "", colore: az.color || "#243044", fg: az.fg || "#ffffff",
+    esterna: !!az.esterna, piani: 3, coloreMuro: stile.muro, x: bd.x, z: bd.z, w, d, h, topY: cima + bd.base,
+    rot: Math.atan2(bd.fx, bd.fz), ci
+  });
+}
+await NEGOZI98.attesa;
 await perOgniAvvio(_0x3c70b3, (_0x5bb501, _0xf7d837) => {
   if (_0x5bb501.special) {
     return;
@@ -14582,6 +14631,7 @@ await perOgniAvvio(_0x3c70b3, (_0x5bb501, _0xf7d837) => {
     (_0x431710.uses || []).forEach(_0x1b80b3 => _0x35d6fe.used.add(_0x1b80b3.join()));
   }
   const _0x5cc473 = _0x431710.skin === "glass" ? _0x1faa96 : _0x431710.skin === "hotel" ? _0x58353d : _0x1cf513[_0x431710.pal];
+  const prima98 = [_0x3a912b.length, _0x2f1171.length, _0x5c8f52.length];
   _0x5bb501.bd = conCasualeAziendaNuova(_0x5bb501, () => _0xc45fea({
     x: _0x5e9d1c,
     z: _0x294582,
@@ -14610,6 +14660,7 @@ await perOgniAvvio(_0x3c70b3, (_0x5bb501, _0xf7d837) => {
   }));
   _0x5bb501.block = _0x35d6fe;
   _0x29e0f0 = false;
+  palazzoLab98(_0x5bb501, _0xf7d837, prima98);
 });
 const _0x646c8d = [];
 const _0x40cc2c = [];
@@ -37649,9 +37700,11 @@ function metaPedoneArredi(p,x,z,folla=false,controllo=false) {
   if(bd) {
     const lx=(x-bd.door.x)*bd.fz-(z-bd.door.z)*bd.fx,lz=(x-bd.door.x)*bd.fx+(z-bd.door.z)*bd.fz;
     if(Math.abs(lx)<.8&&Math.abs(lz)<1.5) {
-      const dentro=bd.toWorld(0,-.5);
       // Il margine della facciata termina nel vano: i clienti devono poter raggiungere la soglia a +25 cm.
-      for(let i=confini.length-1;i>=0;i--)if(dentroArredo(dentro.x,dentro.z,confini[i].origine))confini.splice(i,1);
+      // 24.12.2026 (98): anche architravi e insegne sporgenti sopra la porta erano contati come muri fino a terra:
+      // personale e clienti restavano a camminare sul posto a 47 cm dalla soglia.
+      const v0=bd.toWorld(0,-.5),v1=bd.toWorld(0,.3),nelVano=(o,m)=>trattoArredo(v0,v1,{box:1,x0:o.x0+m,x1:o.x1-m,z0:o.z0+m,z1:o.z1-m});
+      for(let i=confini.length-1;i>=0;i--)if(nelVano(confini[i].origine,-.02))confini.splice(i,1);
     }
   }
   const piazza = (p.capannello && p.statoPiazza!=="flusso") || p.gioco;
@@ -38319,6 +38372,16 @@ function _0x1359b9(_0x47f7a2) {
     ci: _0x47f7a2
   });
 }
+// 24.12.2026 (98): nessuno resta a camminare sul posto davanti a un ingresso. Chi per 3 s non si avvicina
+// alla sua meta entro 6 m dalla porta va dritto fino a raggiungerla, senza altre deviazioni.
+function bloccatoAllaPorta98(v, bd, x, z, pos, dt, cx = 0) {
+  const d = Math.hypot(x - pos.x, z - pos.z);
+  if (v.tappa98 !== v.i) { v.tappa98 = v.i; v.minima98 = d; v.fermo98 = 0; v.diretto98 = false; }
+  if (v.diretto98) return true;
+  if (d < v.minima98 - 0.08) { v.minima98 = d; v.fermo98 = 0; } else v.fermo98 += dt;
+  if (v.fermo98 > 3 && bd?.door) { const porta = bd.toWorld(cx, 0); v.diretto98 = Math.hypot(pos.x - porta.x, pos.z - porta.z) < 6; }
+  return v.diretto98;
+}
 function _0x550fd8(dtClienti) {
   for (let _0x5595fd = _0x42d5dc.length - 1; _0x5595fd >= 0; _0x5595fd--) {
     const _0x5c580f = _0x42d5dc[_0x5595fd];
@@ -38349,7 +38412,8 @@ function _0x550fd8(dtClienti) {
       }
       continue;
     }
-    const metaFermata = metaPedoneFermata(_0x14a29f, _0x1efff1[0], _0x1efff1[1]);
+    const diretto = bloccatoAllaPorta98(_0x5c580f, _0x3c70b3[_0x5c580f.ci].bd, _0x1efff1[0], _0x1efff1[1], _0x280f16, _0x4c3352);
+    const metaFermata = diretto ? { x: _0x1efff1[0], z: _0x1efff1[1], devia: false } : metaPedoneFermata(_0x14a29f, _0x1efff1[0], _0x1efff1[1]);
     const _0x23171f = metaFermata.x - _0x280f16.x;
     const _0x2629b2 = metaFermata.z - _0x280f16.z;
     const _0x4b0ea7 = Math.hypot(_0x23171f, _0x2629b2);
@@ -38369,13 +38433,13 @@ function _0x550fd8(dtClienti) {
     const _fPorta = rallentaPerPorta(_0x5c580f, _0x23171f, _0x2629b2, _0x4b0ea7, _0x4c3352);
     const _vEff = _0x5c580f.sp * _fPorta;
     const _0x14c1a9 = Math.min(_0x4b0ea7, _vEff * _0x4c3352);
-    if (!passoPedonePista(_0x14a29f, _0x280f16.x + _0x23171f / _0x4b0ea7 * _0x14c1a9, _0x280f16.z + _0x2629b2 / _0x4b0ea7 * _0x14c1a9)) {
+    if (!diretto && !passoPedonePista(_0x14a29f, _0x280f16.x + _0x23171f / _0x4b0ea7 * _0x14c1a9, _0x280f16.z + _0x2629b2 / _0x4b0ea7 * _0x14c1a9)) {
       _0x53fe50(_0x14a29f, _0x3c5635, false);
       continue;
     }
     _0x280f16.x += _0x23171f / _0x4b0ea7 * _0x14c1a9;
     _0x280f16.z += _0x2629b2 / _0x4b0ea7 * _0x14c1a9;
-    {
+    if (!diretto) {
       const [_0x4e98f5, _0x88f594] = _0x15596d(_0x280f16.x, _0x280f16.z, _recuperoPedoneLogica);
       _0x280f16.x = _0x4e98f5;
       _0x280f16.z = _0x88f594;
@@ -38510,11 +38574,12 @@ function aggiornaTurniPersonale(dt) {
       const p = t.p, v = t.viaggio;
       if (!v) continue;
       const meta = v.ws[v.i], pos = p.g.position;
-      const metaFermata=metaPedoneFermata(p,meta.x,meta.z);
+      const diretto=bloccatoAllaPorta98(v,neg.bd,meta.x,meta.z,pos,dt,neg.porta?.cx||0);
+      const metaFermata=diretto?{x:meta.x,z:meta.z,devia:false}:metaPedoneFermata(p,meta.x,meta.z);
       const dx = metaFermata.x - pos.x, dz = metaFermata.z - pos.z, d = Math.hypot(dx, dz);
       const fattore = rallentaPerPorta(v, dx, dz, d, dt);
       const passo = Math.min(d, 1.05 * fattore * dt);
-      if (d > 1e-5 && !passoPedonePista(p, pos.x + dx / d * passo, pos.z + dz / d * passo)) {
+      if (d > 1e-5 && !diretto && !passoPedonePista(p, pos.x + dx / d * passo, pos.z + dz / d * passo)) {
         _0x53fe50(p, _0x3c5635, false);
         continue;
       }
@@ -39820,6 +39885,7 @@ function _0xdcdb78(_0x212133, h = SOLE.alt) {
   INT.night.value = _0x212133;
   aggiornaLuciLampioni(accese);
   aggiornaNotteCitta(accese, lunaVis);
+  if (NEGOZI98.notte) NEGOZI98.notte(accese);
   // PATCH 04.12 (compito 113): sincronizza luci stazione, panchine, atrio e interni/fari del treno.
   aggiornaLuciFerrovia113(accese);
   // PATCH 04.12 (compito 120): lo stesso segnale accende lanterne e decalchi delle sedute.
@@ -47706,7 +47772,7 @@ async function foraFacciateNegozi() {
   NEGOZI_VIVI.forati = true;
   const esclusi = new Set([4]);
   await perOgniAvvio(_0x3c70b3, (az, ci) => {
-    if (!az.bd || esclusi.has(ci)) return;
+    if (!az.bd || az.bd.lab98 || esclusi.has(ci)) return;
     const bd = az.bd;
     const tipo = tipoNegozioReale(az, ci);
     if (ci === 13) {
@@ -47849,6 +47915,70 @@ function posaStaffNegozio(p, dt) {
       ruotaLaterale(p, "lowerarm_l", -0.50 + Math.sin(t * 1.8) * 0.10, 1, 0, 0);
     }
   }
+}
+// 24.12.2026 (98): facciate, vetrine, prodotti, interni e insegne dei 5 negozi del laboratorio in City Lab 1.
+function montaNegoziLab98() {
+  const lotti = NEGOZI98.lotti;
+  if (!lotti?.length) return;
+  const { negozi, interni } = NEGOZI98.moduli, T = _0x2c0457, bassa = _0x5bbe6d === "bassa";
+  const bandiere = negozi.calcolaBandiereLab76(lotti, []);
+  const fatti = negozi.creaNegozi76(T, { lotti, edifici: [], bassa, accIniz: 0, bandiere, fianchi: true, raggioFacciate: 420 });
+  const gruppo = fatti.gruppo;
+  _0x51bee6.add(gruppo);
+  // Insegne: una sola tela per tutte e cinque, con i loghi appena arrivano.
+  const scalaS = bassa ? 0.5 : 1, cellW = 1024 * scalaS, cellH = 96 * scalaS, n = lotti.length;
+  const [tela, ctx] = _0x152905(cellW, cellH * n);
+  const riga = (i, logo) => {
+    const lotto = lotti[i], kLab = negozi.normNomeLab76(lotto.nome);
+    ctx.clearRect(0, i * cellH, cellW, cellH);
+    negozi.disegnaInsegnaLab76(ctx, { lotto, kLab, temaLab: negozi.TEMI_LAB76[kLab], logoImg: logo, y0: i * cellH, cellW, cellH, scalaS });
+  };
+  lotti.forEach((l, i) => riga(i, LOGHI_AZIENDE[l.ci]));
+  const tex = new T.CanvasTexture(tela); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
+  HOOKS_LOGHI_CARICATI.push((ci, img) => { const i = lotti.findIndex(l => l.ci === ci); if (img && i >= 0) { riga(i, img); tex.needsUpdate = true; } });
+  const matInsegne = _0x1363b4({ map: tex, emissive: "#ffffff", emissiveMap: tex, emissiveIntensity: 0, roughness: 0.55, metalness: 0.02 });
+  matInsegne.userData.noPastello = 1;
+  const pos = [], nor = [], uv = [], M = new T.Matrix4(), misure = negozi.INSEGNA_LAB76, uB = Math.round(cellW * misure.quotaBandiera) / cellW;
+  lotti.forEach((l, i) => {
+    const pannello = (larg, alt, x, y, z, ry, u0, u1) => {
+      const g = new T.PlaneGeometry(larg, alt).toNonIndexed();
+      g.rotateY(ry); g.translate(x, y, z);
+      M.makeRotationY(l.rot); M.setPosition(l.x, 0, l.z); g.applyMatrix4(M);
+      pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array);
+      for (let k = 0; k < g.attributes.uv.count; k++) uv.push(u0 + g.attributes.uv.getX(k) * (u1 - u0), 1 - (i + 1 - g.attributes.uv.getY(k)) / n);
+      g.dispose();
+    };
+    pannello(misure.larghezza(l.w), misure.altezza, 0, 3.19, l.d * 0.5 + 0.455, 0, uB, 1);
+    const bf = bandiere.get(negozi.normNomeLab76(l.nome));
+    if (bf) {
+      const bw = bf.w - 0.04, bh = Math.min(bf.h + 0.12, bw * cellH / (cellW * uB)), bl = bh * (cellW * uB) / cellH;
+      for (const v of [1, -1]) pannello(bl, bh, bf.lx + 0.055 * v, bf.ly, bf.lz, v * Math.PI / 2, 0, uB);
+    }
+  });
+  const gIns = new T.BufferGeometry();
+  gIns.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
+  gIns.setAttribute("normal", new T.Float32BufferAttribute(nor, 3));
+  gIns.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+  const mIns = new T.Mesh(gIns, matInsegne); mIns.name = "98: insegne laboratorio"; gruppo.add(mIns);
+  // Interni con commessi e clienti, gli stessi di City Lab 2.
+  const dentro = interni.creaInterni41(T, {
+    lotti, aziende: _0x3c70b3, scena: gruppo, bassa, alta: _0x5bbe6d === "alta", personaBlocchi,
+    tipoInterno, texInterno, fragmentShader: INT_FS, notte: INT.night, tempo: INT.time,
+    orari: _0x379830, orologio: _0x26e123, aperta: _0x4034d2,
+    forzaNotte: () => SOLE.forza === "notte", nascondiPersone: { value: 0 }
+  });
+  gruppo.add(dentro.mesh);
+  gruppo.traverse(o => { if (o.isMesh) o.raycast = () => {}; }); // clic: resta il palazzo sotto
+  NEGOZI98.notte = acc => { fatti.aggiornaNotte(acc); matInsegne.emissiveIntensity = acc > 0.02 ? 0.72 * acc : 0; };
+  const dir = new T.Vector3(), personale = lotti.flatMap(l => (_0x3c70b3[l.ci].staff || []).filter(q => !q.away && q.info?.p).map(q => q.info.p));
+  NEGOZI98.agg = () => {
+    _0x3f79d1.getWorldDirection(dir);
+    fatti.aggiornaVicini(_0x3f79d1.position.x, _0x3f79d1.position.y, _0x3f79d1.position.z, dir);
+    dentro.aggiorna();
+    // Chi lavora si vede in vetrina, non in fila davanti alla porta; esce solo se lo si segue dalla scheda.
+    for (const p of personale) p.g.visible = p === _0x395812.follow;
+  };
+  NEGOZI98.fatti = fatti;
 }
 async function creaInterniNegozi() {
 // --- citta-nuova-33 no-vecchi-negozi inizio ---
@@ -56766,6 +56896,7 @@ function _0x3a9df1(t) {
   aggiornaOfficinaValmara(_0x517dba);
   aggiornaInterniNegozi(_0x517dba);
   aggiornaPorteNegozi(_0x517dba);
+  if (NEGOZI98.agg) NEGOZI98.agg();
   aggiornaCaseVive(_0x517dba);
   if (PERF) PERF.segna(3);
   animali(_0x517dba);
@@ -58423,6 +58554,7 @@ for (const c of _0x1dd0ff) personeInAuto(c);
 _0x28cad9 = _0x26e123();
 aggiornaScuola(0);
 if (performance.now() >= scadenzaAvvio) await pausaAvvio();
+for (const ci of NEGOZI98.ci) _0x3c70b3[ci].bd.f.traverse(o => { o.visible = false; o.userData.st = 0; });
 await foraFacciateNegozi();
 if (performance.now() >= scadenzaAvvio) await pausaAvvio();
 await foraFacciateCase();
@@ -60650,6 +60782,7 @@ if (performance.now() >= scadenzaAvvio) await pausaAvvio();
 AVVIO.inizia("creaInterniNegozi · CPU");
 await creaInterniNegozi();
 AVVIO.fine("creaInterniNegozi · CPU");
+try { montaNegoziLab98(); } catch (e) { console.warn("negozi del laboratorio", e); }
 aggiornaTurniPersonale(0);
 aggiornaInterniNegozi(0);
 // AVVIO RAPIDO: separa le costruzioni senza avviare la simulazione.
@@ -69117,29 +69250,29 @@ return {creaLungolago, creaCasualeDefault};
     }
   };
 // --- citta-nuova-72 worker geometria fine ---
-  const viab32 = await import(base32 + "m-f6b5fa9079/viabilita32.js");
+  const viab32 = await import(base32 + "m-cfcd7c60c1/viabilita32.js");
 // --- citta-nuova-58 modulo inizio ---
-  const ambiente58 = await import(base32 + "m-f6b5fa9079/ambiente58.js");
+  const ambiente58 = await import(base32 + "m-cfcd7c60c1/ambiente58.js");
 // --- citta-nuova-58 modulo fine ---
 // --- citta-nuova-45 import inizio ---
-  const riva45 = await import(base32 + "m-f6b5fa9079/riva45.js");
+  const riva45 = await import(base32 + "m-cfcd7c60c1/riva45.js");
 // --- citta-nuova-45 import fine ---
 // --- citta-nuova-35 mappa inizio ---
-  const viab35 = await import(base32 + "m-f6b5fa9079/viabilita35.js");
+  const viab35 = await import(base32 + "m-cfcd7c60c1/viabilita35.js");
 // --- citta-nuova-69 modulo inizio ---
-  const segni69 = await import(base32 + "m-f6b5fa9079/segnaletica69.js");
+  const segni69 = await import(base32 + "m-cfcd7c60c1/segnaletica69.js");
 // --- citta-nuova-69 modulo fine ---
   viab35.preparaMappa35(mappa);
 // --- citta-nuova-35 mappa fine ---
   viab32.preparaMappa32(mappa);
 // --- citta-nuova-51 sottopassi inizio ---
-  const mod51=await import(base32 + "m-f6b5fa9079/sottopassi51.js");
+  const mod51=await import(base32 + "m-cfcd7c60c1/sottopassi51.js");
   const scavi51=mod51.preparaSottopassi51(mappa);
 // --- citta-nuova-51 sottopassi fine ---
 // --- citta-nuova-42 pianta inizio ---
-  const accessi42=await import(base32 + "m-f6b5fa9079/accessi42.js");
+  const accessi42=await import(base32 + "m-cfcd7c60c1/accessi42.js");
 // --- citta-nuova-50 palazzi inizio ---
-  const mod50 = await import(base32 + "m-f6b5fa9079/palazzi50.js");
+  const mod50 = await import(base32 + "m-cfcd7c60c1/palazzi50.js");
 // --- citta-nuova-50 palazzi fine ---
 // --- citta-nuova-43 pianta-prima inizio ---
 /*
@@ -69152,12 +69285,12 @@ return {creaLungolago, creaCasualeDefault};
 // --- citta-nuova-56 vialetti inizio ---
   // Vialetti dritti dalla porta: uscita perpendicolare alla facciata e al massimo una svolta a 90° (Gemini, 19.12).
   if(!globalThis.__SENZA56&&!(typeof location!=="undefined"&&/[?&]senza56\b/.test(location.search))){
-    const mod56=await import(base32 + "m-f6b5fa9079/vialetti56.js");
+    const mod56=await import(base32 + "m-cfcd7c60c1/vialetti56.js");
     pianta42.paths=mod56.raddrizzaVialettiSicuro56(pianta42.paths);
   }
   // P+R della stazione: il parcheggio a raso piccolo su via-nord diventa Park & Rail da 28 posti (Gemini, compito 8).
   if(!globalThis.__SENZA56&&!(typeof location!=="undefined"&&/[?&]senza56\b/.test(location.search))){
-    const pr56=await import(base32 + "m-f6b5fa9079/pr56.js");
+    const pr56=await import(base32 + "m-cfcd7c60c1/pr56.js");
     // Nella città nuova (compito 43) il vecchio parcheggio di via-nord non c'è più: il P+R si aggiunge in fondo
     // all'elenco (gli indici dei posti già assegnati non cambiano), sul prato a ovest della strada d'accesso.
     // Un solo passo carrabile a senso alternato tra la zebra e la mini-rotatoria.
@@ -69187,13 +69320,13 @@ return {creaLungolago, creaCasualeDefault};
 // --- citta-nuova-34 cache-carica inizio ---
   let cache34=null,cache34Attesa=Promise.resolve(null);
   try {
-    const native34=await import(base32 + "m-f6b5fa9079/precalc34.js");
+    const native34=await import(base32 + "m-cfcd7c60c1/precalc34.js");
     const mese34=(typeof dataInverno==="function"?dataInverno():new Date()).getMonth();
     const stagione34=mese34>=8&&mese34<=10?"autunno":"estate";
     const inv34=typeof INVERNO!=="undefined"&&INVERNO.attivo;
     const profilo34=(bassa?"bassa":_0x5bbe6d)+"-"+(inv34?"inverno":stagione34);
     const input34=aziende.map(a=>[a.name,a.type,a.sign,a.color,a.fg,a.icon,a.esterna,a.place]);
-    const moduli34=await Promise.all([import(base32 + "m-f6b5fa9079/rete.js"),import(base32 + "m-f6b5fa9079/incroci.js"),import(base32 + "m-f6b5fa9079/rotonde.js")]);
+    const moduli34=await Promise.all([import(base32 + "m-cfcd7c60c1/rete.js"),import(base32 + "m-cfcd7c60c1/incroci.js"),import(base32 + "m-cfcd7c60c1/rotonde.js")]);
 // --- citta-nuova-35 firma-prima inizio ---
 /*
 // --- citta-nuova-35 firma-prima fine ---
@@ -69206,21 +69339,21 @@ return {creaLungolago, creaCasualeDefault};
     const codice34=montaCittaNuova.toString()+[viab32,viab35,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
 // --- citta-nuova-42 firma-dopo inizio ---
 */
-    const segnali42=await import(base32 + "m-f6b5fa9079/segnaletica.js");
+    const segnali42=await import(base32 + "m-cfcd7c60c1/segnaletica.js");
 // --- citta-nuova-42b firma-prima inizio ---
 /*
 // --- citta-nuova-42b firma-prima fine ---
     const codice34=montaCittaNuova.toString()+[viab32,viab35,accessi42,segnali42,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
 // --- citta-nuova-42b firma-dopo inizio ---
 */
-    const mobilita42b=await import(base32 + "m-f6b5fa9079/piste-mobilita.js");
+    const mobilita42b=await import(base32 + "m-cfcd7c60c1/piste-mobilita.js");
 // --- citta-nuova-45 firma-prima inizio ---
 /*
 // --- citta-nuova-45 firma-prima fine ---
     const codice34=montaCittaNuova.toString()+[viab32,viab35,accessi42,segnali42,mobilita42b,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
 // --- citta-nuova-45 firma-dopo inizio ---
 */
-    const arredo09=await import(base32 + "m-f6b5fa9079/arredo-segnaletica.js");
+    const arredo09=await import(base32 + "m-cfcd7c60c1/arredo-segnaletica.js");
     const codice34=montaCittaNuova.toString()+[viab32,viab35,accessi42,segnali42,mobilita42b,riva45,mod51,arredo09,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
 // --- citta-nuova-45 firma-dopo fine ---
 // --- citta-nuova-42b firma-dopo fine ---
@@ -70517,7 +70650,7 @@ return {creaLungolago, creaCasualeDefault};
   // Prima degli arredi: nessun albero, lampione o panca verrà creato nello spazio di attesa.
   const baseRiserva09 = typeof window !== "undefined" && window.__TRAFFICO_BASE ? window.__TRAFFICO_BASE : new URL("prova/citta-nuova/traffico/", document.baseURI).href;
   const [reteRis09, incRis09, rotRis09, busRis09] = await Promise.all([
-    import(baseRiserva09 + "m-f6b5fa9079/rete.js"), import(baseRiserva09 + "m-f6b5fa9079/incroci.js"), import(baseRiserva09 + "m-f6b5fa9079/rotonde.js"), import(baseRiserva09 + "m-f6b5fa9079/servizio-bus.js")
+    import(baseRiserva09 + "m-cfcd7c60c1/rete.js"), import(baseRiserva09 + "m-cfcd7c60c1/incroci.js"), import(baseRiserva09 + "m-cfcd7c60c1/rotonde.js"), import(baseRiserva09 + "m-cfcd7c60c1/servizio-bus.js")
   ]);
 // --- citta-nuova-34 rete-fermate-prima inizio ---
 /*
@@ -72539,7 +72672,7 @@ return {creaLungolago, creaCasualeDefault};
 
 // --- citta-nuova-44 sistema inizio ---
   {
-    const mod44 = await import(base32 + "m-f6b5fa9079/edifici44.js");
+    const mod44 = await import(base32 + "m-cfcd7c60c1/edifici44.js");
     // Distanza al bordo della carreggiata vera (griglia di piano32), non all'asse.
     // Prova d'asfalto veloce ed esatta (griglia di celle): prima 31 s di avvio sul Mac.
     const suAsf44 = piano32.__rapido44 || (piano32.__rapido44 = mod44.contieneRapido44(piano32));
@@ -72764,7 +72897,7 @@ return {creaLungolago, creaCasualeDefault};
   }
 
   // Compito 76: negozi al piano terra delle 5 aziende del laboratorio (facciate, vetrine 3D, bandiere, luci)
-  const modNegozi76 = await import(base32 + "m-f6b5fa9079/negozi76.js");
+  const modNegozi76 = await import(base32 + "m-cfcd7c60c1/negozi76.js");
   const bandiereLab76 = modNegozi76.calcolaBandiereLab76(lottiAziende, edificiOBB11);
   const negozi76 = modNegozi76.creaNegozi76(THREE, {
     lotti: lottiAziende,
@@ -72793,77 +72926,7 @@ return {creaLungolago, creaCasualeDefault};
         const kLab = modNegozi76.normNomeLab76(lotto.nome);
         const temaLab = modNegozi76.TEMI_LAB76[kLab];
         if (temaLab) {
-          // Compito 76c: riga dell'atlante divisa in due zone, mai stirate.
-          // Zona bandiera [0, fW): logo da solo, pannello della bandiera nella stessa proporzione.
-          // Zona insegna [fW, cellW): logo e nome disegnati compressi di k in orizzontale, perché il pannello
-          // sulla fascia (largo fino a 9,4 m, alto 0,72 m) li stira di 1/k: sulla facciata tornano diritti.
-          const fW = Math.round(cellW * INSEGNA76C.quotaBandiera);
-          const wPan = INSEGNA76C.larghezza(lotto.w), hPan = INSEGNA76C.altezza;
-          const k = ((cellW - fW) / cellH) / (wPan / hPan);
-          const bg = kLab === "sapori di casa" ? "#d8bc94" : temaLab.colore;
-          ctx.fillStyle = bg;
-          ctx.fillRect(0, y0, cellW, cellH);
-          // Cornice in coordinate vere: barre orizzontali alte t, verticali larghe t·k (dopo lo stiro diventano t).
-          const cornice = (col, off, t) => {
-            ctx.fillStyle = col;
-            const x0 = fW + off * k, x1 = cellW - off * k;
-            ctx.fillRect(x0, y0 + off, x1 - x0, t);
-            ctx.fillRect(x0, y0 + cellH - off - t, x1 - x0, t);
-            ctx.fillRect(x0, y0 + off, t * k, cellH - 2 * off);
-            ctx.fillRect(x1 - t * k, y0 + off, t * k, cellH - 2 * off);
-          };
-          const s = scalaS;
-          if (kLab === "royal parfums sa") {
-            cornice("#d4af37", 4 * s, Math.max(2, Math.round(4 * s)));
-            cornice("#d4af37", 11 * s, Math.max(1, Math.round(1.5 * s)));
-          } else if (kLab === "sapori di casa") {
-            cornice("#c45c26", 3 * s, Math.max(2, Math.round(6 * s)));
-          } else if (kLab === "streetwear sa") {
-            const t = Math.max(2, Math.round(5 * s));
-            ctx.fillStyle = "#b366ff";
-            ctx.fillRect(fW, y0, cellW - fW, t);
-            ctx.fillStyle = "#22d3ee";
-            ctx.fillRect(fW, y0 + cellH - t, cellW - fW, t);
-          } else {
-            cornice(kLab === "sportime" ? "#125937" : "rgba(255,255,255,0.45)", 3 * s, Math.max(2, Math.round(4 * s)));
-          }
-          const sig = { "royal parfums sa": "RP", "sapori di casa": "SC", "spaceoffice": "SO", "sportime": "ST", "streetwear sa": "SW" }[kLab] || "PPI";
-          const fontSig = (px) => "700 " + Math.round(px) + (kLab === "royal parfums sa" ? "px Georgia,serif" : "px sans-serif");
-          const logoOk = !!(logoImg && ctx.drawImage && (logoImg.naturalWidth || logoImg.width));
-          const rLogo = logoOk ? (logoImg.naturalWidth || logoImg.width) / Math.max(1, logoImg.naturalHeight || logoImg.height) : 1;
-          // Bandiera: logo intero, centrato, con le sue proporzioni.
-          {
-            const lato = Math.min(fW, cellH) * 0.84;
-            const lw = rLogo >= 1 ? lato : lato * rLogo, lh = rLogo >= 1 ? lato / rLogo : lato;
-            if (logoOk) ctx.drawImage(logoImg, (fW - lw) * 0.5, y0 + (cellH - lh) * 0.5, lw, lh);
-            else {
-              ctx.fillStyle = temaLab.testo;
-              ctx.font = fontSig(30 * s);
-              ctx.textAlign = "center";
-              ctx.textBaseline = "middle";
-              ctx.fillText(sig, fW * 0.5, y0 + cellH * 0.52);
-            }
-          }
-          // Insegna: gruppo logo + nome centrato, in coordinate "diritte" larghe VW.
-          const VW = (cellW - fW) / k;
-          const titolo = kLab === "sportime" ? "SPORTIME" : (lotto.insegna || lotto.nome);
-          const fs = Math.round(cellH * 0.6);
-          ctx.save();
-          ctx.translate(fW, y0);
-          ctx.scale(k, 1);
-          ctx.font = (kLab === "sportime" ? "italic 800 " : "700 ") + fs + (kLab === "royal parfums sa" ? "px Georgia,serif" : "px sans-serif");
-          const misura = ctx.measureText ? ctx.measureText(titolo) : null;
-          const tw = Math.min(VW * 0.7, misura && misura.width > 0 ? misura.width : titolo.length * fs * 0.56);
-          const lh = cellH * 0.86, lw = logoOk ? Math.min(lh * rLogo, lh * 2.4) : 0;
-          const lhv = logoOk ? lw / rLogo : 0;
-          const gap = logoOk ? fs * 0.45 : 0;
-          const x0 = (VW - (lw + gap + tw)) * 0.5;
-          if (logoOk) ctx.drawImage(logoImg, x0, (cellH - lhv) * 0.5, lw, lhv);
-          ctx.fillStyle = temaLab.testo;
-          ctx.textAlign = "left";
-          ctx.textBaseline = "middle";
-          ctx.fillText(titolo, x0 + lw + gap, cellH * 0.53, tw);
-          ctx.restore();
+          modNegozi76.disegnaInsegnaLab76(ctx, { lotto, kLab, temaLab, logoImg, y0, cellW, cellH, scalaS, misure: INSEGNA76C });
           return;
         }
         {
@@ -73012,7 +73075,7 @@ return {creaLungolago, creaCasualeDefault};
 // --- citta-nuova-20 montaggio inizio ---
   // Riserve della sede ciclabile realmente libera: la fascia teorica passa anche dentro le aziende.
   const [{compilaTerreno:terrenoPiazze20},{preparaPiste:pistePiazze20}] = await Promise.all([
-    import(baseRiserva09 + "m-f6b5fa9079/pedoni-bici.js"),import(baseRiserva09 + "m-f6b5fa9079/piste-mobilita.js")]);
+    import(baseRiserva09 + "m-cfcd7c60c1/pedoni-bici.js"),import(baseRiserva09 + "m-cfcd7c60c1/piste-mobilita.js")]);
 // --- citta-nuova-38 terreno-piazze-prima inizio ---
 /*
 // --- citta-nuova-38 terreno-piazze-prima fine ---
@@ -75567,7 +75630,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
 // --- citta-nuova-45 alberi-sorgente fine ---
 // --- citta-nuova-44 alberi inizio ---
     {
-      const mod44 = await import(base32 + "m-f6b5fa9079/edifici44.js");
+      const mod44 = await import(base32 + "m-cfcd7c60c1/edifici44.js");
       const suAsf44 = piano32.__rapido44 || (piano32.__rapido44 = mod44.contieneRapido44(piano32));
       const distBordo44 = (x, z) => {
         if (suAsf44(x, z)) return 0;
@@ -77307,7 +77370,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
   }
   await cedi34();
   // Compito 75 / 87: stadio a due anelli come riferimento (105×68 m campo, 175×134 m, torri 38 m) + 3 parcheggi + bus.
-  const modStadio75 = await import(base32 + "m-f6b5fa9079/stadio75.js");
+  const modStadio75 = await import(base32 + "m-cfcd7c60c1/stadio75.js");
   const stadio75 = modStadio75.creaStadio75(THREE, { bassa });
   gruppo.add(stadio75.gruppo);
   if (Array.isArray(stadio75.solidiBox) && stadio75.solidiBox.length) {
@@ -77425,7 +77488,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
   // con LOD a 120 m: oltre 120 m resta il blocco semplice autoMesh37; ombre solo in qualità alta.
   const autoGeo37=modelli37.auto(THREE,mergeGeometries),autoMesh37=new THREE.InstancedMesh(autoGeo37,mat37,Math.max(1,auto37.length)),obj37=new THREE.Object3D(),col37=new THREE.Color();
   autoMesh37.name='37: auto parcheggiate';autoMesh37.castShadow=(qualitaLago12==='alta');autoMesh37.receiveShadow=true;
-  const modAuto56 = await import(base32 + "m-f6b5fa9079/auto56.js");
+  const modAuto56 = await import(base32 + "m-cfcd7c60c1/auto56.js");
   const matAuto56 = creaMatCN({name:'auto56',vertexColors:true,color:0xffffff,flatShading:false,...(qualitaLago12==='bassa'?{}:{roughness:.44,metalness:.14})});
   matAuto56.userData.noPastello = true;
   matAuto56.onBeforeCompile = (shader) => {
@@ -77575,7 +77638,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
 // --- citta-nuova-56 pr inizio ---
   // P+R: siepe, percorso, stalli disabili e cartello alla quota delle auto parcheggiate del lotto.
   if(globalThis.__PR56){
-    const pr56=await import(base32 + "m-f6b5fa9079/pr56.js"),L=globalThis.__PR56.lotto;
+    const pr56=await import(base32 + "m-cfcd7c60c1/pr56.js"),L=globalThis.__PR56.lotto;
     const vicine=auto37.filter(p=>Math.hypot(p.x-L.x,p.z-L.z)<L.w/2+2),quota56=vicine.length?vicine.reduce((s,p)=>s+p.y,0)/vicine.length:.04;
     const g56=pr56.disegnaPR56(THREE,globalThis.__PR56,quota56);g56.userData.cittaNuova=1;gruppo.add(g56);
     registraSolidoRuotato(globalThis.__PR56.cartello.x,globalThis.__PR56.cartello.z,.2,.2,2.6,0);
@@ -78453,10 +78516,10 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
           ? new URL("prova/citta-nuova/traffico/", document.baseURI).href
           : "./prova/citta-nuova/traffico/";
       const [reteMod, incMod, rotMod, motMod] = await Promise.all([
-        import(baseTraffico + "m-f6b5fa9079/rete.js"),
-        import(baseTraffico + "m-f6b5fa9079/incroci.js"),
-        import(baseTraffico + "m-f6b5fa9079/rotonde.js"),
-        import(baseTraffico + "m-f6b5fa9079/motore.js")
+        import(baseTraffico + "m-cfcd7c60c1/rete.js"),
+        import(baseTraffico + "m-cfcd7c60c1/incroci.js"),
+        import(baseTraffico + "m-cfcd7c60c1/rotonde.js"),
+        import(baseTraffico + "m-cfcd7c60c1/motore.js")
       ]);
 // --- citta-nuova-34 rete-traffico-prima inizio ---
 /*
@@ -78491,7 +78554,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
       await cedi34();
 // --- citta-nuova-34 motore-pausa fine ---
       const [segnali09, bus09, disegno09] = await Promise.all([
-        import(baseTraffico + "m-f6b5fa9079/segnaletica.js"), import(baseTraffico + "m-f6b5fa9079/servizio-bus.js"), import(baseTraffico + "m-f6b5fa9079/arredo-segnaletica.js")
+        import(baseTraffico + "m-cfcd7c60c1/segnaletica.js"), import(baseTraffico + "m-cfcd7c60c1/servizio-bus.js"), import(baseTraffico + "m-cfcd7c60c1/arredo-segnaletica.js")
       ]);
 // --- citta-nuova-72 griglia arredo inizio ---
       // Le ricerche dei cartelli leggono registri ormai completi. L'AABB della
@@ -79892,7 +79955,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
       // --- citta-nuova-10 inizio ---
       let mobilita10 = null, aggiornaMobilita10 = () => {}, posaMobilita10 = () => {};
       if (typeof _0x229859 !== "undefined" && Array.isArray(_0x229859)) {
-        const mod10 = await import(baseTraffico + "m-f6b5fa9079/pedoni-bici.js");
+        const mod10 = await import(baseTraffico + "m-cfcd7c60c1/pedoni-bici.js");
         // 23.12.2026: ciò che si vede tra 0,38 e 1,5 m (siepi dei parcheggi, rocce, muri, pensiline, pali) in una griglia
         // da 25 cm. Serve solo a potare il grafo dei pedoni quando si genera; poi arriva dal precalcolo.
         const ostacoli90 = () => {
@@ -80509,7 +80572,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
   }
   // --- citta-nuova-06 fine ---
 // --- citta-nuova-41 vetrine inizio ---
-  const modInterni41=await import(base32 + "m-f6b5fa9079/interni41.js");
+  const modInterni41=await import(base32 + "m-cfcd7c60c1/interni41.js");
   // Compito 94: commessi e clienti si vedono a ogni qualità (prima sparivano appena la città rallentava): sono solo 21 vetrine.
   const hide41={value:0};
   const interni41=modInterni41.creaInterni41(THREE,{
@@ -81968,7 +82031,7 @@ if (DEBUG) {
   window.__distanza89=DISTANZA_CITTA;
   // PATCH 04.12 (compito 117): passo e sagome ispezionabili solo con ?debug.
   // PATCH 09.12 (compito 137): stato e misure disponibili soltanto con ?debug.
-  window.__dbg={precalc:PRECALC,unione137:UNIONE137,sottopassi135:SOTTOPASSI135,sottopassi:SOTTOPASSI131,passaggio123:PASSAGGIO123,ricaricaBus:RICARICA_BUS122,polizia:POLIZIA116,panchine120:LUCI_PANCHINE120,fotogramma:FOTOGRAMMA,ombreVeicoli:OMBRE_VEICOLI,stadio:SVAGO112.stadio,cinema:SVAGO112.cinema,svago:SVAGO112,viaggiatori:VIAGGIATORI108,quartieri:QUARTIERI107,ferrovia:FERROVIA106,treno:TRENO106,aereo:AEREO106,folla:FOLLA_RIDOTTA,integrata:INTEGRATA,distanza:DISTANZA_CITTA,semafori:SEMAFORI,piste:PISTE,famiglieBici:FAMIGLIE_BICI,portaBus,frecce:elencoFrecceAttive,contatori:()=>contatoriDaAcquisti().map((c,i)=>({nome:_0x3c70b3[i].name,esterna:!!_0x3c70b3[i].esterna,...c})),interazioni:{get eventi(){return INTERAZIONI.eventi;},get date(){return INTERAZIONI.date;},mostra:mostraInterazioni,chiudi:chiudiInterazioni},campana:CAMPANA_TORRE,flipRoadster,seguiVeicolo,lineaInseguimento,vaiGiochiPiazza,giochi:PIAZZA_VIVA,mercato:MERCATO,officina:OFFICINA,lab:SCUOLA_LAB,negozi:NEGOZI_VIVI,porte:PORTE_NEGOZI,caseVive:CASE_VIVE,fermate:FERMATE_BUS,AN:ANIMALI,M:_0xd8512f,traf:_0x1dd0ff,RC:_0x2c0457.Raycaster,VA:{vForma,V_roadster,V_roadsterNuova,V_model3,V_auto,V_tesla,V_cyber,V_semi,V_taxi},qa:QA,q:_0x5bbe6d,leggera:LEGGERA,r:_0x869079,s:_0x51bee6,c:_0x3f79d1,fly:_0xaf149f,V:_0x295fe7,az:_0x3c70b3};
+  window.__dbg={persone98:_0x229859,precalc:PRECALC,unione137:UNIONE137,sottopassi135:SOTTOPASSI135,sottopassi:SOTTOPASSI131,passaggio123:PASSAGGIO123,ricaricaBus:RICARICA_BUS122,polizia:POLIZIA116,panchine120:LUCI_PANCHINE120,fotogramma:FOTOGRAMMA,ombreVeicoli:OMBRE_VEICOLI,stadio:SVAGO112.stadio,cinema:SVAGO112.cinema,svago:SVAGO112,viaggiatori:VIAGGIATORI108,quartieri:QUARTIERI107,ferrovia:FERROVIA106,treno:TRENO106,aereo:AEREO106,folla:FOLLA_RIDOTTA,integrata:INTEGRATA,distanza:DISTANZA_CITTA,semafori:SEMAFORI,piste:PISTE,famiglieBici:FAMIGLIE_BICI,portaBus,frecce:elencoFrecceAttive,contatori:()=>contatoriDaAcquisti().map((c,i)=>({nome:_0x3c70b3[i].name,esterna:!!_0x3c70b3[i].esterna,...c})),interazioni:{get eventi(){return INTERAZIONI.eventi;},get date(){return INTERAZIONI.date;},mostra:mostraInterazioni,chiudi:chiudiInterazioni},campana:CAMPANA_TORRE,flipRoadster,seguiVeicolo,lineaInseguimento,vaiGiochiPiazza,giochi:PIAZZA_VIVA,mercato:MERCATO,officina:OFFICINA,lab:SCUOLA_LAB,negozi:NEGOZI_VIVI,porte:PORTE_NEGOZI,caseVive:CASE_VIVE,fermate:FERMATE_BUS,AN:ANIMALI,M:_0xd8512f,traf:_0x1dd0ff,RC:_0x2c0457.Raycaster,VA:{vForma,V_roadster,V_roadsterNuova,V_model3,V_auto,V_tesla,V_cyber,V_semi,V_taxi},qa:QA,q:_0x5bbe6d,leggera:LEGGERA,r:_0x869079,s:_0x51bee6,c:_0x3f79d1,fly:_0xaf149f,V:_0x295fe7,az:_0x3c70b3};
   // PATCH 04.12 (compito 114): await __dbg.piste.verifica(120), senza fermare la città.
   PISTE.verifica=(sec=60)=>{
     if(!Number.isFinite(sec)||sec<=0)throw new Error("Durata positiva in secondi richiesta");
