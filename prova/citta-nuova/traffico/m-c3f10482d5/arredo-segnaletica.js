@@ -498,7 +498,7 @@ export function* passiArredo72(C, merge, piano, linea, parent, informazioni, sta
       tratto(a, { x: f.bx, z: f.bz }, 0.18, '#dbe0df', opache, 5.5);
       box(a.x, 0.8, a.z, 0.7, 1.2, 0.7, '#9ca9ad', ry);
       contatto = new C.Mesh(new C.BoxGeometry(1.4, 0.12, 0.75), new C.MeshLambertMaterial({ color: '#b73432' }));
-      contatto.position.set(f.bx, 5.2, f.bz); contatto.rotation.y = ry; g.add(contatto);
+      contatto.position.set(f.bx, 5.2, f.bz); contatto.rotation.y = ry; contatto.name = '09: contatto ricarica'; g.add(contatto);
     }
   }
   function unisci(lista, mat, nome) {
@@ -531,6 +531,8 @@ export function* passiArredo72(C, merge, piano, linea, parent, informazioni, sta
       }
       if (cambia && lampade.instanceColor) lampade.instanceColor.needsUpdate = true;
       if (contatto) contatto.position.y += ((ricarica ? 3.36 : 5.2) - contatto.position.y) * (1 - Math.exp(-6 * dt));
+      // 99: il gruppo ha le matrici ferme, il contatto va aggiornato a mano (restava sempre in alto).
+      if (contatto) { contatto.updateMatrix(); contatto.updateWorldMatrix(false, false); }
     }
   };
 }

@@ -774,9 +774,15 @@ export function creaStadio75(THREE, opz = {}) {
   // =========================================================================
   const gruppo = new THREE.Group();
   gruppo.name = 'Stadio 75 · complesso';
+  // 99: in qualità bassa materiale semplice come il resto della città (più leggero sui PC deboli).
+  const materiale99 = o => {
+    if (!bassa) return new THREE.MeshStandardMaterial(o);
+    const { roughness, metalness, ...resto } = o;
+    return new THREE.MeshLambertMaterial(resto);
+  };
   gruppo.userData.cittaNuova = 1;
 
-  const matStruttura = new THREE.MeshStandardMaterial({
+  const matStruttura = materiale99({
     name: 'stadio75-struttura', vertexColors: true, roughness: 0.85, metalness: 0.06, flatShading: true
   });
   matStruttura.userData.noPastello = true;
@@ -787,7 +793,7 @@ export function creaStadio75(THREE, opz = {}) {
   meshStruttura.userData.cittaNuova = 1;
   gruppo.add(meshStruttura);
 
-  const matCampo = new THREE.MeshStandardMaterial({
+  const matCampo = materiale99({
     name: 'stadio75-campo', vertexColors: true, roughness: 0.92, metalness: 0.02,
     emissive: new THREE.Color(0x3a7032), emissiveIntensity: 0
   });
