@@ -85,6 +85,84 @@ export function temaNegozio94(lotto) {
   return { ...t, n93: true, colore: lotto.colore || t.colore, testo: lotto.fg || t.testo };
 }
 
+// Misure dell'insegna sulla fascia, uguali nelle due città (compito 76c).
+export const INSEGNA_LAB76 = { quotaBandiera: 0.1, altezza: 0.72, larghezza: (w) => Math.min(larghezzaNegozio76(w) - 1.24, 9.4) };
+
+// Riga dell'atlante delle insegne per una delle 5 aziende del laboratorio: usata da City Lab 2 e, dal compito 98, da City Lab 1.
+export function disegnaInsegnaLab76(ctx, { lotto, kLab, temaLab, logoImg, y0, cellW, cellH, scalaS, misure = INSEGNA_LAB76 }) {
+  // Compito 76c: riga dell'atlante divisa in due zone, mai stirate.
+  // Zona bandiera [0, fW): logo da solo, pannello della bandiera nella stessa proporzione.
+  // Zona insegna [fW, cellW): logo e nome disegnati compressi di k in orizzontale, perché il pannello
+  // sulla fascia (largo fino a 9,4 m, alto 0,72 m) li stira di 1/k: sulla facciata tornano diritti.
+  const fW = Math.round(cellW * misure.quotaBandiera);
+  const wPan = misure.larghezza(lotto.w), hPan = misure.altezza;
+  const k = ((cellW - fW) / cellH) / (wPan / hPan);
+  const bg = kLab === "sapori di casa" ? "#d8bc94" : temaLab.colore;
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, y0, cellW, cellH);
+  // Cornice in coordinate vere: barre orizzontali alte t, verticali larghe t·k (dopo lo stiro diventano t).
+  const cornice = (col, off, t) => {
+    ctx.fillStyle = col;
+    const x0 = fW + off * k, x1 = cellW - off * k;
+    ctx.fillRect(x0, y0 + off, x1 - x0, t);
+    ctx.fillRect(x0, y0 + cellH - off - t, x1 - x0, t);
+    ctx.fillRect(x0, y0 + off, t * k, cellH - 2 * off);
+    ctx.fillRect(x1 - t * k, y0 + off, t * k, cellH - 2 * off);
+  };
+  const s = scalaS;
+  if (kLab === "royal parfums sa") {
+    cornice("#d4af37", 4 * s, Math.max(2, Math.round(4 * s)));
+    cornice("#d4af37", 11 * s, Math.max(1, Math.round(1.5 * s)));
+  } else if (kLab === "sapori di casa") {
+    cornice("#c45c26", 3 * s, Math.max(2, Math.round(6 * s)));
+  } else if (kLab === "streetwear sa") {
+    const t = Math.max(2, Math.round(5 * s));
+    ctx.fillStyle = "#b366ff";
+    ctx.fillRect(fW, y0, cellW - fW, t);
+    ctx.fillStyle = "#22d3ee";
+    ctx.fillRect(fW, y0 + cellH - t, cellW - fW, t);
+  } else {
+    cornice(kLab === "sportime" ? "#125937" : "rgba(255,255,255,0.45)", 3 * s, Math.max(2, Math.round(4 * s)));
+  }
+  const sig = { "royal parfums sa": "RP", "sapori di casa": "SC", "spaceoffice": "SO", "sportime": "ST", "streetwear sa": "SW" }[kLab] || "PPI";
+  const fontSig = (px) => "700 " + Math.round(px) + (kLab === "royal parfums sa" ? "px Georgia,serif" : "px sans-serif");
+  const logoOk = !!(logoImg && ctx.drawImage && (logoImg.naturalWidth || logoImg.width));
+  const rLogo = logoOk ? (logoImg.naturalWidth || logoImg.width) / Math.max(1, logoImg.naturalHeight || logoImg.height) : 1;
+  // Bandiera: logo intero, centrato, con le sue proporzioni.
+  {
+    const lato = Math.min(fW, cellH) * 0.84;
+    const lw = rLogo >= 1 ? lato : lato * rLogo, lh = rLogo >= 1 ? lato / rLogo : lato;
+    if (logoOk) ctx.drawImage(logoImg, (fW - lw) * 0.5, y0 + (cellH - lh) * 0.5, lw, lh);
+    else {
+      ctx.fillStyle = temaLab.testo;
+      ctx.font = fontSig(30 * s);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(sig, fW * 0.5, y0 + cellH * 0.52);
+    }
+  }
+  // Insegna: gruppo logo + nome centrato, in coordinate "diritte" larghe VW.
+  const VW = (cellW - fW) / k;
+  const titolo = kLab === "sportime" ? "SPORTIME" : (lotto.insegna || lotto.nome);
+  const fs = Math.round(cellH * 0.6);
+  ctx.save();
+  ctx.translate(fW, y0);
+  ctx.scale(k, 1);
+  ctx.font = (kLab === "sportime" ? "italic 800 " : "700 ") + fs + (kLab === "royal parfums sa" ? "px Georgia,serif" : "px sans-serif");
+  const misura = ctx.measureText ? ctx.measureText(titolo) : null;
+  const tw = Math.min(VW * 0.7, misura && misura.width > 0 ? misura.width : titolo.length * fs * 0.56);
+  const lh = cellH * 0.86, lw = logoOk ? Math.min(lh * rLogo, lh * 2.4) : 0;
+  const lhv = logoOk ? lw / rLogo : 0;
+  const gap = logoOk ? fs * 0.45 : 0;
+  const x0 = (VW - (lw + gap + tw)) * 0.5;
+  if (logoOk) ctx.drawImage(logoImg, x0, (cellH - lhv) * 0.5, lw, lhv);
+  ctx.fillStyle = temaLab.testo;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillText(titolo, x0 + lw + gap, cellH * 0.53, tw);
+  ctx.restore();
+}
+
 function toNonIdx(geo) {
   const g = geo.index ? geo.toNonIndexed() : geo.clone();
   if (g.attributes.uv) g.deleteAttribute('uv');
@@ -850,6 +928,7 @@ export function creaNegozi76(THREE, opts = {}) {
       addBox(geosFac, Mshop, W + 0.36, 0.28, 0.42, ST.pietra, 0, yT - 0.06, zWall + 0.17);
       addBox(geosFac, Mshop, W + 0.18, 0.12, 0.26, ST.pietra, 0, yT - 0.27, zWall + 0.13);
       addBox(geosFac, Mshop, W + 0.37, 0.04, 0.43, ST.accento, 0, yT - 0.21, zWall + 0.17);
+      const pianiFinestre = (Mshop, W, zWall, zF) => {
       const nW = Math.max(2, Math.round(W / (ST.ww + 1.45)));
       const passo = W / nW;
       let iFin = 0;
@@ -900,6 +979,16 @@ export function creaNegozi76(THREE, opts = {}) {
             }
           }
         }
+      }
+      };
+      pianiFinestre(Mshop, W, zWall, zF);
+      // Compito 98: gli altri tre lati con le stesse finestre (City Lab 1: palazzi isolati, visti da ogni parte).
+      if (opts.fianchi) for (const [giro, largo, fondo] of [[Math.PI / 2, lotto.d, W * 0.5], [Math.PI, W, lotto.d * 0.5], [-Math.PI / 2, lotto.d, W * 0.5]]) {
+        const Mlato = Mshop.clone().multiply(new THREE.Matrix4().makeRotationY(giro));
+        pianiFinestre(Mlato, largo, fondo, fondo + 0.005);
+        addBox(geosFac, Mlato, largo + 0.1, 0.62, 0.1, ST.pietra, 0, 0.2 + 0.31, fondo + 0.03);
+        addBox(geosFac, Mlato, largo + 0.12, 0.28, 0.3, ST.pietra, 0, yT - 0.06, fondo + 0.1);
+        addBox(geosFac, Mlato, largo + 0.13, 0.04, 0.31, ST.accento, 0, yT - 0.21, fondo + 0.1);
       }
     }
 
@@ -979,7 +1068,7 @@ export function creaNegozi76(THREE, opts = {}) {
   aggiungiMesh('luci', '76 · luci negozi', geosLuci, matLuci, false, false);
 
   // Prodotti fino a 60 m, vetri 75, luci 110, facciate 150: oltre restano i palazzi con le loro finestre.
-  const vicini94 = [['facciate', 150], ['luci', 110], ['prodotti', 60], ['vetri', 75]]
+  const vicini94 = [['facciate', opts.raggioFacciate || 150], ['luci', 110], ['prodotti', 60], ['vetri', 75]]
     .filter(([k]) => meshes[k]).map(([k, r]) => soloVicini94(THREE, meshes[k], tratti94[k], r));
   const aggiornaNotte = (acc) => {
     const a = Math.max(0, Math.min(1, Number(acc) || 0));

@@ -446,7 +446,11 @@ function* passiMobilita34(mappa,geo,motore,solidi) {
   function richiedi(p,z){if(!z.inAttesa.includes(p))z.inAttesa.push(p);}
   // citta-nuova-57: chi ha appena attraversato non torna indietro sulle stesse strisce (prima faceva avanti e indietro).
   function scegli(p){const uz=p.ultimaZebra57;if(!uz)return scegli0(p);for(let k=0;k<6;k++){scegli0(p);if(!p.percorso.some(e=>e.zebra===uz))return;}const c=grafo.componenti[p.nodo.componente];for(let k=0;k<8;k++){p.percorso=grafo.percorso(p.nodo,c[(rng()*c.length)|0]);p.i=0;if(p.percorso.length&&!p.percorso.some(e=>e.zebra===uz))return;}scegli0(p);}
-  function scegli0(p){const zs=zebrePerComp[p.nodo.componente];let target;if(zs&&zs.length){const z=zs[(p.destinazione++ + p.id)%zs.length];target=z.a===p.nodo?z.b:Math.hypot(p.nodo.x-z.a.x,p.nodo.z-z.a.z)<Math.hypot(p.nodo.x-z.b.x,p.nodo.z-z.b.z)?z.b:z.a;}else{const c=grafo.componenti[p.nodo.componente];target=c[(rng()*c.length)|0];}p.percorso=grafo.percorso(p.nodo,target);p.i=0;}
+  // 24.12.2026 (98): arrivato alla meta non fa dietrofront sul posto (sembrava un girotondo davanti agli ingressi): prova altre mete.
+  function scegli0(p){
+    for(let k=0;k<4;k++){meta98(p);const e=p.percorso[0];if(!e||((e.b.x-e.a.x)*p.fx+(e.b.z-e.a.z)*p.fz)/(e.l||1)>-.5)return;}
+  }
+  function meta98(p){const zs=zebrePerComp[p.nodo.componente];let target;if(zs&&zs.length){const z=zs[(p.destinazione++ + p.id)%zs.length];target=z.a===p.nodo?z.b:Math.hypot(p.nodo.x-z.a.x,p.nodo.z-z.a.z)<Math.hypot(p.nodo.x-z.b.x,p.nodo.z-z.b.z)?z.b:z.a;}else{const c=grafo.componenti[p.nodo.componente];target=c[(rng()*c.length)|0];}p.percorso=grafo.percorso(p.nodo,target);p.i=0;}
   function aggiungiPedone(spec={}){let n=spec.nodo||grafo.vicino(spec.x||0,spec.z||0,20);if(!n)n=grafo.componenti.reduce((a,b)=>a.length>b.length?a:b)[pedoni.length%grafo.componenti.reduce((a,b)=>a.length>b.length?a:b).length];const p={id:pedoni.length,nodo:n,x:n.x,z:n.z,fx:0,fz:1,semiL:.28,semiW:.28,v:0,vel:spec.vel||1.3,percorso:[],i:0,s:0,cross:null,attesa:0,fermo:0,maxFermo:0,destinazione:0,attivo:true,...spec};p.x=n.x;p.z=n.z;pedoni.push(p);scegli(p);return p;}
   function aggiornaPedoni(dt){if(!(dt>0))return;tempo+=dt;passoId++;inAggiornaPedoni=true;
     for(let zi=0;zi<tutteZebre.length;zi++){const z=tutteZebre[zi];z.riposo=z.riposo>dt?z.riposo-dt:0;z.inAttesa.length=0;}
