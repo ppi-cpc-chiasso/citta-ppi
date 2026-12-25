@@ -75104,23 +75104,9 @@ return {creaLungolago, creaCasualeDefault};
 */
     // Bordo liscio e sabbia 3 cm sotto il pelo, così non combatte con l'acqua.
     const laghettoGeo=coloreGeo(new THREE.CircleGeometry(2.2,40).rotateX(-Math.PI/2).scale(1,1,.72),inverno?"#6d8c9c":"#619b9b");
-    const specchi99=istanze("laghetti",laghettoGeo,stagni,mat("laghetti",{roughness:.23,metalness:.13}));
+    istanze("laghetti",laghettoGeo,stagni,mat("laghetti",{roughness:.23,metalness:.13}));
     const spiaggiaGeo=coloreGeo(new THREE.RingGeometry(2.15,3.35,40).rotateX(-Math.PI/2).scale(1,1,.72),"#e4d2a8");
     istanze("spiagge45",spiaggiaGeo,stagni.map(s=>({...s,y:.012})),mat("spiagge45",{roughness:.96}));
-// --- citta-nuova-99 laghetti inizio ---
-    // Acqua vera e anatre; se il modulo non si carica restano gli specchi piatti.
-    if(stagni.length)try{
-      const baseTraffico=typeof window!=="undefined"&&window.__TRAFFICO_BASE?window.__TRAFFICO_BASE:new URL("prova/citta-nuova/traffico/", document.baseURI).href;
-      const {creaLaghetto99}=await import(baseTraffico + "m-c3f10482d5/laghetto99.js");
-      const laghi99=creaLaghetto99(THREE,{laghi:stagni.map(s=>({x:s.x,z:s.z,y:.05,rx:2.2,rz:1.58,rot:s.rot,anatre:3,pietre:true})),inverno,ridotto:bassa,unisci:mergeGeometries});
-      laghi99.gruppo.traverse(o=>{o.userData.cittaNuova=1;o.raycast=()=>{};});
-      gruppo.add(laghi99.gruppo);if(specchi99)specchi99.visible=false;
-      let prima99=performance.now();
-      hooksDisegnaCN.push({nome:"laghetti 99",fn:()=>{const ora=performance.now();
-        laghi99.notte(typeof NOTTE!=="undefined"&&NOTTE?.uAccese?Number(NOTTE.uAccese.value)||0:0);
-        laghi99.aggiorna((ora-prima99)*.001,_0x3f79d1);prima99=ora;}});
-    }catch(e){console.warn("laghetti",e);}
-// --- citta-nuova-99 laghetti fine ---
 // --- citta-nuova-45 laghetto-dopo fine ---
     // Barche addizionali ormeggiate a fianco dei moli: niente imbarcazioni sulla terraferma.
     const barche=[],barcheVecchie=lago12.gruppo.userData.barche;
@@ -78019,6 +78005,31 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
 // --- citta-nuova-22 rapporto fine ---
 // --- citta-nuova-12 rapporto fine ---
 // --- citta-nuova-15 rapporto inizio ---
+  // --- citta-nuova-99 laghetti inizio ---
+  // Acqua vera e anatre. Fuori dallo stile 15, che online arriva già pronto dalla scena preparata:
+  // le posizioni si leggono dagli specchi piatti, che restano visibili se il modulo non si carica.
+  try {
+    const specchi99 = gruppo.getObjectByName("Stile 15 · laghetti");
+    if (specchi99?.isInstancedMesh && specchi99.count) {
+      const baseTraffico = typeof window !== "undefined" && window.__TRAFFICO_BASE ? window.__TRAFFICO_BASE : new URL("prova/citta-nuova/traffico/", document.baseURI).href;
+      const { creaLaghetto99 } = await import(baseTraffico + "m-c3f10482d5/laghetto99.js");
+      const m99 = new THREE.Matrix4(), p99 = new THREE.Vector3(), q99 = new THREE.Quaternion(), s99 = new THREE.Vector3(), laghi = [];
+      for (let i = 0; i < specchi99.count; i++) {
+        specchi99.getMatrixAt(i, m99); m99.decompose(p99, q99, s99);
+        laghi.push({ x: p99.x, z: p99.z, y: .05, rx: 2.2, rz: 1.58, rot: 2 * Math.atan2(q99.y, q99.w), anatre: 3, pietre: true });
+      }
+      const laghi99 = creaLaghetto99(THREE, { laghi, inverno: typeof INVERNO !== "undefined" && INVERNO.attivo, ridotto: bassa, unisci: mergeGeometries });
+      laghi99.gruppo.traverse(o => { o.userData.cittaNuova = 1; o.raycast = () => {}; });
+      gruppo.add(laghi99.gruppo); specchi99.visible = false;
+      let prima99 = performance.now();
+      hooksDisegnaCN.push({ nome: "laghetti 99", fn: () => {
+        const ora = performance.now();
+        laghi99.notte(typeof NOTTE !== "undefined" && NOTTE?.uAccese ? Number(NOTTE.uAccese.value) || 0 : 0);
+        laghi99.aggiorna((ora - prima99) * .001, _0x3f79d1); prima99 = ora;
+      } });
+    }
+  } catch (e) { console.warn("laghetti", e); }
+  // --- citta-nuova-99 laghetti fine ---
   rapporto.stile15=stile15;
 // --- citta-nuova-20 rapporto inizio ---
   rapporto.piazze20=piazze20;
