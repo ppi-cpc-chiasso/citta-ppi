@@ -62731,6 +62731,12 @@ async function montaCittaNuova() {
     const origCompile = copia.onBeforeCompile;
     const origKey = copia.customProgramCacheKey;
     copia.userData.neveSenzaTaglioQuota = true;
+    // 100: la copia ereditava env0 ma non era registrata: di notte restava accesa (aiuole, chioschi, fontane).
+    if (copia.isMeshStandardMaterial && copia.userData.env0 !== undefined && NOTTE.registraEnv) {
+      copia.envMapIntensity = copia.userData.env0 / 0.4;
+      delete copia.userData.env0;
+      NOTTE.registraEnv(copia);
+    }
     // citta-nuova-86: sulle montagne la neve resta solo sopra il limite delle nevi (470-600 m, bordo ondulato):
     // prima le copriva tutte e dall'alto sembravano un cielo grigio a triangoli.
     const soloCime86 = /montagne/.test(mat.name || "");
