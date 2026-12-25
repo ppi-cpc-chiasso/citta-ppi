@@ -78466,7 +78466,11 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
     for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
       if (!m || !m.isMeshStandardMaterial || matNuoviEnv.has(m)) continue;
       matNuoviEnv.add(m);
-      if (m.userData && m.userData.env0 !== undefined) continue;
+      if (m.userData && m.userData.env0 !== undefined) {
+        // 100: i materiali letti dalla scena preparata hanno già env0 ma non sono nell'elenco della notte.
+        if (_0x20367b && !_0x20367b.has(m)) { m.envMapIntensity = m.userData.env0 * (1 - _0x3c5d3b * 0.88); _0x20367b.add(m); }
+        continue;
+      }
       if (m.envMapIntensity === 1) m.envMapIntensity = (m.metalness >= 0.22 ? 1.0 : 0.5);
       if (typeof NOTTE !== "undefined" && NOTTE && typeof NOTTE.registraEnv === "function") {
         NOTTE.registraEnv(m);
