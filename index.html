@@ -6951,7 +6951,9 @@ function vVeicolo() {
       raccolta.get(mat).push(g);
     },
     box(w, h, d, mat, x, y, z, ry = 0, rz = 0, rx = 0) {
-      this.add(new _0x2c0457.BoxGeometry(w, h, d), mat, x, y, z, ry, rz, rx);
+      const g = new _0x2c0457.BoxGeometry(w, h, d); // 101: add() clona/deindicizza sempre la geometria
+      this.add(g, mat, x, y, z, ry, rz, rx);
+      g.dispose();
     },
     // 4 indicatori di direzione spenti (anteriore/posteriore, sinistra/destra) uniti per materiale + coordinate salvate su userData.frecce.
     frecce(spec) {
@@ -11017,9 +11019,9 @@ const LAGHETTO99 = { modulo: null, attesa: null, vecchio: null, vivo: null };
 const NEGOZI98 = { moduli: null, ci: [], attesa: null, agg: null, notte: null };
 if (!CITTA_NUOVA) {
   const baseTraffico = window.__TRAFFICO_BASE ? window.__TRAFFICO_BASE : new URL("citta-nuova/traffico/", document.baseURI).href;
-  NEGOZI98.attesa = Promise.all([import(baseTraffico + "m-c3f10482d5/negozi76.js"), import(baseTraffico + "m-c3f10482d5/interni41.js")])
+  NEGOZI98.attesa = Promise.all([import(baseTraffico + "m-0da4a7cbfb/negozi76.js"), import(baseTraffico + "m-0da4a7cbfb/interni41.js")])
     .then(([negozi, interni]) => { NEGOZI98.moduli = { negozi, interni }; }, e => console.warn("negozi del laboratorio", e));
-  LAGHETTO99.attesa = import(baseTraffico + "m-c3f10482d5/laghetto99.js").then(m => { LAGHETTO99.modulo = m; }, e => console.warn("laghetto", e));
+  LAGHETTO99.attesa = import(baseTraffico + "m-0da4a7cbfb/laghetto99.js").then(m => { LAGHETTO99.modulo = m; }, e => console.warn("laghetto", e));
 }
 // PATCH 11.12 (Intel): un solo canvas e URL per logo, condivisi da texture, schede e Riepilogo.
 // Gli URL restano validi per tutta la pagina, anche quando il Riepilogo viene ricostruito.
@@ -25356,8 +25358,12 @@ function aggiornaTreno106(dt) {
   const aFreno = 5.6, aAcc = 5.4;
   // PATCH 04.12 (compito 123): interblocco ferroviario; protegge anche avvio e forzatura di debug.
   const xPrima123=T.x;
-  const attesa123=PASSAGGIO123.incroci.filter(i=>(i.x-T.x)*T.dir>=40.5 && (i.chiusura<.999 || passaggioOccupato123(i)));
-  const stop123=attesa123.reduce((d,i)=>Math.min(d,(i.x-T.x)*T.dir-40.6),Infinity);
+  // 101: ciclo diretto senza array temporanei (filter/reduce)
+  let stop123=Infinity;
+  for(const i of PASSAGGIO123.incroci){
+    const dx123=(i.x-T.x)*T.dir;
+    if(dx123>=40.5 && (i.chiusura<.999 || passaggioOccupato123(i)))stop123=Math.min(stop123,dx123-40.6);
+  }
   const vMax123=Math.min(T.vMax,Math.sqrt(Math.max(0,2*aFreno*stop123)));
 
   if (T.fase === "marcia") {
@@ -27377,7 +27383,11 @@ function creaAutoSvago123() {
   });
   modello.removeFromParent();modello.traverse(o=>{if(o.isMesh)o.geometry.dispose();});
   P.autoMesh=new C.InstancedMesh(mergeGeometries(parti,false),new C.MeshLambertMaterial({vertexColors:true}),n);parti.forEach(g=>g.dispose());
-  P.autoMesh.name="123: auto degli spettatori";P.autoMesh.instanceMatrix.setUsage(C.DynamicDrawUsage);P.autoMesh.frustumCulled=false;P.autoMesh.userData.passaggio123Mobile=true;_0x51bee6.add(P.autoMesh);
+  P.autoMesh.name="123: auto degli spettatori";P.autoMesh.instanceMatrix.setUsage(C.DynamicDrawUsage);P.autoMesh.castShadow=false;
+  // 101: sfera e box fissi prudenti su parcheggi cinema/stadio e raccordi (anche Leggera), senza ombre proiettate
+  P.autoMesh.boundingBox=new C.Box3(new C.Vector3(-372,0,-245),new C.Vector3(-132,3,-132));
+  P.autoMesh.boundingSphere=new C.Sphere(new C.Vector3(-252,1.5,-188.5),135);
+  P.autoMesh.frustumCulled=true;P.autoMesh.userData.sferaFissa101=true;P.autoMesh.userData.passaggio123Mobile=true;_0x51bee6.add(P.autoMesh);
   for(const [dest,parcheggio]of [["cinema",SVAGO112.cinema.parcheggio],["stadio",SVAGO112.stadio.parcheggio]]) {
     // Stalli riservati in coda: il prefisso delle auto statiche non potrà mai occuparli.
     const scelti=[...parcheggio.posti].sort((a,b)=>dest==="cinema"?a[0]-b[0]:b[0]-a[0]).slice(0,n/2);
@@ -27818,7 +27828,11 @@ function creaSquadre112(unisci,mat) {
     S.calciatori.push(p);
   }
   S.pubblico=new C.InstancedMesh(figura(true),mat,LEGGERA?0:_0x5bbe6d==="bassa"?352:1056);
-  S.pubblico.userData.svago112Mobile=true;S.pubblico.instanceMatrix.setUsage(C.DynamicDrawUsage);S.g.add(S.pubblico);S.pubblico.frustumCulled=false;S.pubblico.visible=false;
+  S.pubblico.userData.svago112Mobile=true;S.pubblico.instanceMatrix.setUsage(C.DynamicDrawUsage);S.pubblico.castShadow=false;
+  // 101: sfera e box fissi prudenti sulle tribune dello stadio (altezza inclusa), senza ombre proiettate
+  S.pubblico.boundingBox=new C.Box3(new C.Vector3(S.x-56,0,S.z-41),new C.Vector3(S.x+56,8,S.z+41));
+  S.pubblico.boundingSphere=new C.Sphere(new C.Vector3(S.x,4,S.z),72);
+  S.g.add(S.pubblico);S.pubblico.frustumCulled=true;S.pubblico.userData.sferaFissa101=true;S.pubblico.visible=false;
   const col=new C.Color();
   S.pubblicoPos=[];
   for(let i=0;i<S.pubblico.count;i++) {
@@ -28343,8 +28357,34 @@ const VIAGGIATORI108 = {
   pronti: false, persone: [], valigie: [], zaini: [],
   matBagaglio: null, geoTrolley: {}, geoZaino: {},
   rnd: casualeCompito106(10801),
-  ultimaSosta: -1, soste: 0, saliti: 0, scesi: 0, prima: 0, dopo: 0
+  ultimaSosta: -1, soste: 0, saliti: 0, scesi: 0, prima: 0, dopo: 0,
+  dz: 0, liberi: [] // 101: spostamento della stazione in City Lab 2; viaggiatori diventati passanti
 };
+// 101: quote della stazione nelle coordinate di City Lab 1, valide anche dove la stazione è stata spostata.
+function quotaViaggiatore108(x, z) {
+  if (!VIAGGIATORI108.dz) return _0x11cc15(x, z);
+  const F = FERROVIA106, limita = _0x2c0457.MathUtils.clamp;
+  if (z > -163 && z <= -160 || z >= -173.1 && z <= -170) {
+    if (x < F.xBanchina0) return .02 + .53 * limita((x - F.xBanchina0 + 3.2) / 3.2, 0, 1);
+    return .02 + .53 * limita((F.xBanchina1 + 2.2 - x) / 2.2, 0, 1);
+  }
+  return .15;
+}
+// 101: in City Lab 2 la stazione è più a nord: i viaggiatori la seguono; i due della navetta passeggiano in città.
+function spostaViaggiatori108(dz) {
+  const V = VIAGGIATORI108;
+  if (!V.pronti || V.dz) return;
+  V.dz = dz;
+  V.liberi = V.persone.filter(r => r.numero >= 10);
+  V.persone = V.persone.filter(r => r.numero < 10);
+  for (const r of V.liberi) {
+    r.stato = "libero"; r.percorso = []; r.cammino = null;
+    r.p.info.place = "In viaggio, a passeggio per la città";
+    const partenza = r.numero === 10 ? [9, -14] : [-54, 134]; // centro e lungolago: il grafo sceglie il nodo più vicino
+    r.p.g.position.set(partenza[0], .16, partenza[1]);
+  }
+  for (const r of V.persone) r.p.g.position.z += dz;
+}
 const TROLLEY_VIAGGIATORI108 = {
   1: "#375e80", 3: "#4e5964", 5: "#995449", 7: "#3e6357", 8: "#6e5a49", 10: "#434f66"
 };
@@ -28418,7 +28458,7 @@ function posaSedutaViaggiatore108(p) {
   p.g.updateWorldMatrix(true, true);
   const b = bacino.getWorldPosition(r.bacino);
   p.g.position.x += r.casa[0] - b.x;
-  p.g.position.z += r.casa[1] - b.z;
+  p.g.position.z += (r.casa[1] + VIAGGIATORI108.dz) - b.z;
   p.g.position.y += 1.145 - b.y; // doghe a 1,035 m + spessore del bacino
   p.g.updateWorldMatrix(true, true);
   posaZainoViaggiatore108(r);
@@ -28442,7 +28482,7 @@ function percorsoViaggiatore108(r, stato, punti, testo) {
   r.stato = stato; r.percorso = punti; r.i = 0; r.pausa = 0;
   r.seduto = false;
   r.p.seated = false;
-  r.p.g.position.y = _0x11cc15(r.p.g.position.x, r.p.g.position.z);
+  r.p.g.position.y = quotaViaggiatore108(r.p.g.position.x, r.p.g.position.z);
   r.p.info.place = testo;
   posaZainoViaggiatore108(r);
 }
@@ -28560,6 +28600,11 @@ function suoloViaggiatore108(x, z) {
   }
   return Math.abs(x - xc) <= .6; // soltanto il passaggio di servizio
 }
+// 101: nella stazione spostata contano i suoi ostacoli, non i cespugli della città sotto le banchine.
+function solidoViaggiatore108(x, z, y) {
+  if (!VIAGGIATORI108.dz) return solidoQui(x, z, .25, y);
+  return FERROVIA106.solidi.some(o => o.top >= y * .5 && x > o.x0 - .25 && x < o.x1 + .25 && z > o.z0 - .25 && z < o.z1 + .25);
+}
 function camminaViaggiatore108(r, dt) {
   const p = r.p, q = p.g.position, meta = r.percorso[r.i];
   if (!meta) return true;
@@ -28572,10 +28617,10 @@ function camminaViaggiatore108(r, dt) {
   const passo = Math.min(d, r.sp * dt), n = Math.max(1, Math.ceil(passo / .12));
   for (let k = 1; k <= n; k++) {
     const x = q.x + dx / d * passo * k / n, z = q.z + dz / d * passo * k / n;
-    if (!suoloViaggiatore108(x, z) || solidoQui(x, z, .25, q.y + .9)) { p.want = "Idle"; return false; }
+    if (!suoloViaggiatore108(x, z) || solidoViaggiatore108(x, z, q.y + .9)) { p.want = "Idle"; return false; }
   }
   q.x += dx / d * passo; q.z += dz / d * passo;
-  q.y = q.z < -163 && q.z > -170 ? .32 : _0x11cc15(q.x, q.z);
+  q.y = q.z < -163 && q.z > -170 ? .32 : quotaViaggiatore108(q.x, q.z);
   p.g.rotation.y = _0x1549bc(p.g.rotation.y, Math.atan2(dx, dz), 1 - Math.exp(-8 * dt));
   _0x111fc4(p, r.sp, dt);
   return false;
@@ -28614,14 +28659,22 @@ function scambioViaggiatori108() {
     // Un posto distinto per identità su ciascun binario: nessuna sovrapposizione al ritorno.
     r.casa = casaViaggiatore108(r.numero, binario);
     r.p.g.position.set(x,.55,z); r.p.g.visible = sveglioViaggiatore108(r);
-    percorsoViaggiatore108(r, "uscita", [...uscitaBanchina108(r),[-20,-150.5],[-20,-147.5],[-9-i*2,-147.5]], "Sceso dal treno · verso il piazzale e la città");
+    percorsoViaggiatore108(r, "uscita", [...uscitaBanchina108(r),...(V.dz ? [[-9-i*2,-150.5]] : [[-20,-150.5],[-20,-147.5],[-9-i*2,-147.5]])], "Sceso dal treno · verso il piazzale e la città");
     r.sp = 1.4; r.pausa = 12 + V.rnd() * 10; V.scesi++;
   }
   V.soste++;
 }
 function aggiornaViaggiatori108(dt) {
-  const V = VIAGGIATORI108, T = TRENO106;
+  const V = VIAGGIATORI108;
   if (!V.pronti) return;
+  // 101: il percorso si calcola nelle coordinate originali, poi si torna alla stazione vera.
+  if (V.dz) for (const r of V.persone) r.p.g.position.z -= V.dz;
+  passoViaggiatori108(dt);
+  if (V.dz) for (const r of V.persone) r.p.g.position.z += V.dz;
+  for (const r of V.liberi) aggiornaTrolleyViaggiatore108(r, dt);
+}
+function passoViaggiatori108(dt) {
+  const V = VIAGGIATORI108, T = TRENO106;
   if (T.attivo && T.fase === "sosta" && V.ultimaSosta !== T.passaggi) {
     V.ultimaSosta = T.passaggi; scambioViaggiatori108();
   }
@@ -30122,7 +30175,12 @@ function avviaAccessoRes(r,points,fin) {
 }
 function partiRes(r, destination) {
   if(RESIDENTI.attivi>=RESIDENTI.massimo || !valleLiberaRes(r)) return false;
-  if(r.stato==="autosilo"&&RESIDENTI.varco) return false;
+  if(r.stato==="autosilo") {
+    if(RESIDENTI.varco) return false;
+    // 101: non impegnare il varco in uscita se un residente in ingresso ha già superato la linea d'attesa di 8 m
+    const ing=RESIDENTI.autosilo.ingresso;
+    for(const a of RESIDENTI.auto)if(a.c&&a.stato==="traffico"&&a.destination==="autosilo"&&a.c.ln===ing.ln&&!a.c.turn){const d=(ing.s-a.c.s)*ing.ln.dir;if(d>=-.5&&d<=9)return false;}
+  }
   const origine=destination==="autosilo"?r.fam.strada.ingresso:RESIDENTI.autosilo.uscita;
   r.destination=destination;r.vallee=destination==="autosilo";r.riservaValle=true;
   r.c={id:_0x218d55++,g:r.g,residente:r,ln:origine.ln,s:origine.s,v:0,vmax:9.2,rocket:false,turn:null,plan:null,fly:0,hold:0,cool:0,x:r.g.position.x,z:r.g.position.z,fx:Math.cos(r.g.rotation.y),fz:-Math.sin(r.g.rotation.y),hy:r.g.position.y};
@@ -30190,7 +30248,10 @@ function aggiornaResidenti(dt) {
     if(r.stato==="traffico") {
       const meta=r.destination==="autosilo"?R.autosilo.ingresso:r.fam.strada.uscita;
       if(c.ln===meta.ln&&!c.turn&&(c.s-meta.s)*c.ln.dir>=-.02) {
-        if(r.destination==="autosilo") {R.varco=r;r.sgombero=true;avviaAccessoRes(r,[puntoCorsiaRes(meta),...accessoAutosiloRes(r)],"parcheggia");}
+        if(r.destination==="autosilo") {
+          if(R.varco&&R.varco!==r){c.v=0;continue;} // 101: attende il varco libero senza sovrascrivere R.varco
+          R.varco=r;r.sgombero=true;avviaAccessoRes(r,[puntoCorsiaRes(meta),...accessoAutosiloRes(r)],"parcheggia");
+        }
         else {r.vallee=true;avviaAccessoRes(r,[puntoCorsiaRes(meta),...r.fam.ritorno],"parcheggia");r.fam.apriPorta=1;}
       }
       continue;
@@ -36093,8 +36154,9 @@ function assegnaDistAnelloFermata(f, anello) {
 function aggiornaVelocitaBus(dt) {
   if (!dt || dt <= 0) return;
   const vb = FERMATE_BUS.velBus;
-  const buses = _0x1dd0ff.filter(c => c && c.bus);
-  for (const b of buses) {
+  // 101: ciclo diretto su _0x1dd0ff senza .filter()
+  for (const b of _0x1dd0ff) {
+    if (!b || !b.bus) continue;
     const fermoScuola = b.bus && b.bus.state === "stop";
     const fermoLinea = FERMATE_BUS.statoBus.state === "stop" && FERMATE_BUS.statoBus.attiva
       && (b.ln.axis + "," + b.ln.c + "," + b.ln.dir) === FERMATE_BUS.statoBus.attiva.chiave
@@ -55117,10 +55179,27 @@ function audioAggiorna(dt, notte, camPos, aPiedi, fase, corre) {
   audioPassaggio123(); // PATCH 04.12 (compito 123): campanello sul master Audio, massimo 10 Hz.
   audioStadio112(); // PATCH 04.12 (compito 112): medesimo limite di 10 Hz e master Audio
   // Le assegnazioni sopravvivono all'ordinamento: Doppler e timbri non saltano tra un'auto e l'altra.
-  const candidati = AUDIO.provaMotore?.fine > t ? [..._0x1dd0ff, AUDIO.provaMotore.c] : _0x1dd0ff;
-  const vicine = candidati.filter(c => audioVisibile(c.g) && audioDistanza(c.g.position) < 45).sort((a, b) => audioDistanza(a.g.position) - audioDistanza(b.g.position)).slice(0, 6);
+  // 101: top 6 motori vicini con buffer riutilizzato, senza filter/sort/slice
+  const vicine = AUDIO.vicine101 || (AUDIO.vicine101 = []), vicineD = AUDIO.vicineD101 || (AUDIO.vicineD101 = []);
+  vicine.length = 0; vicineD.length = 0;
+  const nCand = _0x1dd0ff.length + (AUDIO.provaMotore?.fine > t ? 1 : 0);
+  for (let ci = 0; ci < nCand; ci++) {
+    const c = ci < _0x1dd0ff.length ? _0x1dd0ff[ci] : AUDIO.provaMotore.c;
+    if (!audioVisibile(c.g)) continue;
+    const d = audioDistanza(c.g.position);
+    if (d >= 45) continue;
+    let pos = vicine.length;
+    if (pos === 6 && d >= vicineD[5]) continue;
+    if (pos < 6) { vicine.push(null); vicineD.push(0); } else pos = 5;
+    while (pos > 0 && d < vicineD[pos - 1]) { vicine[pos] = vicine[pos - 1]; vicineD[pos] = vicineD[pos - 1]; pos--; }
+    vicine[pos] = c; vicineD[pos] = d;
+  }
   for (const v of AUDIO.motori) if (!vicine.includes(v.auto)) { v.auto = null; v.distanza = null; audioParametro(v.uscita.gain, 0); }
-  for (const c of vicine) if (!AUDIO.motori.some(v => v.auto === c)) { const v = AUDIO.motori.find(v => !v.auto); v.auto = c; v.distanza = null; }
+  for (const c of vicine) {
+    let trovato = false, libero = null;
+    for (const v of AUDIO.motori) { if (v.auto === c) { trovato = true; break; } if (!libero && !v.auto) libero = v; }
+    if (!trovato && libero) { libero.auto = c; libero.distanza = null; }
+  }
   let lontano = 0;
   for (const c of _0x1dd0ff) {
     const d = audioDistanza(c.g.position); if (d < 90) lontano += (1 - d / 90) * Math.min(1, c.v / 6);
@@ -55212,17 +55291,27 @@ function audioAggiorna(dt, notte, camPos, aPiedi, fase, corre) {
       else audioParametro(AUDIO.aereo.uscita.gain, 0);
     }
   }
-  const verde = _0x532f4d.filter(b => b.kind === "parco" || b.kind === "scuola").map(b => ({ x: b.cx, y: 3, z: b.cz })).sort((a, b) => audioDistanza(a) - audioDistanza(b))[0];
   if (t >= AUDIO.prossimoAmbiente) {
     AUDIO.prossimoAmbiente = t + (notte > 0.5 ? 3 : 4) + casualeAudio() * 6;
     if (dl < 40 && notte < 0.5 && casualeAudio() < 0.2) audioUccello(lago, true);
-    else if (verde && audioDistanza(verde) < 65) {
-      if (notte > 0.5) audioGrillo(verde);
-      else { audioUccello(verde); AUDIO.prossimoAmbiente = t + 1.5 + casualeAudio() * 3; }
+    else {
+      // 101: elenco statico aree verdi precalcolato una volta, senza filter/map/sort
+      if (!AUDIO.verdi101) {
+        AUDIO.verdi101 = [];
+        for (const b of _0x532f4d) if (b.kind === "parco" || b.kind === "scuola") AUDIO.verdi101.push({ x: b.cx, y: 3, z: b.cz });
+      }
+      let verde = null, dVerde = Infinity;
+      for (const v of AUDIO.verdi101) { const dv = audioDistanza(v); if (dv < dVerde) { dVerde = dv; verde = v; } }
+      if (verde && dVerde < 65) {
+        if (notte > 0.5) audioGrillo(verde);
+        else { audioUccello(verde); AUDIO.prossimoAmbiente = t + 1.5 + casualeAudio() * 3; }
+      }
     }
   }
   if (ANIMALI.inScena && t >= AUDIO.prossimoCane) {
-    const cani = ANIMALI.cani.filter(k => audioVisibile(k.g) && audioDistanza(k.g.position) < 30);
+    // 101: buffer riutilizzato per cani vicini, stesso consumo di casualeAudio()
+    const cani = AUDIO.cani101 || (AUDIO.cani101 = []); cani.length = 0;
+    for (const k of ANIMALI.cani) if (audioVisibile(k.g) && audioDistanza(k.g.position) < 30) cani.push(k);
     const cane = cani[Math.floor(casualeAudio() * cani.length)];
     if (cane) {
       const altro = ANIMALI.cani.some(k => k !== cane && audioVisibile(k.g) && k.g.position.distanceTo(cane.g.position) < 10);
@@ -57057,8 +57146,7 @@ function _0x3a9df1(t) {
   if (PERF) PERF.segna();
   audioAggiorna(_0x517dba, _0x3c5d3b, _0x3f79d1.position, _0x395812.mode === "walk", _0x395812.bob || 0, !!_0x395812.corre);
   if (PERF) PERF.segna(7);
-  const _nCurviBaia = _0x3a1e4b.filter(v => (v.corsiaLago ?? v.z) >= 148.5).length || 1;
-  let _idxCurvoBaia = 0;
+  let _nCurviBaia = 0, _idxCurvoBaia = 0; // 101: conteggio pigro senza .filter() ogni fotogramma
   for (const w of _0x3a1e4b) {
     // Anche sul lungolago si aggira: i passanti lato lago passeggiano lungo tutta la baia e le due penisole curve (zero RNG).
     const p=w.p,pos=p.g.position;
@@ -57077,6 +57165,10 @@ function _0x3a9df1(t) {
         pos.set(sx, quotaLungolagoBaia(sx, sz + w.lato95) ?? .27, sz + w.lato95); w.x = pos.x; w.z = pos.z;
         p.limitiLago = { x0: -260, x1: 260, z0: 148.0, curvo: true };
       } else if (w.curvoInit) {
+        if (!_nCurviBaia) {
+          for (let j = 0; j < _0x3a1e4b.length; j++) if ((_0x3a1e4b[j].corsiaLago ?? _0x3a1e4b[j].z) >= 148.5) _nCurviBaia++;
+          if (!_nCurviBaia) _nCurviBaia = 1;
+        }
         const Ltot = LUNGOLAGO_BAIA.percorsoPedoni.lunghezza || 1;
         w.sBaia = ((_idxCurvoBaia + 0.5) / _nCurviBaia) * (Ltot - 24) + 12;
         const [sx, sz] = campionaPercorsoBaia(w.sBaia);
@@ -57380,7 +57472,7 @@ function passoFollaLibero(p,x,z,a=p.g.position) {
 }
 
 // ---------- Spazio personale: una sola griglia per tutti i gestori di persone ----------
-const SPAZIO_PERSONE = { passo: 0, tempo: 0, stati: new WeakMap(), vicini: new Map(), attivi: [], raccolti: new Set(), celleLibere: [], id: 0 };
+const SPAZIO_PERSONE = { passo: 0, tempo: 0, stati: new WeakMap(), vicini: new Map(), attivi: [], raccolti: new Set(), celleLibere: [], id: 0, arredi101: [], b101: { x: 0, z: 0 }, uA101: { x: 0, z: 0 }, uB101: { x: 0, z: 0 }, box101: { x0: 0, x1: 0, z0: 0, z1: 0, box: 1 }, punto101: { x: 0, y: 0, z: 0 }, raggi101: [.75, 1.1, 1.5, 2] };
 function personaVisibile(p) {
   if (!p.g?.parent || p.body?.visible === false) return false;
   for (let g = p.g; g; g = g.parent) if (!g.visible) return false;
@@ -57408,16 +57500,17 @@ function grigliaPersone() {
 function passoSeparazioneLibero(r, x, z, a = r.pos) {
   // PATCH 03.12 (compito 108): la folla non può spingere un viaggiatore fuori banchina.
   if (r.p.cinema112 && (Math.abs(x+190)>1.2 || z < -218.3 || z > -207.3)) return false;
-  if (r.p.viaggiatore108 && !suoloViaggiatore108(x,z)) return false;
+  if (r.p.viaggiatore108 && r.p.viaggiatore108.stato !== "libero" && !suoloViaggiatore108(x, z - VIAGGIATORI108.dz)) return false; // 101: coordinate della stazione
   if (!passoPedoneResidenti(r.p,x,z,a) || !passoFollaLibero(r.p,x,z,a)) return false;
-  const b = { x, z }, d = Math.hypot(x - a.x, z - a.z);
+  // 101: nessun oggetto/closure temporaneo nei controlli di separazione
+  const b = SPAZIO_PERSONE.b101; b.x = x; b.z = z;
+  const d = Math.hypot(x - a.x, z - a.z);
   const neg = r.neg;
-  const locale = q => ({ x: (q.x - neg.bd.door.x) * neg.bd.fz - (q.z - neg.bd.door.z) * neg.bd.fx,
-    z: (q.x - neg.bd.door.x) * neg.bd.fx + (q.z - neg.bd.door.z) * neg.bd.fz });
-  const interno = neg && locale(a).z < 0;
+  const interno = neg && ((a.x - neg.bd.door.x) * neg.bd.fx + (a.z - neg.bd.door.z) * neg.bd.fz) < 0;
   if (interno) {
-    const q = locale(b);
-    if (Math.abs(q.x - neg.cx) > neg.vw / 2 - 0.25 || q.z < -neg.prof + 0.25 || q.z > -0.1) return false;
+    const qx = (x - neg.bd.door.x) * neg.bd.fz - (z - neg.bd.door.z) * neg.bd.fx;
+    const qz = (x - neg.bd.door.x) * neg.bd.fx + (z - neg.bd.door.z) * neg.bd.fz;
+    if (Math.abs(qx - neg.cx) > neg.vw / 2 - 0.25 || qz < -neg.prof + 0.25 || qz > -0.1) return false;
   }
   const scala = r.studente && a.z < _0x299610.step + 0.5;
   for (let i = 1, n = Math.max(1, Math.ceil(d / 0.12)); i <= n; i++) {
@@ -57431,14 +57524,29 @@ function passoSeparazioneLibero(r, x, z, a = r.pos) {
       if (Math.abs(xx - _0x299610.x) > 1.6 || zz < _0x299610.front - 4.2) return false;
     } else if (!interno && solidoQui(xx, zz, 0.25, a.y + 0.9)) return false;
     // PATCH 04.12 (compito 124): stessi limiti box, senza copiare ogni arredo.
-    if (!interno && _0x44bb14.some(o => o.capsula ? dentroArredo(xx,zz,o) : xx>o.x0 && xx<o.x1 && zz>o.z0 && zz<o.z1)) return false;
+    // 101: ciclo diretto senza closure; _0x44bb14 non è coperto da arrediVicini (edifici/pensiline)
+    if (!interno) {
+      for (let j = 0; j < _0x44bb14.length; j++) {
+        const o = _0x44bb14[j];
+        if (o.capsula ? dentroArredo(xx, zz, o) : xx > o.x0 && xx < o.x1 && zz > o.z0 && zz < o.z1) return false;
+      }
+    }
   }
-  if (arrediVicini(Math.min(a.x, x) - 1, Math.max(a.x, x) + 1, Math.min(a.z, z) - 1, Math.max(a.z, z) + 1)
-    .some(o => !dentroArredo(a.x, a.z, o) && trattoArredo(a, b, o))) return false;
+  const arVicini = arrediVicini(Math.min(a.x, x) - 1, Math.max(a.x, x) + 1, Math.min(a.z, z) - 1, Math.max(a.z, z) + 1, SPAZIO_PERSONE.arredi101);
+  for (let j = 0; j < arVicini.length; j++) {
+    const o = arVicini[j];
+    if (!dentroArredo(a.x, a.z, o) && trattoArredo(a, b, o)) return false;
+  }
+  const uA = SPAZIO_PERSONE.uA101, uB = SPAZIO_PERSONE.uB101, fBox = SPAZIO_PERSONE.box101;
   for (const f of FERMATE_BUS.elenco) {
     if (!f.ostacoli || r.p.fermataRef === f) continue;
-    const u = q => ({ x: (q.x - f.ox) * f.fx + (q.z - f.oz) * f.fz, z: (q.x - f.ox) * f.rx + (q.z - f.oz) * f.rz });
-    if (f.ostacoli.some(([x0, x1, z0, z1]) => trattoArredo(u(a), u(b), { x0, x1, z0, z1, box: 1 }))) return false;
+    uA.x = (a.x - f.ox) * f.fx + (a.z - f.oz) * f.fz; uA.z = (a.x - f.ox) * f.rx + (a.z - f.oz) * f.rz;
+    uB.x = (x - f.ox) * f.fx + (z - f.oz) * f.fz; uB.z = (x - f.ox) * f.rx + (z - f.oz) * f.rz;
+    for (let j = 0; j < f.ostacoli.length; j++) {
+      const ost = f.ostacoli[j];
+      fBox.x0 = ost[0]; fBox.x1 = ost[1]; fBox.z0 = ost[2]; fBox.z1 = ost[3];
+      if (trattoArredo(uA, uB, fBox)) return false;
+    }
   }
   return true;
 }
@@ -57507,54 +57615,77 @@ function separaPersone(dt) {
   for (const w of _0xa55a28) { const r = S.stati.get(w.p); if (r) r.studente = true; }
   follaPronta = true;
   // Tre rilassamenti locali, con numero di candidati limitato: nessuna ricerca quadratica tra categorie.
+  // 101: eliminati array e closure temporanei nei rilassamenti mantenendo ordine di candidati e direzioni
   for (let giro = 0; giro < 3; giro++) {
     grigliaPersone();
     for (const a of attivi) {
-      const p = a.pos;
-      viciniPersone(p.x, p.z, b => {
-        if (a.id >= b.id || Math.abs(p.y - b.pos.y) > 1.1) return;
-        const q = b.pos, dx = p.x - q.x, dz = p.z - q.z, d = Math.hypot(dx, dz);
-        const spazio = a.animale || b.animale ? 0.62 : 0.72;
-        if (d >= spazio) return;
-        // Le sedute restano fisse; anche chi aspetta in piedi può cedere spazio se il passante non riesce a deviare.
-        const candidati = (a.mobile ? [a,b] : b.mobile ? [b,a] : [b,a])
-          .filter(r => !r.p.seated && !r.p.sedutaFermata && r.p.statoPiazza !== "seduto" && !r.p.giocoFisso);
-        for (const r of candidati) {
-          const altro = r === a ? b : a, pos = r.pos, v = altro.pos;
-          const ux = d > 1e-5 ? (pos.x - v.x) / d : r.dz, uz = d > 1e-5 ? (pos.z - v.z) / d : -r.dx;
-          const spinta = Math.min(r.nuovo ? 0.72 : Math.max(0.03, 1.5 * trascorso), spazio + 0.005 - d);
-          // Prima si ristabilisce la distanza; se manca spazio ci si scosta o si arretra.
-          const lato = ux * r.dz - uz * r.dx >= 0 ? 1 : -1;
-          const direzioni = [[ux, uz], [r.dz * lato, -r.dx * lato], [-r.dx, -r.dz], [-r.dz * lato, r.dx * lato]];
-          let mosso = false;
-          for (const [sx, sz] of direzioni) {
-            const x = pos.x + sx * spinta, z = pos.z + sz * spinta;
-            if (Math.hypot(x - v.x, z - v.z) <= d + 0.001) continue;
-            let invade = false;
-            viciniPersone(x, z, n => {
-              if (n === r || n === altro || Math.abs(n.pos.y - pos.y) > 1.1) return;
-              const c = n.pos;
-              if (Math.hypot(x - c.x, z - c.z) < Math.min(0.56, Math.hypot(pos.x - c.x, pos.z - c.z)) - 1e-5) invade = true;
-            });
-            if (!invade && spostaPersonaSeparata(r, sx * spinta, sz * spinta)) { mosso = true; break; }
+      const p = a.pos, ixA = Math.floor(p.x / 2), izA = Math.floor(p.z / 2);
+      for (let ca = ixA - 1; ca <= ixA + 1; ca++) for (let cb = izA - 1; cb <= izA + 1; cb++) {
+        const cellaB = S.vicini.get(ca * 2048 + cb);
+        if (!cellaB) continue;
+        for (let bi = 0; bi < cellaB.length; bi++) {
+          const b = cellaB[bi];
+          if (a.id >= b.id || Math.abs(p.y - b.pos.y) > 1.1) continue;
+          const q = b.pos, dx = p.x - q.x, dz = p.z - q.z, d = Math.hypot(dx, dz);
+          const spazio = a.animale || b.animale ? 0.62 : 0.72;
+          if (d >= spazio) continue;
+          // Le sedute restano fisse; anche chi aspetta in piedi può cedere spazio se il passante non riesce a deviare.
+          const c0 = a.mobile ? a : b, c1 = a.mobile ? b : a;
+          for (let ci = 0; ci < 2; ci++) {
+            const r = ci === 0 ? c0 : c1;
+            if (r.p.seated || r.p.sedutaFermata || r.p.statoPiazza === "seduto" || r.p.giocoFisso) continue;
+            const altro = r === a ? b : a, pos = r.pos, v = altro.pos;
+            const ux = d > 1e-5 ? (pos.x - v.x) / d : r.dz, uz = d > 1e-5 ? (pos.z - v.z) / d : -r.dx;
+            const spinta = Math.min(r.nuovo ? 0.72 : Math.max(0.03, 1.5 * trascorso), spazio + 0.005 - d);
+            // Prima si ristabilisce la distanza; se manca spazio ci si scosta o si arretra.
+            const lato = ux * r.dz - uz * r.dx >= 0 ? 1 : -1;
+            let mosso = false;
+            for (let di = 0; di < 4; di++) {
+              const sx = di === 0 ? ux : di === 1 ? r.dz * lato : di === 2 ? -r.dx : -r.dz * lato;
+              const sz = di === 0 ? uz : di === 1 ? -r.dx * lato : di === 2 ? -r.dz : r.dx * lato;
+              const x = pos.x + sx * spinta, z = pos.z + sz * spinta;
+              if (Math.hypot(x - v.x, z - v.z) <= d + 0.001) continue;
+              let invade = false;
+              const ixN = Math.floor(x / 2), izN = Math.floor(z / 2);
+              for (let na = ixN - 1; na <= ixN + 1 && !invade; na++) for (let nb = izN - 1; nb <= izN + 1 && !invade; nb++) {
+                const cellaN = S.vicini.get(na * 2048 + nb);
+                if (!cellaN) continue;
+                for (let ni = 0; ni < cellaN.length; ni++) {
+                  const n = cellaN[ni];
+                  if (n === r || n === altro || Math.abs(n.pos.y - pos.y) > 1.1) continue;
+                  const c = n.pos;
+                  if (Math.hypot(x - c.x, z - c.z) < Math.min(0.56, Math.hypot(pos.x - c.x, pos.z - c.z)) - 1e-5) { invade = true; break; }
+                }
+              }
+              if (!invade && spostaPersonaSeparata(r, sx * spinta, sz * spinta)) { mosso = true; break; }
+            }
+            if (mosso) break;
           }
-          if (mosso) break;
         }
-      });
+      }
     }
   }
   // Nascite e ritorni dal culling: se più persone condividono la soglia, si assegna
   // un posto libero PRIMA del primo disegno. Il moto ordinario usa sempre segmenti continui.
+  const pt101 = S.punto101;
   for(const r of attivi)if(r.nuovo&&!r.p.seated&&!r.p.sedutaFermata&&r.p.statoPiazza!=="seduto"&&!r.p.giocoFisso) {
     let sovrapposto=false;
-    viciniPersone(r.pos.x,r.pos.z,n=>{if(n!==r&&Math.abs(n.pos.y-r.pos.y)<1.1&&Math.hypot(n.pos.x-r.pos.x,n.pos.z-r.pos.z)<(r.animale || n.animale ? 0.62 : 0.7))sovrapposto=true;});
+    const ixR = Math.floor(r.pos.x / 2), izR = Math.floor(r.pos.z / 2);
+    for (let ra = ixR - 1; ra <= ixR + 1 && !sovrapposto; ra++) for (let rb = izR - 1; rb <= izR + 1 && !sovrapposto; rb++) {
+      const cellaR = S.vicini.get(ra * 2048 + rb);
+      if (!cellaR) continue;
+      for (let ri = 0; ri < cellaR.length; ri++) {
+        const n = cellaR[ri];
+        if (n !== r && Math.abs(n.pos.y - r.pos.y) < 1.1 && Math.hypot(n.pos.x - r.pos.x, n.pos.z - r.pos.z) < (r.animale || n.animale ? 0.62 : 0.7)) { sovrapposto = true; break; }
+      }
+    }
     if(!sovrapposto)continue;
     let trovato=false;
-    for(const rad of [.75,1.1,1.5,2]) {
+    for(const rad of S.raggi101) {
       for(let i=0;i<16;i++) {
         const ang=(r.id%16+i)*Math.PI/8,x=r.pos.x+Math.cos(ang)*rad,z=r.pos.z+Math.sin(ang)*rad;
-        const a={x,y:r.pos.y,z};
-        if(!suoloPedone(r.p,x,z)||!passoFollaLibero(r.p,x,z,a)||!passoSeparazioneLibero(r,x,z,a))continue;
+        pt101.x = x; pt101.y = r.pos.y; pt101.z = z;
+        if(!suoloPedone(r.p,x,z)||!passoFollaLibero(r.p,x,z,pt101)||!passoSeparazioneLibero(r,x,z,pt101))continue;
         applicaSpostamentoPersona(r,x-r.pos.x,z-r.pos.z);trovato=true;break;
       }
       if(trovato)break;
@@ -59345,7 +59476,7 @@ function disegnaTagliDistanza125() {
     // G1: revisioni scalari; rileva anche la sostituzione di attributi con la stessa versione.
     const g=o.geometry, pos=g.attributes.position, im=o.instanceMatrix;
     if (b.posizione!==pos || b.versionePosizione!==pos.version || b.istanze!==im || b.versioneIstanze!==im?.version || b.conteggio!==o.count || b.geometria!==g) {
-      if(o.isInstancedMesh){o.computeBoundingBox();o.computeBoundingSphere();}
+      if(o.isInstancedMesh){if(!o.userData.sferaFissa101){o.computeBoundingBox();o.computeBoundingSphere();}} // 101: rispetta sfere fisse prudenti
       else {
         // PATCH 04.12 (compito 125): i getti hanno un inviluppo esplicito delle traiettorie shader.
         if(!o.userData.fontana125 || !g.boundingBox)g.computeBoundingBox();
@@ -60317,7 +60448,8 @@ function disegnaDistanzaCitta() {
   if (D.scelta89) D.scelta89.disegna(cam, fr, nascondi, aggiorna125, K); // Compito 89: arredi e fusioni fuori vista
   disegnaMobiliDistanzaG2(D, nascondi);
   const v=D.punto;
-  const partiVisibili=new Set();for(const b of D.mezziVicini)for(const p of b.parti)if(visibileDistanza(p.o)&&p.o.material===p.materiale&&p.o.geometry===p.originale&&p.originale.drawRange.start===0&&p.originale.drawRange.count===Infinity&&statoMaterialeDistanza(p.materiale)===p.stato)partiVisibili.add(p.o);
+  // 101: Set riutilizzato senza allocazioni per fotogramma
+  const partiVisibili=D.partiVisibili||(D.partiVisibili=new Set());partiVisibili.clear();for(const b of D.mezziVicini)for(const p of b.parti)if(visibileDistanza(p.o)&&p.o.material===p.materiale&&p.o.geometry===p.originale&&p.originale.drawRange.start===0&&p.originale.drawRange.count===Infinity&&statoMaterialeDistanza(p.materiale)===p.stato)partiVisibili.add(p.o);
   for(const b of D.mezziVicini){
     // PATCH 04.12 (compito 124): il lotto conserva la luce corrente anche al tramonto.
     const luce=b.parti[0].materiale;
@@ -60341,7 +60473,7 @@ function disegnaDistanzaCitta() {
       nascondi(p.o);
     }
     b.mesh.geometry.setDrawRange(0,n);b.mesh.visible=n>0;
-    if(n)for(const a of Object.values(att)){a.clearUpdateRanges();a.addUpdateRange(0,n*a.itemSize);a.needsUpdate=true;}
+    if(n)for(const k in att){const a=att[k];a.clearUpdateRanges();a.addUpdateRange(0,n*a.itemSize);a.needsUpdate=true;} // 101: no Object.values
   }
   for(const b of D.interni){
     b.mesh.visible=visibileDistanza(b.o);if(!b.mesh.visible)continue;
@@ -60364,7 +60496,7 @@ function disegnaDistanzaCitta() {
       b.selezioneValidaG1=false; // G1: se la copia fallisce, il prossimo fotogramma la riprova.
       let n=0;const att=b.mesh.geometry.attributes;
       for(let i=0;i<b.chunks.length;i++)if(selezione[i]>=0){const g=b.chunks[i].livelli[selezione[i]];for(const k in g.attributes){const a=g.attributes[k];att[k].array.set(a.array,n*a.itemSize);}n+=g.attributes.position.count;}
-      b.mesh.geometry.setDrawRange(0,n);if(n)for(const a of Object.values(att)){a.clearUpdateRanges();a.addUpdateRange(0,n*a.itemSize);a.needsUpdate=true;}
+      b.mesh.geometry.setDrawRange(0,n);if(n)for(const k in att){const a=att[k];a.clearUpdateRanges();a.addUpdateRange(0,n*a.itemSize);a.needsUpdate=true;} // 101: no Object.values
       b.selezioneValidaG1=true;
     }
     b.mesh.visible=b.mesh.geometry.drawRange.count>0;nascondi(b.o);
@@ -60387,7 +60519,7 @@ function disegnaDistanzaCitta() {
     }
     nascondi(o);
   }
-  et.mesh.geometry.setDrawRange(0,nEt);et.mesh.visible=nEt>0;if(nEt)for(const a of Object.values(attEt)){a.clearUpdateRanges();a.addUpdateRange(0,nEt*a.itemSize);a.needsUpdate=true;}
+  et.mesh.geometry.setDrawRange(0,nEt);et.mesh.visible=nEt>0;if(nEt)for(const k in attEt){const a=attEt[k];a.clearUpdateRanges();a.addUpdateRange(0,nEt*a.itemSize);a.needsUpdate=true;} // 101: no Object.values
   et.cache125.nascosti=D.nascosti.slice(inizioEt125);
   }else for(const o of et.cache125.nascosti)nascondi(o);
   // Insegne mobili, vetrine e piccoli accessori conservano il proprio stato: oltre 70 m non sono leggibili.
@@ -69417,29 +69549,29 @@ return {creaLungolago, creaCasualeDefault};
     }
   };
 // --- citta-nuova-72 worker geometria fine ---
-  const viab32 = await import(base32 + "m-c3f10482d5/viabilita32.js");
+  const viab32 = await import(base32 + "m-0da4a7cbfb/viabilita32.js");
 // --- citta-nuova-58 modulo inizio ---
-  const ambiente58 = await import(base32 + "m-c3f10482d5/ambiente58.js");
+  const ambiente58 = await import(base32 + "m-0da4a7cbfb/ambiente58.js");
 // --- citta-nuova-58 modulo fine ---
 // --- citta-nuova-45 import inizio ---
-  const riva45 = await import(base32 + "m-c3f10482d5/riva45.js");
+  const riva45 = await import(base32 + "m-0da4a7cbfb/riva45.js");
 // --- citta-nuova-45 import fine ---
 // --- citta-nuova-35 mappa inizio ---
-  const viab35 = await import(base32 + "m-c3f10482d5/viabilita35.js");
+  const viab35 = await import(base32 + "m-0da4a7cbfb/viabilita35.js");
 // --- citta-nuova-69 modulo inizio ---
-  const segni69 = await import(base32 + "m-c3f10482d5/segnaletica69.js");
+  const segni69 = await import(base32 + "m-0da4a7cbfb/segnaletica69.js");
 // --- citta-nuova-69 modulo fine ---
   viab35.preparaMappa35(mappa);
 // --- citta-nuova-35 mappa fine ---
   viab32.preparaMappa32(mappa);
 // --- citta-nuova-51 sottopassi inizio ---
-  const mod51=await import(base32 + "m-c3f10482d5/sottopassi51.js");
+  const mod51=await import(base32 + "m-0da4a7cbfb/sottopassi51.js");
   const scavi51=mod51.preparaSottopassi51(mappa);
 // --- citta-nuova-51 sottopassi fine ---
 // --- citta-nuova-42 pianta inizio ---
-  const accessi42=await import(base32 + "m-c3f10482d5/accessi42.js");
+  const accessi42=await import(base32 + "m-0da4a7cbfb/accessi42.js");
 // --- citta-nuova-50 palazzi inizio ---
-  const mod50 = await import(base32 + "m-c3f10482d5/palazzi50.js");
+  const mod50 = await import(base32 + "m-0da4a7cbfb/palazzi50.js");
 // --- citta-nuova-50 palazzi fine ---
 // --- citta-nuova-43 pianta-prima inizio ---
 /*
@@ -69452,12 +69584,12 @@ return {creaLungolago, creaCasualeDefault};
 // --- citta-nuova-56 vialetti inizio ---
   // Vialetti dritti dalla porta: uscita perpendicolare alla facciata e al massimo una svolta a 90° (Gemini, 19.12).
   if(!globalThis.__SENZA56&&!(typeof location!=="undefined"&&/[?&]senza56\b/.test(location.search))){
-    const mod56=await import(base32 + "m-c3f10482d5/vialetti56.js");
+    const mod56=await import(base32 + "m-0da4a7cbfb/vialetti56.js");
     pianta42.paths=mod56.raddrizzaVialettiSicuro56(pianta42.paths);
   }
   // P+R della stazione: il parcheggio a raso piccolo su via-nord diventa Park & Rail da 28 posti (Gemini, compito 8).
   if(!globalThis.__SENZA56&&!(typeof location!=="undefined"&&/[?&]senza56\b/.test(location.search))){
-    const pr56=await import(base32 + "m-c3f10482d5/pr56.js");
+    const pr56=await import(base32 + "m-0da4a7cbfb/pr56.js");
     // Nella città nuova (compito 43) il vecchio parcheggio di via-nord non c'è più: il P+R si aggiunge in fondo
     // all'elenco (gli indici dei posti già assegnati non cambiano), sul prato a ovest della strada d'accesso.
     // Un solo passo carrabile a senso alternato tra la zebra e la mini-rotatoria.
@@ -69487,13 +69619,13 @@ return {creaLungolago, creaCasualeDefault};
 // --- citta-nuova-34 cache-carica inizio ---
   let cache34=null,cache34Attesa=Promise.resolve(null);
   try {
-    const native34=await import(base32 + "m-c3f10482d5/precalc34.js");
+    const native34=await import(base32 + "m-0da4a7cbfb/precalc34.js");
     const mese34=(typeof dataInverno==="function"?dataInverno():new Date()).getMonth();
     const stagione34=mese34>=8&&mese34<=10?"autunno":"estate";
     const inv34=typeof INVERNO!=="undefined"&&INVERNO.attivo;
     const profilo34=(bassa?"bassa":_0x5bbe6d)+"-"+(inv34?"inverno":stagione34);
     const input34=aziende.map(a=>[a.name,a.type,a.sign,a.color,a.fg,a.icon,a.esterna,a.place]);
-    const moduli34=await Promise.all([import(base32 + "m-c3f10482d5/rete.js"),import(base32 + "m-c3f10482d5/incroci.js"),import(base32 + "m-c3f10482d5/rotonde.js")]);
+    const moduli34=await Promise.all([import(base32 + "m-0da4a7cbfb/rete.js"),import(base32 + "m-0da4a7cbfb/incroci.js"),import(base32 + "m-0da4a7cbfb/rotonde.js")]);
 // --- citta-nuova-35 firma-prima inizio ---
 /*
 // --- citta-nuova-35 firma-prima fine ---
@@ -69506,21 +69638,21 @@ return {creaLungolago, creaCasualeDefault};
     const codice34=montaCittaNuova.toString()+[viab32,viab35,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
 // --- citta-nuova-42 firma-dopo inizio ---
 */
-    const segnali42=await import(base32 + "m-c3f10482d5/segnaletica.js");
+    const segnali42=await import(base32 + "m-0da4a7cbfb/segnaletica.js");
 // --- citta-nuova-42b firma-prima inizio ---
 /*
 // --- citta-nuova-42b firma-prima fine ---
     const codice34=montaCittaNuova.toString()+[viab32,viab35,accessi42,segnali42,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
 // --- citta-nuova-42b firma-dopo inizio ---
 */
-    const mobilita42b=await import(base32 + "m-c3f10482d5/piste-mobilita.js");
+    const mobilita42b=await import(base32 + "m-0da4a7cbfb/piste-mobilita.js");
 // --- citta-nuova-45 firma-prima inizio ---
 /*
 // --- citta-nuova-45 firma-prima fine ---
     const codice34=montaCittaNuova.toString()+[viab32,viab35,accessi42,segnali42,mobilita42b,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
 // --- citta-nuova-45 firma-dopo inizio ---
 */
-    const arredo09=await import(base32 + "m-c3f10482d5/arredo-segnaletica.js");
+    const arredo09=await import(base32 + "m-0da4a7cbfb/arredo-segnaletica.js");
     const codice34=montaCittaNuova.toString()+[viab32,viab35,accessi42,segnali42,mobilita42b,riva45,mod51,arredo09,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
 // --- citta-nuova-45 firma-dopo fine ---
 // --- citta-nuova-42b firma-dopo fine ---
@@ -70817,7 +70949,7 @@ return {creaLungolago, creaCasualeDefault};
   // Prima degli arredi: nessun albero, lampione o panca verrà creato nello spazio di attesa.
   const baseRiserva09 = typeof window !== "undefined" && window.__TRAFFICO_BASE ? window.__TRAFFICO_BASE : new URL("citta-nuova/traffico/", document.baseURI).href;
   const [reteRis09, incRis09, rotRis09, busRis09] = await Promise.all([
-    import(baseRiserva09 + "m-c3f10482d5/rete.js"), import(baseRiserva09 + "m-c3f10482d5/incroci.js"), import(baseRiserva09 + "m-c3f10482d5/rotonde.js"), import(baseRiserva09 + "m-c3f10482d5/servizio-bus.js")
+    import(baseRiserva09 + "m-0da4a7cbfb/rete.js"), import(baseRiserva09 + "m-0da4a7cbfb/incroci.js"), import(baseRiserva09 + "m-0da4a7cbfb/rotonde.js"), import(baseRiserva09 + "m-0da4a7cbfb/servizio-bus.js")
   ]);
 // --- citta-nuova-34 rete-fermate-prima inizio ---
 /*
@@ -72839,7 +72971,7 @@ return {creaLungolago, creaCasualeDefault};
 
 // --- citta-nuova-44 sistema inizio ---
   {
-    const mod44 = await import(base32 + "m-c3f10482d5/edifici44.js");
+    const mod44 = await import(base32 + "m-0da4a7cbfb/edifici44.js");
     // Distanza al bordo della carreggiata vera (griglia di piano32), non all'asse.
     // Prova d'asfalto veloce ed esatta (griglia di celle): prima 31 s di avvio sul Mac.
     const suAsf44 = piano32.__rapido44 || (piano32.__rapido44 = mod44.contieneRapido44(piano32));
@@ -73064,7 +73196,7 @@ return {creaLungolago, creaCasualeDefault};
   }
 
   // Compito 76: negozi al piano terra delle 5 aziende del laboratorio (facciate, vetrine 3D, bandiere, luci)
-  const modNegozi76 = await import(base32 + "m-c3f10482d5/negozi76.js");
+  const modNegozi76 = await import(base32 + "m-0da4a7cbfb/negozi76.js");
   const bandiereLab76 = modNegozi76.calcolaBandiereLab76(lottiAziende, edificiOBB11);
   const negozi76 = modNegozi76.creaNegozi76(THREE, {
     lotti: lottiAziende,
@@ -73242,7 +73374,7 @@ return {creaLungolago, creaCasualeDefault};
 // --- citta-nuova-20 montaggio inizio ---
   // Riserve della sede ciclabile realmente libera: la fascia teorica passa anche dentro le aziende.
   const [{compilaTerreno:terrenoPiazze20},{preparaPiste:pistePiazze20}] = await Promise.all([
-    import(baseRiserva09 + "m-c3f10482d5/pedoni-bici.js"),import(baseRiserva09 + "m-c3f10482d5/piste-mobilita.js")]);
+    import(baseRiserva09 + "m-0da4a7cbfb/pedoni-bici.js"),import(baseRiserva09 + "m-0da4a7cbfb/piste-mobilita.js")]);
 // --- citta-nuova-38 terreno-piazze-prima inizio ---
 /*
 // --- citta-nuova-38 terreno-piazze-prima fine ---
@@ -75801,7 +75933,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
 // --- citta-nuova-45 alberi-sorgente fine ---
 // --- citta-nuova-44 alberi inizio ---
     {
-      const mod44 = await import(base32 + "m-c3f10482d5/edifici44.js");
+      const mod44 = await import(base32 + "m-0da4a7cbfb/edifici44.js");
       const suAsf44 = piano32.__rapido44 || (piano32.__rapido44 = mod44.contieneRapido44(piano32));
       const distBordo44 = (x, z) => {
         if (suAsf44(x, z)) return 0;
@@ -77541,7 +77673,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
   }
   await cedi34();
   // Compito 75 / 87: stadio a due anelli come riferimento (105×68 m campo, 175×134 m, torri 38 m) + 3 parcheggi + bus.
-  const modStadio75 = await import(base32 + "m-c3f10482d5/stadio75.js");
+  const modStadio75 = await import(base32 + "m-0da4a7cbfb/stadio75.js");
   const stadio75 = modStadio75.creaStadio75(THREE, { bassa });
   gruppo.add(stadio75.gruppo);
   if (Array.isArray(stadio75.solidiBox) && stadio75.solidiBox.length) {
@@ -77659,7 +77791,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
   // con LOD a 120 m: oltre 120 m resta il blocco semplice autoMesh37; ombre solo in qualità alta.
   const autoGeo37=modelli37.auto(THREE,mergeGeometries),autoMesh37=new THREE.InstancedMesh(autoGeo37,mat37,Math.max(1,auto37.length)),obj37=new THREE.Object3D(),col37=new THREE.Color();
   autoMesh37.name='37: auto parcheggiate';autoMesh37.castShadow=(qualitaLago12==='alta');autoMesh37.receiveShadow=true;
-  const modAuto56 = await import(base32 + "m-c3f10482d5/auto56.js");
+  const modAuto56 = await import(base32 + "m-0da4a7cbfb/auto56.js");
   const matAuto56 = creaMatCN({name:'auto56',vertexColors:true,color:0xffffff,flatShading:false,...(qualitaLago12==='bassa'?{}:{roughness:.44,metalness:.14})});
   matAuto56.userData.noPastello = true;
   matAuto56.onBeforeCompile = (shader) => {
@@ -77810,7 +77942,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
 // --- citta-nuova-56 pr inizio ---
   // P+R: siepe, percorso, stalli disabili e cartello alla quota delle auto parcheggiate del lotto.
   if(globalThis.__PR56){
-    const pr56=await import(base32 + "m-c3f10482d5/pr56.js"),L=globalThis.__PR56.lotto;
+    const pr56=await import(base32 + "m-0da4a7cbfb/pr56.js"),L=globalThis.__PR56.lotto;
     const vicine=auto37.filter(p=>Math.hypot(p.x-L.x,p.z-L.z)<L.w/2+2),quota56=vicine.length?vicine.reduce((s,p)=>s+p.y,0)/vicine.length:.04;
     const g56=pr56.disegnaPR56(THREE,globalThis.__PR56,quota56);g56.userData.cittaNuova=1;gruppo.add(g56);
     registraSolidoRuotato(globalThis.__PR56.cartello.x,globalThis.__PR56.cartello.z,.2,.2,2.6,0);
@@ -77905,6 +78037,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
       FERROVIA106.zBin2 += delta;
       if (typeof TRENO106 !== "undefined" && TRENO106 && TRENO106.g) TRENO106.g.position.z += delta;
       zBinario = FERROVIA106.zCentro;
+      spostaViaggiatori108(delta); // 101
     }
   }
 // --- citta-nuova-63 solidi-verde inizio ---
@@ -78018,7 +78151,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
     const specchi99 = gruppo.getObjectByName("Stile 15 · laghetti");
     if (specchi99?.isInstancedMesh && specchi99.count) {
       const baseTraffico = typeof window !== "undefined" && window.__TRAFFICO_BASE ? window.__TRAFFICO_BASE : new URL("citta-nuova/traffico/", document.baseURI).href;
-      const { creaLaghetto99 } = await import(baseTraffico + "m-c3f10482d5/laghetto99.js");
+      const { creaLaghetto99 } = await import(baseTraffico + "m-0da4a7cbfb/laghetto99.js");
       const m99 = new THREE.Matrix4(), p99 = new THREE.Vector3(), q99 = new THREE.Quaternion(), s99 = new THREE.Vector3(), laghi = [];
       for (let i = 0; i < specchi99.count; i++) {
         specchi99.getMatrixAt(i, m99); m99.decompose(p99, q99, s99);
@@ -78405,6 +78538,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
       for (let i = _0x229859.length - 1; i >= 0; i--) {
         const p = _0x229859[i];
         if (!p || (!p.seated && !p.cinema112)) continue;
+        if (p.viaggiatore108) continue; // 101: chi aspetta seduto in stazione si sposta con la stazione
         pul33.sedutiRimossi++;
         parcheggiaObj33(p.g);
         togliDaArr33(typeof _0x58a2b3 !== "undefined" ? _0x58a2b3 : null, p.g);
@@ -78717,10 +78851,10 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
           ? new URL("citta-nuova/traffico/", document.baseURI).href
           : "./citta-nuova/traffico/";
       const [reteMod, incMod, rotMod, motMod] = await Promise.all([
-        import(baseTraffico + "m-c3f10482d5/rete.js"),
-        import(baseTraffico + "m-c3f10482d5/incroci.js"),
-        import(baseTraffico + "m-c3f10482d5/rotonde.js"),
-        import(baseTraffico + "m-c3f10482d5/motore.js")
+        import(baseTraffico + "m-0da4a7cbfb/rete.js"),
+        import(baseTraffico + "m-0da4a7cbfb/incroci.js"),
+        import(baseTraffico + "m-0da4a7cbfb/rotonde.js"),
+        import(baseTraffico + "m-0da4a7cbfb/motore.js")
       ]);
 // --- citta-nuova-34 rete-traffico-prima inizio ---
 /*
@@ -78755,7 +78889,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
       await cedi34();
 // --- citta-nuova-34 motore-pausa fine ---
       const [segnali09, bus09, disegno09] = await Promise.all([
-        import(baseTraffico + "m-c3f10482d5/segnaletica.js"), import(baseTraffico + "m-c3f10482d5/servizio-bus.js"), import(baseTraffico + "m-c3f10482d5/arredo-segnaletica.js")
+        import(baseTraffico + "m-0da4a7cbfb/segnaletica.js"), import(baseTraffico + "m-0da4a7cbfb/servizio-bus.js"), import(baseTraffico + "m-0da4a7cbfb/arredo-segnaletica.js")
       ]);
 // --- citta-nuova-72 griglia arredo inizio ---
       // Le ricerche dei cartelli leggono registri ormai completi. L'AABB della
@@ -79518,6 +79652,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
           nuova.raycast = () => {};
           nuova.userData.distanzaDisegno = true;
           if (vecchia.parent) vecchia.parent.remove(vecchia);
+          if (typeof vecchia.dispose === "function") vecchia.dispose(); // 101: libera buffer istanze vecchio (geometria/mat condivisi)
           scena.add(nuova);
           OMBRE_VEICOLI.mesh = nuova;
         } else if (OMBRE_VEICOLI.mesh.parent !== scena) {
@@ -79548,6 +79683,9 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
           nuova.renderOrder = ordineR;
           nuova.raycast = () => {};
           if (vecchia.parent) vecchia.parent.remove(vecchia);
+          // 101: vecchia.geometry (PlaneGeometry+aVis) era dedicata solo a vecchia; mat resta condiviso con nuova
+          if (vecchia.geometry && typeof vecchia.geometry.dispose === "function") vecchia.geometry.dispose();
+          if (typeof vecchia.dispose === "function") vecchia.dispose();
           scena.add(nuova);
           return [nuova, vis];
         };
@@ -79573,6 +79711,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
           nuova.userData.luceNotte = true;
           nuova.raycast = () => {};
           if (vecchia.parent) vecchia.parent.remove(vecchia);
+          if (typeof vecchia.dispose === "function") vecchia.dispose(); // 101: libera buffer istanze vecchio (geometria/mat condivisi)
           scena.add(nuova);
           FRECCE_AUTO.mesh = nuova;
         } else if (FRECCE_AUTO.mesh.parent !== scena) {
@@ -80160,7 +80299,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
       // --- citta-nuova-10 inizio ---
       let mobilita10 = null, aggiornaMobilita10 = () => {}, posaMobilita10 = () => {};
       if (typeof _0x229859 !== "undefined" && Array.isArray(_0x229859)) {
-        const mod10 = await import(baseTraffico + "m-c3f10482d5/pedoni-bici.js");
+        const mod10 = await import(baseTraffico + "m-0da4a7cbfb/pedoni-bici.js");
         // 23.12.2026: ciò che si vede tra 0,38 e 1,5 m (siepi dei parcheggi, rocce, muri, pensiline, pali) in una griglia
         // da 25 cm. Serve solo a potare il grafo dei pedoni quando si genera; poi arriva dal precalcolo.
         const ostacoli90 = () => {
@@ -80234,7 +80373,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
 // --- citta-nuova-29 mobilita fine ---
         if(typeof BICI_BASSA!=="undefined")for(const mesh of [BICI_BASSA.telai,BICI_BASSA.telaiBambini,BICI_BASSA.ruote,typeof PEDALI_BICI!=="undefined"&&PEDALI_BICI.mesh])if(mesh){scena.add(mesh);mesh.visible=true;}
         const M = mobilita10, assegnati10 = new Map(), ciclisti10 = new Map();
-        const pedoniPrima10 = [..._0x4f619b, ..._0x3a1e4b];
+        const pedoniPrima10 = [..._0x4f619b, ..._0x3a1e4b, ...(typeof VIAGGIATORI108 !== "undefined" ? VIAGGIATORI108.liberi : [])];
         const aggiungi10 = w => {
           const p=w.p;
           if (!p?.g || assegnati10.has(p) || p.negozioGestito || p.officinaGestita || p.mercatoGestito || p.seated || p.bike) return;
@@ -80298,7 +80437,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
             if(!b.pista){if(!b.attivo)b.fantasma=true;else if(b.fantasma&&motMod.spazioLiberoAtterraggio(motore,b,2,.3))b.fantasma=false;b.nascosto10 ||= b.fantasma;}
           }
           M.aggiorna(dt);
-          for (const [p,b] of assegnati10) {posa10(p,b);p.want=b.v>.05?"Walk":"Idle";p.wsp=b.v;}
+          // 101: posa10/want/wsp applicati subito dopo da posaMobilita10(dt) senza doppia scansione
         };
         posaMobilita10=dt=>{
           for (const [p,b] of assegnati10) posa10(p,b);
@@ -80341,6 +80480,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
           let visibile=p.body?.visible!==false;
           for(let g=p.g;g;g=g.parent)if(!g.visible){visibile=false;break;}
           const nav=p.mobilitaNuova10;
+          if(p.viaggiatore108&&p.viaggiatore108.stato!=="libero")return; // 101: banchine e treno hanno il loro gestore
           if(nav)return; // Il grafo del 29 protegge anche chi aspetta il verde sul bordo.
           const pos=p.g.parent===scena?p.g.position:p.g.getWorldPosition(mondo29);
           let stato=stati29.get(p);if(!stato){stato={};stati29.set(p,stato);}
@@ -80441,8 +80581,10 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
           for(const [p,b] of assegnati10){p.want=b.v>.05?"Walk":"Idle";p.wsp=b.v;}
         };
 // --- citta-nuova-29 posa-cammino fine ---
+        // 101: posaMobilita10(0) dopo separaPersone resta valida; il hook di disegno salta se già eseguita nel fotogramma
+        let ultimoFrameM10 = -1;
         const separaPrima10=separaPersone;
-        separaPersone=dt=>{separaPrima10(dt);posaMobilita10(0);};
+        separaPersone=dt=>{separaPrima10(dt);posaMobilita10(0);if(typeof _0x87d7e3==="number")ultimoFrameM10=_0x87d7e3;};
 // --- citta-nuova-63 gatti-grafo inizio ---
         // Gli archi del grafo sono per pedoni: ricontrolla il margine del gatto contro solidi e arredi bassi.
         const liberiGatto = new WeakMap();
@@ -80528,7 +80670,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
 // --- citta-nuova-63 gatti-grafo-dopo fine ---
           for(const k of ANIMALI.cani)if(k.p.mobilitaNuova10){const p=k.p.g.position,b=k.p.mobilitaNuova10,x=p.x-b.fx*.55,z=p.z-b.fz*.55;k.g.position.set(M.terreno.cammina(x,z)||b.cross?x:p.x,p.y,M.terreno.cammina(x,z)||b.cross?z:p.z);k.g.rotation.y=k.p.g.rotation.y;}
         };
-        hooksDisegnaCN.push({ nome: "mobilita 10", fn: () => posaMobilita10(0) });
+        hooksDisegnaCN.push({ nome: "mobilita 10", fn: () => { const fr = typeof _0x87d7e3 === "number" ? _0x87d7e3 : 0; if (fr > 1 && fr === ultimoFrameM10) return; ultimoFrameM10 = fr; posaMobilita10(0); } });
         avvolgiDisegnaCN();
         const quotaPrima10=_0x11cc15;
         _0x11cc15=(x,z)=>M.terreno.leggi(x,z)&(2|16|64)?M.terreno.quota(x,z):quotaPrima10(x,z);
@@ -80778,7 +80920,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
   }
   // --- citta-nuova-06 fine ---
 // --- citta-nuova-41 vetrine inizio ---
-  const modInterni41=await import(base32 + "m-c3f10482d5/interni41.js");
+  const modInterni41=await import(base32 + "m-0da4a7cbfb/interni41.js");
   // Compito 94: commessi e clienti si vedono a ogni qualità (prima sparivano appena la città rallentava): sono solo 21 vetrine.
   const hide41={value:0};
   const interni41=modInterni41.creaInterni41(THREE,{
@@ -82239,7 +82381,7 @@ if (DEBUG) {
   window.__distanza89=DISTANZA_CITTA;
   // PATCH 04.12 (compito 117): passo e sagome ispezionabili solo con ?debug.
   // PATCH 09.12 (compito 137): stato e misure disponibili soltanto con ?debug.
-  window.__dbg={persone98:_0x229859,precalc:PRECALC,unione137:UNIONE137,sottopassi135:SOTTOPASSI135,sottopassi:SOTTOPASSI131,passaggio123:PASSAGGIO123,ricaricaBus:RICARICA_BUS122,polizia:POLIZIA116,panchine120:LUCI_PANCHINE120,fotogramma:FOTOGRAMMA,ombreVeicoli:OMBRE_VEICOLI,stadio:SVAGO112.stadio,cinema:SVAGO112.cinema,svago:SVAGO112,viaggiatori:VIAGGIATORI108,quartieri:QUARTIERI107,ferrovia:FERROVIA106,treno:TRENO106,aereo:AEREO106,folla:FOLLA_RIDOTTA,integrata:INTEGRATA,distanza:DISTANZA_CITTA,semafori:SEMAFORI,piste:PISTE,famiglieBici:FAMIGLIE_BICI,portaBus,frecce:elencoFrecceAttive,contatori:()=>contatoriDaAcquisti().map((c,i)=>({nome:_0x3c70b3[i].name,esterna:!!_0x3c70b3[i].esterna,...c})),interazioni:{get eventi(){return INTERAZIONI.eventi;},get date(){return INTERAZIONI.date;},mostra:mostraInterazioni,chiudi:chiudiInterazioni},campana:CAMPANA_TORRE,flipRoadster,seguiVeicolo,lineaInseguimento,vaiGiochiPiazza,giochi:PIAZZA_VIVA,mercato:MERCATO,officina:OFFICINA,lab:SCUOLA_LAB,negozi:NEGOZI_VIVI,porte:PORTE_NEGOZI,caseVive:CASE_VIVE,fermate:FERMATE_BUS,AN:ANIMALI,M:_0xd8512f,traf:_0x1dd0ff,RC:_0x2c0457.Raycaster,VA:{vForma,V_roadster,V_roadsterNuova,V_model3,V_auto,V_tesla,V_cyber,V_semi,V_taxi},qa:QA,q:_0x5bbe6d,leggera:LEGGERA,r:_0x869079,s:_0x51bee6,c:_0x3f79d1,fly:_0xaf149f,V:_0x295fe7,az:_0x3c70b3};
+  window.__dbg={solidi101:SOLIDI,residenti101:RESIDENTI,persone98:_0x229859,precalc:PRECALC,unione137:UNIONE137,sottopassi135:SOTTOPASSI135,sottopassi:SOTTOPASSI131,passaggio123:PASSAGGIO123,ricaricaBus:RICARICA_BUS122,polizia:POLIZIA116,panchine120:LUCI_PANCHINE120,fotogramma:FOTOGRAMMA,ombreVeicoli:OMBRE_VEICOLI,stadio:SVAGO112.stadio,cinema:SVAGO112.cinema,svago:SVAGO112,viaggiatori:VIAGGIATORI108,quartieri:QUARTIERI107,ferrovia:FERROVIA106,treno:TRENO106,aereo:AEREO106,folla:FOLLA_RIDOTTA,integrata:INTEGRATA,distanza:DISTANZA_CITTA,semafori:SEMAFORI,piste:PISTE,famiglieBici:FAMIGLIE_BICI,portaBus,frecce:elencoFrecceAttive,contatori:()=>contatoriDaAcquisti().map((c,i)=>({nome:_0x3c70b3[i].name,esterna:!!_0x3c70b3[i].esterna,...c})),interazioni:{get eventi(){return INTERAZIONI.eventi;},get date(){return INTERAZIONI.date;},mostra:mostraInterazioni,chiudi:chiudiInterazioni},campana:CAMPANA_TORRE,flipRoadster,seguiVeicolo,lineaInseguimento,vaiGiochiPiazza,giochi:PIAZZA_VIVA,mercato:MERCATO,officina:OFFICINA,lab:SCUOLA_LAB,negozi:NEGOZI_VIVI,porte:PORTE_NEGOZI,caseVive:CASE_VIVE,fermate:FERMATE_BUS,AN:ANIMALI,M:_0xd8512f,traf:_0x1dd0ff,RC:_0x2c0457.Raycaster,VA:{vForma,V_roadster,V_roadsterNuova,V_model3,V_auto,V_tesla,V_cyber,V_semi,V_taxi},qa:QA,q:_0x5bbe6d,leggera:LEGGERA,r:_0x869079,s:_0x51bee6,c:_0x3f79d1,fly:_0xaf149f,V:_0x295fe7,az:_0x3c70b3};
   // PATCH 04.12 (compito 114): await __dbg.piste.verifica(120), senza fermare la città.
   PISTE.verifica=(sec=60)=>{
     if(!Number.isFinite(sec)||sec<=0)throw new Error("Durata positiva in secondi richiesta");
