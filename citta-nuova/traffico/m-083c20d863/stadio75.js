@@ -583,7 +583,7 @@ export function creaStadio75(THREE, opz = {}) {
   // 7. TRE AREE PARCHEGGIO AUTO + PARCHEGGIO BUS + RACCORDI E STRISCE PEDONALI
   // =========================================================================
   const autoStadio = [];
-  const paletteAutoSt = [0xc0392b, 0xecf0f1, 0x2c3e50, 0x7f8c8d, 0x2980b9, 0xf1c40f, 0x1f242b, 0x2d7a4a, 0xbdc3c7, 0x4f7ea8, 0xd35400, 0x3b4858];
+  const paletteAutoSt = [0xa8463e, 0xe6e3dc, 0x353b42, 0x8b9096, 0x3e6385, 0xd8d5ce, 0x2b2f35, 0xc4c6c6, 0xbdc3c7, 0x5a6169, 0xc49a3f, 0x3b4858];
   const areeParcheggio = [];
 
   // Helper zebra pedonale (strisce bianche quad piatti)

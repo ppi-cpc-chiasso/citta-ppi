@@ -1,13 +1,13 @@
 {
-  "generatoIl": "2026-12-27T16:58:46.521Z",
+  "generatoIl": "2026-12-27T21:12:51.124Z",
   "profili": {
     "std": {
       "profilo": "std",
       "codice": "2026-12-19-ritocchi52",
       "impronta": "e175f3cedee8cd33",
       "file": "precalc/std.clpc.gz",
-      "gzBytes": 3573343,
-      "rawBytes": 41450688,
+      "gzBytes": 3571046,
+      "rawBytes": 41433156,
       "geometrie": 459,
       "filariAlberi": 89,
       "rampeRitagli": 58,
@@ -35,8 +35,8 @@
         },
         "ordine": 4255093396
       },
-      "msBuild": 5544.2,
-      "msPack": 5243.3,
+      "msBuild": 6324.2,
+      "msPack": 5915.7,
       "privacyOk": true
     },
     "bassa": {
@@ -73,8 +73,8 @@
         },
         "ordine": 4255093396
       },
-      "msBuild": 4239.7,
-      "msPack": 3944,
+      "msBuild": 5170.4,
+      "msPack": 4978.4,
       "privacyOk": true
     }
   }
