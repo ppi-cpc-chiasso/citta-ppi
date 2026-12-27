@@ -19,7 +19,7 @@ function termina72(passi) {
 export function preparaPali(...argomenti) {
   return termina72(passiPali72(...argomenti));
 }
-function* passiPali72(piano, linea, { viabilita, postoLibero = () => true, zebre = [] } = {}) {
+function* passiPali72(piano, linea, { viabilita, postoLibero = () => true, zebre = [], memoria102 = null } = {}) {
   const distanza = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   const ordine = { fermata: 0, semaforo: 1, precedenza: 2, freccia: 3, attraversamento51: 4, divieto51: 4, preavviso51: 4, nome: 5 };
   const manovre = new Map();
@@ -119,7 +119,16 @@ function* passiPali72(piano, linea, { viabilita, postoLibero = () => true, zebre
     yield;
     const [s] = supporti;
     let posto = s;
-    const trovaPosto = (ref, paliEsistenti, lista = [ref]) => {
+    // 102: i posti trovati si leggono dalla scena preparata (5 numeri per ricerca); se il palo non coincide si ricerca.
+    const trovaPosto = (ref, paliEsistenti, lista) => {
+      const d = memoria102?.dati, k = memoria102 ? memoria102.i++ * 5 : 0;
+      if (d && k + 4 < d.length && Math.abs(d[k] - ref.x) < 1e-6 && Math.abs(d[k + 1] - ref.z) < 1e-6)
+        return d[k + 2] ? { ...ref, x: d[k + 3], z: d[k + 4] } : null;
+      const r = cercaPosto(ref, paliEsistenti, lista);
+      memoria102?.nuovi.push(ref.x, ref.z, r ? 1 : 0, r ? r.x : 0, r ? r.z : 0);
+      return r;
+    };
+    const cercaPosto = (ref, paliEsistenti, lista = [ref]) => {
       const libero = (x, z) => paliEsistenti.every(p => !stessoBraccio(p, ref) || distanza(p, { x, z }) >= 6) &&
         !inZebra(x, z, zebre, .1) && postoLibero(x, z, .14);
       const vuolePedoni = lista.some(v => v.tipo === 'attraversamento51');

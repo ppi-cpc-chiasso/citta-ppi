@@ -44,23 +44,25 @@ export function creaRumori(THREE) {
     const k = (y * LATO + x) * 4, H = (a, b) => h[((b + LATO) % LATO) * LATO + (a + LATO) % LATO];
     on[k] = f(H(x + 1, y) - H(x - 1, y)); on[k + 1] = f(H(x, y + 1) - H(x, y - 1)); on[k + 2] = h[k / 4] * 255; on[k + 3] = 255;
   }
-  const tex = dati => {
+  const tex = (dati, aniso) => {
     const t = new THREE.DataTexture(dati, LATO, LATO); t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 2; t.needsUpdate = true; return t;
+    t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; t.needsUpdate = true; return t;
   };
-  return { rumore: tex(px), onde: tex(on), campo: (x, z, s) => fbm(((x / s) % 1 + 1) % 1, ((z / s) % 1 + 1) % 1, 6, 4) };
+  return { rumore: tex(px, 1), onde: tex(on, 2), campo: (x, z, s) => fbm(((x / s) % 1 + 1) % 1, ((z / s) % 1 + 1) % 1, 6, 4) };
 }
 
 // Da chiamare subito dopo la creazione del renderer: foschia in profondità e colori meno slavati per tutti i materiali.
 export function preparaColori102(THREE) {
   const C = THREE.ShaderChunk;
+  // Valgono per ogni pixel della città: niente exp e pow. e^-k con k = 0,972x + 0,378x² come (1 - k/16)^16, scarto massimo 0,02.
   C.fog_fragment = C.fog_fragment.replace("float fogFactor = smoothstep( fogNear, fogFar, vFogDepth );",
-    // x * (.72 + .28 x) al posto di x^1,25: vale per ogni pixel della città e la potenza costa.
-    "float x102 = max( 0.0, vFogDepth - fogNear * 0.6 ) / fogFar; float fogFactor = 1.0 - exp( x102 * ( -.972 - .378 * x102 ) );");
-  C.tonemapping_fragment += `
-#if defined( TONE_MAPPING )
-{ float l102 = dot( gl_FragColor.rgb, vec3( .2126, .7152, .0722 ) ); gl_FragColor.rgb = max( vec3( 0.0 ), mix( vec3( l102 ), gl_FragColor.rgb, 1.07 ) ); }
-#endif`;
+    "float x102 = max( 0.0, vFogDepth - fogNear * 0.6 ) / fogFar, k102 = max( 0.0, 1.0 - x102 * ( .06075 + .023625 * x102 ) ); k102 *= k102; k102 *= k102; k102 *= k102; k102 *= k102; float fogFactor = 1.0 - k102;");
+  // Saturazione +7 % dentro la matrice finale ACES, già calcolata per ogni pixel: costo zero.
+  C.tonemapping_pars_fragment = C.tonemapping_pars_fragment.replace(/(ACESOutputMat = mat3\()([\s\S]*?)(\n\t\);)/, (_, a, corpo, z) => {
+    const n = corpo.replace(/\/\/.*$/gm, "").match(/-?\d+\.\d+/g).map(Number), col = [];
+    for (let c = 0; c < 9; c += 3) { const v = n.slice(c, c + 3), l = v[0] * .2126 + v[1] * .7152 + v[2] * .0722; col.push(`vec3( ${v.map(q => (q * 1.07 - l * .07).toFixed(6)).join(", ")} )`); }
+    return `${a} ${col.join(", ")} ${z}`;
+  });
 }
 
 // Suddivide la griglia dei monti, la ammorbidisce in quota e aggiunge creste. Sotto i 45 m resta com'era: lì poggiano le casette.
@@ -104,14 +106,15 @@ function avvolgi(m, chiave, uniformi, fn) {
   m.customProgramCacheKey = function () { return (cache ? cache.call(this) : "") + "|" + chiave; };
   m.needsUpdate = true;
 }
-const mondo = (s, nome) => {
-  s.vertexShader = `varying vec3 ${nome};\nvarying vec3 ${nome}N;\n` + s.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>
+const mondo = (s, nome, conNormale) => {
+  const dich = `varying vec3 ${nome};\n` + (conNormale ? `varying vec3 ${nome}N;\n` : "");
+  s.vertexShader = dich + s.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>
 { vec4 q102 = vec4( transformed, 1.0 ); vec3 n102 = objectNormal;
 #ifdef USE_INSTANCING
 q102 = instanceMatrix * q102; n102 = mat3( instanceMatrix ) * n102;
 #endif
-${nome} = ( modelMatrix * q102 ).xyz; ${nome}N = mat3( modelMatrix ) * n102; }`);
-  s.fragmentShader = `varying vec3 ${nome};\nvarying vec3 ${nome}N;\n` + s.fragmentShader;
+${nome} = ( modelMatrix * q102 ).xyz; ${conNormale ? `${nome}N = mat3( modelMatrix ) * n102;` : ""} }`);
+  s.fragmentShader = dich + s.fragmentShader;
 };
 
 // Ridisegna le facciate sulle stesse finestre (la tela notturna resta allineata): vetro più stretto, persiane, cornici.
@@ -165,7 +168,7 @@ export function installaPaesaggio102(o) {
     const m = new THREE.MeshLambertMaterial({ name: "stile15-montagne" }); // opache: il materiale con i riflessi costava di più senza differenze visibili
     m.userData.noPastello = true;
     avvolgi(m, "monti102", comuni, s => {
-      mondo(s, "vM");
+      mondo(s, "vM", true);
       s.fragmentShader = testa + s.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
         vec2 p102 = vM.xz + vM.y * vec2( .55, .35 );
         vec4 a102 = texture2D( uRum, p102 / 1300. ), b102 = texture2D( uRum, p102 / 330. ), c102 = texture2D( uRum, mat2( .80, .60, -.60, .80 ) * p102 / 210. ), e102 = texture2D( uRum, mat2( .39, -.92, .92, .39 ) * ( p102 + b102.rb * 40. ) / 133. );
@@ -181,12 +184,11 @@ export function installaPaesaggio102(o) {
         col102 = mix( col102, roccia102, r102 );
         float nevi102 = smoothstep( -30., 45., q102 - mix( 560., 330., uNeve102 ) ) * smoothstep( .42, .66, pend102 + ( b102.r - .5 ) * .25 );
         col102 = mix( col102, vec3( .86, .90, .95 ), nevi102 );
-        diffuseColor.rgb = col102;`)
-        .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
-        ${bassa ? "" : `{ float h102 = mix( max( c102.g, e102.g ) * 2.6, b102.b * 26. + c102.b * 6., r102 ) * ( 1. - nevi102 * .7 ) * smoothstep( 25., 70., vM.y );
-          vec3 dx = dFdx( -vViewPosition ), dy = dFdy( -vViewPosition ), r1 = cross( dy, normal ), r2 = cross( normal, dx );
-          float det = dot( dx, r1 ); vec3 gr = sign( det ) * ( dFdx( h102 ) * r1 + dFdy( h102 ) * r2 );
-          normal = normalize( abs( det ) * normal - gr * smoothstep( 2600., 500., vViewPosition.z ) ); }`}`);
+        ${bassa ? "" : `// Rilievo: differenza verso il sole. Con dFdx si vedeva una trama a quadretti. Canale R: le chiome (G) sono su griglia e fanno una stuoia.
+        { vec2 o102 = normalize( uSole102.xz + vec2( .001 ) ) * 9.;
+          float d102 = mix( ( c102.r - texture2D( uRum, mat2( .80, .60, -.60, .80 ) * ( p102 + o102 ) / 210. ).r ) * 1.5, ( b102.b - texture2D( uRum, ( p102 + o102 ) / 330. ).b ) * 2.6, r102 );
+          col102 *= clamp( 1. + d102 * ( 1. - nevi102 * .7 ) * smoothstep( 25., 70., vM.y ), .55, 1.5 ); }`}
+        diffuseColor.rgb = col102;`);
     });
     NOTTE.registraEnv?.(m);
     monti.geometry = g; monti.material = m; fatto.monti = g.index.count / 3;
@@ -206,7 +208,7 @@ export function installaPaesaggio102(o) {
         vec4 lento = texture2D( uRum, w / 520. + uT102 * .0008 ); vec2 s3 = ( lento.gb - vec2( .35, .3 ) ) * .22;
         vec2 pe = s1 * .55 * smoothstep( 420., 40., d102 ) + s2 * .6 * smoothstep( 1300., 150., d102 ) + s3 * .5;
         vec3 n = normalize( vec3( -pe.x * .42, 1., -pe.y * .42 ) );
-        float nv = max( dot( n, V ), .02 ), F = .03 + .52 * pow( 1. - nv, 4.6 );
+        float nv = max( dot( n, V ), .02 ), rd = max( 0., 1. - nv ), F = .03 + .52 * rd * rd * rd * rd * sqrt( rd );
         vec3 R = reflect( -V, n ); R.y = abs( R.y );
         vec3 rif = mix( mix( uOriz, uCielo, .45 ), uCielo, smoothstep( 0., .45, R.y ) );
         float prof = texture2D( uProfondita15, w / 1400. + .5 ).r, chiazza = lento.r;
@@ -217,7 +219,7 @@ export function installaPaesaggio102(o) {
         float ombra = clamp( luminance( reflectedLight.directDiffuse ) / max( .001, luminance( diffuseColor.rgb ) * .55 ), .55, 1. );
         vec3 c = mix( corpo * ombra, rif, F );
         vec3 H = normalize( V + normalize( uSole102 ) );
-        c += vec3( 1., .90, .72 ) * pow( max( dot( n, H ), 0. ), 420. ) * 2.4;
+        float sc = max( dot( n, H ), 0. ); sc *= sc; sc *= sc; sc *= sc; sc *= sc; sc *= sc; float s32 = sc; sc *= sc; sc *= sc; c += vec3( 1., .90, .72 ) * sc * sc * sc * s32 * 2.4; // potenza 416
         float gr = texture2D( uRum, w / 17. + vec2( .006, -.004 ) * uT102 ).a, onda = .5 + .5 * sin( prof * 150. - uT102 * .55 + chiazza * 9. );
         float sch = smoothstep( .10, .0, prof ) * smoothstep( .48, .66, gr * .72 + onda * .30 );
         sch += smoothstep( .74, .80, larga.z ) * smoothstep( .52, .62, gr ) * .35 * smoothstep( 700., 120., d102 );
@@ -238,7 +240,7 @@ export function installaPaesaggio102(o) {
     g.setAttribute("color", new THREE.Float32BufferAttribute(new Float32Array(p.count * 3).fill(1), 3)); g.computeBoundingSphere();
     nuvole.geometry = g; nuvole.computeBoundingSphere?.();
     avvolgi(nuvole.material, "nuvole102", comuni, s => {
-      mondo(s, "vN");
+      mondo(s, "vN", true);
       s.fragmentShader = testa + s.fragmentShader.replace("#include <opaque_fragment>", `
         { vec3 n = normalize( vNN ); float su = n.y * .55 + dot( n, normalize( uSole102 ) ) * .5 + ( texture2D( uRum, ( vN.xz + vN.y ) / 60. ).r - .5 ) * .35;
           vec3 c = mix( mix( uCielo, vec3( .72, .79, .88 ), .72 ), vec3( 1.25, 1.21, 1.14 ), smoothstep( -.45, .6, su ) ) * diffuse;
@@ -307,7 +309,7 @@ export function installaPaesaggio102(o) {
         #if defined( USE_INSTANCING ) && defined( USE_COLOR )
           transformed.xz *= 1. + .16 * smoothstep( .02, .12, dot( color.rgb, vec3( -1., 2., -1. ) ) );
         #endif`);
-        mondo(s, "vA");
+        mondo(s, "vA", true);
         s.fragmentShader = testa + s.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
         { float v = smoothstep( .02, .12, dot( diffuseColor.rgb, vec3( -1., 2., -1. ) ) ), su = normalize( vAN ).y * .5 + .5;
           float fo = texture2D( uRum, ( vA.xz + vA.y * vec2( .7, -.5 ) ) / 5.2 ).g;

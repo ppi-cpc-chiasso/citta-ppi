@@ -1,0 +1,321 @@
+// Paesaggio 102: luce, foschia, cielo, montagne, acqua, nuvole e prati (prova, solo con ?paesaggio=nuovo).
+// Idee riprese dal gioco Flight Fighter, riscritte leggere: nessuna passata in più, due sole texture generate qui.
+
+const LATO = 256;
+
+// Rumore a valori ripetibile (periodo intero), senza toccare il generatore casuale della città.
+function reticolo(seme) {
+  const t = new Float32Array(65536);
+  let s = seme >>> 0;
+  for (let i = 0; i < t.length; i++) { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; t[i] = s / 4294967296; }
+  return (x, y, per) => {
+    const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
+    const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+    const g = (a, b) => t[((((a % per) + per) % per) * 251 + (((b % per) + per) % per) * 7919 + per * 31) & 65535];
+    const a = g(xi, yi), b = g(xi + 1, yi), c = g(xi, yi + 1), d = g(xi + 1, yi + 1);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  };
+}
+
+// R nuvolosità larga, G chiome (celle), B creste, A grana fine; seconda texture: pendenze delle onde.
+export function creaRumori(THREE) {
+  const r = reticolo(10201), px = new Uint8Array(LATO * LATO * 4), h = new Float32Array(LATO * LATO);
+  const fbm = (x, y, per, ott) => { let v = 0, a = .5, s = 0; for (let o = 0; o < ott; o++) { v += a * r(x * per, y * per, per); s += a; per *= 2; a *= .5; } return v / s; };
+  const celle = 18, punti = [];
+  for (let j = 0; j < celle; j++) for (let i = 0; i < celle; i++) punti.push([(i + .15 + .7 * r(i + .5, j + .5, 64)) / celle, (j + .15 + .7 * r(i + 30.5, j + 7.5, 64)) / celle]);
+  for (let y = 0; y < LATO; y++) for (let x = 0; x < LATO; x++) {
+    const u = x / LATO, v = y / LATO, k = y * LATO + x;
+    const ci = Math.floor(u * celle), cj = Math.floor(v * celle);
+    let d2 = 9;
+    for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) {
+      const p = punti[((cj + b + celle) % celle) * celle + (ci + a + celle) % celle];
+      let dx = Math.abs(p[0] - u), dy = Math.abs(p[1] - v); if (dx > .5) dx = 1 - dx; if (dy > .5) dy = 1 - dy;
+      d2 = Math.min(d2, dx * dx + dy * dy);
+    }
+    const creste = 1 - Math.abs(2 * fbm(u + .31, v + .17, 5, 5) - 1);
+    h[k] = fbm(u, v, 6, 4) * .7 + (1 - Math.abs(2 * r(u * 11, v * 11, 11) - 1)) * .3;
+    px[k * 4] = 255 * Math.max(0, Math.min(1, (fbm(u, v, 4, 5) - .5) * 1.7 + .5));
+    px[k * 4 + 1] = 255 * Math.max(0, 1 - Math.sqrt(d2) * celle * 1.15);
+    px[k * 4 + 2] = 255 * Math.max(0, Math.min(1, (creste - .55) * 2.2));
+    px[k * 4 + 3] = 255 * fbm(u + .5, v + .5, 32, 3);
+  }
+  const on = new Uint8Array(LATO * LATO * 4), f = v => Math.max(0, Math.min(255, 127.5 + v * 127.5 * 9));
+  for (let y = 0; y < LATO; y++) for (let x = 0; x < LATO; x++) {
+    const k = (y * LATO + x) * 4, H = (a, b) => h[((b + LATO) % LATO) * LATO + (a + LATO) % LATO];
+    on[k] = f(H(x + 1, y) - H(x - 1, y)); on[k + 1] = f(H(x, y + 1) - H(x, y - 1)); on[k + 2] = h[k / 4] * 255; on[k + 3] = 255;
+  }
+  const tex = (dati, aniso) => {
+    const t = new THREE.DataTexture(dati, LATO, LATO); t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; t.needsUpdate = true; return t;
+  };
+  return { rumore: tex(px, 1), onde: tex(on, 2), campo: (x, z, s) => fbm(((x / s) % 1 + 1) % 1, ((z / s) % 1 + 1) % 1, 6, 4) };
+}
+
+// Da chiamare subito dopo la creazione del renderer: foschia in profondità e colori meno slavati per tutti i materiali.
+export function preparaColori102(THREE) {
+  const C = THREE.ShaderChunk;
+  // Valgono per ogni pixel della città: niente exp e pow. e^-k con k = 0,972x + 0,378x² come (1 - k/16)^16, scarto massimo 0,02.
+  C.fog_fragment = C.fog_fragment.replace("float fogFactor = smoothstep( fogNear, fogFar, vFogDepth );",
+    "float x102 = max( 0.0, vFogDepth - fogNear * 0.6 ) / fogFar, k102 = max( 0.0, 1.0 - x102 * ( .06075 + .023625 * x102 ) ); k102 *= k102; k102 *= k102; k102 *= k102; k102 *= k102; float fogFactor = 1.0 - k102;");
+  // Saturazione +7 % dentro la matrice finale ACES, già calcolata per ogni pixel: costo zero.
+  C.tonemapping_pars_fragment = C.tonemapping_pars_fragment.replace(/(ACESOutputMat = mat3\()([\s\S]*?)(\n\t\);)/, (_, a, corpo, z) => {
+    const n = corpo.replace(/\/\/.*$/gm, "").match(/-?\d+\.\d+/g).map(Number), col = [];
+    for (let c = 0; c < 9; c += 3) { const v = n.slice(c, c + 3), l = v[0] * .2126 + v[1] * .7152 + v[2] * .0722; col.push(`vec3( ${v.map(q => (q * 1.07 - l * .07).toFixed(6)).join(", ")} )`); }
+    return `${a} ${col.join(", ")} ${z}`;
+  });
+}
+
+// Suddivide la griglia dei monti, la ammorbidisce in quota e aggiunge creste. Sotto i 45 m resta com'era: lì poggiano le casette.
+function geometriaMonti(THREE, vecchia, campo, giri) {
+  const p = vecchia.attributes.position, mappa = new Map(); let V = [], T = [];
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = Math.round(x * 20) + "|" + Math.round(y * 20) + "|" + Math.round(z * 20);
+    if (!mappa.has(k)) { mappa.set(k, V.length); V.push([x, y, z]); }
+    T.push(mappa.get(k));
+  }
+  const liscia = (a, b, v) => { v = Math.max(0, Math.min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
+  for (let g = 0; g < giri; g++) {
+    const lati = new Map(), N = [];
+    const medio = (a, b) => {
+      const k = a < b ? a * 1048576 + b : b * 1048576 + a; let m = lati.get(k);
+      if (m === undefined) { m = V.length; V.push([(V[a][0] + V[b][0]) / 2, (V[a][1] + V[b][1]) / 2, (V[a][2] + V[b][2]) / 2]); lati.set(k, m); }
+      return m;
+    };
+    for (let i = 0; i < T.length; i += 3) { const [a, b, c] = [T[i], T[i + 1], T[i + 2]], d = medio(a, b), e = medio(b, c), f = medio(c, a); N.push(a, d, f, d, b, e, f, e, c, d, e, f); }
+    T = N;
+    // Ammorbidimento: media dei vicini, i bordi aperti restano fermi.
+    const uso = new Map(), somma = V.map(() => [0, 0, 0, 0]);
+    for (let i = 0; i < T.length; i += 3) for (let j = 0; j < 3; j++) { const a = T[i + j], b = T[i + (j + 1) % 3], k = a < b ? a * 1048576 + b : b * 1048576 + a; uso.set(k, (uso.get(k) || 0) + 1); for (const [q, w] of [[a, b], [b, a]]) { const s = somma[q]; s[0] += V[w][0]; s[1] += V[w][1]; s[2] += V[w][2]; s[3]++; } }
+    const bordo = new Set(); for (const [k, n] of uso) if (n < 2) { bordo.add(Math.floor(k / 1048576)); bordo.add(k % 1048576); }
+    V = V.map((v, i) => { const q = liscia(45, 110, v[1]) * .62, s = somma[i]; return bordo.has(i) || !q ? v : [v[0] + (s[0] / s[3] - v[0]) * q, v[1] + (s[1] / s[3] - v[1]) * q, v[2] + (s[2] / s[3] - v[2]) * q]; });
+    if (g === giri - 1) for (let i = 0; i < V.length; i++) {
+      const v = V[i], q = liscia(50, 260, v[1]); if (!q || bordo.has(i)) continue;
+      const c = 1 - Math.abs(2 * campo(v[0], v[2], 1150) - 1), d = campo(v[0] + 400, v[2], 420) - .5;
+      v[1] = Math.max(48, v[1] * (1 + .10 * q) + q * ((c - .72) * 210 + d * 70));
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(V.flat(), 3)); g.setIndex(T); g.computeVertexNormals(); g.computeBoundingSphere();
+  return g;
+}
+
+// Aggiunge codice a un materiale esistente senza perdere le modifiche precedenti.
+function avvolgi(m, chiave, uniformi, fn) {
+  const prima = m.onBeforeCompile, cache = m.customProgramCacheKey;
+  m.onBeforeCompile = function (s, r) { prima?.call(this, s, r); Object.assign(s.uniforms, uniformi); fn(s); };
+  m.customProgramCacheKey = function () { return (cache ? cache.call(this) : "") + "|" + chiave; };
+  m.needsUpdate = true;
+}
+const mondo = (s, nome, conNormale) => {
+  const dich = `varying vec3 ${nome};\n` + (conNormale ? `varying vec3 ${nome}N;\n` : "");
+  s.vertexShader = dich + s.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>
+{ vec4 q102 = vec4( transformed, 1.0 ); vec3 n102 = objectNormal;
+#ifdef USE_INSTANCING
+q102 = instanceMatrix * q102; n102 = mat3( instanceMatrix ) * n102;
+#endif
+${nome} = ( modelMatrix * q102 ).xyz; ${conNormale ? `${nome}N = mat3( modelMatrix ) * n102;` : ""} }`);
+  s.fragmentShader = dich + s.fragmentShader;
+};
+
+// Ridisegna le facciate sulle stesse finestre (la tela notturna resta allineata): vetro più stretto, persiane, cornici.
+// Il canale A dice quanto il colore del muro tinge il punto: prima tingeva anche vetri e cornici.
+function telaFacciata(THREE, mat, L, H, finestre, taglio, fasce) {
+  const src = mat.map?.image, notte = mat.emissiveMap?.image;
+  if (!src?.getContext || !notte?.getContext) return false;
+  const k = src.width / L, nuova = () => { const t = document.createElement("canvas"); t.width = src.width; t.height = src.height; const c = t.getContext("2d", { willReadFrequently: true }); c.scale(k, k); return c; };
+  const c = nuova(), a = nuova(), n = nuova();
+  const dip = (x, y, w, h, col, tinta) => { c.fillStyle = col; c.fillRect(x, y, w, h); if (tinta !== undefined) { const q = Math.round(tinta * 255); a.fillStyle = `rgb(${q},${q},${q})`; a.fillRect(x, y, w, h); } };
+  dip(0, 0, L, H, "#f6f1e6", 1);
+  n.fillStyle = "#000"; n.fillRect(0, 0, L, H);
+  for (const [y, h] of fasce) { dip(0, y, L, h, "#f1ebdf", .3); dip(0, y + h, L, 1.6, "rgba(70,55,45,.22)"); }
+  for (const [x, y, w, h] of finestre) {
+    const v = w * taglio, x0 = x + (w - v) / 2, pw = Math.min(8.5, (w - v) / 2 + (taglio > .6 ? 3.5 : -1));
+    dip(x0 - pw - 1.6, y + 1.2, pw + 1, h + 1.6, "rgba(60,48,42,.28)"); dip(x0 + v + 1.4, y + 1.2, pw + 1.4, h + 1.6, "rgba(60,48,42,.28)");
+    dip(x0 - 2, y - 2.6, v + 4, h + 4, "#f3eee3", .1);
+    dip(x0 - 3.4, y - 4.4, v + 6.8, 2, "#fbf7ee", .1); dip(x0 - 3.4, y - 2.4, v + 6.8, .9, "rgba(60,48,42,.30)");
+    for (const px of [x0 - pw - 1.2, x0 + v + 1.2]) {
+      dip(px, y - .6, pw, h + 1, "#5f7a6c", .22);
+      for (let r = y + 1.6; r < y + h - 1; r += 2.2) dip(px + 1, r, pw - 2, .9, "rgba(28,40,36,.34)");
+      dip(px, y + h * .5 - .8, pw, 1.6, "#6b8778", .22);
+    }
+    c.drawImage(src, x0 * k, y * k, v * k, h * k, x0, y, v, h); n.drawImage(notte, x0 * k, y * k, v * k, h * k, x0, y, v, h);
+    a.fillStyle = "#000"; a.fillRect(x0, y, v, h);
+    dip(x0, y, v, h, "rgba(38,62,84,.26)"); dip(x0, y, v, 2.2, "rgba(20,26,34,.42)"); dip(x0, y, 1.3, h, "rgba(20,26,34,.30)");
+    dip(x0 - 3.6, y + h + 1, v + 7.2, 2.4, "#fbf7ee", .1); dip(x0 - 3.2, y + h + 3.4, v + 6.4, 1.5, "rgba(60,48,42,.32)");
+  }
+  const W = src.width, A = src.height, di = c.getImageData(0, 0, W, A), ma = a.getImageData(0, 0, W, A).data, dati = new Uint8Array(di.data.buffer);
+  for (let i = 0; i < dati.length; i += 4) dati[i + 3] = ma[i];
+  const t = new THREE.DataTexture(dati, W, A), v = mat.map;
+  for (const q of ["wrapS", "wrapT", "anisotropy", "colorSpace"]) t[q] = v[q];
+  t.flipY = v.flipY; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
+  mat.emissiveMap.image = n.canvas; mat.emissiveMap.needsUpdate = true;
+  mat.map = t; v.dispose();
+  return true;
+}
+
+export function installaPaesaggio102(o) {
+  const { THREE, scena, cielo, NOTTE, livello, inverno, neve } = o, bassa = livello === "bassa";
+  const { rumore, onde, campo } = o.rumori || creaRumori(THREE);
+  const cu = cielo.material.uniforms, tempo = { value: 0 }, giorno = NOTTE.uGiorno28 || { value: 1 }, uNeve = { value: neve() }, uCop = { value: .5 };
+  const comuni = { uRum: { value: rumore }, uOnde: { value: onde }, uT102: tempo, uG102: giorno, uCielo: cu.cielo, uOriz: cu.orizzonte, uSole102: cu.sole, uNeve102: uNeve, uCop102: uCop };
+  const testa = "uniform sampler2D uRum, uOnde;\nuniform float uT102, uG102, uNeve102, uCop102;\nuniform vec3 uCielo, uOriz, uSole102;\n";
+  const fatto = { monti: 0, prati: 0 };
+
+  // --- Montagne ---
+  const monti = scena.getObjectByName("Stile 15 · montagne");
+  if (monti) {
+    const g = geometriaMonti(THREE, monti.geometry, campo, livello === "alta" ? 2 : 1);
+    const m = new THREE.MeshLambertMaterial({ name: "stile15-montagne" }); // opache: il materiale con i riflessi costava di più senza differenze visibili
+    m.userData.noPastello = true;
+    avvolgi(m, "monti102", comuni, s => {
+      mondo(s, "vM", true);
+      s.fragmentShader = testa + s.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
+        vec2 p102 = vM.xz + vM.y * vec2( .55, .35 );
+        vec4 a102 = texture2D( uRum, p102 / 1300. ), b102 = texture2D( uRum, p102 / 330. ), c102 = texture2D( uRum, mat2( .80, .60, -.60, .80 ) * p102 / 210. ), e102 = texture2D( uRum, mat2( .39, -.92, .92, .39 ) * ( p102 + b102.rb * 40. ) / 133. );
+        float pend102 = normalize( vMN ).y, q102 = vM.y + ( a102.r - .5 ) * 130. + ( b102.r - .5 ) * 60.;
+        vec3 prato102 = mix( vec3( .17, .26, .095 ), vec3( .29, .36, .15 ), b102.r );
+        vec3 bosco102 = mix( vec3( .035, .085, .03 ), vec3( .125, .19, .075 ), max( c102.g, e102.g ) * .45 + b102.r * .30 + a102.r * .22 );
+        vec3 alpe102 = mix( vec3( .23, .27, .10 ), vec3( .34, .34, .16 ), b102.r );
+        float strati102 = texture2D( uRum, vec2( vM.y / 90. + b102.r * .5, ( vM.x + vM.z ) / 900. ) ).r;
+        vec3 roccia102 = mix( vec3( .20, .19, .185 ), vec3( .47, .44, .40 ), strati102 * .6 + b102.b * .4 );
+        vec3 col102 = mix( prato102, bosco102, smoothstep( 12., 48., q102 ) * smoothstep( .30, .50, a102.r * .8 + b102.r * .45 ) );
+        col102 = mix( col102, alpe102, smoothstep( 290., 370., q102 ) );
+        float r102 = max( smoothstep( 400., 500., q102 ), smoothstep( .74, .60, pend102 + ( b102.b - .5 ) * .12 ) * smoothstep( 70., 190., vM.y ) );
+        col102 = mix( col102, roccia102, r102 );
+        float nevi102 = smoothstep( -30., 45., q102 - mix( 560., 330., uNeve102 ) ) * smoothstep( .42, .66, pend102 + ( b102.r - .5 ) * .25 );
+        col102 = mix( col102, vec3( .86, .90, .95 ), nevi102 );
+        ${bassa ? "" : `// Rilievo: differenza verso il sole. Con dFdx si vedeva una trama a quadretti. Canale R: le chiome (G) sono su griglia e fanno una stuoia.
+        { vec2 o102 = normalize( uSole102.xz + vec2( .001 ) ) * 9.;
+          float d102 = mix( ( c102.r - texture2D( uRum, mat2( .80, .60, -.60, .80 ) * ( p102 + o102 ) / 210. ).r ) * 1.5, ( b102.b - texture2D( uRum, ( p102 + o102 ) / 330. ).b ) * 2.6, r102 );
+          col102 *= clamp( 1. + d102 * ( 1. - nevi102 * .7 ) * smoothstep( 25., 70., vM.y ), .55, 1.5 ); }`}
+        diffuseColor.rgb = col102;`);
+    });
+    NOTTE.registraEnv?.(m);
+    monti.geometry = g; monti.material = m; fatto.monti = g.index.count / 3;
+  }
+
+  // --- Acqua: colore per profondità, riflesso del cielo, scintille e schiuma a riva. Di notte resta quella di prima. ---
+  const lago = scena.getObjectByName("Lungolago · acqua");
+  // Di giorno il riflesso dell'ambiente del materiale verrebbe sostituito: si salta, ed è la parte più pesante dell'acqua.
+  if (lago) avvolgi(lago.material, "acqua102", comuni, s => {
+    s.fragmentShader = testa + s.fragmentShader.replace("#include <lights_fragment_maps>", `if ( uG102 < .999 ) {
+      #include <lights_fragment_maps>
+      }`).replace("#include <opaque_fragment>", `
+      if ( uG102 > .001 ) {
+        vec3 aC = cameraPosition - vAcqua15; float d102 = length( aC ); vec3 V = aC / d102; vec2 w = vAcqua15.xz;
+        vec2 s1 = texture2D( uOnde, w / 23. + vec2( .021, .013 ) * uT102 ).rg - .5;
+        vec3 larga = texture2D( uOnde, w.yx / 61. - vec2( .009, .012 ) * uT102 ).grb; vec2 s2 = larga.xy - .5;
+        vec4 lento = texture2D( uRum, w / 520. + uT102 * .0008 ); vec2 s3 = ( lento.gb - vec2( .35, .3 ) ) * .22;
+        vec2 pe = s1 * .55 * smoothstep( 420., 40., d102 ) + s2 * .6 * smoothstep( 1300., 150., d102 ) + s3 * .5;
+        vec3 n = normalize( vec3( -pe.x * .42, 1., -pe.y * .42 ) );
+        float nv = max( dot( n, V ), .02 ), rd = max( 0., 1. - nv ), F = .03 + .52 * rd * rd * rd * rd * sqrt( rd );
+        vec3 R = reflect( -V, n ); R.y = abs( R.y );
+        vec3 rif = mix( mix( uOriz, uCielo, .45 ), uCielo, smoothstep( 0., .45, R.y ) );
+        float prof = texture2D( uProfondita15, w / 1400. + .5 ).r, chiazza = lento.r;
+        prof = clamp( prof + ( chiazza - .5 ) * .18 * smoothstep( .05, .3, prof ), 0., 1. );
+        vec3 corpo = mix( vec3( .070, .33, .34 ), vec3( .012, .155, .245 ), smoothstep( .02, .34, prof ) );
+        corpo = mix( corpo, vec3( .006, .072, .155 ), smoothstep( .28, 1., prof ) );
+        corpo *= .84 + .32 * chiazza + ( s1.x + s2.y ) * .30;
+        float ombra = clamp( luminance( reflectedLight.directDiffuse ) / max( .001, luminance( diffuseColor.rgb ) * .55 ), .55, 1. );
+        vec3 c = mix( corpo * ombra, rif, F );
+        vec3 H = normalize( V + normalize( uSole102 ) );
+        float sc = max( dot( n, H ), 0. ); sc *= sc; sc *= sc; sc *= sc; sc *= sc; sc *= sc; float s32 = sc; sc *= sc; sc *= sc; c += vec3( 1., .90, .72 ) * sc * sc * sc * s32 * 2.4; // potenza 416
+        float gr = texture2D( uRum, w / 17. + vec2( .006, -.004 ) * uT102 ).a, onda = .5 + .5 * sin( prof * 150. - uT102 * .55 + chiazza * 9. );
+        float sch = smoothstep( .10, .0, prof ) * smoothstep( .48, .66, gr * .72 + onda * .30 );
+        sch += smoothstep( .74, .80, larga.z ) * smoothstep( .52, .62, gr ) * .35 * smoothstep( 700., 120., d102 );
+        c = mix( c, vec3( .86, .93, .93 ), clamp( sch, 0., 1. ) * .72 );
+        outgoingLight = mix( outgoingLight, c, uG102 );
+      }
+      #include <opaque_fragment>`);
+  });
+
+  // --- Nuvole: più soffici, base piatta, chiare sopra e azzurrine sotto ---
+  const nuvole = scena.getObjectByName("Stile 15 · nuvole");
+  if (nuvole) {
+    const parti = [], seg = livello === "alta" ? [16, 11] : [10, 7];
+    for (const [r, x, y, z] of [[1.25, 0, .55, 0], [1.0, -1.25, .3, .1], [1.05, 1.2, .35, -.1], [.75, -2.2, .05, 0], [.72, 2.2, .1, .1], [.85, .55, 1.0, .25], [.7, -.65, .95, -.3], [.75, -.5, .1, .85], [.72, .8, .1, -.85], [.5, -2.85, -.1, .15], [.5, 2.85, -.08, -.1]])
+      parti.push(new THREE.SphereGeometry(r, seg[0], seg[1]).translate(x, y, z));
+    const g = o.unisci(parti), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) if (p.getY(i) < -.12) p.setY(i, -.12 + (p.getY(i) + .12) * .16);
+    g.setAttribute("color", new THREE.Float32BufferAttribute(new Float32Array(p.count * 3).fill(1), 3)); g.computeBoundingSphere();
+    nuvole.geometry = g; nuvole.computeBoundingSphere?.();
+    avvolgi(nuvole.material, "nuvole102", comuni, s => {
+      mondo(s, "vN", true);
+      s.fragmentShader = testa + s.fragmentShader.replace("#include <opaque_fragment>", `
+        { vec3 n = normalize( vNN ); float su = n.y * .55 + dot( n, normalize( uSole102 ) ) * .5 + ( texture2D( uRum, ( vN.xz + vN.y ) / 60. ).r - .5 ) * .35;
+          vec3 c = mix( mix( uCielo, vec3( .72, .79, .88 ), .72 ), vec3( 1.25, 1.21, 1.14 ), smoothstep( -.45, .6, su ) ) * diffuse;
+          outgoingLight = mix( outgoingLight, c, uG102 ); }
+        #include <opaque_fragment>`);
+    });
+  }
+
+  // --- Cielo: veli e cumuli lontani, una sola lettura doppia e solo dove si vede il cielo ---
+  if (!cielo.userData.p102) {
+    cielo.userData.p102 = true; Object.assign(cu, { uRum: comuni.uRum, uT102: tempo, uCop102: uCop });
+    const f = cielo.material;
+    f.fragmentShader = "uniform sampler2D uRum;\nuniform float uT102, uCop102;\n" + f.fragmentShader.replace("if (caldo > 0.001) {", `if ( v.y > .015 ) {
+          vec2 q = v.xz / ( v.y + .16 );
+          float d = texture2D( uRum, q * .085 + vec2( .0011, .0004 ) * uT102 ).r * .66 + texture2D( uRum, q * .31 + vec2( .0021, .001 ) * uT102 ).r * .34;
+          float nb = smoothstep( .60 - uCop102 * .16, .80 - uCop102 * .10, d ) * smoothstep( .015, .16, v.y ) * .85;
+          vec3 bianco = mix( mix( orizzonte, vec3( 1. ), .72 ), orizzonte * .86, smoothstep( .74, .95, d ) );
+          c = mix( c, mix( bianco, c * 1.5 + .006, uNotte ), nb * mix( 1., .5, uNotte ) );
+        }
+        if (caldo > 0.001) {`);
+    f.needsUpdate = true;
+  }
+
+  // --- Prati: macchie morbide al posto del verde uniforme ---
+  const visti = new Set();
+  scena.traverse(q => {
+    const m = q.isMesh && !Array.isArray(q.material) ? q.material : null;
+    if (!m || visti.has(m) || !m.isMeshStandardMaterial || !/^(erba|prati|lago-prato|stile15-costa17|prato|quartieri-prato)/.test(m.name || "")) return;
+    visti.add(m); fatto.prati++;
+    avvolgi(m, "prati102", comuni, s => {
+      mondo(s, "vP");
+      s.fragmentShader = testa + s.fragmentShader.replace("#include <opaque_fragment>", `
+        { float a = texture2D( uRum, vP.xz / 190. ).r, f = 0.; vec4 g102 = texture2D( uRum, vP.xz / 37. ); float b = g102.r; f = g102.a;
+          float v = dot( diffuseColor.rgb, vec3( -1., 2., -1. ) );
+          vec3 t = mix( vec3( .66, .80, .62 ), vec3( .98, .96, .80 ), a * .55 + b * .45 ) * ( .90 + .22 * f );
+          outgoingLight *= mix( vec3( 1. ), t, smoothstep( .02, .12, v ) ); }
+        #include <opaque_fragment>`);
+    });
+  });
+  // --- Palazzi, asfalto e alberi: un materiale condiviso per famiglia, nessun triangolo in più ---
+  const griglia = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) griglia.push([c * 64 + 12, r * 64 + 12, 40, 44]);
+  const muri = {
+    facciate: [256, 256, griglia, .5, [0, 1, 2, 3].map(r => [r * 64, 3])],
+    "muri-case": [128, 192, [[14, 24], [52, 24], [90, 24], [14, 114], [90, 114]].map(q => [...q, 24, 38]), .68, [[92, 5], [178, 14]]]
+  };
+  const fatti = new Set();
+  scena.traverse(q => {
+    const m = q.isMesh && !Array.isArray(q.material) ? q.material : null;
+    if (!m || fatti.has(m)) return;
+    fatti.add(m);
+    if (muri[m.name] && telaFacciata(THREE, m, ...muri[m.name])) {
+      fatto.muri = (fatto.muri || 0) + 1;
+      avvolgi(m, "muri102", comuni, s => {
+        mondo(s, "vF");
+        s.fragmentShader = testa + s.fragmentShader.replace("#include <map_fragment>", "vec4 tela102 = texture2D( map, vMapUv ); diffuseColor.rgb *= tela102.rgb;")
+          .replace("#include <color_fragment>", `diffuseColor.rgb *= mix( vec3( 1. ), vColor.rgb, tela102.a );
+          { float i102 = texture2D( uRum, vec2( vF.x + vF.z, vF.y * 1.6 ) / 21. ).r;
+            diffuseColor.rgb *= ( 1. + ( i102 - .5 ) * .16 * tela102.a ) * mix( .74, 1., smoothstep( .1, 1.7, vF.y ) ); }`);
+      });
+    } else if (m.name === "asfalto") m.color.set(0x62646b);
+    else if (/^(alberi23|rotonde30-chioma89|lago-chiome)/.test(m.name || "")) {
+      fatto.alberi = (fatto.alberi || 0) + 1;
+      avvolgi(m, "alberi102", comuni, s => {
+        // Chioma più larga del 16 % attorno al tronco: si spostano solo i vertici verdi, uguali su facce vicine.
+        s.vertexShader = s.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
+        #if defined( USE_INSTANCING ) && defined( USE_COLOR )
+          transformed.xz *= 1. + .16 * smoothstep( .02, .12, dot( color.rgb, vec3( -1., 2., -1. ) ) );
+        #endif`);
+        mondo(s, "vA", true);
+        s.fragmentShader = testa + s.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
+        { float v = smoothstep( .02, .12, dot( diffuseColor.rgb, vec3( -1., 2., -1. ) ) ), su = normalize( vAN ).y * .5 + .5;
+          float fo = texture2D( uRum, ( vA.xz + vA.y * vec2( .7, -.5 ) ) / 5.2 ).g;
+          diffuseColor.rgb *= mix( vec3( 1. ), mix( vec3( .50, .62, .60 ), vec3( 1.20, 1.12, .84 ), su * .62 + fo * .38 ), v ); }`);
+      });
+    }
+  });
+  return { fatto, tempo, aggiorna(t, coperto) { tempo.value = t; uNeve.value = neve(); uCop.value = .35 + .65 * coperto; } };
+}
