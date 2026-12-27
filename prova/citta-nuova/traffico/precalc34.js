@@ -8,6 +8,9 @@ export async function firma34(testo) {
   const b=await crypto.subtle.digest('SHA-256',typeof testo==='string'?new TextEncoder().encode(testo):testo);
   return Array.from(new Uint8Array(b),n=>n.toString(16).padStart(2,'0')).join('');
 }
+// 104: posizioni a 0,5 mm e direzioni a 1/256: differenze invisibili, meno MB da scaricare.
+const PASSI104={position:2048,normal:256,color:1024,uv:4096};
+function arrotonda104(nome,a){const q=PASSI104[nome];return q&&a instanceof Float32Array?a.map(v=>Math.round(v*q)/q):a;}
 export function codifica34(cache) {
   const buffers=[],meta={versione:34,firma:cache.firma,profilo:cache.profilo,domande:{},geometrie:{}};
   let offset=0;
@@ -15,7 +18,7 @@ export function codifica34(cache) {
   for(const [k,v] of cache.domande)meta.domande[k]={larghezza:v.larghezza,input:put(new Float64Array(v.input)),valori:put(new Uint8Array(v.valori))};
   for(const [k,g] of cache.geometrie){
     const a={attributi:{},indice:g.index?put(g.index.array):null};
-    for(const [nome,v] of Object.entries(g.attributes))a.attributi[nome]={...put(v.array),itemSize:v.itemSize,normalized:v.normalized};
+    for(const [nome,v] of Object.entries(g.attributes))a.attributi[nome]={...put(arrotonda104(nome,v.array)),itemSize:v.itemSize,normalized:v.normalized};
     meta.geometrie[k]=a;
   }
 // --- citta-nuova-38 codifica-dati inizio ---

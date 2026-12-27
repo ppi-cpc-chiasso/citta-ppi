@@ -1719,7 +1719,7 @@ const PRECALC_CODICE_VER = "2026-12-19-ritocchi52";
 // 23.12.2026: la città nuova già calcolata (8 MB) si scarica subito, mentre il PC prepara il resto; prima partiva a metà avvio.
 const ANTICIPO90 = new Map();
 // 102: la pubblicazione scrive qui {cartella:"m-<impronta>/", file:[...]}. L'impronta copre il contenuto di tutti i moduli.
-const MODULI102 = {"cartella":"m-3a71ceef07/","file":["accessi42.js","ambiente58.js","arredo-segnaletica.js","auto56.js","bivi49.js","bivi68.js","ciclabile42b.js","curve32.js","curve49c.js","edifici44.js","incroci.js","interni41.js","laghetto99.js","motore.js","negozi76.js","negozi93.js","ospedale49b.js","paesaggio102.js","palazzi50.js","parcheggi42.js","pedoni-bici.js","piste-mobilita.js","poligoni39.js","pr56.js","precalc34.js","raccordi70.js","rete.js","riva45.js","rotonde.js","segnaletica.js","segnaletica56.js","segnaletica69.js","servizio-bus.js","sottopassi51.js","stadio75.js","viabilita32.js","viabilita35.js","viabilita39.js","vialetti56.js","vicino94.js"]};
+const MODULI102 = {"cartella":"m-e5a2b7261f/","file":["accessi42.js","ambiente58.js","arredo-segnaletica.js","auto56.js","bivi49.js","bivi68.js","ciclabile42b.js","curve32.js","curve49c.js","edifici44.js","incroci.js","interni41.js","laghetto99.js","motore.js","negozi76.js","negozi93.js","ospedale49b.js","paesaggio102.js","palazzi50.js","parcheggi42.js","pedoni-bici.js","piste-mobilita.js","poligoni39.js","pr56.js","precalc34.js","raccordi70.js","rete.js","riva45.js","rotonde.js","segnaletica.js","segnaletica56.js","segnaletica69.js","servizio-bus.js","sottopassi51.js","stadio75.js","viabilita32.js","viabilita35.js","viabilita39.js","vialetti56.js","vicino94.js"]};
 if (CITTA_NUOVA && !window.__PRECALC_NUOVA34_CATTURA && typeof DecompressionStream === "function") try {
   const base = window.__TRAFFICO_BASE ? new URL("precalc35/", window.__TRAFFICO_BASE) : new URL("precalc35/", new URL("prova/citta-nuova/traffico/", document.baseURI));
   const mese = dataInverno().getMonth();
@@ -1785,6 +1785,25 @@ const PRECALC = (() => {
     for (let i = 0; i < 16; i++) h = fnvF32(e[i], h);
     return (h >>> 0).toString(16).padStart(8, "0");
   };
+  // 104: Chrome e Node possono differire nell'ultima cifra di un vertice: l'impronta cambiava e a ogni avvio si rifacevano
+  // rampe, auto lontane e gruppi già pronti. Con le somme dei campioni si riconosce la stessa geometria (stessi triangoli e
+  // stesso ingombro entro due millimetri)
+  // e si riprende l'impronta registrata nel file.
+  const riconosci104 = (firma, famiglia, somme) => {
+    if (cattura) { (cattura.firme104 ||= {})[firma] = [famiglia, ...somme.map(v => Math.round(v * 1000) / 1000)]; return firma; }
+    const note = stato.manifest?.firme104;
+    if (!note || note[firma]) return firma;
+    if (!stato.famiglie104) {
+      stato.famiglie104 = new Map();
+      for (const [f, v] of Object.entries(note)) { const k = stato.famiglie104.get(v[0]); if (k) k.push([f, v]); else stato.famiglie104.set(v[0], [[f, v]]); }
+    }
+    for (const [f, v] of stato.famiglie104.get(famiglia) || []) {
+      let uguale = true;
+      for (let i = 0; i < somme.length && uguale; i++) uguale = Math.abs(v[i + 1] - somme[i]) <= (i < 6 ? .002 : i < 10 ? .12 : .06);
+      if (uguale) return f;
+    }
+    return firma;
+  };
   // Firma dei triangoli invariante rispetto a geometria indicizzata o non-indicizzata.
   stato.firmaTriangoliGeo = geo => {
     if (!geo?.attributes?.position) return "empty";
@@ -1804,15 +1823,18 @@ const PRECALC = (() => {
     const stepTri = Math.max(1, Math.floor(nTri / 256));
     const pArr = pos.array;
     const cAttr = geo.attributes.color, cArr = cAttr ? cAttr.array : null, cSz = cAttr ? cAttr.itemSize : 0;
+    let sx = 0, sy = 0, sz = 0, sp = 0, cr = 0, cg = 0, cb = 0;
     const sampleTri = t => {
-      const b = t * 3;
+      const b = t * 3, peso = (t * 0.618034) % 1;
       for (let k = 0; k < 3; k++) {
         const vi = ix ? ix.getX(b + k) : (b + k);
         const o = vi * pos.itemSize;
         h1 = fnvF32(pArr[o], h1); h1 = fnvF32(pArr[o + 1], h1); h1 = fnvF32(pArr[o + 2], h1);
+        sx += pArr[o]; sy += pArr[o + 1]; sz += pArr[o + 2]; sp += (pArr[o] + pArr[o + 1] * 2 + pArr[o + 2] * 3) * peso * (k + 1) / 6;
         if (cArr) {
           const co = vi * cSz;
           h2 = fnvF32(cArr[co], h2); h2 = fnvF32(cArr[co + 1], h2); h2 = fnvF32(cArr[co + 2], h2);
+          cr += cArr[co] * peso; cg += cArr[co + 1] * peso; cb += cArr[co + 2] * peso;
         }
         h2 = Math.imul(h2 ^ u32Tmp[0], 0x5bd1e995) + 0x165667b1 | 0;
       }
@@ -1824,7 +1846,10 @@ const PRECALC = (() => {
     }
     const dr = geo.drawRange;
     if (dr && (dr.start !== 0 || dr.count !== Infinity)) h1 = fnvStr("dr:" + dr.start + ":" + dr.count, h1);
-    return nIdx + ":" + (h1 >>> 0).toString(16).padStart(8, "0") + (h2 >>> 0).toString(16).padStart(8, "0");
+    const firma = nIdx + ":" + (h1 >>> 0).toString(16).padStart(8, "0") + (h2 >>> 0).toString(16).padStart(8, "0");
+    if (!bb || bb.isEmpty()) return firma;
+    const famiglia = schema + "|" + nIdx + "|" + (geo.groups || []).map(gr => gr.start + ":" + gr.count + ":" + gr.materialIndex).join(",") + "|" + (dr ? dr.start + ":" + dr.count : "");
+    return riconosci104(firma, fnvStr(famiglia), [bb.min.x, bb.min.y, bb.min.z, bb.max.x, bb.max.y, bb.max.z, sx, sy, sz, sp, cr, cg, cb]);
   };
   stato.firmaAperture = aperture => {
     let h = 2166136261;
@@ -2491,7 +2516,7 @@ const PAESAGGIO102 = { modulo: null, vivo: null };
 if (!LEGGERA && !/[?&]paesaggio=vecchio\b/.test(location.search)) {
   try {
     const baseTraffico = window.__TRAFFICO_BASE || new URL("prova/citta-nuova/traffico/", document.baseURI).href;
-    PAESAGGIO102.modulo = await import(baseTraffico + "m-3a71ceef07/paesaggio102.js");
+    PAESAGGIO102.modulo = await import(baseTraffico + "m-e5a2b7261f/paesaggio102.js");
     PAESAGGIO102.modulo.preparaColori102(_0x2c0457);
   } catch (e) { console.warn("paesaggio", e); }
 }
@@ -2895,6 +2920,9 @@ function aggiornaAlberiLontani() {
   for (const o of cambiati) { o.instanceMatrix.needsUpdate = true; o.computeBoundingSphere(); }
 }
 function solidiInStrada() {
+  // 104: le carreggiate a ±28, ±84 e ±140 esistono solo in City Lab 1. In City Lab 2 questo controllo toglieva
+  // 195 oggetti buoni (alberi, siepi, porte e l'acqua di due fontane): lì ci pensa la rete stradale nuova.
+  if (CITTA_NUOVA) return 0;
   const m = new _0x2c0457.Matrix4(), v = new _0x295fe7(), zero = new _0x2c0457.Matrix4().makeScale(0, 0, 0);
   const inStrada = (x, z) => Math.abs(x) < 145 && Math.abs(z) < 145 && _0x4f3912.some(c => Math.abs(x - c) < 4.6 || Math.abs(z - c) < 4.6);
   let tolti = 0;
@@ -8064,9 +8092,26 @@ function vAuto(tipo, colore) {
   });
   return { v, o, forma, surf, oCorpo }; // PATCH 04.12 (compito 116b)
 }
+// 104: ogni modello si costruisce una volta sola; le auto uguali ne ricevono una copia con la propria vernice.
+// (Prima all'avvio si ricostruivano da zero 26-40 auto di soli 5 tipi.)
+const MODELLI_AUTO104 = new Map();
 function V_auto(tipo, colore) {
-  const { v, o } = vAuto(tipo, colore);
-  return v.fatto(o.L, o.W);
+  const chiave = tipo + (vBasso() ? "|b" : "|a"), pronto = MODELLI_AUTO104.get(chiave);
+  if (pronto) {
+    const tinta = vVernice(colore), copia = pronto.modello.clone(true), ud = pronto.ud;
+    copia.traverse(o => { if (o.isMesh) { o.geometry = o.geometry.clone(); if (o.material === pronto.tinta) o.material = tinta; } });
+    copia.userData = { ...ud, piantaOmbra: [...ud.piantaOmbra], wheels: ud.wheels.map((w, i) => ({ p: copia.children[pronto.ruote[i]], r: w.r })) };
+    _0x51bee6.add(copia);
+    return copia;
+  }
+  const { v, o } = vAuto(tipo, colore), g = v.fatto(o.L, o.W);
+  // Il modello di riserva è una copia: chi riceve la prima auto può modificarla senza toccarlo.
+  // clone() copia userData passando dal testo JSON, ruote e geometrie comprese: lo si stacca prima.
+  const ud = g.userData; g.userData = {};
+  const modello = g.clone(true); g.userData = ud;
+  modello.traverse(x => { if (x.isMesh) x.geometry = x.geometry.clone(); });
+  MODELLI_AUTO104.set(chiave, { modello, ud: { ...ud }, tinta: vVernice(colore), ruote: g.userData.wheels.map(w => g.children.indexOf(w.p)) });
+  return g;
 }
 // PATCH 04.12 (compito 116b): SUV compatto Polizia cantonale ticinese (senza loghi di marca); sei mesh anche con i due agenti e le ruote animate.
 function V_polizia() {
@@ -11161,9 +11206,9 @@ const LAGHETTO99 = { modulo: null, attesa: null, vecchio: null, vivo: null };
 const NEGOZI98 = { moduli: null, ci: [], attesa: null, agg: null, notte: null };
 if (!CITTA_NUOVA) {
   const baseTraffico = window.__TRAFFICO_BASE ? window.__TRAFFICO_BASE : new URL("prova/citta-nuova/traffico/", document.baseURI).href;
-  NEGOZI98.attesa = Promise.all([import(baseTraffico + "m-3a71ceef07/negozi76.js"), import(baseTraffico + "m-3a71ceef07/interni41.js")])
+  NEGOZI98.attesa = Promise.all([import(baseTraffico + "m-e5a2b7261f/negozi76.js"), import(baseTraffico + "m-e5a2b7261f/interni41.js")])
     .then(([negozi, interni]) => { NEGOZI98.moduli = { negozi, interni }; }, e => console.warn("negozi del laboratorio", e));
-  LAGHETTO99.attesa = import(baseTraffico + "m-3a71ceef07/laghetto99.js").then(m => { LAGHETTO99.modulo = m; }, e => console.warn("laghetto", e));
+  LAGHETTO99.attesa = import(baseTraffico + "m-e5a2b7261f/laghetto99.js").then(m => { LAGHETTO99.modulo = m; }, e => console.warn("laghetto", e));
 }
 // PATCH 11.12 (Intel): un solo canvas e URL per logo, condivisi da texture, schede e Riepilogo.
 // Gli URL restano validi per tutta la pagina, anche quando il Riepilogo viene ricostruito.
@@ -13627,6 +13672,7 @@ function creaAcque36(T, merge, posizioni, parent) {
   const limiti=new T.Box3();for(const f of posizioni){limiti.expandByPoint(new T.Vector3(f.x-4.35*f.sx,f.y,f.z-4.35*f.sx));limiti.expandByPoint(new T.Vector3(f.x+4.35*f.sx,f.y+5.6*f.sy,f.z+4.35*f.sx));}
   geo.boundingBox=limiti;geo.boundingSphere=limiti.getBoundingSphere(new T.Sphere());
   for(const [o,nome] of [[acque,'superfici'],[veli,'veli'],[spruzzi,'getti']]){
+    if(nome==='superfici'&&typeof leggero104==='function')leggero104(o,90,()=>semplificaDistanza137(superficie,.7),"quota");
     o.name='36: acqua fontane '+nome;o.userData.fontana125=true;o.castShadow=false;o.receiveShadow=false;parent.add(o);
   }
   acque.computeBoundingSphere();veli.computeBoundingSphere();
@@ -19970,8 +20016,18 @@ function completaPorto95() {
   // Auto parcheggiate: stessi modelli delle auto in strada.
   {
     const G = P.creaAccVC(), tipi = ["compatta", "suv", "berlina", "station"], tinte = ["#e9e7e1", "#30353b", "#8d2f2b", "#33567c", "#9aa1a6", "#d9d2c0"];
-    P.stalli.forEach(([x, z, a]) => { if (rnd() < .4) return; const g = geometriaAutoParcheggio127(tipi[Math.floor(rnd() * 4)]).clone(), c = g.attributes.color, t = new C.Color(tinte[Math.floor(rnd() * 6)]); for (let i = 0; i < c.count; i++) if (c.getX(i) > .99 && c.getY(i) > .99 && c.getZ(i) > .99) c.setXYZ(i, t.r, t.g, t.b); g.rotateY(a); g.translate(x, .33, z); G.aggiungiRaw(g); B.solidi.push({ x0: x - 1, x1: x + 1, z0: z - 2.2, z1: z + 2.2, top: 1.7, box: 1, lungolagoBaia: true }); });
-    posa("Porto 95: auto del parcheggio", G, true, mat(.45, .1));
+    P.stalli.forEach(([x, z, a]) => { if (rnd() < .4) return; const tipo104 = tipi[Math.floor(rnd() * 4)], g = geometriaAutoParcheggio127(tipo104).clone(), c = g.attributes.color, t = new C.Color(tinte[Math.floor(rnd() * 6)]); (P.auto104 ||= []).push([tipo104, t, a, x, z]); for (let i = 0; i < c.count; i++) if (c.getX(i) > .99 && c.getY(i) > .99 && c.getZ(i) > .99) c.setXYZ(i, t.r, t.g, t.b); g.rotateY(a); g.translate(x, .33, z); G.aggiungiRaw(g); B.solidi.push({ x0: x - 1, x1: x + 1, z0: z - 2.2, z1: z + 2.2, top: 1.7, box: 1, lungolagoBaia: true }); });
+    const auto95 = posa("Porto 95: auto del parcheggio", G, true, mat(.45, .1));
+    // 104: da lontano lo stesso parcheggio con i modelli leggeri (231.000 triangoli visti dall'alto erano sprecati).
+    if (auto95) leggero104(auto95, 60, function* () {
+      const pezzi = [];
+      for (const [tipo, t, a, x, z] of P.auto104) {
+        const g = autoLeggera104(tipo).clone(), c = g.attributes.color;
+        for (let i = 0; i < c.count; i++) if (c.getX(i) > .99 && c.getY(i) > .99 && c.getZ(i) > .99) c.setXYZ(i, t.r, t.g, t.b);
+        g.rotateY(a); g.translate(x, .33, z); pezzi.push(g); yield;
+      }
+      const g = mergeGeometries(pezzi, false); pezzi.forEach(q => q.dispose()); return g;
+    });
   }
   // Bagnanti: i cittadini di City Lab in costume, fermi sui lettini, in piedi sulla riva, in acqua e in piscina.
   P.estate = posa("Porto 95: ombrelloni e lettini", P.vcEstate, true);
@@ -23484,7 +23540,7 @@ function _0x1d80d8(_0x17ce7c) {
         const bambino = /^bambin/.test(p.kind || "");
         const aCasa = p !== _0x395812.follow && (bambino ? _0x3c5d3b > .5 : _0x3c5d3b > .05 && (p.__casa ??= Math.random()) < .7 * _0x3c5d3b);
         p.aCasaLogica = aCasa;
-        p.body.visible = !aCasa && Math.hypot(pos.x - _0x457c5f.x, pos.y - _0x457c5f.y, pos.z - _0x457c5f.z) <= _0x506496.farD;
+        p.body.visible = !aCasa && Math.hypot(pos.x - _0x457c5f.x, pos.y - _0x457c5f.y, pos.z - _0x457c5f.z) <= _0x506496.farD * (p.bikeG && DISTANZA_CITTA.pronto ? 3 : 1);
         if (p.bikeG) p.bikeG.visible = p.body.visible;
       }
       continue;
@@ -23506,7 +23562,7 @@ function _0x1d80d8(_0x17ce7c) {
     // i bambini di notte sono tutti a casa; i meccanici dell'officina seguono l'orario del garage
     const bambino = /^bambin/.test(_0x6d7684.kind || "");
     const aCasa = _0x6d7684.famigliaBici ? _0x3c5d3b > .5 : !_0x6d7684.turnoNegozio && !_0x6d7684.officinaGestita && !_0x6d7684.negozioGestito && !_0x6d7684.mercatoGestito && _0x6d7684 !== _0x395812.follow && (bambino ? _0x3c5d3b > 0.5 : _0x3c5d3b > 0.05 && (_0x6d7684.__casa ??= Math.random()) < 0.7 * _0x3c5d3b);
-    const _0x19d565 = _0x6d7684 !== _0x395812.follow && (_0x4dc081 > (_0x5bbe6d === "bassa" ? Math.min(120, _0x506496.farD) : _0x506496.farD) || aCasa);
+    const _0x19d565 = _0x6d7684 !== _0x395812.follow && (_0x4dc081 > (_0x5bbe6d === "bassa" ? Math.min(120, _0x506496.farD) : _0x506496.farD) * (_0x6d7684.bikeG && DISTANZA_CITTA.pronto ? 3 : 1) || aCasa);
     if (_0x6d7684.body.visible === _0x19d565) {
       _0x6d7684.body.visible = !_0x19d565;
       // PATCH 04.12 (compito 117): anche in media/alta non ricalcolare scheletri nascosti.
@@ -27527,6 +27583,7 @@ function creaAutoSvago123() {
   });
   modello.removeFromParent();modello.traverse(o=>{if(o.isMesh)o.geometry.dispose();});
   P.autoMesh=new C.InstancedMesh(mergeGeometries(parti,false),new C.MeshLambertMaterial({vertexColors:true}),n);parti.forEach(g=>g.dispose());
+  leggero104(P.autoMesh,60,()=>autoLeggera104("compatta",false));
   P.autoMesh.name="123: auto degli spettatori";P.autoMesh.instanceMatrix.setUsage(C.DynamicDrawUsage);P.autoMesh.castShadow=false;
   // 101: sfera e box fissi prudenti su parcheggi cinema/stadio e raccordi (anche Leggera), senza ombre proiettate
   P.autoMesh.boundingBox=new C.Box3(new C.Vector3(-372,0,-245),new C.Vector3(-132,3,-132));
@@ -27634,6 +27691,66 @@ function aggiornaAutoSvago123(dt,iniziale=false) {
 // ---------- PATCH 04.12 (compito 112): cinema e stadio, casualità e risorse locali ----------
 // PATCH 07.12 (compito 127): prototipi V_auto condivisi, colori/materiali cotti come nelle auto istanziate del 123/125.
 const AUTO_PARCHEGGIO127 = new Map();
+// 104: modelli leggeri per ciò che è lontano. Le auto parcheggiate, i residenti, le fontane e il battello erano sempre
+// disegnati con tutti i dettagli, anche visti dall'alto dove un'auto è larga pochi punti. La versione leggera si prepara
+// a città già visibile, a piccoli passi, e si scambia appena prima del disegno secondo la distanza dalla telecamera.
+const LEGGERI104 = { voci: [], auto: new Map(), avviato: false, punto: null };
+function leggero104(mesh, dist, crea, mobile = false) {
+  LEGGERI104.voci.push({ mesh, dist, mobile, vicino: mesh.geometry, lontano: null, box: null, crea: crea || (() => semplificaDistanza137(mesh.geometry, .24)) });
+}
+// Sagoma pulita dal profilo vero del tipo (scocca, vetri inclinati, tetto in tinta, ruote e luci): ~130 triangoli
+// contro 8.700. Muso verso +x come V_auto; `stallo` la gira come geometriaAutoParcheggio127.
+function autoLeggera104(tipo, stallo = true, tinta = null) {
+  const nome = tipo + stallo + (tinta || ""); if (LEGGERI104.auto.has(nome)) return LEGGERI104.auto.get(nome);
+  const C = _0x2c0457, T = V_TIPI[tipo], w = T.W / 2, pos = [], col = [];
+  const TINTA = tinta ? new C.Color(tinta).toArray() : [1, 1, 1], VETRO = [.024, .041, .052], NERO = [.012, .013, .014], CERCHIO = [.42, .45, .49], CHIARO = [1, .96, .8], ROSSO = [.55, .02, .02];
+  const f = (c, ...v) => { for (let i = 1; i < v.length - 1; i++) for (const q of [v[0], v[i], v[i + 1]]) { pos.push(...q); col.push(...c); } };
+  // Profilo laterale dal muso alla coda, chiuso sotto; `mezza` dà la larghezza a ogni quota.
+  const solido = (P, mezza, base, lato, sopra) => {
+    const p = (q, s) => [q[0], q[1], s * mezza(q[1])];
+    for (let i = 0; i < P.length - 1; i++) {
+      f(sopra(i), p(P[i], 1), p(P[i], -1), p(P[i + 1], -1), p(P[i + 1], 1));
+      f(lato, p(base, 1), p(P[i], 1), p(P[i + 1], 1)); f(lato, p(base, -1), p(P[i + 1], -1), p(P[i], -1));
+    }
+  };
+  const g = T.gh, y0 = Math.min(g[0][1], g[g.length - 1][1]), y1 = Math.max(...g.map(q => q[1]));
+  solido(T.prof, () => w, [0, T.prof[0][1]], TINTA, () => TINTA);
+  solido(g, y => w * (.95 - .2 * (y - y0) / (y1 - y0)), [(g[0][0] + g[g.length - 1][0]) / 2, y0], VETRO, i => i === 0 || i === g.length - 2 ? VETRO : TINTA);
+  for (const x of T.ruote) for (const s of [-1, 1]) for (const [raggio, z, c] of [[T.rw, .01, NERO], [T.rw * .58, .02, CERCHIO]]) {
+    const giro = []; for (let k = 0; k < 8; k++) { const a = s * (k + .5) * Math.PI / 4; giro.push([x + Math.cos(a) * raggio, T.rw + Math.sin(a) * raggio, s * (w + z)]); } f(c, ...giro);
+  }
+  const xa = Math.max(...T.prof.map(q => q[0])) + .015, xb = Math.min(...T.prof.map(q => q[0])) - .015;
+  for (const s of [-1, 1]) {
+    const a = s * w * .92, b = s * w * .52, z0 = Math.min(a, b), z1 = Math.max(a, b);
+    f(CHIARO, [xa, .5, z1], [xa, .5, z0], [xa - .1, .68, z0], [xa - .1, .68, z1]); f(ROSSO, [xb, .6, z0], [xb, .6, z1], [xb, .76, z1], [xb, .76, z0]);
+  }
+  const geo = new C.BufferGeometry(); geo.setAttribute("position", new C.Float32BufferAttribute(pos, 3)); geo.setAttribute("color", new C.Float32BufferAttribute(col, 3)); geo.computeVertexNormals();
+  if (stallo) geo.rotateY(Math.PI / 2);
+  LEGGERI104.auto.set(nome, geo); return geo;
+}
+async function preparaLeggeri104(scena) {
+  const L = LEGGERI104; if (L.avviato) return; L.avviato = true; L.punto = new _0x2c0457.Vector3();
+  const prima = scena.onBeforeRender;
+  scena.onBeforeRender = function (R, s, cam, bersaglio) {
+    if (prima) prima.call(this, R, s, cam, bersaglio);
+    if (!cam?.position) return;
+    const ombre = R.shadowMap.enabled && R.shadowMap.needsUpdate;
+    for (const v of L.voci) {
+      if (!v.lontano) continue;
+      const d = ombre ? 0 : v.mobile === "quota" ? cam.position.y - 4 : v.mobile ? L.punto.setFromMatrixPosition(v.mesh.matrixWorld).distanceTo(cam.position) : v.box.distanceToPoint(cam.position);
+      const g = d > v.dist ? v.lontano : v.vicino; if (v.mesh.geometry !== g) v.mesh.geometry = g;
+    }
+  };
+  for (const v of L.voci) {
+    const passi = v.crea(); if (passi.isBufferGeometry) passi.next = () => ({ done: true, value: passi }); let fatto, t = performance.now();
+    while (!(fatto = passi.next()).done) if (performance.now() - t > 4) { await new Promise(ok => setTimeout(ok, 12)); t = performance.now(); }
+    if (!v.mobile) {
+      const o = v.mesh; if (o.isInstancedMesh) { if (!o.boundingBox) o.computeBoundingBox(); v.box = o.boundingBox.clone(); } else { if (!v.vicino.boundingBox) v.vicino.computeBoundingBox(); v.box = v.vicino.boundingBox.clone(); }
+      v.box.applyMatrix4(o.matrixWorld);
+    }
+    v.lontano = fatto.value;
+  }
+}
 function geometriaAutoParcheggio127(tipo) {
   if (AUTO_PARCHEGGIO127.has(tipo)) return AUTO_PARCHEGGIO127.get(tipo);
   const C=_0x2c0457,modello=V_auto(tipo,"#ffffff"),parti=[];
@@ -27704,7 +27821,7 @@ function orariCinema112(ora) {
   // PATCH 04.12 (compito 119): film corrente e prossimo, compreso l'ultimo oltre mezzanotte.
   const inizio=[-75,...inizi].find(a=>m>=a && m<a+105)??null;
   const film=inizio===null?null:inizio===-75?2:inizi.indexOf(inizio);
-  const titoli119=["Oltre il lago","Una notte a City Lab","Viaggio tra le stelle"];
+  const titoli119=["Doomsday","Una notte a City Lab","Viaggio tra le stelle"];
   const oraProssimo=prossimo!==undefined?String(Math.floor(prossimo/60)).padStart(2,"0")+":"+String(prossimo%60).padStart(2,"0"):"17:30";
   return {pieno,flusso,aperto,film,inizio,minuti:m,prossimoFilm:prossimo===undefined?0:inizi.indexOf(prossimo),
     prossimoMin:prossimo??1050,domani:prossimo===undefined,testo:!aperto?"Chiuso · spettacoli 17:30, 20:30, 22:45":
@@ -27771,7 +27888,7 @@ async function creaSvago112() {
       const im=new C.InstancedMesh(geometriaAutoParcheggio127(tipo),materiale,scelte.filter(t=>t===k).length);
       im.name="127: auto parcheggiate "+tipo;im.userData.svago112Mobile=true;im.instanceMatrix.setUsage(C.DynamicDrawUsage);g.add(im);
       let n=0;scelte.forEach((t,i)=>{if(t===k){auto127[i]={im,indice:n};im.setColorAt(n++,c.set(colori[Math.floor(rnd()*colori.length)]));}});
-      ims.push(im);
+      ims.push(im);leggero104(im,60,()=>autoLeggera104(tipo));
     }
     const record={ims,auto127,posti,occupati:0,capienza:posti.length,collider:[]};
     posaAutoParcheggio127(record);occupaParcheggio127(record,0);
@@ -27823,8 +27940,9 @@ async function creaSvago112() {
   A.cinema.insegna=pannello(cinema,insegna.t,24,1.35,-190,7.55,-207.4,Math.PI);
   // Un solo atlante su tela per locandine e scritte interne dei banchi, senza immagini esterne.
   // PATCH 04.12 (compito 123): sei film inventati e tre orari nello stesso atlante di locandine/bar/porte.
-  const [cv,ctx]=_0x152905(1024,512),titoli=["OLTRE IL LAGO","UNA NOTTE A CITY LAB","VIAGGIO TRA LE STELLE","IL GIARDINO SOSPESO","L'ULTIMO TRAM","LA MAPPA DEL VENTO"];
+  const [cv,ctx]=_0x152905(1024,512),titoli=["DOOMSDAY","UNA NOTTE A CITY LAB","VIAGGIO TRA LE STELLE","IL GIARDINO SOSPESO","L'ULTIMO TRAM","LA MAPPA DEL VENTO"];
   for(let i=0;i<6;i++) {
+    if(i===0){ctx.save();ctx.beginPath();ctx.rect(0,0,1024/6,256);ctx.clip();disegnaDoomsday104(ctx,.9,1024/6,205,true);ctx.fillStyle="#04110d";ctx.fillRect(0,196,1024/6,60);ctx.fillStyle="#c9ffd0";ctx.font="bold 14px sans-serif";ctx.fillText("ORA AL CINEMA",1024/12,218,150);ctx.font="11px sans-serif";ctx.fillText("17:30 · 20:30 · 22:45",1024/12,241,150);ctx.restore();continue;}
     const x=i*1024/6,w=1024/6;ctx.fillStyle=["#4c8296","#8e526e","#3a4682","#477b62","#a55c47","#6077a1"][i];ctx.fillRect(x,0,w,256);
     ctx.fillStyle=["#ecc074","#f0c49a","#a9d4de"][i%3];ctx.beginPath();ctx.arc(x+w/2,72,37,0,Math.PI*2);ctx.fill();
     ctx.fillStyle="#223244";ctx.fillRect(x+18,116,w-36,40);ctx.fillStyle="#fff2d4";ctx.textAlign="center";ctx.textBaseline="alphabetic";
@@ -28000,7 +28118,7 @@ function volaSvago112(tipo) {
 }
 function schedaSvago112(tipo) {
   _0x5dc97e();_0x4e25f2={svago112:tipo};
-  _0xad5652.innerHTML=`<button class="x" data-a="close">×</button><div class="ch"><div class="ico">${tipo==="cinema"?"🎬":"⚽"}</div><div><div class="cn">${tipo==="cinema"?"Cinema":"Stadio"} City Lab</div><div class="ct" data-stato112></div></div></div><p>${tipo==="cinema"?"Tre spettacoli ogni giorno: 17:30, 20:30 e 22:45. Ingresso e parcheggio sul lato nord.":"2.816 posti · partite sabato e domenica, 15:00–16:45 e 20:30–22:15."}</p><dl><dt>Parcheggio</dt><dd data-posti112></dd></dl><div class="acts"><button data-a="fly">Vola qui</button></div>`;
+  _0xad5652.innerHTML=`<button class="x" data-a="close">×</button><div class="ch"><div class="ico">${tipo==="cinema"?"🎬":"⚽"}</div><div><div class="cn">${tipo==="cinema"?"Cinema":"Stadio"} City Lab</div><div class="ct" data-stato112></div></div></div><p>${tipo==="cinema"?"Ora in sala: <b>Doomsday</b>. Tre spettacoli ogni giorno: 17:30, 20:30 e 22:45. Ingresso e parcheggio sul lato nord.":"2.816 posti · partite sabato e domenica, 15:00–16:45 e 20:30–22:15."}</p><dl><dt>Parcheggio</dt><dd data-posti112></dd></dl><div class="acts"><button data-a="fly">Vola qui</button></div>`;
   _0xad5652.hidden=false;preparaSchedaTelefono();_0xad5652.querySelector("[data-a=close]").onclick=_0x5dc97e;
   _0xad5652.querySelector("[data-a=fly]").onclick=()=>volaSvago112(tipo);aggiornaSchedaSvago112();
 }
@@ -28114,9 +28232,33 @@ const FILM_CINEMA119 = [
   // PATCH 04.12 (compito 123): programmazione delle sale aggiuntive, titoli senza marchi reali.
   {righe:["IL GIARDINO", "SOSPESO"],ora:"17:30",genere:"UN MONDO SOPRA LE NUVOLE",cielo:"#244f4a",orizzonte:"#9cbb80",sole:"#ffe1a0"},
   {righe:["L'ULTIMO", "TRAM"],ora:"20:30",genere:"UN INCONTRO CAMBIA LA CORSA",cielo:"#482c43",orizzonte:"#bd7857",sole:"#f4cf99"},
-  {righe:["LA MAPPA", "DEL VENTO"],ora:"22:45",genere:"SEGUI LA PROSSIMA CORRENTE",cielo:"#304e7c",orizzonte:"#98b6bf",sole:"#f4dda4"}
+  {righe:["LA MAPPA", "DEL VENTO"],ora:"22:45",genere:"SEGUI LA PROSSIMA CORRENTE",cielo:"#304e7c",orizzonte:"#98b6bf",sole:"#f4dda4"},
+  // 104: film in lancio, richiesto dall'utente. Solo il titolo e un disegno originale: nessun logo o personaggio.
+  {righe:["DOOMSDAY"],ora:"17:30",genere:"IL NUOVO FILM  ·  ORA AL CINEMA",cielo:"#04110d",orizzonte:"#1f7a4a",sole:"#c9ffd0"}
 ];
+const LANCIO104 = 6;
+function disegnaDoomsday104(ctx,t=0,L=1000,H=500,titolo=true) {
+  // Cielo verde in tempesta, varco di luce, fulmini e città spezzata. Coordinate libere: vale per schermo, cartellone e locandina.
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#020807");g.addColorStop(.55,"#0d3a29");g.addColorStop(1,"#38a565");
+  ctx.fillStyle=g;ctx.fillRect(0,0,L,H);
+  const cx=L*(L>H?.72:.5),cy=H*.36,R=H*.55,a=ctx.createRadialGradient(cx,cy,4,cx,cy,R);
+  a.addColorStop(0,"#f4fff0");a.addColorStop(.12,"#b8ffc4");a.addColorStop(.4,"rgba(62,206,120,.55)");a.addColorStop(1,"rgba(20,90,60,0)");
+  ctx.fillStyle=a;ctx.fillRect(0,0,L,H);
+  ctx.save();ctx.translate(cx,cy);
+  for(let k=0;k<22;k++){ctx.save();ctx.rotate(k*Math.PI/11+t*.05*(k%2?1:-1));ctx.fillStyle=`rgba(190,255,205,${.05+.05*(k%3)})`;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(R*1.5,-H*.018);ctx.lineTo(R*1.5,H*.03);ctx.fill();ctx.restore();}
+  ctx.restore();
+  ctx.lineCap="round";
+  for(let k=0;k<4;k++){let x=cx+(k-1.5)*H*.2,y=cy;ctx.strokeStyle="rgba(232,255,236,.9)";ctx.globalAlpha=.4+.6*Math.abs(Math.sin(t*2.1+k*1.7));ctx.lineWidth=H*.008;ctx.beginPath();ctx.moveTo(cx,cy);
+    for(let j=1;j<7;j++){x+=Math.sin(k*5.3+j*2.9)*H*.05;y+=H*.075;ctx.lineTo(x,y);}ctx.stroke();}
+  ctx.globalAlpha=1;
+  const n=Math.round(L/H*11);
+  for(let j=0;j<n;j++){const w=L/n,h=H*(.16+.24*Math.abs(Math.sin(j*2.37+.8))),x=j*w,s=Math.sin(j*4.1)*H*.05;ctx.fillStyle=j%2?"#03100c":"#07211a";
+    ctx.beginPath();ctx.moveTo(x,H);ctx.lineTo(x,H-h+s);ctx.lineTo(x+w*.4,H-h-s*.6);ctx.lineTo(x+w*.62,H-h+Math.abs(s));ctx.lineTo(x+w*1.03,H-h-s);ctx.lineTo(x+w*1.03,H);ctx.fill();}
+  for(let j=0;j<26;j++){const x=(j*137+t*14)%L,y=H*(.2+((j*61)%60)/100)-((t*9+j*3)%(H*.1)),d=H*(.006+.012*((j*7)%5)/5);ctx.fillStyle="#021009";ctx.save();ctx.translate(x,y);ctx.rotate(j+t*.4);ctx.fillRect(-d,-d,d*2.4,d*1.6);ctx.restore();}
+  if(titolo){ctx.textAlign="center";ctx.textBaseline="alphabetic";const c=Math.min(H*.2,L*.135);ctx.font=`900 ${c}px Arial, sans-serif`;ctx.shadowColor="#2dff86";ctx.shadowBlur=c*.35;ctx.fillStyle="#eafff0";ctx.fillText("DOOMSDAY",L/2,H*.86,L*.92);ctx.shadowBlur=0;}
+}
 function disegnaFilmCinema119(ctx,film,t=0,schermo=false) {
+  if(film===LANCIO104){disegnaDoomsday104(ctx,t,1000,500,schermo);if(schermo){ctx.fillStyle="#090c14";ctx.fillRect(0,0,1000,24);ctx.fillRect(0,476,1000,24);}return;}
   // Coordinate logiche 1000 × 500: stessa illustrazione su cartellone (t fisso) e schermo (animata).
   const f=FILM_CINEMA119[film],grad=ctx.createLinearGradient(0,0,0,500);
   grad.addColorStop(0,f.cielo);grad.addColorStop(1,f.orizzonte);
@@ -28425,7 +28567,7 @@ function aggiornaCinema119(dt) {
     for(let sala=0;sala<6;sala++) {
       ctx.save();ctx.beginPath();ctx.rect(sala*cv.width/6,0,cv.width/6,cv.height);ctx.clip();
       ctx.translate(sala*cv.width/6,0);ctx.scale(cv.width/6000,cv.height/500);
-      disegnaFilmCinema119(ctx,(o.film+sala)%6,I.tempo,true);ctx.restore();
+      disegnaFilmCinema119(ctx,sala===0?LANCIO104:(o.film+sala)%6,I.tempo,true);ctx.restore();
     }
     t.needsUpdate=true;
   }
@@ -28434,16 +28576,15 @@ function aggiornaCinema119(dt) {
   const dataTxt=[String(data.getUTCDate()).padStart(2,"0"),String(data.getUTCMonth()+1).padStart(2,"0"),data.getUTCFullYear()].join(".");
   const chiave=`${dataTxt}/${o.prossimoFilm}`;
   if(chiave!==I.chiave) {
-    I.chiave=chiave;const {cv,ctx,t}=I.cartelloneTela,f=FILM_CINEMA119[o.prossimoFilm];
-    ctx.save();ctx.scale(cv.width/1000,cv.height/500);disegnaFilmCinema119(ctx,o.prossimoFilm,.9,false);
-    const velo=ctx.createLinearGradient(0,0,670,0);velo.addColorStop(0,"rgba(11,18,34,.95)");velo.addColorStop(.72,"rgba(11,18,34,.68)");velo.addColorStop(1,"rgba(11,18,34,0)");
+    I.chiave=chiave;const {cv,ctx,t}=I.cartelloneTela,f={...FILM_CINEMA119[LANCIO104],ora:["17:30","20:30","22:45"][o.prossimoFilm]??"17:30"};
+    ctx.save();ctx.scale(cv.width/1000,cv.height/500);disegnaFilmCinema119(ctx,LANCIO104,.9,false);
+    const velo=ctx.createLinearGradient(0,0,670,0);velo.addColorStop(0,"rgba(3,14,10,.9)");velo.addColorStop(.72,"rgba(3,14,10,.55)");velo.addColorStop(1,"rgba(3,14,10,0)");
     ctx.fillStyle=velo;ctx.fillRect(0,0,1000,500);
     ctx.strokeStyle="rgba(241,206,138,.72)";ctx.lineWidth=6;ctx.strokeRect(16,16,968,468);
     ctx.textAlign="left";ctx.textBaseline="alphabetic";
     ctx.fillStyle="#f1ce8a";ctx.font="bold 24px sans-serif";ctx.fillText("★  MULTISALA · 6 SALE",48,62);
-    ctx.fillStyle="rgba(0,0,0,.45)";ctx.font="bold 58px sans-serif";
-    f.righe.forEach((r,i)=>ctx.fillText(r,49,164+i*66,625));
-    ctx.fillStyle="#fff3da";f.righe.forEach((r,i)=>ctx.fillText(r,46,161+i*66,625));
+    ctx.font="900 112px Arial, sans-serif";ctx.shadowColor="#2dff86";ctx.shadowBlur=26;
+    ctx.fillStyle="#eafff0";f.righe.forEach((r,i)=>ctx.fillText(r,46,212+i*66,625));ctx.shadowBlur=0;
     ctx.fillStyle="#e9d2b0";ctx.font="bold 19px sans-serif";ctx.fillText(f.genere,48,282,610);
     ctx.fillStyle="#f0c888";ctx.fillRect(48,318,332,54);
     ctx.fillStyle="#152338";ctx.font="bold 27px sans-serif";ctx.fillText("PROSSIMO  ·  "+f.ora,64,354);
@@ -30260,7 +30401,7 @@ async function creaResidenti() {
     const g=mergeGeometries(pezzi,false);pezzi.forEach(p=>p.dispose());modello.traverse(o=>{if(o.isMesh)o.geometry.dispose();});
     const auto=RESIDENTI.auto.filter(r=>r.tipo===tipo),mesh=new C.InstancedMesh(g,mat,auto.length);
     mesh.name="Residenti: auto "+tipo;mesh.instanceMatrix.setUsage(C.DynamicDrawUsage);mesh.frustumCulled=false;mesh.userData.autoResidenti=[];mesh.userData.residentiMobile=true;
-    RESIDENTI.lotti.push({mesh,auto});_0x51bee6.add(mesh);_0x58a2b3.push(mesh);
+    RESIDENTI.lotti.push({mesh,auto});leggero104(mesh,60,()=>autoLeggera104(tipo,false,tipo==="compatta"?"#4e7c9d":"#b75a40"),"quota");_0x51bee6.add(mesh);_0x58a2b3.push(mesh);
     // PATCH 04.12 (compito 117): anche le auto istanziate dei residenti conservano la pianta.
     for(const r of auto){r.g.userData.fari=fari;r.g.userData.piantaOmbra=modello.userData.piantaOmbra;}
   }
@@ -57503,6 +57644,7 @@ function _0x3a9df1(t) {
 // --- citta-nuova-34 loader-prima fine ---
     CARICAMENTO.aggiorna(100, "Città pronta");
     AVVIO.fine("Città pronta");
+    setTimeout(() => preparaLeggeri104(_0x51bee6).catch(e => console.warn("Modelli leggeri:", e)), 2500);
     AVVIO.pronta();
     UNIONE137.prontaDa = performance.now(); // PATCH 09.12 (compito 137)
     AVVIO.punto("Pagina → città pronta (8 frame)");
@@ -59289,11 +59431,18 @@ function* costruisciSagomeDistanzaG2(D) {
   const box = (w,h,d,x,y,z,col) => vc.box(parti,w,h,d,x,y,z,col);
   box(.42,.58,.24,0,1.07,0,'#ffffff'); box(.29,.32,.28,0,1.53,0,'#e6b793');
   for (const x of [-.13,.13]) { box(.15,.68,.18,x,.43,0,'#384958'); box(.17,.12,.3,x,.06,.05,'#42464a'); box(.12,.55,.15,x*2.2,1.02,0,'#ffffff'); }
-  vc.box(bici,1.5,.12,.07,0,.62,0,'#48545b'); vc.box(bici,.08,.55,.08,0,.6,0,'#48545b');
-  for (const x of [-.58,.58]) { const g = new C.TorusGeometry(.32,.035,3,8); g.rotateY(Math.PI/2); g.translate(x,.34,0); vc.agg(bici,g,'#252c30'); }
+  // 104: ciclista intero (casco, busto inclinato, gambe sui pedali) con bici chiara: si legge anche dall'alto.
+  // Il busto è bianco puro e prende il colore dell'abito; il resto conserva il suo.
+  vc.box(bici,.95,.07,.07,.02,.72,0,'#f4f6f3'); vc.box(bici,.07,.5,.07,-.22,.6,0,'#f4f6f3'); vc.box(bici,.07,.55,.07,.46,.68,0,'#f4f6f3');
+  vc.box(bici,.08,.06,.5,.5,.99,0,'#30383d'); vc.box(bici,.28,.07,.16,-.24,.92,0,'#30383d');
+  for (const x of [-.58,.58]) { const g = new C.TorusGeometry(.33,.05,4,10); g.translate(x,.36,0); vc.agg(bici,g,'#4a555c'); }
+  { const g = new C.BoxGeometry(.34,.66,.42); g.rotateZ(-.5); g.translate(-.04,1.24,0); vc.agg(bici,g,'#ffffff'); }
+  for (const z of [-.25,.25]) { const g = new C.BoxGeometry(.52,.11,.12); g.rotateZ(-.45); g.translate(.3,1.2,z); vc.agg(bici,g,'#ffffff'); }
+  for (const [z,y] of [[-.13,.68],[.13,.6]]) { vc.box(bici,.42,.16,.16,-.04,y+.24,z,'#4d8fd6'); vc.box(bici,.13,.5,.14,.12,y-.02,z,'#4d8fd6'); }
+  vc.box(bici,.25,.27,.24,.18,1.66,0,'#e6b793'); { const g = new C.IcosahedronGeometry(.2,0); g.scale(1.15,.72,1); g.translate(.17,1.82,0); vc.agg(bici,g,'#f7e04a'); }
   for (const [nome, lista] of [['persone', parti], ['bici', bici]]) {
-    const geo = mergeGeometries(lista, false); if(nome==='bici')geo.rotateY(Math.PI/2); lista.forEach(g => g.dispose()); const m = new C.InstancedMesh(geo, D.mat, 1000);
-    if(nome==='persone'){
+    const geo = mergeGeometries(lista, false); if(nome==='bici')geo.rotateY(-Math.PI/2); lista.forEach(g => g.dispose()); const m = new C.InstancedMesh(geo, D.mat, 1000);
+    if(nome==='persone'||nome==='bici'){
       const mat=D.mat.clone(),precedente=D.mat.onBeforeCompile,chiave=D.mat.customProgramCacheKey;
       mat.onBeforeCompile=(shader,renderer)=>{precedente(shader,renderer);shader.vertexShader=shader.vertexShader.replace('#include <color_vertex>',C.ShaderChunk.color_vertex.replace('vColor.xyz *= instanceColor.xyz;','vColor.xyz *= mix( vec3( 1.0 ), instanceColor.xyz, step( 2.99, color.r + color.g + color.b ) );'));};
       mat.customProgramCacheKey=()=>chiave()+':abitiLontani';m.material=mat;m.setColorAt(0,new C.Color());
@@ -59364,8 +59513,11 @@ function disegnaMobiliDistanzaG2(D, nascondi, K = fattoreLOD()) {
     const pos=p.g.getWorldPosition(sphere.center);sphere.radius=2;
     if(cam.distanceTo(pos)<V45)continue;
     if(fr.intersectsSphere(sphere)) {
-      D.persone.setMatrixAt(D.persone.count,p.g.matrixWorld);D.persone.setColorAt(D.persone.count++,coloreAbitoLontano(p));
-      if(p.bikeG?.visible)D.bici.setMatrixAt(D.bici.count++,p.g.matrixWorld);
+      if(p.bikeG?.visible) {
+        D.bici.setMatrixAt(D.bici.count,matriceCiclista104(D.matBici104||=new C.Matrix4(),p,cam.distanceTo(pos)));D.bici.setColorAt(D.bici.count++,coloreCiclista104(p));
+      } else {
+        D.persone.setMatrixAt(D.persone.count,p.g.matrixWorld);D.persone.setColorAt(D.persone.count++,coloreAbitoLontano(p));
+      }
     }
     nascondi(p.body);if(p.bikeG)nascondi(p.bikeG);
   }
@@ -60477,6 +60629,18 @@ function proprietarioLuceDistanza(m) {
   let ref=D.riferimentiLuce.get(m.onBeforeCompile);
   if(!ref){const shader={uniforms:{},vertexShader:'',fragmentShader:''};m.onBeforeCompile(shader,_0x869079);ref=shader.uniforms.uIntLuce||m.onBeforeCompile;D.riferimentiLuce.set(m.onBeforeCompile,ref);}
   if(!D.funzioniLuce.has(ref))D.funzioniLuce.set(ref,++D.funzioniLuceN);return D.funzioniLuce.get(ref);
+}
+const TINTE_CICLISTI104 = ['#ffffff', '#35c4ff', '#ffe23d', '#b7f25a', '#d9f3ff', '#5fe0d0'], TINTA_CICLISTA104 = new WeakMap();
+// 104: il ciclista lontano conserva l'abito ma più vivo, e cresce poco a poco: resta leggibile sul rosso della pista.
+function coloreCiclista104(p) {
+  let c = TINTA_CICLISTA104.get(p);
+  if (!c) { c = coloreAbitoLontano(p).clone().lerp(new _0x2c0457.Color(TINTE_CICLISTI104[((p.id7 || 0) + String(p.info?.name || '').length) % 6]), .85); TINTA_CICLISTA104.set(p, c); }
+  return c;
+}
+function matriceCiclista104(M, p, d) {
+  const k = Math.min(2.5, Math.max(1, d / 70)), e = M.copy(p.g.matrixWorld).elements;
+  for (let i = 0; i < 11; i++) if (i % 4 !== 3) e[i] *= k;
+  return M;
 }
 function coloreAbitoLontano(p) {
   const D=DISTANZA_CITTA;let col=D.coloriPersone.get(p);if(col)return col;
@@ -64964,130 +65128,91 @@ function alberoViale(THREE, opz = {}) {
     const yPonte3 = 4.15;
 
     const partiSolide = [];
-    const partiVetri = [];
 
     // Scafo bianco e blu (scende fino a y = -0.8)
     const scafo = creaScafoAffusolato(THREE, lung, larg, yMin, yPonte1, 0xf7f8fa, 0x4b79a1, 0xeaeef2, true);
     partiSolide.push(scafo);
 
-    // Primo ponte (salone principale)
-    const l1 = lung * 0.66;
-    const w1 = larg * 0.80;
-    const h1 = yPonte2 - yPonte1;
-    const salone1 = new THREE.BoxGeometry(w1, h1, l1);
-    salone1.translate(0, yPonte1 + h1 * 0.5, -lung * 0.03);
-    partiSolide.push(colora(THREE, salone1, 0xfafbfd));
-    salone1.dispose();
-
-    const soletta2 = new THREE.BoxGeometry(w1 * 1.05, 0.14, l1 * 1.04);
-    soletta2.translate(0, yPonte2, -lung * 0.03);
-    partiSolide.push(colora(THREE, soletta2, 0x4b79a1));
-    soletta2.dispose();
-
-    // Secondo ponte (cabine superiori)
-    const l2 = lung * 0.52;
-    const w2 = larg * 0.72;
-    const h2 = yPonte3 - yPonte2 - 0.14;
-    const salone2 = new THREE.BoxGeometry(w2, h2, l2);
-    salone2.translate(0, yPonte2 + 0.07 + h2 * 0.5, -lung * 0.08);
-    partiSolide.push(colora(THREE, salone2, 0xf7f8fa));
-    salone2.dispose();
-
-    // Ponte superiore aperto (solarium) + panchine + ringhiera
-    const soletta3 = new THREE.BoxGeometry(w2 * 1.06, 0.14, l2 * 1.06);
-    soletta3.translate(0, yPonte3, -lung * 0.08);
-    partiSolide.push(colora(THREE, soletta3, 0xe5ebf0));
-    soletta3.dispose();
-
-    // Panchine sul ponte superiore
-    for (const zP of [-lung * 0.22, -lung * 0.08, lung * 0.06]) {
-      for (const xP of [-w2 * 0.24, w2 * 0.24]) {
-        const panca = new THREE.BoxGeometry(w2 * 0.28, 0.36, 0.48);
-        panca.translate(xP, yPonte3 + 0.25, zP);
-        partiSolide.push(colora(THREE, panca, 0xb8895a));
-        panca.dispose();
+    // 104: salone aperto sui lati con passeggeri seduti, ponte sole, plancia con il comandante al timone.
+    const pezzo = (geo, col, x, y, z, rx = 0, ry = 0, rz = 0) => { if (rx) geo.rotateX(rx); if (rz) geo.rotateZ(rz); if (ry) geo.rotateY(ry); geo.translate(x, y, z); partiSolide.push(colora(THREE, geo, col)); geo.dispose(); };
+    const cassa = (w, h, d, x, y, z, col, rx, ry, rz) => pezzo(new THREE.BoxGeometry(w, h, d), col, x, y, z, rx, ry, rz);
+    const BIANCO = 0xfafbfd, BLU = 0x1f5f96, LEGNO = 0xb9854f, TEAK = 0xd8b98a, SCURO = 0x2b3640, ARANCIO = 0xf0642f;
+    const pelli = [0xf0c39c, 0xe2ab80, 0xb67c52, 0xf4d0b0], capelli = [0x3a2a20, 0x7a4f2c, 0xd9b063, 0x22201f, 0xb9b6b0];
+    const abiti = [0xe4574c, 0x2f8f83, 0xf1b640, 0x4b7fc4, 0xffffff, 0x8f5aa8, 0xf08a4b, 0x5fae5a];
+    let nP = 0;
+    // Persona rivolta a ang (0 = prua): seduta o in piedi, con i piedi alla quota y.
+    const persona = (x, y, z, ang = 0, seduta = true, capitano = false) => {
+      const k = nP++, pelle = pelli[k % 4], abito = capitano ? 0x20364f : abiti[(k * 3) % 8], pant = capitano ? 0x20364f : [0x33475c, 0x5b4a3e, 0x7f8b94][k % 3];
+      const cs = Math.cos(ang), sn = Math.sin(ang), q = (geo, col, lx, ly, lz) => pezzo(geo, col, x + lx * cs + lz * sn, y + ly, z - lx * sn + lz * cs, 0, ang);
+      const b = seduta ? .46 : .84;
+      q(new THREE.CylinderGeometry(.17, .21, .56, 7), abito, 0, b + .3, 0);
+      q(new THREE.IcosahedronGeometry(.155, 1), pelle, 0, b + .76, .01);
+      q(new THREE.IcosahedronGeometry(.175, 0).scale(1, .72, 1), capitano ? 0xffffff : capelli[k % 5], 0, b + .85, -.035);
+      if (capitano) { q(new THREE.CylinderGeometry(.19, .16, .09, 8), 0xffffff, 0, b + .93, 0); q(new THREE.BoxGeometry(.2, .03, .12), 0x15212e, 0, b + .88, .17); }
+      for (const s of [-1, 1]) {
+        if (seduta) { q(new THREE.BoxGeometry(.14, .15, .42), pant, s * .1, b, .2); q(new THREE.BoxGeometry(.12, .42, .13), pant, s * .1, b - .24, .38); q(new THREE.BoxGeometry(.09, .1, .34), abito, s * .22, b + .3, .16); }
+        else { q(new THREE.BoxGeometry(.15, .84, .17), pant, s * .1, .42, 0); q(new THREE.BoxGeometry(.09, .1, .42), abito, s * .21, b + .4, .2); }
       }
+    };
+    const panca = (x, y, z, w) => { cassa(w, .07, .42, x, y + .42, z, LEGNO); cassa(w, .42, .06, x, y + .7, z - .22, LEGNO); cassa(.07, .4, .34, x - w * .4, y + .2, z, SCURO); cassa(.07, .4, .34, x + w * .4, y + .2, z, SCURO); };
+
+    // Coperta in teak, parapetto basso, linea blu e parabordi
+    const l1 = lung * 0.60, w1 = larg * 0.90, z1 = -lung * 0.06, y0 = yPonte1;
+    cassa(larg * .93, .05, lung * .78, 0, y0 + .03, -lung * .09, TEAK);
+    for (const s of [-1, 1]) {
+      cassa(.09, .5, lung * .78, s * larg * .485, y0 + .25, -lung * .1, BIANCO);
+      cassa(.13, .08, lung * .78, s * larg * .485, y0 + .53, -lung * .1, LEGNO);
+      cassa(.05, .1, lung * .78, s * (larg * .5 + .02), y0 - .25, -lung * .1, ARANCIO);
+      for (const z of [-6.2, -3.1, 3.4]) pezzo(new THREE.CylinderGeometry(.13, .13, .52, 7), 0x33393d, s * (larg * .5 + .1), .1, z);
+      // Prua: parapetto che si chiude sulla punta
+      const dx = larg * .485, zA = lung * .29, zB = lung * .47, L = Math.hypot(dx - .12, zB - zA);
+      cassa(.08, .5, L, s * (dx + .12) / 2, y0 + .25, (zA + zB) / 2, BIANCO, 0, -s * Math.atan2(dx - .12, zB - zA));
     }
+    cassa(larg * .97, .5, .09, 0, y0 + .25, -lung * .488, BIANCO);
+    pezzo(new THREE.CylinderGeometry(.05, .05, .5, 6), SCURO, 0, y0 + .3, lung * .4);
 
-    // Ringhiera perimetrale sul ponte superiore
-    const hRing = 0.65;
-    const zMinR = -lung * 0.08 - l2 * 0.52;
-    const zMaxR = -lung * 0.08 + l2 * 0.52;
-    const xMinR = -w2 * 0.52;
-    const xMaxR = w2 * 0.52;
-
-    const ringSx = new THREE.BoxGeometry(0.06, hRing, zMaxR - zMinR);
-    ringSx.translate(xMinR, yPonte3 + 0.07 + hRing * 0.5, (zMinR + zMaxR) * 0.5);
-    partiSolide.push(colora(THREE, ringSx, 0xd8dee4));
-    ringSx.dispose();
-
-    const ringDx = new THREE.BoxGeometry(0.06, hRing, zMaxR - zMinR);
-    ringDx.translate(xMaxR, yPonte3 + 0.07 + hRing * 0.5, (zMinR + zMaxR) * 0.5);
-    partiSolide.push(colora(THREE, ringDx, 0xd8dee4));
-    ringDx.dispose();
-
-    const ringPoppa = new THREE.BoxGeometry(xMaxR - xMinR, hRing, 0.06);
-    ringPoppa.translate((xMinR + xMaxR) * 0.5, yPonte3 + 0.07 + hRing * 0.5, zMinR);
-    partiSolide.push(colora(THREE, ringPoppa, 0xd8dee4));
-    ringPoppa.dispose();
-
-    const ringPrua = new THREE.BoxGeometry(xMaxR - xMinR, hRing, 0.06);
-    ringPrua.translate((xMinR + xMaxR) * 0.5, yPonte3 + 0.07 + hRing * 0.5, zMaxR);
-    partiSolide.push(colora(THREE, ringPrua, 0xd8dee4));
-    ringPrua.dispose();
-
-    // Finestrini su entrambi i ponti
-    const nFin = 6;
-    for (let i = 0; i < nFin; i++) {
-      const frac = (i + 0.5) / nFin - 0.5;
-      const zF1 = -lung * 0.03 + frac * (l1 * 0.85);
-      for (const lato of [-1, 1]) {
-        const fin1 = new THREE.BoxGeometry(0.08, 0.58, 0.75);
-        fin1.translate(lato * (w1 * 0.5 + 0.01), yPonte1 + h1 * 0.52, zF1);
-        partiVetri.push(colora(THREE, fin1, 0x7ec0d6));
-        fin1.dispose();
-      }
-
-      if (i < 4) {
-        const frac2 = (i + 0.5) / 4 - 0.5;
-        const zF2 = -lung * 0.08 + frac2 * (l2 * 0.8);
-        for (const lato of [-1, 1]) {
-          const fin2 = new THREE.BoxGeometry(0.08, 0.48, 0.68);
-          fin2.translate(lato * (w2 * 0.5 + 0.01), yPonte2 + 0.07 + h2 * 0.52, zF2);
-          partiVetri.push(colora(THREE, fin2, 0x7ec0d6));
-          fin2.dispose();
-        }
-      }
+    // Salone: montanti sottili e tetto, quindi le persone si vedono bene da fuori
+    const yT = yPonte2 + .28, zP0 = z1 - l1 / 2, zP1 = z1 + l1 / 2;
+    for (const s of [-1, 1]) for (let i = 0; i <= 5; i++) cassa(.1, yT - y0, .1, s * w1 * .47, (y0 + yT) / 2, zP0 + (zP1 - zP0) * i / 5, BIANCO);
+    cassa(w1 * 1.06, .14, l1 + .7, 0, yT + .07, z1, BIANCO); cassa(w1 * 1.09, .1, l1 + .76, 0, yT, z1, BLU);
+    for (const z of [-5.4, -4.1, -2.8, -1.5, -.2, 1.1, 2.4]) for (const s of [-1, 1]) {
+      panca(s * 1.12, y0 + .05, z, 1.25);
+      const posti = (nP + (z > 0 ? 1 : 0)) % 4 === 3 ? [-.3] : [-.3, .3];
+      for (const d of posti) persona(s * 1.12 + d, y0 + .05, z + .02, s * d > 0 ? s * .25 : 0);
     }
+    // Banco bar in poppa e scala per il ponte sole
+    cassa(1.7, .95, .5, 0, y0 + .5, zP0 - .25, LEGNO); cassa(1.8, .06, .6, 0, y0 + 1, zP0 - .25, 0xf3efe6); persona(0, y0 + .05, zP0 - .75, 0, false);
+    for (let i = 0; i < 7; i++) cassa(.8, .06, .3, -1.35, y0 + .3 + i * .27, zP0 - 2.1 + i * .27, TEAK);
 
-    // Piccolo fumaiolo e bandiera
-    const zFumaiolo = -lung * 0.16;
-    const fumaiolo = new THREE.CylinderGeometry(0.42, 0.5, 1.35, 10);
-    fumaiolo.translate(0, yPonte3 + 0.72, zFumaiolo);
-    partiSolide.push(colora(THREE, fumaiolo, 0xd96b52));
-    fumaiolo.dispose();
+    // Ponte sole: ringhiera a fili, panche, tenda e passeggeri
+    const yS = yT + .15, lS = l1 * .62, zS = z1 - l1 * .17;
+    cassa(w1 * .98, .03, lS, 0, yS, zS, TEAK);
+    for (const [w, d, x, z] of [[.05, lS, w1 * .49, zS], [.05, lS, -w1 * .49, zS], [w1 * .98, .05, 0, zS - lS / 2]]) for (const h of [.35, .65, .95]) cassa(w, h > .9 ? .07 : .03, d, x, yS + h, z, h > .9 ? LEGNO : 0xe7ecef);
+    for (const s of [-1, 1]) for (let i = 0; i <= 4; i++) cassa(.05, .95, .05, s * w1 * .49, yS + .48, zS - lS / 2 + lS * i / 4, BIANCO);
+    for (const z of [zS - 2.3, zS - .9, zS + .5, zS + 1.9]) for (const s of [-1, 1]) { panca(s * 1.05, yS, z, 1.1); persona(s * 1.05 + (nP % 2 ? .25 : -.25), yS, z + .02, 0); }
+    persona(w1 * .36, yS, zS + lS * .43, Math.PI / 2, false); persona(-w1 * .36, yS, zS - lS * .42, -Math.PI / 2, false);
+    // Tenda a righe sul retro: lascia scoperta la metà davanti
+    for (let i = 0; i < 6; i++) cassa(w1 * .96 / 6, .05, lS * .5, w1 * .96 * ((i + .5) / 6 - .5), yS + 2.15, zS - lS * .23, i % 2 ? BIANCO : ARANCIO);
+    for (const s of [-1, 1]) for (const z of [zS - lS * .46, zS]) cassa(.06, 2.1, .06, s * w1 * .45, yS + 1.07, z, BIANCO);
 
-    const fasciaFum = new THREE.CylinderGeometry(0.46, 0.48, 0.28, 10);
-    fasciaFum.translate(0, yPonte3 + 1.15, zFumaiolo);
-    partiSolide.push(colora(THREE, fasciaFum, 0x4b79a1));
-    fasciaFum.dispose();
-
-    // Asta e bandiera a poppa
-    const zBand = -lung * 0.44;
-    const astaBand = new THREE.CylinderGeometry(0.04, 0.04, 1.8, 6);
-    astaBand.translate(0, yPonte1 + 0.9, zBand);
-    partiSolide.push(colora(THREE, astaBand, 0xf2efe9));
-    astaBand.dispose();
-
-    const colBand = rng() < 0.5 ? 0xd96459 : 0x5689b8;
-    const bandiera = new THREE.BoxGeometry(0.05, 0.55, 0.95);
-    bandiera.translate(0, yPonte1 + 1.5, zBand - 0.48);
-    partiSolide.push(colora(THREE, bandiera, colBand));
-    bandiera.dispose();
+    // Plancia: vetri veri lasciati aperti, timone e comandante che guarda la prua
+    const zC = z1 + l1 * .34, wC = 2.3, dC = 1.9, hP = .85;
+    cassa(wC, .06, dC, 0, yS + .03, zC, TEAK); cassa(wC, hP, .09, 0, yS + hP / 2, zC + dC / 2, BIANCO); cassa(wC, hP, .09, 0, yS + hP / 2, zC - dC / 2, BIANCO);
+    for (const s of [-1, 1]) { cassa(.09, hP, dC, s * wC / 2, yS + hP / 2, zC, BIANCO); for (const z of [-1, 1]) cassa(.1, 1.1, .1, s * wC / 2, yS + hP + .55, zC + z * dC / 2, BIANCO); }
+    cassa(wC + .5, .13, dC + .6, 0, yS + hP + 1.15, zC + .08, BLU); cassa(wC + .4, .06, dC + .5, 0, yS + hP + 1.25, zC + .08, BIANCO);
+    cassa(1.5, .75, .35, 0, yS + .4, zC + .68, SCURO);
+    pezzo(new THREE.TorusGeometry(.32, .04, 5, 14), LEGNO, 0, yS + 1.08, zC + .42, -.35); for (const a of [0, 1.05, 2.1]) cassa(.6, .035, .035, 0, yS + 1.08, zC + .42, LEGNO, 0, 0, a);
+    persona(0, yS + .05, zC - .05, 0, false, true);
+    // Albero con radar e bandierine, fumaiolo, salvagenti, bandiera a poppa
+    const yR = yS + hP + 1.28;
+    pezzo(new THREE.CylinderGeometry(.05, .07, 1.5, 6), BIANCO, 0, yR + .75, zC - .5); cassa(1.1, .1, .16, 0, yR + 1.05, zC - .5, BIANCO); cassa(.7, .05, .05, 0, yR + 1.35, zC - .5, BIANCO);
+    pezzo(new THREE.CylinderGeometry(.36, .44, 1.25, 10), BIANCO, 0, yS + .65, zC - 1.75); pezzo(new THREE.CylinderGeometry(.385, .4, .34, 10), ARANCIO, 0, yS + .95, zC - 1.75); pezzo(new THREE.CylinderGeometry(.33, .33, .08, 10), SCURO, 0, yS + 1.3, zC - 1.75);
+    for (const s of [-1, 1]) for (const z of [zP0 + 1.2, zP1 - 1.2]) pezzo(new THREE.TorusGeometry(.27, .085, 4, 10), ARANCIO, s * (w1 * .53 + .04), yT - .28, z, 0, Math.PI / 2);
+    const zB = -lung * .47;
+    pezzo(new THREE.CylinderGeometry(.035, .035, 1.9, 6), BIANCO, 0, y0 + 1.2, zB, -.18);
+    cassa(.04, .6, .6, 0, y0 + 1.85, zB - .5, 0xd52b2b); cassa(.055, .38, .12, 0, y0 + 1.85, zB - .5, 0xffffff); cassa(.055, .12, .38, 0, y0 + 1.85, zB - .5, 0xffffff);
 
     gruppo.add(new THREE.Mesh(unisci(THREE, partiSolide), creaMaterialeSolido(THREE)));
-    gruppo.add(new THREE.Mesh(unisci(THREE, partiVetri), creaMaterialeVetri(THREE)));
-
     return finalizzaGruppoBarca(THREE, gruppo, lung, lung * 0.46);
   }
 
@@ -67593,8 +67718,13 @@ function creaLungolago(THREE, dati, opz = {}) {
   matLegno.color.set("#9e805e");
 // --- citta-nuova-15 palette-lago fine ---
   // --- 0. ACQUA A y = -0.4 E TERRAFERMA DENTRO dati.costa A y = -0.02 ---
-  const specchioAcquaGeo = new THREE.PlaneGeometry(1400, 1400);
+  // 104: il lago prosegue fino all'orizzonte (prima finiva a 700 m con un bordo dritto). Il riquadro centrale resta 1400 × 1400.
+  const specchioAcquaGeo = new THREE.PlaneGeometry(7000, 7000, 5, 5);
   specchioAcquaGeo.rotateX(-Math.PI * 0.5);
+  {
+    const p104 = specchioAcquaGeo.attributes.position, uv104 = specchioAcquaGeo.attributes.uv;
+    for (let i = 0; i < p104.count; i++) uv104.setXY(i, p104.getX(i) / 1400 + 0.5, 0.5 - p104.getZ(i) / 1400);
+  }
   const meshAcqua = new THREE.Mesh(specchioAcquaGeo, matAcqua);
   meshAcqua.name = "Lungolago · acqua";
   meshAcqua.position.y = -0.4;
@@ -69708,29 +69838,29 @@ return {creaLungolago, creaCasualeDefault};
     }
   };
 // --- citta-nuova-72 worker geometria fine ---
-  const viab32 = await import(base32 + "m-3a71ceef07/viabilita32.js");
+  const viab32 = await import(base32 + "m-e5a2b7261f/viabilita32.js");
 // --- citta-nuova-58 modulo inizio ---
-  const ambiente58 = await import(base32 + "m-3a71ceef07/ambiente58.js");
+  const ambiente58 = await import(base32 + "m-e5a2b7261f/ambiente58.js");
 // --- citta-nuova-58 modulo fine ---
 // --- citta-nuova-45 import inizio ---
-  const riva45 = await import(base32 + "m-3a71ceef07/riva45.js");
+  const riva45 = await import(base32 + "m-e5a2b7261f/riva45.js");
 // --- citta-nuova-45 import fine ---
 // --- citta-nuova-35 mappa inizio ---
-  const viab35 = await import(base32 + "m-3a71ceef07/viabilita35.js");
+  const viab35 = await import(base32 + "m-e5a2b7261f/viabilita35.js");
 // --- citta-nuova-69 modulo inizio ---
-  const segni69 = await import(base32 + "m-3a71ceef07/segnaletica69.js");
+  const segni69 = await import(base32 + "m-e5a2b7261f/segnaletica69.js");
 // --- citta-nuova-69 modulo fine ---
   viab35.preparaMappa35(mappa);
 // --- citta-nuova-35 mappa fine ---
   viab32.preparaMappa32(mappa);
 // --- citta-nuova-51 sottopassi inizio ---
-  const mod51=await import(base32 + "m-3a71ceef07/sottopassi51.js");
+  const mod51=await import(base32 + "m-e5a2b7261f/sottopassi51.js");
   const scavi51=mod51.preparaSottopassi51(mappa);
 // --- citta-nuova-51 sottopassi fine ---
 // --- citta-nuova-42 pianta inizio ---
-  const accessi42=await import(base32 + "m-3a71ceef07/accessi42.js");
+  const accessi42=await import(base32 + "m-e5a2b7261f/accessi42.js");
 // --- citta-nuova-50 palazzi inizio ---
-  const mod50 = await import(base32 + "m-3a71ceef07/palazzi50.js");
+  const mod50 = await import(base32 + "m-e5a2b7261f/palazzi50.js");
 // --- citta-nuova-50 palazzi fine ---
 // --- citta-nuova-43 pianta-prima inizio ---
 /*
@@ -69743,12 +69873,12 @@ return {creaLungolago, creaCasualeDefault};
 // --- citta-nuova-56 vialetti inizio ---
   // Vialetti dritti dalla porta: uscita perpendicolare alla facciata e al massimo una svolta a 90° (Gemini, 19.12).
   if(!globalThis.__SENZA56&&!(typeof location!=="undefined"&&/[?&]senza56\b/.test(location.search))){
-    const mod56=await import(base32 + "m-3a71ceef07/vialetti56.js");
+    const mod56=await import(base32 + "m-e5a2b7261f/vialetti56.js");
     pianta42.paths=mod56.raddrizzaVialettiSicuro56(pianta42.paths);
   }
   // P+R della stazione: il parcheggio a raso piccolo su via-nord diventa Park & Rail da 28 posti (Gemini, compito 8).
   if(!globalThis.__SENZA56&&!(typeof location!=="undefined"&&/[?&]senza56\b/.test(location.search))){
-    const pr56=await import(base32 + "m-3a71ceef07/pr56.js");
+    const pr56=await import(base32 + "m-e5a2b7261f/pr56.js");
     // Nella città nuova (compito 43) il vecchio parcheggio di via-nord non c'è più: il P+R si aggiunge in fondo
     // all'elenco (gli indici dei posti già assegnati non cambiano), sul prato a ovest della strada d'accesso.
     // Un solo passo carrabile a senso alternato tra la zebra e la mini-rotatoria.
@@ -69778,13 +69908,13 @@ return {creaLungolago, creaCasualeDefault};
 // --- citta-nuova-34 cache-carica inizio ---
   let cache34=null,cache34Attesa=Promise.resolve(null);
   try {
-    const native34=await import(base32 + "m-3a71ceef07/precalc34.js");
+    const native34=await import(base32 + "m-e5a2b7261f/precalc34.js");
     const mese34=(typeof dataInverno==="function"?dataInverno():new Date()).getMonth();
     const stagione34=mese34>=8&&mese34<=10?"autunno":"estate";
     const inv34=typeof INVERNO!=="undefined"&&INVERNO.attivo;
     const profilo34=(bassa?"bassa":_0x5bbe6d)+"-"+(inv34?"inverno":stagione34);
     const input34=aziende.map(a=>[a.name,a.type,a.sign,a.color,a.fg,a.icon,a.esterna,a.place]);
-    const moduli34=await Promise.all([import(base32 + "m-3a71ceef07/rete.js"),import(base32 + "m-3a71ceef07/incroci.js"),import(base32 + "m-3a71ceef07/rotonde.js")]);
+    const moduli34=await Promise.all([import(base32 + "m-e5a2b7261f/rete.js"),import(base32 + "m-e5a2b7261f/incroci.js"),import(base32 + "m-e5a2b7261f/rotonde.js")]);
 // --- citta-nuova-35 firma-prima inizio ---
 /*
 // --- citta-nuova-35 firma-prima fine ---
@@ -69797,21 +69927,21 @@ return {creaLungolago, creaCasualeDefault};
     const codice34=montaCittaNuova.toString()+[viab32,viab35,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
 // --- citta-nuova-42 firma-dopo inizio ---
 */
-    const segnali42=await import(base32 + "m-3a71ceef07/segnaletica.js");
+    const segnali42=await import(base32 + "m-e5a2b7261f/segnaletica.js");
 // --- citta-nuova-42b firma-prima inizio ---
 /*
 // --- citta-nuova-42b firma-prima fine ---
     const codice34=montaCittaNuova.toString()+[viab32,viab35,accessi42,segnali42,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
 // --- citta-nuova-42b firma-dopo inizio ---
 */
-    const mobilita42b=await import(base32 + "m-3a71ceef07/piste-mobilita.js");
+    const mobilita42b=await import(base32 + "m-e5a2b7261f/piste-mobilita.js");
 // --- citta-nuova-45 firma-prima inizio ---
 /*
 // --- citta-nuova-45 firma-prima fine ---
     const codice34=montaCittaNuova.toString()+[viab32,viab35,accessi42,segnali42,mobilita42b,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
 // --- citta-nuova-45 firma-dopo inizio ---
 */
-    const arredo09=await import(base32 + "m-3a71ceef07/arredo-segnaletica.js");
+    const arredo09=await import(base32 + "m-e5a2b7261f/arredo-segnaletica.js");
     const codice34=montaCittaNuova.toString()+[viab32,viab35,accessi42,segnali42,mobilita42b,riva45,mod51,arredo09,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
 // --- citta-nuova-45 firma-dopo fine ---
 // --- citta-nuova-42b firma-dopo fine ---
@@ -71121,7 +71251,7 @@ return {creaLungolago, creaCasualeDefault};
   // Prima degli arredi: nessun albero, lampione o panca verrà creato nello spazio di attesa.
   const baseRiserva09 = typeof window !== "undefined" && window.__TRAFFICO_BASE ? window.__TRAFFICO_BASE : new URL("prova/citta-nuova/traffico/", document.baseURI).href;
   const [reteRis09, incRis09, rotRis09, busRis09] = await Promise.all([
-    import(baseRiserva09 + "m-3a71ceef07/rete.js"), import(baseRiserva09 + "m-3a71ceef07/incroci.js"), import(baseRiserva09 + "m-3a71ceef07/rotonde.js"), import(baseRiserva09 + "m-3a71ceef07/servizio-bus.js")
+    import(baseRiserva09 + "m-e5a2b7261f/rete.js"), import(baseRiserva09 + "m-e5a2b7261f/incroci.js"), import(baseRiserva09 + "m-e5a2b7261f/rotonde.js"), import(baseRiserva09 + "m-e5a2b7261f/servizio-bus.js")
   ]);
 // --- citta-nuova-34 rete-fermate-prima inizio ---
 /*
@@ -73143,7 +73273,7 @@ return {creaLungolago, creaCasualeDefault};
 
 // --- citta-nuova-44 sistema inizio ---
   {
-    const mod44 = await import(base32 + "m-3a71ceef07/edifici44.js");
+    const mod44 = await import(base32 + "m-e5a2b7261f/edifici44.js");
     // Distanza al bordo della carreggiata vera (griglia di piano32), non all'asse.
     // Prova d'asfalto veloce ed esatta (griglia di celle): prima 31 s di avvio sul Mac.
     const suAsf44 = piano32.__rapido44 || (piano32.__rapido44 = mod44.contieneRapido44(piano32));
@@ -73368,7 +73498,7 @@ return {creaLungolago, creaCasualeDefault};
   }
 
   // Compito 76: negozi al piano terra delle 5 aziende del laboratorio (facciate, vetrine 3D, bandiere, luci)
-  const modNegozi76 = await import(base32 + "m-3a71ceef07/negozi76.js");
+  const modNegozi76 = await import(base32 + "m-e5a2b7261f/negozi76.js");
   const bandiereLab76 = modNegozi76.calcolaBandiereLab76(lottiAziende, edificiOBB11);
   const negozi76 = modNegozi76.creaNegozi76(THREE, {
     lotti: lottiAziende,
@@ -73546,7 +73676,7 @@ return {creaLungolago, creaCasualeDefault};
 // --- citta-nuova-20 montaggio inizio ---
   // Riserve della sede ciclabile realmente libera: la fascia teorica passa anche dentro le aziende.
   const [{compilaTerreno:terrenoPiazze20},{preparaPiste:pistePiazze20}] = await Promise.all([
-    import(baseRiserva09 + "m-3a71ceef07/pedoni-bici.js"),import(baseRiserva09 + "m-3a71ceef07/piste-mobilita.js")]);
+    import(baseRiserva09 + "m-e5a2b7261f/pedoni-bici.js"),import(baseRiserva09 + "m-e5a2b7261f/piste-mobilita.js")]);
 // --- citta-nuova-38 terreno-piazze-prima inizio ---
 /*
 // --- citta-nuova-38 terreno-piazze-prima fine ---
@@ -74202,6 +74332,7 @@ return {creaLungolago, creaCasualeDefault};
     if(!inverno) [[-88,201],[-75,210],[-62,216],[85,210],[98,205],[112,196]].forEach((p,i) =>
       aggiungi(i%2?"barcaRemi":"pedalo",p[0],p[1],-.6+i*.45,1,"spiaggia"));
 
+    const QUOTA_SCIA104=.03;
     // Approdo di fianco al pontile più lungo, nello spazio fra i due ormeggi a ovest.
     const lungo = [...(datiLago12.porto?.pontili || [])].sort((a,b) => {
       const len=p=>p.punti.slice(1).reduce((n,q,i)=>n+Math.hypot(q[0]-p.punti[i][0],q[1]-p.punti[i][1]),0);
@@ -74230,34 +74361,45 @@ return {creaLungolago, creaCasualeDefault};
     curve[0][1]=[approdo.x,251];
     curve[curve.length-1][2]=[approdo.x,251];
 // --- citta-nuova-46 curva fine ---
-    // Lunghezza d'arco e tempi precalcolati: 3.5 m/s in navigazione, manovra lenta in porto.
-    const campioni = []; let distanza=0, viaggio=0, precedente=null;
-    for(let k=0;k<curve.length;k++) for(let i=k?1:0;i<=160;i++) {
-      const u=i/160,a=1-u,p=curve[k];
+    // 104: rotta guidata. Riparte di prua verso il largo; al ritorno accosta davanti al porto, si gira, si ferma e
+    // rientra in retromarcia lungo il pontile. La prua guarda sempre dove va: niente più scafo che scivola di lato.
+    // (A est non si può girare: il pontile lungo arriva fino all'isolotto.)
+    const INVERSIONE104=[-2.5,268];
+    const curve104=[...curve.slice(0,-1),
+      [[-50,300],[-30,289.6],[-29,255],[-14,254.5]],[[-14,254.5],[-6,254.2],[-2.5,259.5],INVERSIONE104],
+      [INVERSIONE104,[-2.5,256],[approdo.x,248],D]], ULTIMA104=curve104.length-1;
+    const campioni = []; let distanza=0, viaggio=0, precedente=null, inversione=0;
+    for(let k=0;k<curve104.length;k++) for(let i=k&&k!==ULTIMA104?1:0;i<=160;i++) {
+      const u=i/160,a=1-u,p=curve104[k];
       const x=a*a*a*p[0][0]+3*a*a*u*p[1][0]+3*a*u*u*p[2][0]+u*u*u*p[3][0];
       const z=a*a*a*p[0][1]+3*a*a*u*p[1][1]+3*a*u*u*p[2][1]+u*u*u*p[3][1];
       const dx=3*a*a*(p[1][0]-p[0][0])+6*a*u*(p[2][0]-p[1][0])+3*u*u*(p[3][0]-p[2][0]);
       const dz=3*a*a*(p[1][1]-p[0][1])+6*a*u*(p[2][1]-p[1][1])+3*u*u*(p[3][1]-p[2][1]);
       if(precedente) distanza+=Math.hypot(x-precedente.x,z-precedente.z);
-      const q={x,z,ang:Math.atan2(dx,dz),s:distanza,t:0};campioni.push(q);precedente=q;
+      const q={x,z,ang:Math.atan2(dx,dz)+(k===ULTIMA104?Math.PI:0),s:distanza,t:0,v:0,retro:k===ULTIMA104,gamba:k===ULTIMA104?1:0};
+      campioni.push(q);precedente=q;if(k===ULTIMA104-1&&i===160)inversione=distanza;
     }
     const lunghezza=distanza;
+    // Accelera e frena come una barca vera: 0,35 m/s², al massimo 4,2 m/s al largo e 1,5 m/s in retromarcia.
+    const velocita104=(s,retro)=>{
+      const inizio=retro?inversione:0,fine=retro?lunghezza:inversione;
+      return Math.max(.22,Math.min(retro?1.5:4.2,Math.sqrt(.7*Math.max(0,s-inizio)),Math.sqrt(.45*Math.max(0,fine-s))));
+    };
     for(let i=1;i<campioni.length;i++) {
-      const a=campioni[i-1],b=campioni[i],s=(a.s+b.s)/2;
-      const vel=Math.min(3.5,Math.sqrt(.7*Math.max(.15,Math.min(s,lunghezza-s))));
-      viaggio+=(b.s-a.s)/vel; b.t=viaggio;
+      const a=campioni[i-1],b=campioni[i];
+      if(a.gamba!==b.gamba){viaggio+=2.5;b.t=viaggio;continue;} // sosta: il comandante cambia marcia
+      const vel=velocita104((a.s+b.s)/2,b.retro);
+      viaggio+=(b.s-a.s)/vel; b.t=viaggio; b.v=b.retro?-vel:vel;
     }
-    const durata=viaggio+approdo.pausa, traghetto=aggiungi("battello",D[0],D[1],Math.PI,1,"battello");
+    const durata=viaggio+approdo.pausa, traghetto=aggiungi("battello",D[0],D[1],0,1,"battello");
     function campionaBattello(tempo,out={}) {
       const t=((tempo%durata)+durata)%durata;
-      if(t<approdo.pausa) return Object.assign(out,{x:D[0],z:D[1],ang:Math.PI,s:0,attraccato:true});
+      if(t<approdo.pausa) return Object.assign(out,{x:D[0],z:D[1],ang:0,s:0,v:0,virata:0,attraccato:true});
       const ora=t-approdo.pausa; let lo=0,hi=campioni.length-1;
       while(hi-lo>1) { const m=(lo+hi)>>1;if(campioni[m].t<ora)lo=m;else hi=m; }
-      const a=campioni[lo],b=campioni[hi],f=(ora-a.t)/(b.t-a.t||1),s=a.s+(b.s-a.s)*f;
+      const a=campioni[lo],b=campioni[hi],dt=b.t-a.t||1,f=(ora-a.t)/dt,s=a.s+(b.s-a.s)*f;
       const delta=Math.atan2(Math.sin(b.ang-a.ang),Math.cos(b.ang-a.ang));
-      // Esce a marcia indietro dalla banchina e gira in acqua libera, con raggio ampio.
-      const u=Math.max(0,Math.min(1,(s-42)/110)),indietro=1-u*u*(3-2*u);
-      return Object.assign(out,{x:a.x+(b.x-a.x)*f,z:a.z+(b.z-a.z)*f,ang:a.ang+delta*f+Math.PI*indietro,s,attraccato:false});
+      return Object.assign(out,{x:a.x+(b.x-a.x)*f,z:a.z+(b.z-a.z)*f,ang:a.ang+delta*f,s,v:a.v+(b.v-a.v)*f,virata:delta/dt,attraccato:false});
     }
     for(const [tipo,lista] of Object.entries(liste)) {
       if(!lista.length) continue;
@@ -74300,33 +74442,19 @@ return {creaLungolago, creaCasualeDefault};
       luciGeo.push(g);
     };
     // Prua = +z: sinistra (port) = +x rossa, destra (starboard) = -x verde, testa d'albero bianca, poppa bianca.
-    aggiungiLuceBatt75(new THREE.SphereGeometry(.18, 6, 4).translate(1.78, 2.85, 2.2), 0xff2b2b);
-    aggiungiLuceBatt75(new THREE.SphereGeometry(.18, 6, 4).translate(-1.78, 2.85, 2.2), 0x24e86c);
-    aggiungiLuceBatt75(new THREE.SphereGeometry(.20, 6, 4).translate(0, 5.55, -18 * 0.16), 0xfff6dc);
-    aggiungiLuceBatt75(new THREE.SphereGeometry(.14, 6, 4).translate(0, 2.65, -7.8), 0xfff2ce);
-    // Finestrini illuminati caldi della cabina (ponte 1 e ponte 2, lung = 18, larg = 4.32)
-    const lungB75 = 18, largB75 = lungB75 * 0.24, w1B = largB75 * 0.80, l1B = lungB75 * 0.66;
-    const w2B = largB75 * 0.72, l2B = lungB75 * 0.52;
-    for (let i = 0; i < 6; i++) {
-      const frac = (i + 0.5) / 6 - 0.5;
-      const zF1 = -lungB75 * 0.03 + frac * (l1B * 0.85);
-      for (const lato of [-1, 1]) {
-        aggiungiLuceBatt75(new THREE.BoxGeometry(0.11, 0.56, 0.74).translate(lato * (w1B * 0.5 + 0.015), 1.734, zF1), 0xffda88);
-      }
-      if (i < 4) {
-        const frac2 = (i + 0.5) / 4 - 0.5;
-        const zF2 = -lungB75 * 0.08 + frac2 * (l2B * 0.8);
-        for (const lato of [-1, 1]) {
-          aggiungiLuceBatt75(new THREE.BoxGeometry(0.11, 0.46, 0.66).translate(lato * (w2B * 0.5 + 0.015), 3.379, zF2), 0xffe29c);
-        }
-      }
-    }
-    // Finestre frontali del salone e della plancia di comando
-    aggiungiLuceBatt75(new THREE.BoxGeometry(w1B * 0.68, 0.54, 0.10).translate(0, 1.734, -lungB75 * 0.03 + l1B * 0.5 + 0.015), 0xffda88);
-    aggiungiLuceBatt75(new THREE.BoxGeometry(w2B * 0.64, 0.44, 0.10).translate(0, 3.379, -lungB75 * 0.08 + l2B * 0.5 + 0.015), 0xffe29c);
+    // 104: posizioni del nuovo traghetto; plafoniere calde nel salone e in plancia, ghirlanda di lampadine sul ponte sole.
+    aggiungiLuceBatt75(new THREE.SphereGeometry(.15, 6, 4).translate(1.32, 4.0, 3.2), 0xff2b2b);
+    aggiungiLuceBatt75(new THREE.SphereGeometry(.15, 6, 4).translate(-1.32, 4.0, 3.2), 0x24e86c);
+    aggiungiLuceBatt75(new THREE.SphereGeometry(.16, 6, 4).translate(0, 6.65, 2.1), 0xfff6dc);
+    aggiungiLuceBatt75(new THREE.SphereGeometry(.14, 6, 4).translate(0, 2.2, -8.8), 0xfff2ce);
+    for (const x of [-1.1, 1.1]) aggiungiLuceBatt75(new THREE.BoxGeometry(.5, .06, 9.4).translate(x, 2.74, -1.1), 0xffdf9c);
+    for (const x of [-1.97, 1.97]) aggiungiLuceBatt75(new THREE.BoxGeometry(.05, .07, 10.6).translate(x, 2.7, -1.1), 0xffe9b8);
+    aggiungiLuceBatt75(new THREE.BoxGeometry(1.3, .05, .9).translate(0, 4.88, 2.6), 0xffe2a4);
+    for (let i = 0; i < 9; i++) for (const s of [-1, 1]) aggiungiLuceBatt75(new THREE.OctahedronGeometry(.07, 0).translate(s * 1.9, 4.02, -6.2 + i * .82), 0xffe7ae);
     const luci=new THREE.Mesh(BARCHE22.unisci(THREE,luciGeo),new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false}));
     luci.name="Battello 22 · luci di via";luci.userData.luceNotte=true;luci.userData.cittaNuova=1;
     modelli.get("battello").add(luci);
+    if(typeof leggero104==="function")leggero104(modelli.get("battello"),150,()=>semplificaDistanza137(modelli.get("battello").geometry,.3),true);
     // Piccole luci di posizione/fonda sulle barchette ormeggiate di notte (1 sola InstancedMesh, visibile solo di notte).
     const barcheOrmeggiabili75 = [...liste.barcaVela, ...liste.motoscafo];
     const luciOrmeggio75 = new THREE.InstancedMesh(
@@ -74354,6 +74482,24 @@ return {creaLungolago, creaCasualeDefault};
       finePass.set(piede.x,piede.y,approdo.z);
     }
 // --- citta-nuova-46 piede fine ---
+    // 104: scia attaccata alla velocità. Schiuma dell'elica a poppa e due baffi a V dalla prua, sfumati ai bordi.
+    const scia104=(()=>{
+      const pos=[],col=[],tri=(...v)=>v.forEach(([x,z,a])=>{pos.push(x,0,z);col.push(1,1,1,a);});
+      const quad=(a,b,c,d)=>{tri(a,b,c);tri(a,c,d);};
+      const N=9,w=u=>.9+2.6*u,zz=u=>-8.4-19*u,al=u=>.75*(1-u)**1.4;
+      for(let i=0;i<N;i++){const u=i/N,q=(i+1)/N;for(const s of [-1,1]){
+        quad([0,zz(u),al(u)*.6],[s*w(u),zz(u),0],[s*w(q),zz(q),0],[0,zz(q),al(q)*.6]);
+        quad([s*w(u)*.45,zz(u),0],[s*w(u)*.72,zz(u),al(u)],[s*w(q)*.72,zz(q),al(q)],[s*w(q)*.45,zz(q),0]);
+      }}
+      for(const s of [-1,1])for(let i=0;i<N;i++){const u=i/N,q=(i+1)/N,X=v=>s*(.25+2.3*Math.min(1,v*2.4)+6.5*v*v),Z=v=>8.9-26*v,A=v=>.8*(1-v)**1.6,L=v=>.25+.9*v;
+        quad([X(u)-s*L(u),Z(u),0],[X(u),Z(u),A(u)],[X(q),Z(q),A(q)],[X(q)-s*L(q),Z(q),0]);
+        quad([X(u),Z(u),A(u)],[X(u)+s*L(u)*.5,Z(u),0],[X(q)+s*L(q)*.5,Z(q),0],[X(q),Z(q),A(q)]);
+      }
+      const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("color",new THREE.Float32BufferAttribute(col,4));
+      const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide,color:0xf2fbff}));
+      m.name="Battello 104 · scia";m.userData.cittaNuova=1;m.renderOrder=3;m.castShadow=m.receiveShadow=false;m.raycast=()=>{};G.add(m);return m;
+    })();
+    const piega104={rollio:0,beccheggio:0,v:0,t:0};
     let avvio=null; const punto={};
     function aggiorna(ora,notte=0) {
       if(avvio===null)avvio=ora;
@@ -74377,6 +74523,16 @@ return {creaLungolago, creaCasualeDefault};
           }
           b.posa.position.set(x,-.4,z);b.posa.rotation.set(0,ang,0);b.posa.scale.setScalar(b.scala);
           BARCHE22.ondeggia(b.posa,t,ampOnde);
+          if(b.tipo==="battello") {
+            // In virata lo scafo si inclina, in accelerazione alza un poco la prua.
+            const P=piega104,dt=Math.min(.2,Math.max(0,t-P.t)),k=1-Math.exp(-dt*1.4),acc=dt>0?(punto.v-P.v)/dt:0;P.t=t;P.v=punto.v;
+            P.rollio+=(Math.max(-.05,Math.min(.05,punto.virata*punto.v*.12))-P.rollio)*k;
+            P.beccheggio+=(Math.max(-.02,Math.min(.02,-acc*.03-Math.abs(punto.v)*.002))-P.beccheggio)*k;
+            b.posa.rotation.z+=P.rollio;b.posa.rotation.x+=P.beccheggio;
+            const f=Math.min(1,Math.abs(punto.v)/4.2);
+            scia104.visible=f>.03;scia104.material.opacity=f*(notte>.05?.45:.85);
+            if(scia104.visible){scia104.position.set(x,QUOTA_SCIA104,z);scia104.rotation.y=ang;scia104.scale.set(1,1,punto.v<0?.45:.35+.65*f);scia104.updateMatrix();scia104.matrixWorldNeedsUpdate=true;}
+          }
           b.posa.updateMatrix();
           if(lotto.mesh.isInstancedMesh) lotto.mesh.setMatrixAt(b.indice,b.posa.matrix);
           else {lotto.mesh.matrix.copy(b.posa.matrix);lotto.mesh.matrixAutoUpdate=false;lotto.mesh.matrixWorldNeedsUpdate=true;}
@@ -74392,9 +74548,11 @@ return {creaLungolago, creaCasualeDefault};
       }
       luciOrmeggio75.visible = eNotte75 && idxLuce75 > 0;
       if (luciOrmeggio75.visible) luciOrmeggio75.instanceMatrix.needsUpdate = true;
+      // 104: di notte le lampade di bordo scaldano ponti e passeggeri.
+      {const n=Math.min(1,notte);modelli.get("battello").material.color.setRGB(1+2.6*n,1+1.9*n,1+1.1*n);}
       luci.visible=notte>.01;passerella.visible=Boolean(punto.attraccato);
       if(passerella.visible) {
-        attaccoPass.set(-18*.24/2,.9,0).applyMatrix4(traghetto.posa.matrix);
+        attaccoPass.set(18*.24/2,.9,0).applyMatrix4(traghetto.posa.matrix);
         direzionePass.subVectors(finePass,attaccoPass);const lung=direzionePass.length();
         passerella.position.copy(attaccoPass).add(finePass).multiplyScalar(.5);
         passerella.quaternion.setFromUnitVectors(assePass,direzionePass.multiplyScalar(1/lung));
@@ -74413,8 +74571,8 @@ return {creaLungolago, creaCasualeDefault};
     }
     aggiorna(0,accIniz); avvio=null;
     let triangoli=0;G.traverse(o=>{if(o.isMesh)triangoli+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1);});
-    const disegni=lotti.length+3;
-    if(disegni>9)throw new Error("Barche 22: budget disegni superato");
+    const disegni=lotti.length+4;
+    if(disegni>10)throw new Error("Barche 22: budget disegni superato");
     return {gruppo:G,liste,modelli,inAcqua,pontili,terre,campionaBattello,approdo,lunghezza,durata,viaggio,
       aggiorna,collegaOrmeggi15,disegni,triangoli,inverno,qualita:qualitaLago12,conteggi:Object.fromEntries(Object.entries(liste).map(([k,v])=>[k,v.length]))};
 // --- citta-nuova-34 barche-differite-prima inizio ---
@@ -75393,7 +75551,7 @@ return {creaLungolago, creaCasualeDefault};
 // --- citta-nuova-46 scogli-disegno-apri fine ---
       metti(scogli,q,r,1.2);
       // Lungo la ferrovia (z < -203) non c'è acqua: niente macchie di sabbia nel prato.
-      if(q.z>=-203)sponde.push({x:q.x,z:q.z,y:-.08,sx:r*3,sy:.12,sz:r*2.4,rot:q.rot});
+      if(q.z>=-203&&q.z<80)sponde.push({x:q.x,z:q.z,y:-.08,sx:r*3,sy:.12,sz:r*2.4,rot:q.rot});
 // --- citta-nuova-46 scogli-disegno-chiudi inizio ---
       }
 // --- citta-nuova-46 scogli-disegno-chiudi fine ---
@@ -75687,39 +75845,39 @@ return {creaLungolago, creaCasualeDefault};
     const rndOrlo17=random(170026),s17=bassa?24:48,f17=bassa?5:8;
     const salta17=(s17+1)*(3*(f17-1)+1)+2*s17*f17+2*15*(bassa?2:4)*3;
     for(let i=0;i<salta17;i++)rndOrlo17();
-    const orli17=[];let orloPrima17=null;
-    for(const linea of costaLinee){orloPrima17=null;for(const p of campiona([...linea,linea[0]],bassa?12:6,2)){
-// --- citta-nuova-34 costa-pausa-4 inizio ---
+    // 104: al posto dei cunei triangolari, una fascia di sabbia continua che scende sotto il pelo dell'acqua.
+    // La larghezza cambia piano lungo la riva; nelle insenature si stringe da sola per non toccare l'altra sponda.
+    const orli17=[];
+    for(const linea of costaLinee){
       await cedi34();
-// --- citta-nuova-34 costa-pausa-4 fine ---
-// --- citta-nuova-46 orlo-isola inizio ---
-      if (linea===isolottoScogli46) continue;
-// --- citta-nuova-46 orlo-isola fine ---
-      if(p.z<80||inPiazzale14(p.x,p.z,5)||suPercorso(p.x,p.z,4))continue;
-      if((mappa.spiagge||[]).some(s=>s.punti&&(dentro(p.x,p.z,s.punti)||distanzaVia12(p.x,p.z,[...s.punti,s.punti[0]])<5)))continue;
-      if((mappa.porto?.pontili||[]).some(s=>distanzaVia12(p.x,p.z,s.punti)<12)||Math.abs(p.x-8)<56&&p.z<220)continue;
-// --- citta-nuova-45 orlo inizio ---
-      // I cunei seguivano anche la corda dritta e finivano nel laghetto del parco.
-      if(!riva45.bordoAcqua45(mappa,p.x,p.z)||stagni.some(s=>riva45.nelLaghetto45(s,p.x,p.z,2)))continue;
-// --- citta-nuova-45 orlo fine ---
-      let nx=p.px,nz=p.pz;if(inTerra(p.x+nx*2,p.z+nz*2)){nx=-nx;nz=-nz;}
-      const w=2+rndOrlo17()*7,l=bassa?5:2.8;
-      const a=new THREE.Vector3(p.x-p.tx*l,-.055,p.z-p.tz*l),b=new THREE.Vector3(p.x+p.tx*l,-.055,p.z+p.tz*l);
-      const c=new THREE.Vector3(p.x+nx*w-p.tx*l*.7,-.12,p.z+nz*w-p.tz*l*.7);
-      const d=new THREE.Vector3(p.x+nx*(w+1.4)+p.tx*l*.7,-.65,p.z+nz*(w+1.4)+p.tz*l*.7);
-      // Controllare i vertici evita di tagliare un capo concavo o raggiungere l’isolotto.
-      if([c,d].some(v=>inTerra(v.x,v.z)||ingombra(v.x,v.z,2)||suPercorso(v.x,v.z,4)))continue;
-      triangolo17(a,c,b,"#c4b68d");triangolo17(b,c,d,"#959d94");
-      // Raccordi contigui fra campioni: un bordo frastagliato, senza una fila di triangoli isolati.
-      if(orloPrima17&&Math.hypot(p.x-orloPrima17.x,p.z-orloPrima17.z)<(bassa?16:9)){
-        triangolo17(orloPrima17.b,orloPrima17.d,a,"#959d94");
-        triangolo17(a,orloPrima17.d,c,"#c4b68d");
+      if(linea===isolottoScogli46)continue;
+      const campi=campiona([...linea,linea[0]],bassa?4:2.6,2).map((p,k)=>{
+        if(p.z<80||(mappa.spiagge||[]).some(s=>s.punti&&dentro(p.x,p.z,s.punti)))return null;
+        if((mappa.porto?.pontili||[]).some(s=>distanzaVia12(p.x,p.z,s.punti)<5)||Math.abs(p.x-8)<56&&p.z<220)return null;
+        if(!riva45.bordoAcqua45(mappa,p.x,p.z)||stagni.some(s=>riva45.nelLaghetto45(s,p.x,p.z,2)))return null;
+        const v=inTerra(p.x+p.px*1.5,p.z+p.pz*1.5)?-1:1;
+        return {x:p.x,z:p.z,nx:p.px*v,nz:p.pz*v,k};
+      });
+      let prima=null;
+      for(let k=0;k<campi.length;k++){
+        const p=campi[k];if(!p){prima=null;continue;}
+        let nx=0,nz=0;for(let j=-2;j<=2;j++){const q=campi[(k+j+campi.length)%campi.length];if(q){nx+=q.nx;nz+=q.nz;}}
+        const l=Math.hypot(nx,nz)||1;nx/=l;nz/=l;
+        let w=3.1+.8*Math.sin(k*.31)+.5*Math.sin(k*.83+1);
+        while(w>.5&&(inTerra(p.x+nx*w*1.25,p.z+nz*w*1.25)||ingombra(p.x+nx*w,p.z+nz*w,1)))w*=.7;
+        const q={x:p.x,z:p.z,
+          a:new THREE.Vector3(p.x-nx*.35,.052,p.z-nz*.35),
+          b:new THREE.Vector3(p.x+nx*w*.5,-.12,p.z+nz*w*.5),
+          c:new THREE.Vector3(p.x+nx*w,-.75,p.z+nz*w)};
+        if(prima&&Math.hypot(p.x-prima.x,p.z-prima.z)<(bassa?9:6)){
+          triangolo17(prima.a,prima.b,q.a,"#dccca2");triangolo17(q.a,prima.b,q.b,"#dccca2");
+          triangolo17(prima.b,prima.c,q.b,"#c9bb92");triangolo17(q.b,prima.c,q.c,"#c9bb92");
+          orli17.push([[prima.a.x,prima.a.z],[prima.c.x,prima.c.z],[q.c.x,q.c.z],[q.a.x,q.a.z]]);
+        }
+        prima=q;
+        if(k%(bassa?6:4)===0){const r=.7+rndOrlo17()*.9,rot104=rndOrlo17()*6.28,xs=q.b.x+nx*.4,zs=q.b.z+nz*.4;if(!mod51.riserva51(scavi51,xs,zs,r*.6))rocce17.push({x:xs,z:zs,y:-.4,sx:r,sy:r*.75,sz:r*.8,rot:rot104});}
       }
-      orloPrima17={x:p.x,z:p.z,b,d};
-      orli17.push([ [a.x,a.z],[c.x,c.z],[d.x,d.z],[b.x,b.z] ]);
-      const r=1+rndOrlo17()*1.5;
-      rocce17.push({x:c.x,z:c.z,y:-.4,sx:r,sy:r*.75,sz:r*.8,rot:rndOrlo17()*6.28});
-    }}
+    }
     const costaMesh17=new THREE.Mesh(geometria17(),mat("costa17"));costaMesh17.name="Stile 15 · costa17";
     costaMesh17.receiveShadow=true;G.add(costaMesh17);
 // --- citta-nuova-23 stile15-scogli17 inizio ---
@@ -75929,6 +76087,20 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
         nuvole.position.z=Math.cos(ora/130)*18;
         // La compattazione congela le matrici statiche: aggiornare anche quelle esplicite.
         nuvole.updateMatrix();nuvole.updateMatrixWorld(true);
+        // 104: una nuvola fra chi guarda e la città si dissolve rimpicciolendo; quelle verso l'orizzonte restano.
+        if(typeof _0x3f79d1!=="undefined"&&_0x3f79d1){
+          const N=nuvole.userData.velo104||={base:nuvole.instanceMatrix.array.slice(),k:new Float32Array(nuvole.count).fill(1),v:new THREE.Vector3()};
+          let mosso=false;const cam=_0x3f79d1.position,A=nuvole.instanceMatrix.array;
+          for(let i=0;i<nuvole.count;i++){
+            const o=i*16;N.v.set(N.base[o+12],N.base[o+13],N.base[o+14]).applyMatrix4(nuvole.matrixWorld);
+            const d=N.v.distanceTo(cam),su=(N.v.y-10-cam.y)/Math.max(1,d);
+            const meta=Math.min(1,Math.max(0,(su+.1)/.08))*Math.min(1,Math.max(0,(d-60)/50));
+            const k=Math.abs(meta-N.k[i])<.02?meta:N.k[i]+(meta-N.k[i])*.4;
+            if(k===N.k[i])continue;
+            N.k[i]=k;mosso=true;for(let j=0;j<11;j++)if(j%4!==3)A[o+j]=N.base[o+j]*k;
+          }
+          if(mosso)nuvole.instanceMatrix.needsUpdate=true;
+        }
 // --- citta-nuova-58 nuvole-meteo inizio ---
         if (INVERNO.punti) {
           const coperto = Math.max(INVERNO.intensita, pioggiaMeteo() * .6, nuvoleMeteo() * .35);
@@ -76023,7 +76195,8 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
 // --- citta-nuova-32 scogliera fine ---
 // --- citta-nuova-45 scogli inizio ---
   // La scogliera 32 seguiva anche la corda fra gli attacchi, terra da entrambi i lati.
-  const scogli45=riva45.scogliAcqua45(mappa,{stagni:stile15.liste.laghetti||[],zebre:zebreDati,piste:mappa.piste32});
+  const scogli45=riva45.scogliAcqua45(mappa,{stagni:stile15.liste.laghetti||[],zebre:zebreDati,piste:mappa.piste32})
+    .filter(q=>!mod51.riserva51(scavi51,q.x,q.z,.6)); // 104: niente scogli a sbalzo sullo scavo della ciclabile
   // Un metro libero oltre il bordo, misurato fino alla sagoma del masso.
 // --- citta-nuova-46 scogli45-porto inizio ---
   if (porto46c) {
@@ -76105,7 +76278,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
 // --- citta-nuova-45 alberi-sorgente fine ---
 // --- citta-nuova-44 alberi inizio ---
     {
-      const mod44 = await import(base32 + "m-3a71ceef07/edifici44.js");
+      const mod44 = await import(base32 + "m-e5a2b7261f/edifici44.js");
       const suAsf44 = piano32.__rapido44 || (piano32.__rapido44 = mod44.contieneRapido44(piano32));
       const distBordo44 = (x, z) => {
         if (suAsf44(x, z)) return 0;
@@ -77848,7 +78021,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
   }
   await cedi34();
   // Compito 75 / 87: stadio a due anelli come riferimento (105×68 m campo, 175×134 m, torri 38 m) + 3 parcheggi + bus.
-  const modStadio75 = await import(base32 + "m-3a71ceef07/stadio75.js");
+  const modStadio75 = await import(base32 + "m-e5a2b7261f/stadio75.js");
   const stadio75 = modStadio75.creaStadio75(THREE, { bassa });
   gruppo.add(stadio75.gruppo);
   if (Array.isArray(stadio75.solidiBox) && stadio75.solidiBox.length) {
@@ -77966,7 +78139,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
   // con LOD a 120 m: oltre 120 m resta il blocco semplice autoMesh37; ombre solo in qualità alta.
   const autoGeo37=modelli37.auto(THREE,mergeGeometries),autoMesh37=new THREE.InstancedMesh(autoGeo37,mat37,Math.max(1,auto37.length)),obj37=new THREE.Object3D(),col37=new THREE.Color();
   autoMesh37.name='37: auto parcheggiate';autoMesh37.castShadow=(qualitaLago12==='alta');autoMesh37.receiveShadow=true;
-  const modAuto56 = await import(base32 + "m-3a71ceef07/auto56.js");
+  const modAuto56 = await import(base32 + "m-e5a2b7261f/auto56.js");
   const matAuto56 = creaMatCN({name:'auto56',vertexColors:true,color:0xffffff,flatShading:false,...(qualitaLago12==='bassa'?{}:{roughness:.44,metalness:.14})});
   matAuto56.userData.noPastello = true;
   matAuto56.onBeforeCompile = (shader) => {
@@ -78117,7 +78290,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
 // --- citta-nuova-56 pr inizio ---
   // P+R: siepe, percorso, stalli disabili e cartello alla quota delle auto parcheggiate del lotto.
   if(globalThis.__PR56){
-    const pr56=await import(base32 + "m-3a71ceef07/pr56.js"),L=globalThis.__PR56.lotto;
+    const pr56=await import(base32 + "m-e5a2b7261f/pr56.js"),L=globalThis.__PR56.lotto;
     const vicine=auto37.filter(p=>Math.hypot(p.x-L.x,p.z-L.z)<L.w/2+2),quota56=vicine.length?vicine.reduce((s,p)=>s+p.y,0)/vicine.length:.04;
     const g56=pr56.disegnaPR56(THREE,globalThis.__PR56,quota56);g56.userData.cittaNuova=1;gruppo.add(g56);
     registraSolidoRuotato(globalThis.__PR56.cartello.x,globalThis.__PR56.cartello.z,.2,.2,2.6,0);
@@ -78326,7 +78499,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
     const specchi99 = gruppo.getObjectByName("Stile 15 · laghetti");
     if (specchi99?.isInstancedMesh && specchi99.count) {
       const baseTraffico = typeof window !== "undefined" && window.__TRAFFICO_BASE ? window.__TRAFFICO_BASE : new URL("prova/citta-nuova/traffico/", document.baseURI).href;
-      const { creaLaghetto99 } = await import(baseTraffico + "m-3a71ceef07/laghetto99.js");
+      const { creaLaghetto99 } = await import(baseTraffico + "m-e5a2b7261f/laghetto99.js");
       const m99 = new THREE.Matrix4(), p99 = new THREE.Vector3(), q99 = new THREE.Quaternion(), s99 = new THREE.Vector3(), laghi = [];
       for (let i = 0; i < specchi99.count; i++) {
         specchi99.getMatrixAt(i, m99); m99.decompose(p99, q99, s99);
@@ -79026,10 +79199,10 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
           ? new URL("prova/citta-nuova/traffico/", document.baseURI).href
           : "./prova/citta-nuova/traffico/";
       const [reteMod, incMod, rotMod, motMod] = await Promise.all([
-        import(baseTraffico + "m-3a71ceef07/rete.js"),
-        import(baseTraffico + "m-3a71ceef07/incroci.js"),
-        import(baseTraffico + "m-3a71ceef07/rotonde.js"),
-        import(baseTraffico + "m-3a71ceef07/motore.js")
+        import(baseTraffico + "m-e5a2b7261f/rete.js"),
+        import(baseTraffico + "m-e5a2b7261f/incroci.js"),
+        import(baseTraffico + "m-e5a2b7261f/rotonde.js"),
+        import(baseTraffico + "m-e5a2b7261f/motore.js")
       ]);
 // --- citta-nuova-34 rete-traffico-prima inizio ---
 /*
@@ -79064,7 +79237,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
       await cedi34();
 // --- citta-nuova-34 motore-pausa fine ---
       const [segnali09, bus09, disegno09] = await Promise.all([
-        import(baseTraffico + "m-3a71ceef07/segnaletica.js"), import(baseTraffico + "m-3a71ceef07/servizio-bus.js"), import(baseTraffico + "m-3a71ceef07/arredo-segnaletica.js")
+        import(baseTraffico + "m-e5a2b7261f/segnaletica.js"), import(baseTraffico + "m-e5a2b7261f/servizio-bus.js"), import(baseTraffico + "m-e5a2b7261f/arredo-segnaletica.js")
       ]);
 // --- citta-nuova-72 griglia arredo inizio ---
       // Le ricerche dei cartelli leggono registri ormai completi. L'AABB della
@@ -80476,7 +80649,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
       // --- citta-nuova-10 inizio ---
       let mobilita10 = null, aggiornaMobilita10 = () => {}, posaMobilita10 = () => {};
       if (typeof _0x229859 !== "undefined" && Array.isArray(_0x229859)) {
-        const mod10 = await import(baseTraffico + "m-3a71ceef07/pedoni-bici.js");
+        const mod10 = await import(baseTraffico + "m-e5a2b7261f/pedoni-bici.js");
         // 23.12.2026: ciò che si vede tra 0,38 e 1,5 m (siepi dei parcheggi, rocce, muri, pensiline, pali) in una griglia
         // da 25 cm. Serve solo a potare il grafo dei pedoni quando si genera; poi arriva dal precalcolo.
         const ostacoli90 = () => {
@@ -81097,7 +81270,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
   }
   // --- citta-nuova-06 fine ---
 // --- citta-nuova-41 vetrine inizio ---
-  const modInterni41=await import(base32 + "m-3a71ceef07/interni41.js");
+  const modInterni41=await import(base32 + "m-e5a2b7261f/interni41.js");
   // Compito 94: commessi e clienti si vedono a ogni qualità (prima sparivano appena la città rallentava): sono solo 21 vetrine.
   const hide41={value:0};
   const interni41=modInterni41.creaInterni41(THREE,{
@@ -81991,10 +82164,41 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
       geo.deleteAttribute("uv");
       return geo;
     };
-    const bScafo77 = mkBox77(1.0, 0.54, 1.0, 0, 0.37, 0, 1, 1, 1);
-    const bCab77 = mkBox77(0.56, 0.36, 0.86, -0.04, 0.82, 0, 0.68, 0.72, 0.78);
-    const geoAuto77 = mergeGeometries([bScafo77, bCab77], false);
-    bScafo77.dispose(); bCab77.dispose();
+    // 104: sagoma vera al posto delle due scatole (cofano, parabrezza inclinato, tetto in tinta, coda, ruote, fari),
+    // ancora in un solo disegno. Misure in frazioni della pianta: x = lunghezza (muso a +x), z = larghezza.
+    const profilo77 = (facce) => {
+      const pos = [], col = [];
+      for (const [c, ...v] of facce) for (let i = 1; i < v.length - 1; i++) for (const p of [v[0], v[i], v[i + 1]]) { pos.push(...p); col.push(...c); }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+      geo.computeVertexNormals();
+      return geo;
+    };
+    const TINTA = [1, 1, 1], VETRO = [.09, .13, .17], NERO = [.045, .05, .055], CHIARO = [1.25, 1.22, 1.1], ROSSO = [1, .1, .07], OMBRA = [.05, .055, .06];
+    // Solido fra due profili: basso (y0, mezza larghezza w0) e alto (y1, w1), con estremi x diversi.
+    const tronco77 = (y0, xa0, xb0, w0, y1, xa1, xb1, w1, cLato, cDavanti, cDietro, cSopra) => {
+      const A = [xa0, y0, -w0], B = [xb0, y0, -w0], C = [xb0, y0, w0], D = [xa0, y0, w0], E = [xa1, y1, -w1], F = [xb1, y1, -w1], G = [xb1, y1, w1], H = [xa1, y1, w1];
+      return [[cLato, D, C, G, H], [cLato, B, A, E, F], [cDavanti, C, B, F, G], [cDietro, A, D, H, E], [cSopra, H, G, F, E]];
+    };
+    const terra77 = (m) => [[OMBRA, [-.5 - m, .012, .5 + m], [.5 + m, .012, .5 + m], [.5 + m, .012, -.5 - m], [-.5 - m, .012, -.5 - m]]];
+    const luci77 = (y0, y1, w) => [-1, 1].flatMap(s => { const a = s * w, b = s * (w - .15), z0 = Math.min(a, b), z1 = Math.max(a, b);
+      return [[CHIARO, [.503, y0, z1], [.503, y0, z0], [.49, y1, z0], [.49, y1, z1]], [ROSSO, [-.503, y0, z0], [-.503, y0, z1], [-.493, y1, z1], [-.493, y1, z0]]]; });
+    const ruote77 = (xs, r) => xs.flatMap(x => tronco77(0, x - r, x + r, .5, .42, x - r * .8, x + r * .8, .505, NERO, NERO, NERO, NERO));
+    const geoAuto77 = profilo77([...terra77(.035),
+      ...tronco77(.12, -.5, .5, .47, .40, -.5, .5, .5, TINTA, TINTA, TINTA, TINTA),
+      ...tronco77(.40, -.5, .5, .5, .60, -.475, .44, .45, TINTA, TINTA, TINTA, TINTA),
+      ...tronco77(.60, -.40, .20, .435, .95, -.25, .035, .35, VETRO, VETRO, VETRO, TINTA),
+      ...tronco77(.95, -.25, .035, .35, 1, -.215, -.005, .31, TINTA, TINTA, TINTA, TINTA),
+      ...ruote77([-.315, .315], .085), ...luci77(.40, .52, .47)]);
+    // Bus e autocarro: fascia di vetro continua, parabrezza alto, tetto chiaro con i condizionatori.
+    const TETTO = [1.12, 1.12, 1.1], GRIGIO = [.42, .44, .46];
+    const geoBus77 = profilo77([...terra77(.02),
+      ...tronco77(.09, -.5, .5, .49, .42, -.5, .5, .5, TINTA, TINTA, TINTA, TINTA),
+      ...tronco77(.42, -.5, .497, .492, .80, -.497, .475, .485, VETRO, VETRO, VETRO, TINTA),
+      ...tronco77(.80, -.5, .48, .5, .95, -.49, .46, .46, TINTA, TINTA, TINTA, TETTO),
+      ...tronco77(.95, -.34, -.16, .26, 1, -.33, -.17, .24, GRIGIO, GRIGIO, GRIGIO, GRIGIO), ...tronco77(.95, .1, .28, .26, 1, .11, .27, .24, GRIGIO, GRIGIO, GRIGIO, GRIGIO),
+      ...ruote77([-.3, .33], .05), ...luci77(.24, .33, .46)]);
     const matAuto77 = new THREE.MeshLambertMaterial({ vertexColors: true });
     matAuto77.userData.noPastello = 1;
 
@@ -82048,7 +82252,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
       const sx = pianta[0] * (Math.abs(g.scale.x) || 1);
       const sz = pianta[1] * (Math.abs(g.scale.z) || 1);
       const sy = (altezze77[tipo] || 1.54) * (Math.abs(g.scale.y) || 1);
-      veicoli77.push({ g, sx, sy, sz, col: coloreVeicolo77(g) });
+      veicoli77.push({ g, sx, sy, sz, col: coloreVeicolo77(g), bus: tipo === "bus" || tipo === "se" });
     };
     if (typeof _0x1dd0ff !== "undefined" && Array.isArray(_0x1dd0ff)) {
       for (const c of _0x1dd0ff) if (c?.g) registraV77(c.g);
@@ -82069,10 +82273,14 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
     autoLod77.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     autoLod77.setColorAt(0, new THREE.Color(0xffffff));
     scena.add(autoLod77);
+    const busLod77 = new THREE.InstancedMesh(geoBus77, matAuto77, Math.max(1, veicoli77.filter(v => v.bus).length));
+    busLod77.name = "104: bus LOD alto"; busLod77.visible = busLod77.frustumCulled = false; busLod77.count = 0; busLod77.raycast = () => {};
+    busLod77.userData.distanzaDisegno = true; busLod77.instanceMatrix.setUsage(THREE.DynamicDrawUsage); busLod77.setColorAt(0, new THREE.Color(0xffffff));
+    scena.add(busLod77);
 
     // Dettagli sub-pixel da nascondere solo a camera alta (Tier A >= 125 m, Tier B >= 150 m) ai livelli scuola.
     const reTierA77 = /^(76 · (prodotti vetrine|vetri vetrine)|Giardini 26 · (cancelletto|vasoTerracotta|cassettaPosta|bici|stendino|legnaia|tavoloGiardino|ombrellone|piscinetta|scivolo|aiuola|barbecue)|Stile 15 · (cestini|dissuasori|rastrelliere|fioriere|panchine|occlusione)|Rotonde 30 · fiori|Ferrovia: traversine|Stazione: (persone in attesa atrio|interno atrio e biglietteria)|Città nuova · porte|09: vetri pensiline|Semafori: luci auto)$/;
-    const reTierB77 = /^(Città nuova · balconi-ringhiere|Giardini 26 · staccionata|36: acqua fontane superfici|Città nuova · gem-arredo-(ferro|vetro-lanterna)-.*)$/;
+    const reTierB77 = /^(Città nuova · balconi-ringhiere|Giardini 26 · staccionata|Città nuova · gem-arredo-(ferro|vetro-lanterna)-.*)$/;
     const dettagli77A = [], dettagli77B = [];
     const raccogli77 = (radice) => {
       if (!radice) return;
@@ -82090,6 +82298,14 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
       if (lista) { lista.push(b.p); if (b.lontano) lista.push(b.lontano); }
     }
 
+    // 104: ciclisti lontani anche nelle qualità alte (una sola chiamata di disegno, al posto degli scheletri minuscoli).
+    const modelloBici104 = typeof DISTANZA_CITTA !== "undefined" && DISTANZA_CITTA?.bici, ciclisti104 = modelloBici104 && new THREE.InstancedMesh(modelloBici104.geometry, modelloBici104.material, 64);
+    if (ciclisti104) {
+      ciclisti104.name = "104: ciclisti lontani"; ciclisti104.frustumCulled = ciclisti104.visible = false; ciclisti104.count = 0;
+      ciclisti104.raycast = () => {}; ciclisti104.userData.distanzaDisegno = true; ciclisti104.setColorAt(0, new THREE.Color(1, 1, 1));
+      ciclisti104.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scena.add(ciclisti104);
+    }
+    const matCic104 = new THREE.Matrix4();
     const nascosti77 = [];
     const dSet77 = new Set();
     const pos77 = new THREE.Vector3(), quat77 = new THREE.Quaternion(), sc77 = new THREE.Vector3(), mat77 = new THREE.Matrix4();
@@ -82107,15 +82323,28 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
       if ((camera !== _0x3f79d1 || cy >= 80) && giardini26?.aggiornaDistanza) {
         giardini26.aggiornaDistanza(cam.x, cy, cam.z, false);
       }
+      const nascondi = (o) => { if (o && o.visible) { o.visible = false; nascosti77.push(o); } };
+      if (ciclisti104 && !(DISTANZA_CITTA.pronto && DISTANZA_CITTA.gruppo?.visible)) {
+        let n = 0;
+        for (const p of _0x229859) {
+          if (!p.bikeG?.visible || !p.body?.visible || !p.g.visible || p === _0x395812.follow || n >= 64) continue;
+          const d2 = p.g.position.distanceToSquared(cam);
+          if (d2 < 3025) continue;
+          ciclisti104.setMatrixAt(n, matriceCiclista104(matCic104, p, Math.sqrt(d2)));
+          ciclisti104.setColorAt(n++, coloreCiclista104(p));
+          nascondi(p.body); nascondi(p.bikeG);
+        }
+        ciclisti104.count = n; ciclisti104.visible = n > 0;
+        if (n) { ciclisti104.instanceMatrix.needsUpdate = true; ciclisti104.instanceColor.needsUpdate = true; }
+      } else if (ciclisti104) ciclisti104.visible = false;
       const basso = (typeof QA !== "undefined" && QA.i <= 2) || _0x5bbe6d === "bassa";
       if (!basso || cy < 125) return;
-      const nascondi = (o) => { if (o && o.visible) { o.visible = false; nascosti77.push(o); } };
       for (let i = 0; i < dettagli77A.length; i++) nascondi(dettagli77A[i]);
       if (cy >= 135 && typeof _0x229859 !== "undefined" && Array.isArray(_0x229859)) {
         const far2 = (_0x506496?.farD || 130) * (_0x506496?.farD || 130);
         for (let i = 0; i < _0x229859.length; i++) {
           const p = _0x229859[i];
-          if (p?.g?.visible && p.g.position.distanceToSquared(cam) > far2) nascondi(p.g);
+          if (p?.g?.visible && !p.bikeG && p.g.position.distanceToSquared(cam) > far2) nascondi(p.g);
         }
       }
       if (cy >= 150) {
@@ -82134,7 +82363,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
           }
         }
         const distV2 = 150 * 150;
-        let cnt = 0;
+        let cnt = 0, cntBus = 0;
         for (let i = 0; i < veicoli77.length; i++) {
           const v = veicoli77[i], g = v.g;
           if (!g || !g.parent) continue;
@@ -82143,12 +82372,17 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
           g.matrixWorld.decompose(pos77, quat77, sc77);
           if (!daD && pos77.distanceToSquared(cam) <= distV2) continue;
           if (g.visible) nascondi(g);
-          sc77.set(v.sx, v.sy, v.sz);
+          // 104: sopra i 200 m un ingrandimento leggero (max 25 %) tiene leggibile la forma.
+          const k77 = Math.min(1.25, Math.max(1, Math.sqrt(pos77.distanceToSquared(cam)) / 260));
+          sc77.set(v.sx * k77, v.sy * k77, v.sz * k77);
           mat77.compose(pos77, quat77, sc77);
+          if (v.bus) { busLod77.setMatrixAt(cntBus, mat77); busLod77.setColorAt(cntBus++, v.col); continue; }
           autoLod77.setMatrixAt(cnt, mat77);
           autoLod77.setColorAt(cnt, v.col);
           cnt++;
         }
+        busLod77.count = cntBus; busLod77.visible = cntBus > 0;
+        if (cntBus) { busLod77.instanceMatrix.needsUpdate = true; if (busLod77.instanceColor) busLod77.instanceColor.needsUpdate = true; }
         autoLod77.count = cnt;
         autoLod77.visible = cnt > 0;
         if (cnt > 0) {
@@ -82166,6 +82400,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
         autoLod77.visible = false;
         autoLod77.count = 0;
       }
+      if (busLod77.visible) { busLod77.visible = false; busLod77.count = 0; }
       if (prevAfter77) prevAfter77.call(this, renderer, scene, camera);
     };
     rapporto.vistaAlta77 = { veicoli: veicoli77.length, tierA: dettagli77A.length, tierB: dettagli77B.length, lodMesh: autoLod77 };
@@ -82733,11 +82968,15 @@ if (!CITTA_NUOVA && PAESAGGIO102.modulo) {
     // I prati hanno una texture disegnata: si riconoscono dal colore medio.
     const tela103 = document.createElement("canvas"); tela103.width = tela103.height = 1;
     const cx103 = tela103.getContext("2d", { willReadFrequently: true });
+    const visti104 = new Map(); // una lettura per immagine, non per materiale
     const prato103 = m => {
       if (!m.map?.image || !(m.map.image instanceof HTMLCanvasElement)) return false;
+      if (visti104.has(m.map.image)) return visti104.get(m.map.image);
       cx103.drawImage(m.map.image, 0, 0, 1, 1);
       const [r, g, b] = cx103.getImageData(0, 0, 1, 1).data;
-      return g > r * 1.15 && g > b * 1.4;
+      const si = g > r * 1.15 && g > b * 1.4;
+      visti104.set(m.map.image, si);
+      return si;
     };
     // Le montagne sono già unite in un solo oggetto con un materiale proprio: è l'unico colorato per vertice così esteso.
     let monti103 = null;
