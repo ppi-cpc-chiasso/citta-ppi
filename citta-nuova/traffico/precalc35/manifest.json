@@ -3,84 +3,84 @@
   "profili": {
     "alta-estate": {
       "file": "alta-estate.cln.gz",
-      "firma": "26bd7135b73d575663ac0dcee0d5a1a8e92fe1bbe4698d36a1bbd3f32ed0488a",
-      "sha256": "16a909a36da8183703accc7fbbce5644914747702c9f25e7f484dfef67e23dd2",
-      "byte": 8594737,
-      "grezzi": 73237856,
-      "geometrie": 139,
-      "domande": 57584
+      "firma": "bbb505fe366991b8f7b13857259691810ae64e09bcaf7bcd8faeeeba91aa6d60",
+      "sha256": "4b2755aa10df412c597628f031073453efdd34d871bf2d5a93830ecfe1c714eb",
+      "byte": 3826318,
+      "grezzi": 51372144,
+      "geometrie": 140,
+      "domande": 57788
     },
     "media-estate": {
       "file": "media-estate.cln.gz",
-      "firma": "733aa98dd5a7a37e486edc3ed2bbfad5223cfba4dc2f55ae7757fbb562e86149",
-      "sha256": "72ec655178fe5107f40b2d80805ba9fcd78aaaf7492396eeb024d841fc2370d8",
-      "byte": 8723183,
-      "grezzi": 73624192,
-      "geometrie": 183,
-      "domande": 55783
+      "firma": "bb032ace8df63569cd69dda816b669e4f0a7597b1e0634301945f45cc597309a",
+      "sha256": "46061854d685ae0d0b51410901c53be457c7697360db9969c5d59c6802fba41c",
+      "byte": 3877073,
+      "grezzi": 51652440,
+      "geometrie": 184,
+      "domande": 55891
     },
     "bassa-estate": {
       "file": "bassa-estate.cln.gz",
-      "firma": "f9ed8e880ea9b684d0bcadec67d0869e2329f2ceb72ab71941a669ad9222bea8",
-      "sha256": "2f1fc219c0b438291aa4760e5b884cdc3656ecdcd032f1d450c108c558ce97d4",
-      "byte": 7619967,
-      "grezzi": 67337440,
-      "geometrie": 131,
-      "domande": 16978
+      "firma": "15bd9fefde9dfadea1a14a53bd2a56a93cf623b9ec3980769a85f6e8677fa4a7",
+      "sha256": "dafcf4426c482bd31389dbc0b3a3e99f82c8eefc44269f80ee392edbb4b070dc",
+      "byte": 3168529,
+      "grezzi": 46328136,
+      "geometrie": 132,
+      "domande": 17116
     },
     "alta-autunno": {
       "file": "alta-autunno.cln.gz",
-      "firma": "f9e52c741d4cfc35620cb81b9d4f6472e3d4747a81801ef5fae3f0c7d171fedd",
-      "sha256": "6a36574aeca50c6f544b48fa2ec99e236ba332baea162af9f5fc20ffbc945993",
-      "byte": 8595746,
-      "grezzi": 73237856,
-      "geometrie": 139,
-      "domande": 57584
+      "firma": "67875d62a89d285c860d2004d8401e398d64d240f561d3f6513920bc55ef9e21",
+      "sha256": "9215a883f51144185d434a2a6edd1b336e9f80e35fb273731a41b5acd6dc7130",
+      "byte": 3826490,
+      "grezzi": 51369248,
+      "geometrie": 140,
+      "domande": 57788
     },
     "media-autunno": {
       "file": "media-autunno.cln.gz",
-      "firma": "d9573140d432aeacd426f115447a3468d61d7fbccc3360a288dcaa7f368e0058",
-      "sha256": "526a6bb8b436cb8dc91e8c5b1bd2bb71e63e56e38adb1184bf33bf42beb76389",
-      "byte": 8724033,
-      "grezzi": 73624192,
-      "geometrie": 183,
-      "domande": 55783
+      "firma": "afab4cac927da2be55dcbf8d816b8e14396a233a6b9e0feb808b4de9263980bb",
+      "sha256": "e2f5c39ad3f50e99bf7a4707ae8e2f5a6830d553d70ea6d885cdd0d51861e9c5",
+      "byte": 3875728,
+      "grezzi": 51647952,
+      "geometrie": 184,
+      "domande": 55891
     },
     "bassa-autunno": {
       "file": "bassa-autunno.cln.gz",
-      "firma": "d5c7b45024fb7d05359fe6c0debf38aecd1d47dd74049c6de5dd888610e30502",
-      "sha256": "c5cb6d98ceb10969786e42be8172956f9454c3c810294056227a1bfffed625c4",
-      "byte": 7619959,
-      "grezzi": 67337440,
-      "geometrie": 131,
-      "domande": 16978
+      "firma": "8efc36d2da33c675bac0a9e9b3e1046ed4d806f55f8930fc4e73e4bafd10f5f6",
+      "sha256": "d3682a269813db1b57296e78ea27f1326f0d1e54309048fdf5c0acc20be00527",
+      "byte": 3168512,
+      "grezzi": 46328136,
+      "geometrie": 132,
+      "domande": 17116
     },
     "alta-inverno": {
       "file": "alta-inverno.cln.gz",
-      "firma": "6334257c88c6edbcb715642388c7d2d77428b5edd271174e4f0b90dc06a18142",
-      "sha256": "ca9fb42b8b856c06ddaff8b0d55c683c40ae023e839118eb03cd660ac55f7270",
-      "byte": 8755495,
-      "grezzi": 73560368,
-      "geometrie": 138,
-      "domande": 67838
+      "firma": "b0695dfd4501ab52ed1d000c51b543d21dfb7453e51ad01d1aae003dd179fb8f",
+      "sha256": "2175fe7307dde49888d6bbbcbe482ca889ff6db7b3ddb974624b4dcbff3c29aa",
+      "byte": 3866652,
+      "grezzi": 51555528,
+      "geometrie": 139,
+      "domande": 68248
     },
     "media-inverno": {
       "file": "media-inverno.cln.gz",
-      "firma": "91693f1b50b087752a034ef296ce5e720f6ac8e65abc571db57b34977c3280cb",
-      "sha256": "d13527c6508399dbb57e886853f5c4248c5db8e54f7ca90fd08c08762360862a",
-      "byte": 8876258,
-      "grezzi": 73929920,
+      "firma": "c2e24c2a217e47d880d454dd9b044c8f99805d692daf05a65a4bec780251da5f",
+      "sha256": "58650f0d08aa8b14d677e631bcdbeccde0911ea22fccb1893be99951963f18c5",
+      "byte": 3914183,
+      "grezzi": 51826192,
       "geometrie": 182,
-      "domande": 65873
+      "domande": 65983
     },
     "bassa-inverno": {
       "file": "bassa-inverno.cln.gz",
-      "firma": "ab7a3e920e6def3d854965b443d36fe0d9447a2b997592802b8b06fc62c121e1",
-      "sha256": "7089a13119007010f375b768524601d7be5e968b77c1251d4d6b3e62750ed583",
-      "byte": 7767184,
-      "grezzi": 67648432,
-      "geometrie": 130,
-      "domande": 26700
+      "firma": "a832775ce56ad973f7cc1af33de2feb9215e087ae41fca034e0ede00f9295089",
+      "sha256": "8e2b0c2895d2e04b32fe41d7459f82f0f04e19c343cc0e6c3af9cfb3dff77887",
+      "byte": 3199515,
+      "grezzi": 46487264,
+      "geometrie": 131,
+      "domande": 26918
     }
   }
 }

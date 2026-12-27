@@ -1,4 +1,4 @@
-// Paesaggio 102: luce, foschia, cielo, montagne, acqua, nuvole e prati (prova, solo con ?paesaggio=nuovo).
+// Paesaggio 102 e 103: luce, foschia, cielo, montagne, acqua, nuvole, prati e sfocatura di movimento, per le due città.
 // Idee riprese dal gioco Flight Fighter, riscritte leggere: nessuna passata in più, due sole texture generate qui.
 
 const LATO = 256;
@@ -21,6 +21,18 @@ function reticolo(seme) {
 export function creaRumori(THREE) {
   const r = reticolo(10201), px = new Uint8Array(LATO * LATO * 4), h = new Float32Array(LATO * LATO);
   const fbm = (x, y, per, ott) => { let v = 0, a = .5, s = 0; for (let o = 0; o < ott; o++) { v += a * r(x * per, y * per, per); s += a; per *= 2; a *= .5; } return v / s; };
+  // Rumore a erosione (103): creste sommate, ma ogni dettaglio si spegne dove il pendio è già ripido.
+  // Nascono canaloni e speroni invece di gobbe uguali. Costa solo qui, una volta all'avvio.
+  const eroso = (u, v, per, ott) => {
+    let q = 0, a = .5, tot = 0, dx = 0, dy = 0;
+    for (let o = 0; o < ott; o++) {
+      const x = u * per, y = v * per, h = r(x, y, per), gx = (r(x + .03, y, per) - h) / .03, gy = (r(x, y + .03, per) - h) / .03;
+      dx += gx * a * 1.6; dy += gy * a * 1.6;
+      const c = 1 - Math.abs(2 * h - 1);
+      q += a * c * c / (1 + 1.4 * (dx * dx + dy * dy)); tot += a; per *= 2; a *= .5;
+    }
+    return q / tot;
+  };
   const celle = 18, punti = [];
   for (let j = 0; j < celle; j++) for (let i = 0; i < celle; i++) punti.push([(i + .15 + .7 * r(i + .5, j + .5, 64)) / celle, (j + .15 + .7 * r(i + 30.5, j + 7.5, 64)) / celle]);
   for (let y = 0; y < LATO; y++) for (let x = 0; x < LATO; x++) {
@@ -32,11 +44,11 @@ export function creaRumori(THREE) {
       let dx = Math.abs(p[0] - u), dy = Math.abs(p[1] - v); if (dx > .5) dx = 1 - dx; if (dy > .5) dy = 1 - dy;
       d2 = Math.min(d2, dx * dx + dy * dy);
     }
-    const creste = 1 - Math.abs(2 * fbm(u + .31, v + .17, 5, 5) - 1);
+    const creste = eroso(u + .31, v + .17, 5, 5);
     h[k] = fbm(u, v, 6, 4) * .7 + (1 - Math.abs(2 * r(u * 11, v * 11, 11) - 1)) * .3;
     px[k * 4] = 255 * Math.max(0, Math.min(1, (fbm(u, v, 4, 5) - .5) * 1.7 + .5));
     px[k * 4 + 1] = 255 * Math.max(0, 1 - Math.sqrt(d2) * celle * 1.15);
-    px[k * 4 + 2] = 255 * Math.max(0, Math.min(1, (creste - .55) * 2.2));
+    px[k * 4 + 2] = 255 * Math.max(0, Math.min(1, (creste - .10) * 1.75));
     px[k * 4 + 3] = 255 * fbm(u + .5, v + .5, 32, 3);
   }
   const on = new Uint8Array(LATO * LATO * 4), f = v => Math.max(0, Math.min(255, 127.5 + v * 127.5 * 9));
@@ -44,27 +56,29 @@ export function creaRumori(THREE) {
     const k = (y * LATO + x) * 4, H = (a, b) => h[((b + LATO) % LATO) * LATO + (a + LATO) % LATO];
     on[k] = f(H(x + 1, y) - H(x - 1, y)); on[k + 1] = f(H(x, y + 1) - H(x, y - 1)); on[k + 2] = h[k / 4] * 255; on[k + 3] = 255;
   }
-  const tex = dati => {
+  const tex = (dati, aniso) => {
     const t = new THREE.DataTexture(dati, LATO, LATO); t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 2; t.needsUpdate = true; return t;
+    t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; t.needsUpdate = true; return t;
   };
-  return { rumore: tex(px), onde: tex(on), campo: (x, z, s) => fbm(((x / s) % 1 + 1) % 1, ((z / s) % 1 + 1) % 1, 6, 4) };
+  return { rumore: tex(px, 1), onde: tex(on, 2), campo: (x, z, s) => fbm(((x / s) % 1 + 1) % 1, ((z / s) % 1 + 1) % 1, 6, 4), eroso: (x, z, s) => eroso(((x / s) % 1 + 1) % 1, ((z / s) % 1 + 1) % 1, 6, 4) };
 }
 
 // Da chiamare subito dopo la creazione del renderer: foschia in profondità e colori meno slavati per tutti i materiali.
 export function preparaColori102(THREE) {
   const C = THREE.ShaderChunk;
+  // Valgono per ogni pixel della città: niente exp e pow. e^-k con k = 0,972x + 0,378x² come (1 - k/16)^16, scarto massimo 0,02.
   C.fog_fragment = C.fog_fragment.replace("float fogFactor = smoothstep( fogNear, fogFar, vFogDepth );",
-    // x * (.72 + .28 x) al posto di x^1,25: vale per ogni pixel della città e la potenza costa.
-    "float x102 = max( 0.0, vFogDepth - fogNear * 0.6 ) / fogFar; float fogFactor = 1.0 - exp( x102 * ( -.972 - .378 * x102 ) );");
-  C.tonemapping_fragment += `
-#if defined( TONE_MAPPING )
-{ float l102 = dot( gl_FragColor.rgb, vec3( .2126, .7152, .0722 ) ); gl_FragColor.rgb = max( vec3( 0.0 ), mix( vec3( l102 ), gl_FragColor.rgb, 1.07 ) ); }
-#endif`;
+    "float x102 = max( 0.0, vFogDepth - fogNear * 0.6 ) / fogFar, k102 = max( 0.0, 1.0 - x102 * ( .06075 + .023625 * x102 ) ); k102 *= k102; k102 *= k102; k102 *= k102; k102 *= k102; float fogFactor = 1.0 - k102;");
+  // Saturazione +7 % dentro la matrice finale ACES, già calcolata per ogni pixel: costo zero.
+  C.tonemapping_pars_fragment = C.tonemapping_pars_fragment.replace(/(ACESOutputMat = mat3\()([\s\S]*?)(\n\t\);)/, (_, a, corpo, z) => {
+    const n = corpo.replace(/\/\/.*$/gm, "").match(/-?\d+\.\d+/g).map(Number), col = [];
+    for (let c = 0; c < 9; c += 3) { const v = n.slice(c, c + 3), l = v[0] * .2126 + v[1] * .7152 + v[2] * .0722; col.push(`vec3( ${v.map(q => (q * 1.07 - l * .07).toFixed(6)).join(", ")} )`); }
+    return `${a} ${col.join(", ")} ${z}`;
+  });
 }
 
 // Suddivide la griglia dei monti, la ammorbidisce in quota e aggiunge creste. Sotto i 45 m resta com'era: lì poggiano le casette.
-function geometriaMonti(THREE, vecchia, campo, giri) {
+function geometriaMonti(THREE, vecchia, campo, eroso, giri) {
   const p = vecchia.attributes.position, mappa = new Map(); let V = [], T = [];
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = Math.round(x * 20) + "|" + Math.round(y * 20) + "|" + Math.round(z * 20);
@@ -89,7 +103,7 @@ function geometriaMonti(THREE, vecchia, campo, giri) {
     if (g === giri - 1) for (let i = 0; i < V.length; i++) {
       const v = V[i], q = liscia(50, 260, v[1]); if (!q || bordo.has(i)) continue;
       const c = 1 - Math.abs(2 * campo(v[0], v[2], 1150) - 1), d = campo(v[0] + 400, v[2], 420) - .5;
-      v[1] = Math.max(48, v[1] * (1 + .10 * q) + q * ((c - .72) * 210 + d * 70));
+      v[1] = Math.max(48, v[1] * (1 + .10 * q) + q * ((c - .72) * 170 + d * 50 + (eroso(v[0], v[2] + 300, 900) - .30) * 190));
     }
   }
   const g = new THREE.BufferGeometry();
@@ -104,14 +118,15 @@ function avvolgi(m, chiave, uniformi, fn) {
   m.customProgramCacheKey = function () { return (cache ? cache.call(this) : "") + "|" + chiave; };
   m.needsUpdate = true;
 }
-const mondo = (s, nome) => {
-  s.vertexShader = `varying vec3 ${nome};\nvarying vec3 ${nome}N;\n` + s.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>
+const mondo = (s, nome, conNormale) => {
+  const dich = `varying vec3 ${nome};\n` + (conNormale ? `varying vec3 ${nome}N;\n` : "");
+  s.vertexShader = dich + s.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>
 { vec4 q102 = vec4( transformed, 1.0 ); vec3 n102 = objectNormal;
 #ifdef USE_INSTANCING
 q102 = instanceMatrix * q102; n102 = mat3( instanceMatrix ) * n102;
 #endif
-${nome} = ( modelMatrix * q102 ).xyz; ${nome}N = mat3( modelMatrix ) * n102; }`);
-  s.fragmentShader = `varying vec3 ${nome};\nvarying vec3 ${nome}N;\n` + s.fragmentShader;
+${nome} = ( modelMatrix * q102 ).xyz; ${conNormale ? `${nome}N = mat3( modelMatrix ) * n102;` : ""} }`);
+  s.fragmentShader = dich + s.fragmentShader;
 };
 
 // Ridisegna le facciate sulle stesse finestre (la tela notturna resta allineata): vetro più stretto, persiane, cornici.
@@ -152,20 +167,25 @@ function telaFacciata(THREE, mat, L, H, finestre, taglio, fasce) {
 
 export function installaPaesaggio102(o) {
   const { THREE, scena, cielo, NOTTE, livello, inverno, neve } = o, bassa = livello === "bassa";
-  const { rumore, onde, campo } = o.rumori || creaRumori(THREE);
-  const cu = cielo.material.uniforms, tempo = { value: 0 }, giorno = NOTTE.uGiorno28 || { value: 1 }, uNeve = { value: neve() }, uCop = { value: .5 };
+  const { rumore, onde, campo, eroso } = o.rumori || creaRumori(THREE);
+  const cu = cielo.material.uniforms, tempo = { value: 0 }, giorno = o.uno ? { value: 1 } : NOTTE.uGiorno28 || { value: 1 }, uNeve = { value: neve() }, uCop = { value: .5 };
   const comuni = { uRum: { value: rumore }, uOnde: { value: onde }, uT102: tempo, uG102: giorno, uCielo: cu.cielo, uOriz: cu.orizzonte, uSole102: cu.sole, uNeve102: uNeve, uCop102: uCop };
   const testa = "uniform sampler2D uRum, uOnde;\nuniform float uT102, uG102, uNeve102, uCop102;\nuniform vec3 uCielo, uOriz, uSole102;\n";
   const fatto = { monti: 0, prati: 0 };
 
+  // Foschia che si scalda verso il sole (diffusione della luce nell'aria): solo sulle montagne, dove si vede.
+  const aria = v => `#ifdef USE_FOG
+    { vec3 r102 = ${v} - cameraPosition; float s102 = max( 0., dot( r102 / max( 1., length( r102 ) ), normalize( uSole102 ) ) ); s102 *= s102; s102 *= s102;
+      gl_FragColor.rgb += vec3( .20, .13, .04 ) * s102 * uG102 * min( 1., vFogDepth / 1600. ); }
+    #endif`;
   // --- Montagne ---
   const monti = scena.getObjectByName("Stile 15 · montagne");
   if (monti) {
-    const g = geometriaMonti(THREE, monti.geometry, campo, livello === "alta" ? 2 : 1);
+    const g = geometriaMonti(THREE, monti.geometry, campo, eroso, livello === "alta" ? 2 : 1);
     const m = new THREE.MeshLambertMaterial({ name: "stile15-montagne" }); // opache: il materiale con i riflessi costava di più senza differenze visibili
     m.userData.noPastello = true;
     avvolgi(m, "monti102", comuni, s => {
-      mondo(s, "vM");
+      mondo(s, "vM", true);
       s.fragmentShader = testa + s.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
         vec2 p102 = vM.xz + vM.y * vec2( .55, .35 );
         vec4 a102 = texture2D( uRum, p102 / 1300. ), b102 = texture2D( uRum, p102 / 330. ), c102 = texture2D( uRum, mat2( .80, .60, -.60, .80 ) * p102 / 210. ), e102 = texture2D( uRum, mat2( .39, -.92, .92, .39 ) * ( p102 + b102.rb * 40. ) / 133. );
@@ -181,43 +201,69 @@ export function installaPaesaggio102(o) {
         col102 = mix( col102, roccia102, r102 );
         float nevi102 = smoothstep( -30., 45., q102 - mix( 560., 330., uNeve102 ) ) * smoothstep( .42, .66, pend102 + ( b102.r - .5 ) * .25 );
         col102 = mix( col102, vec3( .86, .90, .95 ), nevi102 );
-        diffuseColor.rgb = col102;`)
-        .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
-        ${bassa ? "" : `{ float h102 = mix( max( c102.g, e102.g ) * 2.6, b102.b * 26. + c102.b * 6., r102 ) * ( 1. - nevi102 * .7 ) * smoothstep( 25., 70., vM.y );
-          vec3 dx = dFdx( -vViewPosition ), dy = dFdy( -vViewPosition ), r1 = cross( dy, normal ), r2 = cross( normal, dx );
-          float det = dot( dx, r1 ); vec3 gr = sign( det ) * ( dFdx( h102 ) * r1 + dFdy( h102 ) * r2 );
-          normal = normalize( abs( det ) * normal - gr * smoothstep( 2600., 500., vViewPosition.z ) ); }`}`);
+        ${bassa ? "" : `// Rilievo: differenza verso il sole. Con dFdx si vedeva una trama a quadretti. Canale R: le chiome (G) sono su griglia e fanno una stuoia.
+        { vec2 o102 = normalize( uSole102.xz + vec2( .001 ) ) * 9.;
+          float d102 = mix( ( c102.r - texture2D( uRum, mat2( .80, .60, -.60, .80 ) * ( p102 + o102 ) / 210. ).r ) * 1.5, ( b102.b - texture2D( uRum, ( p102 + o102 ) / 330. ).b ) * 2.6, r102 );
+          col102 *= clamp( 1. + d102 * ( 1. - nevi102 * .7 ) * smoothstep( 25., 70., vM.y ), .55, 1.5 ); }`}
+        diffuseColor.rgb = col102;`).replace("#include <fog_fragment>", "#include <fog_fragment>\n" + aria("vM"));
     });
     NOTTE.registraEnv?.(m);
     monti.geometry = g; monti.material = m; fatto.monti = g.index.count / 3;
   }
 
+  // City Lab 1: le montagne stanno in un materiale condiviso con altri oggetti, quindi si riconoscono da quota e distanza.
+  if (o.uno?.monti) avvolgi(o.uno.monti, "monti103", comuni, s => {
+    mondo(s, "vM");
+    s.fragmentShader = testa + s.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
+      float monte103 = smoothstep( 330., 370., length( vM.xz ) ) * smoothstep( 9., 26., vM.y );
+      if ( monte103 > 0. ) {
+        vec2 p102 = vM.xz + vM.y * vec2( .55, .35 );
+        vec4 a102 = texture2D( uRum, p102 / 760. ), b102 = texture2D( uRum, p102 / 210. ), c102 = texture2D( uRum, mat2( .80, .60, -.60, .80 ) * p102 / 130. );
+        float q102 = vM.y + ( a102.r - .5 ) * 90. + ( b102.r - .5 ) * 45.;
+        vec3 col102 = mix( vec3( .20, .29, .11 ), vec3( .32, .38, .17 ), b102.r );
+        vec3 bosco102 = mix( vec3( .045, .10, .04 ), vec3( .15, .22, .09 ), c102.g * .5 + b102.r * .45 );
+        col102 = mix( col102, bosco102, smoothstep( 14., 46., q102 ) * smoothstep( .28, .48, a102.r * .8 + b102.r * .45 ) );
+        float r102 = smoothstep( 165., 235., q102 + ( b102.b - .4 ) * 60. );
+        vec3 roccia102 = mix( vec3( .21, .20, .195 ), vec3( .50, .47, .43 ), b102.b * .7 + c102.r * .3 );
+        col102 = mix( col102, roccia102, r102 );
+        col102 = mix( col102, vec3( .86, .90, .95 ), smoothstep( -18., 26., q102 - mix( 275., 190., uNeve102 ) ) );
+        ${bassa ? "" : `vec2 o102 = normalize( uSole102.xz + vec2( .001 ) ) * 6.;
+        col102 *= clamp( 1. + ( b102.b - texture2D( uRum, ( p102 + o102 ) / 210. ).b ) * 2.2 * ( .35 + .65 * r102 ), .6, 1.45 );`}
+        diffuseColor.rgb = mix( diffuseColor.rgb, col102, monte103 );
+      }`).replace("#include <fog_fragment>", "#include <fog_fragment>\n" + aria("vM").replace("* uG102", "* uG102 * monte103"));
+    fatto.monti = 1;
+  });
+
   // --- Acqua: colore per profondità, riflesso del cielo, scintille e schiuma a riva. Di notte resta quella di prima. ---
-  const lago = scena.getObjectByName("Lungolago · acqua");
+  const lago = o.uno ? { material: o.uno.lago } : scena.getObjectByName("Lungolago · acqua");
+  // City Lab 1 non ha la mappa delle profondità: il fondale scende allontanandosi dalla riva. Le fontane usano lo stesso materiale e restano com'erano.
+  const dove103 = o.uno ? "vAcqua15.z > 140. && vAcqua15.y < .1" : "true", prof103 = o.uno ? "clamp( .13 + ( w.y - 185. ) / 330., .13, 1. )" : "texture2D( uProfondita15, w / 1400. + .5 ).r";
   // Di giorno il riflesso dell'ambiente del materiale verrebbe sostituito: si salta, ed è la parte più pesante dell'acqua.
   if (lago) avvolgi(lago.material, "acqua102", comuni, s => {
-    s.fragmentShader = testa + s.fragmentShader.replace("#include <lights_fragment_maps>", `if ( uG102 < .999 ) {
+    if (o.uno) mondo(s, "vAcqua15");
+    s.fragmentShader = testa + s.fragmentShader.replace("#include <lights_fragment_maps>", `if ( uG102 < .999 || ! ( ${dove103} ) ) {
       #include <lights_fragment_maps>
       }`).replace("#include <opaque_fragment>", `
-      if ( uG102 > .001 ) {
+      if ( uG102 > .001 && ${dove103} ) {
         vec3 aC = cameraPosition - vAcqua15; float d102 = length( aC ); vec3 V = aC / d102; vec2 w = vAcqua15.xz;
         vec2 s1 = texture2D( uOnde, w / 23. + vec2( .021, .013 ) * uT102 ).rg - .5;
         vec3 larga = texture2D( uOnde, w.yx / 61. - vec2( .009, .012 ) * uT102 ).grb; vec2 s2 = larga.xy - .5;
         vec4 lento = texture2D( uRum, w / 520. + uT102 * .0008 ); vec2 s3 = ( lento.gb - vec2( .35, .3 ) ) * .22;
         vec2 pe = s1 * .55 * smoothstep( 420., 40., d102 ) + s2 * .6 * smoothstep( 1300., 150., d102 ) + s3 * .5;
         vec3 n = normalize( vec3( -pe.x * .42, 1., -pe.y * .42 ) );
-        float nv = max( dot( n, V ), .02 ), F = .03 + .52 * pow( 1. - nv, 4.6 );
+        float nv = max( dot( n, V ), .02 ), rd = max( 0., 1. - nv ), F = .03 + .52 * rd * rd * rd * rd * sqrt( rd );
         vec3 R = reflect( -V, n ); R.y = abs( R.y );
         vec3 rif = mix( mix( uOriz, uCielo, .45 ), uCielo, smoothstep( 0., .45, R.y ) );
-        float prof = texture2D( uProfondita15, w / 1400. + .5 ).r, chiazza = lento.r;
+        float prof = ${prof103}, chiazza = lento.r;
         prof = clamp( prof + ( chiazza - .5 ) * .18 * smoothstep( .05, .3, prof ), 0., 1. );
         vec3 corpo = mix( vec3( .070, .33, .34 ), vec3( .012, .155, .245 ), smoothstep( .02, .34, prof ) );
         corpo = mix( corpo, vec3( .006, .072, .155 ), smoothstep( .28, 1., prof ) );
         corpo *= .84 + .32 * chiazza + ( s1.x + s2.y ) * .30;
+        corpo += vec3( .015, .10, .085 ) * smoothstep( .52, .80, larga.z ) * ( 1. - prof * .6 ); // luce che attraversa la cresta dell'onda
         float ombra = clamp( luminance( reflectedLight.directDiffuse ) / max( .001, luminance( diffuseColor.rgb ) * .55 ), .55, 1. );
         vec3 c = mix( corpo * ombra, rif, F );
         vec3 H = normalize( V + normalize( uSole102 ) );
-        c += vec3( 1., .90, .72 ) * pow( max( dot( n, H ), 0. ), 420. ) * 2.4;
+        float sc = max( dot( n, H ), 0. ); sc *= sc; sc *= sc; sc *= sc; sc *= sc; sc *= sc; float s32 = sc; sc *= sc; sc *= sc; c += vec3( 1., .90, .72 ) * sc * sc * sc * s32 * 2.4; // potenza 416
         float gr = texture2D( uRum, w / 17. + vec2( .006, -.004 ) * uT102 ).a, onda = .5 + .5 * sin( prof * 150. - uT102 * .55 + chiazza * 9. );
         float sch = smoothstep( .10, .0, prof ) * smoothstep( .48, .66, gr * .72 + onda * .30 );
         sch += smoothstep( .74, .80, larga.z ) * smoothstep( .52, .62, gr ) * .35 * smoothstep( 700., 120., d102 );
@@ -238,7 +284,7 @@ export function installaPaesaggio102(o) {
     g.setAttribute("color", new THREE.Float32BufferAttribute(new Float32Array(p.count * 3).fill(1), 3)); g.computeBoundingSphere();
     nuvole.geometry = g; nuvole.computeBoundingSphere?.();
     avvolgi(nuvole.material, "nuvole102", comuni, s => {
-      mondo(s, "vN");
+      mondo(s, "vN", true);
       s.fragmentShader = testa + s.fragmentShader.replace("#include <opaque_fragment>", `
         { vec3 n = normalize( vNN ); float su = n.y * .55 + dot( n, normalize( uSole102 ) ) * .5 + ( texture2D( uRum, ( vN.xz + vN.y ) / 60. ).r - .5 ) * .35;
           vec3 c = mix( mix( uCielo, vec3( .72, .79, .88 ), .72 ), vec3( 1.25, 1.21, 1.14 ), smoothstep( -.45, .6, su ) ) * diffuse;
@@ -251,11 +297,24 @@ export function installaPaesaggio102(o) {
   if (!cielo.userData.p102) {
     cielo.userData.p102 = true; Object.assign(cu, { uRum: comuni.uRum, uT102: tempo, uCop102: uCop });
     const f = cielo.material;
+    // Diffusione atmosferica: alone caldo attorno al sole e azzurro più pieno a 90 gradi da esso. Di notte spenta.
+    f.fragmentShader = f.fragmentShader.replace("c = mix(c, foschia, smoothstep(0.0, 0.12, -v.y));", `c = mix(c, foschia, smoothstep(0.0, 0.12, -v.y));
+        if (uNotte < 0.999) {
+          float mu = dot(v, normalize(sole)), g1 = max(0.0, mu); g1 *= g1; g1 *= g1; float g2 = g1 * g1; g2 *= g2;
+          c *= mix(1.0, 0.90 + 0.10 * mu * mu, smoothstep(0.05, 0.5, v.y) * (1.0 - uNotte));
+          c += (vec3(0.16, 0.12, 0.06) * g1 + vec3(0.34, 0.28, 0.18) * g2 * g2) * (1.0 - uNotte) * smoothstep(-0.05, 0.05, v.y);
+        }`);
     f.fragmentShader = "uniform sampler2D uRum;\nuniform float uT102, uCop102;\n" + f.fragmentShader.replace("if (caldo > 0.001) {", `if ( v.y > .015 ) {
           vec2 q = v.xz / ( v.y + .16 );
           float d = texture2D( uRum, q * .085 + vec2( .0011, .0004 ) * uT102 ).r * .66 + texture2D( uRum, q * .31 + vec2( .0021, .001 ) * uT102 ).r * .34;
           float nb = smoothstep( .60 - uCop102 * .16, .80 - uCop102 * .10, d ) * smoothstep( .015, .16, v.y ) * .85;
-          vec3 bianco = mix( mix( orizzonte, vec3( 1. ), .72 ), orizzonte * .86, smoothstep( .74, .95, d ) );
+          // Volume: quanta nuvola c'è fra questo punto e il sole decide luce e ombra; orlo chiaro in controluce.
+          vec2 vs = normalize( sole.xz + vec2( .001 ) );
+          float verso = texture2D( uRum, ( q + vs * .42 ) * .085 + vec2( .0011, .0004 ) * uT102 ).r * .66 + d * .34;
+          float ombra = clamp( ( verso - .52 ) * 2.6, 0., 1. ) * smoothstep( .50, .78, d );
+          float contro = max( 0., dot( v, normalize( sole ) ) ); contro *= contro; contro *= contro; contro *= contro;
+          vec3 bianco = mix( mix( orizzonte, vec3( 1.06, 1.03, .98 ), .80 ), mix( cielo, orizzonte, .62 ) * .84, ombra );
+          bianco += vec3( .34, .27, .16 ) * contro * ( 1. - smoothstep( .55, .80, d ) );
           c = mix( c, mix( bianco, c * 1.5 + .006, uNotte ), nb * mix( 1., .5, uNotte ) );
         }
         if (caldo > 0.001) {`);
@@ -266,7 +325,7 @@ export function installaPaesaggio102(o) {
   const visti = new Set();
   scena.traverse(q => {
     const m = q.isMesh && !Array.isArray(q.material) ? q.material : null;
-    if (!m || visti.has(m) || !m.isMeshStandardMaterial || !/^(erba|prati|lago-prato|stile15-costa17|prato|quartieri-prato)/.test(m.name || "")) return;
+    if (!m || visti.has(m) || !m.isMeshStandardMaterial || !(o.uno ? o.uno.prato(m) : /^(erba|prati|lago-prato|stile15-costa17|prato|quartieri-prato)/.test(m.name || ""))) return;
     visti.add(m); fatto.prati++;
     avvolgi(m, "prati102", comuni, s => {
       mondo(s, "vP");
@@ -287,7 +346,7 @@ export function installaPaesaggio102(o) {
   const fatti = new Set();
   scena.traverse(q => {
     const m = q.isMesh && !Array.isArray(q.material) ? q.material : null;
-    if (!m || fatti.has(m)) return;
+    if (!m || fatti.has(m) || o.uno) return;
     fatti.add(m);
     if (muri[m.name] && telaFacciata(THREE, m, ...muri[m.name])) {
       fatto.muri = (fatto.muri || 0) + 1;
@@ -307,7 +366,7 @@ export function installaPaesaggio102(o) {
         #if defined( USE_INSTANCING ) && defined( USE_COLOR )
           transformed.xz *= 1. + .16 * smoothstep( .02, .12, dot( color.rgb, vec3( -1., 2., -1. ) ) );
         #endif`);
-        mondo(s, "vA");
+        mondo(s, "vA", true);
         s.fragmentShader = testa + s.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
         { float v = smoothstep( .02, .12, dot( diffuseColor.rgb, vec3( -1., 2., -1. ) ) ), su = normalize( vAN ).y * .5 + .5;
           float fo = texture2D( uRum, ( vA.xz + vA.y * vec2( .7, -.5 ) ) / 5.2 ).g;
@@ -315,5 +374,52 @@ export function installaPaesaggio102(o) {
       });
     }
   });
-  return { fatto, tempo, aggiorna(t, coperto) { tempo.value = t; uNeve.value = neve(); uCop.value = .35 + .65 * coperto; } };
+  // --- Sfocatura di movimento: solo qualità alta e solo quando la telecamera corre. Ferma non costa nulla.
+  // Si media il fotogramma attuale lungo lo spostamento di ogni punto (terreno a 4 m), mai con quelli precedenti: nessuna doppia immagine. ---
+  let tela = null, quadro = null, scia = 0, nota = false;
+  const zero = new THREE.Vector2(), mis = new THREE.Vector2(), vpOra = new THREE.Matrix4(), vpPrima = new THREE.Matrix4(), pPrima = new THREE.Vector3(), qPrima = new THREE.Quaternion();
+  const ferma = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const scuoti = (r, cam, dt) => {
+    if (livello !== "alta" || ferma || !(dt > 0)) return;
+    const vel = pPrima.distanceTo(cam.position) / dt, giro = qPrima.angleTo(cam.quaternion) / dt;
+    pPrima.copy(cam.position); qPrima.copy(cam.quaternion);
+    vpOra.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
+    const salto = !nota || vel > 900; nota = true;
+    // Più si è in alto, meno lo spostamento si nota sullo schermo.
+    const forza = salto ? 0 : Math.min(1, Math.max(0, vel / (30 + cam.position.y * 1.4) - .35) * 1.2 + Math.max(0, giro - .30) * 1.2);
+    scia += (forza - scia) * Math.min(1, dt * 8);
+    if (scia > .03 && !salto) {
+      r.getDrawingBufferSize(mis);
+      if (!tela || tela.image.width !== mis.x || tela.image.height !== mis.y) {
+        tela?.dispose(); tela = new THREE.FramebufferTexture(mis.x, mis.y); tela.minFilter = tela.magFilter = THREE.LinearFilter; tela.generateMipmaps = false;
+      }
+      if (!quadro) {
+        const m = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false,
+          uniforms: { t: { value: null }, a: { value: 0 }, inv: { value: new THREE.Matrix4() }, pr: { value: new THREE.Matrix4() }, occhio: { value: new THREE.Vector3() } },
+          vertexShader: "varying vec2 u; void main(){ u = uv; gl_Position = vec4( position.xy, 0., 1. ); }",
+          fragmentShader: `varying vec2 u; uniform sampler2D t; uniform float a; uniform mat4 inv, pr; uniform vec3 occhio;
+            void main() {
+              vec4 l = inv * vec4( u * 2. - 1., 1., 1. ); vec3 d = normalize( l.xyz / l.w - occhio );
+              float k = d.y < -.004 ? min( 900., ( occhio.y - 4. ) / -d.y ) : 900.;
+              vec4 q = pr * vec4( occhio + d * max( 4., k ), 1. );
+              vec2 v = q.w > 0. ? u - ( q.xy / q.w * .5 + .5 ) : vec2( 0. );
+              // Al centro (il soggetto che si segue) resta nitido.
+              v *= a * smoothstep( .10, .42, length( ( u - .5 ) * vec2( 1.5, 1. ) ) );
+              float n = length( v ); n *= .5; v *= .5; if ( n > .018 ) v *= .018 / n;
+              vec3 c = texture2D( t, u ).rgb;
+              if ( n > .0006 ) { for ( int i = 1; i < 8; i ++ ) c += texture2D( t, u + v * ( float( i ) / 7. - .5 ) ).rgb; c /= 8.; }
+              gl_FragColor = vec4( c, 1. );
+            }` });
+        const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m); q.frustumCulled = false;
+        quadro = { m, scena: new THREE.Scene().add(q), cam: new THREE.Camera() };
+      }
+      const w = quadro.m.uniforms;
+      r.copyFramebufferToTexture(zero, tela);
+      w.t.value = tela; w.a.value = scia; w.inv.value.copy(vpOra).invert(); w.pr.value.copy(vpPrima); w.occhio.value.copy(cam.position);
+      const pulisci = r.autoClear; r.autoClear = false;
+      try { r.render(quadro.scena, quadro.cam); } finally { r.autoClear = pulisci; }
+    }
+    vpPrima.copy(vpOra);
+  };
+  return { fatto, tempo, scuoti, get scia() { return scia; }, aggiorna(t, coperto) { tempo.value = t; if (o.uno) giorno.value = 1 - NOTTE.uNight.value; uNeve.value = neve(); uCop.value = .35 + .65 * coperto; } };
 }

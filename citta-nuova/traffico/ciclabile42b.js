@@ -110,23 +110,56 @@ export function varchiCordolo42b(m){
   });
 }
 
-function via42b(pts){
-  // Raccordo quadratico locale. Gli estremi dei rettilinei di attraversamento
-  // restano fermi e la curva si esaurisce prima del bordo della strada.
+// 104: ogni gomito diventa l'arco tangente più ampio che sta fra i due rettilinei, senza allontanarsi
+// più di `scarto` metri dal vertice. Raggio costante in tutta la curva: niente spigoli né strozzature.
+export function curva104(pts,raggio=40,scarto=2.2){
   const out=[pts[0]];
   for(let i=1;i<pts.length-1;i++){
     const a=pts[i-1],b=pts[i],c=pts[i+1];
-    const l=Math.hypot(a[0]-b[0],a[1]-b[1]),r=Math.hypot(c[0]-b[0],c[1]-b[1]);
-    const d=Math.min(3,l*.26,r*.26);
-    const u=b.map((x,j)=>x+(a[j]-x)*d/l),v=b.map((x,j)=>x+(c[j]-x)*d/r);
-    for(let k=0;k<=4;k++){
-      const t=k/4,s=1-t;
-      out.push(b.map((x,j)=>s*s*u[j]+2*s*t*x+t*t*v[j]));
+    const ab=Math.hypot(b[0]-a[0],b[1]-a[1]),bc=Math.hypot(c[0]-b[0],c[1]-b[1]);
+    if(ab<.01||bc<.01)continue;
+    const u=[(b[0]-a[0])/ab,(b[1]-a[1])/ab],v=[(c[0]-b[0])/bc,(c[1]-b[1])/bc];
+    const giro=Math.atan2(u[0]*v[1]-u[1]*v[0],u[0]*v[0]+u[1]*v[1]),m=Math.abs(giro)/2;
+    if(m<.004){out.push(b);continue;}
+    const r=Math.min(raggio,scarto/(1/Math.cos(m)-1),.49*ab/Math.tan(m),.49*bc/Math.tan(m));
+    const d=r*Math.tan(m),verso=Math.sign(giro),x=b[0]-d*u[0],z=b[1]-d*u[1];
+    const cx=x-verso*u[1]*r,cz=z+verso*u[0]*r,t0=Math.atan2(z-cz,x-cx);
+    const n=Math.max(2,Math.ceil(Math.abs(giro)*r/1.2),Math.ceil(Math.abs(giro)/.12));
+    for(let j=0;j<=n;j++)out.push([cx+r*Math.cos(t0+giro*j/n),cz+r*Math.sin(t0+giro*j/n)]);
+  }
+  out.push(pts.at(-1));return out;
+}
+// Tratto finale dei rami verso i fari: stesso disegno a specchio sulle due penisole (x positiva a est).
+export const CODA_PENISOLA104=[[187.5,190],[178,197.2],[161,197],[146,200.5],[136,211],[133.2,224],[135.2,236]];
+// 104: penisola est senza attraversamento. L'anello del faro entra da ovest e esce a est, verso la nuova galleria.
+export const FARO_EST104={entra:[125.6,256.5],versoEntra:[134.2,245.5],esce:[170.4,256.5],versoEsce:[161.8,245.5]};
+function anelloEst104(n=48){
+  const cx=148,cz=274,r=28.4,{entra,esce}=FARO_EST104;
+  const a0=Math.atan2(entra[1]-cz,entra[0]-cx)+2*Math.PI,a1=Math.atan2(esce[1]-cz,esce[0]-cx),pts=[];
+  for(let i=1;i<n;i++){const a=a0+(a1-a0)*i/n;pts.push([cx+r*Math.cos(a),cz+r*Math.sin(a)]);}
+  return [entra,...pts,esce];
+}
+// Fazzoletti curvi dove un ramo lascia la dorsale: il bivio non è più uno spigolo vivo.
+function raccordiBivio104(piste){
+  const h=larghezzaPista42b/2,L=4.5,out=[],dors=piste[0].punti;
+  const verso=(pts,i,passo)=>{let j=i,s=0;while(pts[j+passo]&&s<L){s+=Math.hypot(pts[j+passo][0]-pts[j][0],pts[j+passo][1]-pts[j][1]);j+=passo;}
+    const l=Math.hypot(pts[j][0]-pts[i][0],pts[j][1]-pts[i][1]);return l<2?null:[(pts[j][0]-pts[i][0])/l,(pts[j][1]-pts[i][1])/l];};
+  for(const v of piste.slice(1))for(const capo of v.id==='anello-laghetto'?[0,v.punti.length-1]:[0]){
+    const P=v.punti[capo],i=dors.findIndex(q=>q[0]===P[0]&&q[1]===P[1]);if(i<0)continue;
+    const d=verso(v.punti,capo,capo?-1:1);if(!d)continue;
+    for(const passo of [-1,1]){
+      const t=verso(dors,i,passo);if(!t)continue;
+      const cr=t[0]*d[1]-t[1]*d[0];if(Math.abs(cr)<.2)continue;
+      const s=Math.sign(cr),nt=[-t[1]*s,t[0]*s],nd=[d[1]*s,-d[0]*s];
+      const A=[P[0]+t[0]*L+nt[0]*h*.98,P[1]+t[1]*L+nt[1]*h*.98],B=[P[0]+d[0]*L+nd[0]*h*.98,P[1]+d[1]*L+nd[1]*h*.98];
+      const k=h*(1+(t[0]*d[0]+t[1]*d[1]))/Math.abs(cr);if(k>L)continue;
+      const C=[P[0]+t[0]*k+nt[0]*h,P[1]+t[1]*k+nt[1]*h],pol=[P];
+      for(let j=0;j<=8;j++){const q=j/8,w=1-q;pol.push([0,1].map(x=>w*w*A[x]+2*w*q*C[x]+q*q*B[x]));}
+      out.push([area35(pol)<0?pol.reverse():pol]);
     }
   }
-  return [...out,pts.at(-1)];
+  return out;
 }
-
 // --- citta-nuova-43 curve-ciclabile inizio ---
 // Raccordi circolari tangenti ai rettilinei. I punti estremi conservano la direzione delle zebre.
 function raccordoCiclabile43(punti,raggio) {
@@ -180,9 +213,8 @@ export function deviaPiste42b(m){
   const e=attraversamento('penisola-est',34.5,1);
   const r=attraversamento('ll-4',43,1);
   const fo={...attraversamento('penisola-ovest',159.3,-1),soloBici75:true};
-  const fe={...attraversamento('penisola-est',146.3,-1),soloBici75:true};
   const anelloO=anelloFaro75(-148,274,28.4,1,fo);
-  const anelloE=anelloFaro75(148,274,28.4,-1,fe);
+  const anelloE=anelloEst104();
 // --- citta-nuova-45 bivio-prima inizio ---
   /*
 // --- citta-nuova-45 bivio-prima fine ---
@@ -220,7 +252,7 @@ export function deviaPiste42b(m){
   const main=m.piste32[0].punti;
   const continua=main.filter(p=>p[0]>-169&&p[0]<152);
   // Sul lato del gomito il tracciato resta in sede propria, con curve tangenti da 20 m.
-  const trattoOvest = [main[0],[-327,93],[-310,113],[-291,128],[-272,141],[-252,154],[-241,156],[-207,156],ovest];
+  const trattoOvest = [main[0],[-327,93],[-310,113],[-291,128],[-272,141],[-252,154],[-241,156],[-214,155.3],scarto(o,0,14),ovest];
   const vie=[
     {id:'lago',punti:[
       ...raccordoCiclabile43(trattoOvest,20),
@@ -231,9 +263,8 @@ export function deviaPiste42b(m){
 // --- citta-nuova-45 tracciato-dopo inizio ---
 */
       // Il bivio è estremo di due tratti: il raccordo non lo smussa verso la rotonda.
-      ...via42b([internoO,innestoO]),
-      ...via42b([innestoO,...continua,[163,156],innestoE]),
-      ...via42b([innestoE,internoE]),
+      ...curva104([internoO,innestoO,...continua,[163,156],innestoE]),
+      ...curva104([innestoE,internoE]),
 // --- citta-nuova-45 tracciato-dopo fine ---
 // --- citta-nuova-43 est-ciclabile-prima inizio ---
 /*
@@ -246,36 +277,27 @@ export function deviaPiste42b(m){
       ...raccordoCiclabile43([sotto,[sotto[0],114.2],[243,118.8],[268,122],[286,124],[299,119],...main.filter(p=>p[0]>309)],5.5)
 // --- citta-nuova-43 est-ciclabile-dopo fine ---
     ]},
-    {id:'penisola-0',punti:[
-      ...via42b([innestoO,[-175.5,163.5],[-181,174],[-187,185],[-188,191],[-186,196],[-181,197],[-160,197],[-150,199],[-140,205],[-133,217],[-134,230],[-135,236],[-137.4,240.0],anelloO[0]]),
-      ...anelloO.slice(1)
-    ]},
-    {id:'penisola-1',punti:[
-      ...via42b([innestoE,[176,169],[181,177],[187,188],[188,192],[186,196],[181,197],[160,197],[150,199],[140,205],[133,217],[134,230],[135,236],[137.4,240.0],anelloE[0]]),
-      ...anelloE.slice(1)
-    ]},
+    {id:'penisola-0',punti:[]},{id:'penisola-1',punti:[]},
     // Compito 75: anello rosso attorno al laghetto del lungolago (-89.3, 156.2), collegato a entrambi gli estremi alla dorsale.
-    {id:'anello-laghetto',punti:via42b([[-108.5,158.0],[-102.0,152.5],[-95.0,149.8],[-88.8,149.2],[-82.0,150.6],[-75.0,155.5],[-70.9,168.0]])}
+    {id:'anello-laghetto',punti:[]}
   ];
-  for(const v of vie)v.arrivi=v===vie[0]?[v.punti[0],v.punti.at(-1)]:[v.punti.at(-1)];
   // Le diramazioni condividono un vertice con la dorsale, anche dopo la deserializzazione.
   const agganciaDorsale=(pt,dorsale)=>{
     let i=dorsale.findIndex(q=>q[0]===pt[0]&&q[1]===pt[1]);
     if(i<0)i=dorsale.reduce((k,q,j)=>Math.hypot(q[0]-pt[0],q[1]-pt[1])<Math.hypot(dorsale[k][0]-pt[0],dorsale[k][1]-pt[1])?j:k,0);
     return dorsale[i];
   };
-  for(const v of vie.slice(1)){
-    v.punti[0]=agganciaDorsale(v.punti[0],vie[0].punti);
-    if(v.id==='anello-laghetto'){
-      v.punti[v.punti.length-1]=agganciaDorsale(v.punti.at(-1),vie[0].punti);
-      v.arrivi=[];
-    }
-  }
+  // 104: i rami partono dal vertice vero della dorsale, così la prima curva è già tangente.
+  const specchio=CODA_PENISOLA104.map(([x,z])=>[-x,z]),partenza=q=>agganciaDorsale(q,vie[0].punti);
+  vie[1].punti=[...curva104([partenza(innestoO),[-176.3,166],[-183,179],...specchio,anelloO[0]],18,6),...anelloO.slice(1)];
+  vie[2].punti=[...curva104([partenza(innestoE),[176.3,168],[183,179],...CODA_PENISOLA104.slice(0,-1),FARO_EST104.versoEntra,anelloE[0]],18,6),...anelloE.slice(1)];
+  vie[3].punti=curva104([partenza([-109.5,158]),[-102.5,152],[-94,149],[-84.5,149],[-76.5,153.2],[-72.6,160.5],partenza([-70.9,168])],16,6);
+  for(const v of vie)v.arrivi=v===vie[0]?[v.punti[0],v.punti.at(-1)]:v.id==='anello-laghetto'?[]:[v.punti.at(-1)];
   m.piste32=vie;
   m.lungolago.pistaBici=vie[0].punti;
   m.lungolago.pistaBiciPenisole=vie.slice(1).map(v=>v.punti);
   m.attraversamenti42b=[o,e,r];
-  m.attraversamentiAnello75=[fo,fe];
+  m.attraversamentiAnello75=[fo];
 // --- citta-nuova-45 piazze inizio ---
   piazzeCiclabile45(m);
 // --- citta-nuova-45 piazze fine ---
@@ -323,7 +345,7 @@ export function disegnaPiste42b(T,merge,m,piano,materiale){
 */
   // Bivio est: il nastro arriva in diagonale e lascia un triangolo oltre il bordo
   // esterno del marciapiede, verso la carreggiata. Resta la fascia dell'attraversamento.
-  let sede=clip.difference(clip.union(...nastri),asfalto);
+  let sede=clip.difference(clip.union(...nastri,...raccordiBivio104(m.piste32)),asfalto);
   const est=m.attraversamenti42b.find(c=>c.stradaId==='penisola-est');
   if(est&&piano.mar){
     const via=m.strade.find(s=>s.id===est.stradaId);
@@ -338,13 +360,14 @@ export function disegnaPiste42b(T,merge,m,piano,materiale){
   aggiungi(sede,.130,red);
 // --- citta-nuova-46b triangolo-dopo fine ---
   // Il centro tratteggiato appartiene alla sola sede propria.
-  const mezzerie=sedePiste.flatMap(punti=>punti.slice(1).flatMap((b,i)=>{
-    const a=punti[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);
-    return l<3?[]:Array.from({length:Math.floor(l/3)},(_,j)=>{
-      const p=d=>a.map((x,k)=>x+(b[k]-x)*d/l);
-      return [nastro35([p(3*j+.45),p(3*j+1.9)],.11)];
-    });
-  }));
+  // 104: il passo del tratteggio segue la lunghezza percorsa, quindi continua anche nelle curve.
+  const mezzerie=sedePiste.flatMap(punti=>{
+    const s=[0];for(let i=1;i<punti.length;i++)s.push(s[i-1]+Math.hypot(punti[i][0]-punti[i-1][0],punti[i][1]-punti[i-1][1]));
+    const out=[];let k=0;
+    const in_=d=>{while(k<s.length-2&&s[k+1]<d)k++;while(k>0&&s[k]>d)k--;const l=s[k+1]-s[k]||1,f=(d-s[k])/l;return punti[k].map((x,j)=>x+(punti[k+1][j]-x)*f);};
+    for(let d=2;d+1.45<s.at(-1)-1;d+=3)out.push([nastro35([in_(d),in_(d+.72),in_(d+1.45)],.11)]);
+    return out;
+  });
   aggiungi(clip.difference(mezzerie,asfalto),.133,white);
   for(const c of [...m.attraversamenti42b,...(m.attraversamentiAnello75||[])]){
     const h=larghezzaPista42b/2,d=c.hw+.75;

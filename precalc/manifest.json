@@ -1,13 +1,13 @@
 {
-  "generatoIl": "2026-12-25T21:52:20.286Z",
+  "generatoIl": "2026-12-27T15:36:04.927Z",
   "profili": {
     "std": {
       "profilo": "std",
       "codice": "2026-12-19-ritocchi52",
       "impronta": "e175f3cedee8cd33",
       "file": "precalc/std.clpc.gz",
-      "gzBytes": 11983180,
-      "rawBytes": 65402388,
+      "gzBytes": 3573343,
+      "rawBytes": 41450688,
       "geometrie": 459,
       "filariAlberi": 89,
       "rampeRitagli": 58,
@@ -35,8 +35,8 @@
         },
         "ordine": 4255093396
       },
-      "msBuild": 5393.9,
-      "msPack": 3141.3,
+      "msBuild": 5457.2,
+      "msPack": 5257.9,
       "privacyOk": true
     },
     "bassa": {
@@ -44,8 +44,8 @@
       "codice": "2026-12-19-ritocchi52",
       "impronta": "3226d8738e8c6779",
       "file": "precalc/bassa.clpc.gz",
-      "gzBytes": 8031225,
-      "rawBytes": 55480472,
+      "gzBytes": 2022221,
+      "rawBytes": 31132708,
       "geometrie": 205,
       "filariAlberi": 89,
       "rampeRitagli": 59,
@@ -73,8 +73,8 @@
         },
         "ordine": 4255093396
       },
-      "msBuild": 4339.1,
-      "msPack": 2576.1,
+      "msBuild": 4298.1,
+      "msPack": 5390.4,
       "privacyOk": true
     }
   }

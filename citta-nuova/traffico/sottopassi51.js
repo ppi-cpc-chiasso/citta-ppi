@@ -1,9 +1,10 @@
 // Compito 51. Coordinate e quote in metri, con la strada a quota +0,15.
 import clip from './poligoni39.js';
 import {area35, geometria35, nastro35, offset35} from './viabilita35.js';
-import {dentro32, distanza32} from './viabilita32.js';
+import {dentro32, dentro105, distanza32} from './viabilita32.js';
 import {puntoVia} from './segnaletica.js';
 import {SEMILATO_SEGNI68} from './bivi68.js';
+import {curva104,CODA_PENISOLA104,FARO_EST104} from './ciclabile42b.js';
 
 export const QUOTA_PISTA = .130;
 export const INTRADOSSO = -.30;
@@ -11,13 +12,14 @@ const FONDO = -2.84;
 const SEMILARGHEZZA = 1.95;
 const MURO = .38;
 const RAGGIO = 12.8;
+const INNESTO_EST104 = [283,122.2];
 const ID_SOTTOPASSI = ['penisola-est', 'll-4'];
 const dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 const norm = (a, b) => { const l = dist(a, b); return [(b[0]-a[0])/l, (b[1]-a[1])/l]; };
 const proietta = (c, u, v) => [c.cx+c.tx*u+c.px*v, c.cz+c.tz*u+c.pz*v];
 const aperti = pol => pol.flatMap(p => p.map(r => r.slice(0, -1)));
 const contiene = (mp, x, z) => mp.some(([esterno,...buchi]) =>
-  dentro32(x,z,esterno) && !buchi.some(p => dentro32(x,z,p)));
+  dentro105(x,z,esterno) && !buchi.some(p => dentro32(x,z,p)));
 
 // Preserva i rettilinei tangenti agli archi, compresi quelli nelle due canne.
 function raccorda(punti) {
@@ -57,6 +59,35 @@ function campione(via,s) {
   return a.p.map((x,k) => x+(b.p[k]-x)*t);
 }
 
+// 104: seconda discesa ciclabile. Dal faro scende lungo il lato est della strada, passa in galleria sotto
+// marciapiede e case e sbuca nella parete dello scavo esistente: niente più attraversamento a raso.
+const COPERTURA104=33.5, DISCESA104=37, PARTENZA104=4;
+function ramoGalleria104(mappa,punti) {
+  const {esce,versoEsce}=FARO_EST104, pista=mappa.piste32[2].punti;
+  const innesto=punti.reduce((a,b)=>dist(b,[212.2,166.7])<dist(a,[212.2,166.7])?b:a);
+  const linea=[...curva104([esce,versoEsce,[158,231],[158,226]],18,6),
+    ...curva104([[158,226],[158,214.9],[185,214.9]],7,6).slice(1),
+    ...curva104([[185,214.9],[208.3,214.9],[208.3,180],innesto],24,12).slice(1)];
+  const base=profilo(linea), totale=base.at(-1).s, inizio=PARTENZA104, coperto=inizio+COPERTURA104;
+  const quota=s=>{
+    const t=Math.max(0,Math.min(1,(s-inizio)/DISCESA104)), r=2/DISCESA104, u=Math.min(t,1-t);
+    const f=u<r?u*u/(2*r*(1-r)):(u-r/2)/(1-r);
+    return QUOTA_PISTA+(FONDO-QUOTA_PISTA)*(t>.5?1-f:f);
+  };
+  const stazioni=[...base.map(q=>q.s),inizio,coperto,...Array.from({length:Math.ceil((totale-inizio)/2)},(_,i)=>inizio+2*i)]
+    .sort((a,b)=>a-b).filter((s,i,a)=>!i||s-a[i-1]>.02);
+  const via=stazioni.map(s=>s===totale?innesto:campione(base,s));
+  const scavo=stazioni.flatMap((s,i)=>s>=inizio-1e-5?[{p:via[i],s,y:quota(s),ala:0}]:[]);
+  const prima=pista.slice(0,-1);
+  const completa=[...pista,...via.slice(1)];
+  // Per edifici, alberi e arredi la pista finisce alla bocca: sopra la galleria il terreno resta com'era.
+  pista.push(...via.filter((p,i)=>i&&stazioni[i]<=coperto+1e-5));
+  const nastro=q=>[[[...bordoScavo(q.map(v=>v.p),q,-SEMILARGHEZZA-MURO),...bordoScavo(q.map(v=>v.p),q,SEMILARGHEZZA+MURO).reverse()]]];
+  const aperti104=scavo.filter(q=>q.s<=coperto+1e-5);
+  return {completa,scavo,profilo:base,inizio,coperto,totale,impronta:clip.union(nastro(scavo)),aperto:clip.union(nastro(aperti104)),
+    superficie:[...prima,...via.slice(0,via.indexOf(scavo[0].p)+1)]};
+}
+
 export function preparaSottopassi51(mappa) {
   const canne = ID_SOTTOPASSI.map(id => mappa.attraversamenti42b?.find(c=>c.stradaId===id));
   if (canne.some(c=>!c)) return;
@@ -67,10 +98,12 @@ export function preparaSottopassi51(mappa) {
   const originale = mappa.piste32[0].punti;
   const prima = originale.findIndex(([x])=>x>113);
   const dopo = originale.findIndex(([x])=>x>286);
+  // 104: uscita est con curve ampie fino al lungolago, tangente alla fine della rampa.
+  const coda104 = curva104([INNESTO_EST104,[291,124.4],[301.5,117],...originale.filter(p=>p[0]>310.9)],30,3).slice(1);
   const angolo = proietta(est,0,30);
   const curvaParco = [viale.cx, est.cz+est.pz/est.px*(viale.cx-est.cx)];
   const via = profilo(raccorda([originale[prima], [145,154.5],
-    angolo, curvaParco, [viale.cx,105], [246,105], [277,121], originale[dopo]]));
+    angolo, curvaParco, [viale.cx,105], [246,105], [275,120], INNESTO_EST104]));
   const lunghezza = via.at(-1).s;
   const portali = canne.map(c => {
     const profondita = c===est ? 9.2 : c.hw+2.2;
@@ -111,11 +144,13 @@ export function preparaSottopassi51(mappa) {
   // La diramazione per il faro resta in superficie sul lato lago.
   const ramo = mappa.piste32[2].punti;
   const innesto = originale[prima-2];
-  const kRamo = ramo.findIndex(p=>p[1]>178);
-  ramo.splice(0,kRamo+1,...raccorda([innesto,[142,162],[161,163],[170,166],[174,175],ramo[kRamo]]));
-  mappa.piste32[0].punti = [...originale.slice(0,prima),...punti,...originale.slice(dopo+1)];
+  // 104: una sola serie di archi dalla dorsale all'anello del faro.
+  const anello = ramo.findIndex(p=>dist(p,FARO_EST104.entra)<.01);
+  ramo.splice(0,anello,...curva104([innesto,[143,162.2],[163,163.6],[176,170],[184,180.5],...CODA_PENISOLA104.slice(0,-1),FARO_EST104.versoEntra,ramo[anello]],18,6).slice(0,-1));
+  mappa.piste32[0].punti = [...originale.slice(0,prima),...punti,...coda104];
   mappa.lungolago.pistaBici = mappa.piste32[0].punti;
-  mappa.sottopassi51 = {canne:portali, scavo, profilo:via, inizio, fine};
+  const galleria = ramoGalleria104(mappa,punti);
+  mappa.sottopassi51 = {galleria, canne:portali, scavo, profilo:via, inizio, fine};
   mappa.attraversamenti42b = mappa.attraversamenti42b.filter(c=>!ID_SOTTOPASSI.includes(c.stradaId));
   const impronta = [[[
     ...bordoScavo(tratto,scavo,-SEMILARGHEZZA-MURO),
@@ -124,8 +159,8 @@ export function preparaSottopassi51(mappa) {
   mappa.sottopassi51.impronta = impronta;
   mappa.sottopassi51.sede = [
     [...originale.slice(0,prima), ...punti.slice(0,punti.indexOf(scavo[0].p)+1)],
-    [...punti.slice(punti.indexOf(scavo.at(-1).p)), ...originale.slice(dopo+1)],
-    ...mappa.piste32.slice(1).map(v=>v.punti)
+    [...punti.slice(punti.indexOf(scavo.at(-1).p)), ...coda104],
+    ...mappa.piste32.slice(1).map((v,i)=>i===1?galleria.superficie:v.punti)
   ];
   // Le zebre conservano la posizione del 42b, anche con il portale obliquo.
   mappa.sottopassi51.zebre = [...mappa.attraversamenti42b, ...[foto,viale].map(c => ({...c,sottopasso51:true}))];
@@ -138,17 +173,21 @@ const asfalto = piano => clip.difference(piano.bordo.filter(p=>area35(p)>0).map(
 export function preparaScavi51(p, piano, mappa) {
   if (!p) return;
   const rettangoli = p.canne.map(c => [[nastro35([proietta(c,0,c.profondita),proietta(c,0,-c.profondita)],8)]]);
-  p.aperto = clip.difference(p.impronta,...rettangoli);
+  const g = p.galleria;
+  p.aperto = clip.union(clip.difference(p.impronta,...rettangoli),g.aperto);
+  // Prati e sabbia restano sopra la galleria; l'acqua sotto terra si taglia lungo tutto il percorso.
+  p.improntaPrati = clip.union(p.impronta,g.aperto);
+  p.improntaAcqua = clip.union(p.impronta,g.impronta);
   p.bordi = p.aperto.flatMap(([a])=>[a]);
   const terra = clip.union([mappa.costa],...mappa.penisole.map(q=>[q.punti]));
   const banchina = clip.union([[nastro35(p.scavo.map(q=>q.p),5.5)]],
-    [[nastro35(mappa.piste32[2].punti,3.5)]]);
-  p.raccordoRiva = clip.difference(banchina,terra,p.impronta);
+    [[nastro35(g.superficie,3.5)]]);
+  p.raccordoRiva = clip.difference(banchina,terra,p.improntaPrati);
   p.terra = clip.union(terra,banchina);
   p.terraOriginale = terra;
   p.scaviPedoni = clip.union(...p.aperto);
   p.asfalto = asfalto(piano);
-  const f = p.scavo.map(q=>q.p);
+  const f = [...p.scavo,...g.scavo].map(q=>q.p);
   p.limiti = [Math.min(...f.map(q=>q[0]))-5, Math.max(...f.map(q=>q[0]))+5,
     Math.min(...f.map(q=>q[1]))-5, Math.max(...f.map(q=>q[1]))+5];
 }
@@ -172,8 +211,8 @@ export function bloccaScavi51(T,p) {
 export function quotaPista51(p,x,z,base=QUOTA_PISTA) {
   if (!p || x<p.limiti[0] || x>p.limiti[1] || z<p.limiti[2] || z>p.limiti[3]) return base;
   let d2=1.3**2, y=base;
-  for(let i=1;i<p.scavo.length;i++){
-    const a=p.scavo[i-1],b=p.scavo[i],dx=b.p[0]-a.p[0],dz=b.p[1]-a.p[1];
+  for(const scavo of [p.scavo,p.galleria.scavo])for(let i=1;i<scavo.length;i++){
+    const a=scavo[i-1],b=scavo[i],dx=b.p[0]-a.p[0],dz=b.p[1]-a.p[1];
     const u=Math.max(0,Math.min(1,((x-a.p[0])*dx+(z-a.p[1])*dz)/(dx*dx+dz*dz)));
     const d=(x-a.p[0]-u*dx)**2+(z-a.p[1]-u*dz)**2;
     if(d<d2){d2=d;y=a.y+(b.y-a.y)*u;}
@@ -237,7 +276,7 @@ export function incidiLungolago51(T,gruppo,p) {
   gruppo.traverse(o=>{
     if(!o.isMesh||o.isInstancedMesh||!['erba','lago-prato','lago-ghiaia','lago-pavimento','lago-legno','lago-sabbia','lago-acqua'].includes(o.material?.name))return;
     const acqua=o.name==='Lungolago · acqua';
-    o.geometry=tagliaSuperficie51(T,o.geometry,(acqua||['erba','lago-prato','lago-sabbia'].includes(o.material.name))?p.impronta:p.aperto,p.limiti,o.material.name==='lago-sabbia'?-.7:-.10,.24);
+    o.geometry=tagliaSuperficie51(T,o.geometry,acqua?p.improntaAcqua:['erba','lago-prato','lago-sabbia'].includes(o.material.name)?p.improntaPrati:p.aperto,p.limiti,o.material.name==='lago-sabbia'?-.7:-.10,.24);
   });
 }
 
@@ -288,10 +327,15 @@ export function segnaliAttraversamenti51(mappa,piano,viabilita,zebre,postoLibero
     for(const distanza of [35,1.6]){
       const s=bordo-dir*distanza, q=campione(p.profilo,s), a=campione(p.profilo,s+dir*.1);
       const [fx,fz]=norm(q,a);
+      if(contiene(p.galleria.impronta,q[0]-fz*1.67,q[1]+fx*1.67))continue; // 104: non in mezzo all'innesto
       piano.segnali.push({x:q[0]-fz*1.67,z:q[1]+fx*1.67,fx,fz,
         y51:quotaPista51(p,...q),tipo:distanza>2?'preavviso51':'divieto51',
         nome:distanza>2?'SOTTOPASSO · 35 m':'NO MOTORINI',stradaId:c.stradaId});
     }
+  }
+  if(p)for(const [distanza,tipo,nome] of [[24,'preavviso51','SOTTOPASSO · 35 m'],[1.6,'divieto51','NO MOTORINI']]){
+    const g=p.galleria,s=Math.max(.2,g.coperto-distanza-(distanza>2?13:0)),q=campione(g.profilo,s),[fx,fz]=norm(q,campione(g.profilo,s+.1));
+    piano.segnali.push({x:q[0]-fz*1.67,z:q[1]+fx*1.67,fx,fz,y51:quotaPista51(p,...q),tipo,nome,stradaId:'penisola-est'});
   }
   // I denti delle rotatorie appartengono alle immissioni già subordinate.
   // Sul varco ciclabile a raso si aggiunge il simbolo solo sul ramo secondario.
@@ -334,6 +378,7 @@ export function disegnaSottopassi51(T,merge,p,gruppo) {
   const coperto=s=>p.canne.some(c=>s>c.inizio&&s<c.fine);
   const larghezze=[-1.95,-1.25,1.25,1.95];
   const ringhiere=[[],[]];
+  const interniGalleria=nastro35(p.galleria.scavo.map(q=>q.p),2*SEMILARGHEZZA), interniPrincipali=nastro35(asse,2*SEMILARGHEZZA-.3);
   for(let i=1;i<asse.length;i++){
     const a=p.scavo[i-1],b=p.scavo[i], s=(a.s+b.s)/2;
     for(let j=1;j<larghezze.length;j++){
@@ -347,7 +392,15 @@ export function disegnaSottopassi51(T,merge,p,gruppo) {
       const interno=bordo.get(lato*SEMILARGHEZZA),esterno=bordo.get(lato*(SEMILARGHEZZA+MURO));
       const ia=interno[i-1],ib=interno[i],ea=esterno[i-1],eb=esterno[i];
       const ya=.15,yb=.15;
-      striscia(xyz(ia,a.y-.15),xyz(ib,b.y-.15),xyz(ib,yb),xyz(ia,ya),'#aaa79e');
+      // 104: sotto la soglia della galleria la parete si apre; sopra resta l'architrave.
+      const vicino=Math.min(...[ia,ib].map(q=>dist(q,p.galleria.completa.at(-1))))<16, fette=vicino?Math.ceil(dist(ia,ib)/.2):1;
+      for(let k=0;k<fette;k++){
+        const f=(A,B,h)=>[A[0]+(B[0]-A[0])*h/fette,A[1]+(B[1]-A[1])*h/fette], q0=f(ia,ib,k),q1=f(ia,ib,k+1);
+        const bocca=vicino&&dentro32((q0[0]+q1[0])/2,(q0[1]+q1[1])/2,interniGalleria);
+        const y0=bocca?INTRADOSSO:a.y+(b.y-a.y)*k/fette-.15,y1=bocca?INTRADOSSO:a.y+(b.y-a.y)*(k+1)/fette-.15;
+        striscia(xyz(q0,y0),xyz(q1,y1),xyz(q1,yb),xyz(q0,ya),'#aaa79e');
+        if(bocca)striscia(xyz(q0,INTRADOSSO),xyz(q1,INTRADOSSO),xyz(f(ea,eb,k+1),INTRADOSSO),xyz(f(ea,eb,k),INTRADOSSO),'#b9b3a6');
+      }
       striscia(xyz(ea,ya),xyz(ia,ya),xyz(ib,yb),xyz(eb,yb),'#c9c3b5');
       // 23.12.2026: niente ringhiera dove il muro corre sotto la carreggiata (finiva in mezzo alla rotatoria j-est).
       const inStrada=p.asfalto&&[ea,eb,[(ea[0]+eb[0])/2,(ea[1]+eb[1])/2]].some(q=>contiene(p.asfalto,...q));
@@ -364,6 +417,54 @@ export function disegnaSottopassi51(T,merge,p,gruppo) {
       }
     }
 
+  }
+  // 104: galleria del faro (rampa aperta, poi volta sotto marciapiede e case).
+  {
+    const g=p.galleria,q=g.scavo,centro=q.map(v=>v.p),B=new Map([-2.33,-1.95,-1.25,1.25,1.95,2.33].map(o=>[o,offset35(centro,o)]));
+    const file=[[],[]];
+    for(let i=1;i<q.length;i++){
+      const a=q[i-1],b=q[i],chiusa=(a.s+b.s)/2>g.coperto;
+      const nelPrincipale=v=>contiene(p.impronta,v[0],v[1]);
+      for(let j=1;j<larghezze.length;j++){
+        const u=larghezze[j-1],v=larghezze[j],L=B.get(u),R=B.get(v),y=(k,o)=>k.y+o*.012-(nelPrincipale(k.p)?.012:0);
+        if(j!==2&&[L[i-1],L[i],R[i-1],R[i]].every(nelPrincipale))continue;
+        striscia(xyz(L[i-1],y(a,u)),xyz(R[i-1],y(a,v)),xyz(R[i],y(b,v)),xyz(L[i],y(b,u)),j===2?'#b96851':'#aba69b');
+      }
+      for(const lato of [-1,1]){
+        const I=B.get(lato*SEMILARGHEZZA),O=B.get(lato*(SEMILARGHEZZA+MURO));
+        const alto=chiusa?INTRADOSSO:.15, vicino=dist(I[i],p.galleria.completa.at(-1))<16, fette=vicino?Math.ceil(dist(I[i-1],I[i])/.2):1;
+        for(let k=0;k<fette;k++){
+          const f=h=>[I[i-1][0]+(I[i][0]-I[i-1][0])*h/fette,I[i-1][1]+(I[i][1]-I[i-1][1])*h/fette],q0=f(k),q1=f(k+1);
+          if(vicino&&dentro32((q0[0]+q1[0])/2,(q0[1]+q1[1])/2,interniPrincipali))continue;
+          striscia(xyz(q0,a.y+(b.y-a.y)*k/fette-.15),xyz(q1,a.y+(b.y-a.y)*(k+1)/fette-.15),xyz(q1,alto),xyz(q0,alto),'#aaa79e');
+        }
+        if(chiusa)continue;
+        striscia(xyz(O[i-1],.15),xyz(I[i-1],.15),xyz(I[i],.15),xyz(O[i],.15),'#c9c3b5');
+        if(Math.min(a.y,b.y)>-.35)continue;
+        const ea=O[i-1],eb=O[i];
+        for(const y of [.69,1.20])striscia(xyz(ea,y-.0275),xyz(eb,y-.0275),xyz(eb,y+.0275),xyz(ea,y+.0275),'#4b555a');
+        const f=file[(lato+1)/2];if(!f.length)f.push(ea);f.push(eb);
+      }
+    }
+    // Soffitto: tutta la galleria fino al filo della parete esistente.
+    const volta=clip.difference([[nastro35(q.filter(v=>v.s>=g.coperto-1e-5).map(v=>v.p),2*SEMILARGHEZZA)]],[[interniPrincipali]]);
+    aggiungiColore(T,geometria35(T,aperti(volta),[],INTRADOSSO),'#b9b3a6',fabbrica);
+    // Testata: architrave, parapetto e fascia chiara come nelle altre canne.
+    const c=campione(g.profilo,g.coperto),[tx,tz]=norm(c,campione(g.profilo,g.coperto+.2)),rot=Math.atan2(tx,tz);
+    box(c[0]+tx*.3,INTRADOSSO+.225,c[1]+tz*.3,2*(SEMILARGHEZZA+MURO),.47,.6,rot,'#b9b3a6');
+    box(c[0]-tx*.02,INTRADOSSO+.055,c[1]-tz*.02,3.9,.08,.035,rot,'#f3e9c0',luci);
+    const A=[c[0]+tx*.3-tz*2.33,c[1]+tz*.3+tx*2.33],D=[c[0]+tx*.3+tz*2.33,c[1]+tz*.3-tx*2.33];
+    for(const y of [.69,1.20])striscia(xyz(A,y-.0275),xyz(D,y-.0275),xyz(D,y+.0275),xyz(A,y+.0275),'#4b555a');
+    file.push([A,D]);for(const f of file)if(f.length>1)ringhiere[0].push(f);
+    for(let s=g.coperto+4;s<g.totale-7;s+=7){
+      const k=campione(g.profilo,s),[u,v]=norm(k,campione(g.profilo,s+.2)),r=Math.atan2(u,v);
+      for(const lato of [-1,1])box(k[0]-v*1.9*lato,FONDO+2.4,k[1]+u*1.9*lato,.08,.15,3.2,r,'#fff1cc',luci);
+    }
+    for(let s=g.inizio+.65;s<g.totale-5;s+=3){
+      const a=campione(g.profilo,s),b=campione(g.profilo,s+1.3),[u,v]=norm(a,b);
+      const sp=(k,l)=>xyz([k[0]-v*l,k[1]+u*l],quotaPista51(p,...k)+.028);
+      striscia(sp(a,-.055),sp(a,.055),sp(b,.055),sp(b,-.055),'#f7f0e3');
+    }
   }
   for(const via of ringhiere.flat()){
     const tr=profilo(via), l=tr.at(-1).s, n=Math.max(1,Math.ceil(l/1.9));
@@ -422,7 +523,7 @@ export function disegnaSottopassi51(T,merge,p,gruppo) {
     }
   }
   const triangoli=[...fabbrica,...luci].reduce((s,g)=>s+g.attributes.position.count/3,0)+12*montanti.length;
-  monta(fabbrica,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,name:'sottopassi51'}),'51 · struttura e rampe');
+  monta(fabbrica,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,name:'sottopassi51',emissive:'#48453d'}),'51 · struttura e rampe');
   monta(luci,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,toneMapped:false}),'51 · luci e fasce');
   const pali=new T.InstancedMesh(new T.BoxGeometry(.07,1.05,.07),new T.MeshLambertMaterial({color:'#4b555a'}),montanti.length);
   const matrice=new T.Matrix4();
@@ -465,6 +566,13 @@ export function percorsi51(T,p,lago,posa) {
     dividi(fianco,valido);
     for(const via of tracce.slice(n))nastri.push([nastro35(via,1.65)]);
   }
+  // 104: davanti alle case il vialetto si sposta sul bordo della nuova rampa.
+  {
+    const q=p.galleria.scavo.filter(v=>v.s>12&&v.s<p.galleria.coperto+1).map(v=>v.p),n=tracce.length;
+    const casa=[-1,1].map(s=>offset35(q,3.35*s)).sort((a,b)=>b[0][0]-a[0][0])[0];
+    dividi(casa,valido);
+    for(const via of tracce.slice(n))nastri.push([nastro35(via,1.4)]);
+  }
   lago.percorsiPedonali.splice(0,Infinity,...tracce);
   if(nastri.length){
     const area=clip.difference(clip.intersection(nastri,p.terra),vietato);
@@ -474,7 +582,7 @@ export function percorsi51(T,p,lago,posa) {
 
 export function arrediParco51(p,piano,zebre,gruppiAlberi,lampioni) {
   if(!p)return;
-  const locale=(x,z)=>x>180&&x<245&&z>119&&z<178;
+  const locale=(x,z)=>x>180&&x<245&&z>119&&z<178||x>150&&x<175&&z>212&&z<258;
   const tronchi=[];
   for(const lista of gruppiAlberi)for(let i=lista.length-1;i>=0;i--){
     const {x,z}=lista[i];

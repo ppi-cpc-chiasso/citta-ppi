@@ -6,12 +6,13 @@ import {profiliAttraversamenti83,quotaAttraversamenti83} from './ciclabile42b.js
 // --- citta-nuova-83 import attraversamenti fine ---
 function profilo(punti) { const s=[0];for(let i=1;i<punti.length;i++)s.push(s[i-1]+Math.hypot(punti[i][0]-punti[i-1][0],punti[i][1]-punti[i-1][1]));return {punti,s,lunghezza:s.at(-1)}; }
 function punto(p,s,out){let i=1;while(i<p.s.length-1&&p.s[i]<s)i++;const a=p.punti[i-1],b=p.punti[i],l=p.s[i]-p.s[i-1],u=Math.max(0,Math.min(1,(s-p.s[i-1])/l));out[0]=a[0]+(b[0]-a[0])*u;out[1]=a[1]+(b[1]-a[1])*u;out[2]=(b[0]-a[0])/l;out[3]=(b[1]-a[1])/l;return out;}
-export function circuitoPista(punti) {
-  const p=profilo(punti),q=new Float64Array(4),via=[];
+// 104: il rientro può seguire un percorso diverso dall'andata (stessi estremi).
+export function circuitoPista(punti,rientro=punti) {
+  let p=profilo(punti);const q=new Float64Array(4),via=[];
   const lato=dir=>{for(let s=dir>0?1:p.lunghezza-1;dir>0?s<=p.lunghezza-1:s>=1;s+=dir*.5){punto(p,s,q);via.push([q[0]-q[3]*.5*dir,q[1]+q[2]*.5*dir]);}};
   lato(1);punto(p,p.lunghezza-1,q);
   for(let i=1;i<=12;i++){const a=i*Math.PI/12;via.push([q[0]+q[2]*Math.sin(a)*.5-q[3]*Math.cos(a)*.5,q[1]+q[3]*Math.sin(a)*.5+q[2]*Math.cos(a)*.5]);}
-  lato(-1);punto(p,1,q);
+  p=profilo(rientro);lato(-1);punto(p,1,q);
   for(let i=1;i<=12;i++){const a=i*Math.PI/12;via.push([q[0]-q[2]*Math.sin(a)*.5+q[3]*Math.cos(a)*.5,q[1]-q[3]*Math.sin(a)*.5-q[2]*Math.cos(a)*.5]);}
   via.push(via[0]);const f=profilo(via),n=via.length;
   const tr={id:-1,tipo:4,nPunti:n,lunghezza:f.lunghezza,s:Float32Array.from(f.s),x:Float32Array.from(via.map(v=>v[0])),z:Float32Array.from(via.map(v=>v[1])),tx:new Float32Array(n),tz:new Float32Array(n),vCurva:new Float32Array(n).fill(4),lutPasso:2,lutIdx:new Uint16Array(Math.ceil(f.lunghezza/2)+1),veicoli:[],varchiAuto:[],zebre:[]};
@@ -35,12 +36,18 @@ export function preparaPiste(mappa,terreno) {
     const rami=mappa.piste32.slice(1);
     for(const p of main){
       via.push(p);
-      for(const {punti} of rami)if(punti[0][0]===p[0]&&punti[0][1]===p[1]){
+      for(const {id,punti} of rami)if(!(id==='penisola-1'&&mappa.sottopassi51?.galleria)&&punti[0][0]===p[0]&&punti[0][1]===p[1]){
         via.push(...punti.slice(1),...punti.slice(0,-1).reverse());
       }
     }
 // --- citta-nuova-42b innesti-dopo fine ---
-    const pista=circuitoPista(via);pista.id=0;
+    // 104: andata dal faro e dalla nuova galleria, ritorno dal sottopasso diretto: nessuna inversione a U sottoterra.
+    let andata=via;const g104=mappa.sottopassi51?.galleria?.completa;
+    if(g104){
+      const uguali=(a,b)=>a[0]===b[0]&&a[1]===b[1],i0=via.findIndex(p=>uguali(p,g104[0])),i1=via.findIndex((p,i)=>i>i0&&uguali(p,g104.at(-1)));
+      if(i0>=0&&i1>i0)andata=[...via.slice(0,i0),...g104,...via.slice(i1+1)];
+    }
+    const pista=circuitoPista(andata,via);pista.id=0;
     // --- citta-nuova-83 quote pista attraversamenti inizio ---
     const asfalto83=mappa.sottopassi51?.asfalto||(terreno?.leggi?((x,z)=>Boolean(terreno.leggi(x,z)&1)):null);
     const profili83=profiliAttraversamenti83(mappa,asfalto83,8);
@@ -55,6 +62,7 @@ export function preparaPiste(mappa,terreno) {
     if(mappa.attraversamenti42b)pista.doppiaSede42b=true;
 // --- citta-nuova-42b doppio-senso fine ---
     for(const p of (mappa.sottopassi51?.sede||mappa.piste32.map(v=>v.punti)))terreno.nastro(p,1.3,4);
+    if(g104)terreno.nastro(mappa.piste32.find(v=>v.id==='penisola-1').punti,1.3,4); // compresa la rampa aperta della galleria
     return {piste:[pista],disegni:[],rete32:mappa.piste32};
   }
 // --- citta-nuova-32 piste fine ---

@@ -320,7 +320,7 @@ function* passiGrafo34(terreno,zebre) {
   function vicino(x,z,r=8,filtro=null){let best=null,dd=r*r;for(let iz=-Math.ceil(r);iz<=r;iz+=.5)for(let ix=-Math.ceil(r);ix<=r;ix+=.5){const k=T.indice(x+ix,z+iz);if(k<0)continue;const ci=k%T.nx,cj=(k/T.nx)|0;const kk=cj*T.nx+ci,n=nodi[celle[kk]];if(!n)continue;const d=(x-n.x)**2+(z-n.z)**2;if(d<dd&&(!filtro||filtro(n))){best=n;dd=d;}}return best;}
   const attraversamenti=[];
 // --- citta-nuova-38 grafo-inizio-zebre inizio ---
-  if(mem38){for(const z of mem38.zebre)attraversamenti.push({...z,a:nodi[z.a],b:nodi[z.b],attivi:[],inAttesa:[],corsie:[]});const tipi=['marciapiede','lungolago','parco','zebra'];for(let i=0;i<mem38.archi.length;i+=5){if(i%5120===0)yield;const [a,b,l,t,z]=mem38.archi.subarray(i,i+5);nodi[a].archi.push({a:nodi[a],b:nodi[b],l,tipo:tipi[t],zebra:z<0?null:attraversamenti[z]});}}
+  if(mem38){for(const z of mem38.zebre)attraversamenti.push({...z,a:nodi[z.a],b:nodi[z.b],attivi:[],inAttesa:[],corsie:[]});const tipi=['marciapiede','lungolago','parco','zebra'];for(let i=0;i<mem38.archi.length;i+=4){if(i%4096===0)yield;const A=mem38.archi,a=A[i],b=A[i+1],t=A[i+2],z=A[i+3],l=Math.hypot(nodi[b].x-nodi[a].x,nodi[b].z-nodi[a].z);nodi[a].archi.push({a:nodi[a],b:nodi[b],l,tipo:tipi[t],zebra:z<0?null:attraversamenti[z]});}}
   else{
 // --- citta-nuova-38 grafo-inizio-zebre fine ---
   for(let i=0;i<zebre.length;i++){
@@ -359,7 +359,7 @@ function* passiGrafo34(terreno,zebre) {
   for(const n of nodi)if(n.componente<0){const c=[n];n.componente=componenti.length;for(let i=0;i<c.length;i++)for(const a of c[i].archi)if(a.b.componente<0){a.b.componente=n.componente;c.push(a.b);}componenti.push(c);}
 // --- citta-nuova-38 grafo-salva inizio ---
   if(mem38){for(const c of mem38.componenti)componenti.push(Array.from(c,i=>nodi[i]));}
-  else if(cache38?.cattura){const tipi=['marciapiede','lungolago','parco','zebra'],archi=[];for(const n of nodi)for(const e of n.archi)archi.push(e.a.id,e.b.id,e.l,tipi.indexOf(e.tipo),e.zebra?.id??-1);cache38.salva38('grafo',{celle,pos:new Float64Array(nodi.flatMap(n=>[n.x,n.z,n.componente])),archi:new Float64Array(archi),zebre:attraversamenti.map(({a,b,attivi,inAttesa,corsie,...z})=>({...z,a:a.id,b:b.id})),componenti:componenti.map(c=>new Uint32Array(c.map(n=>n.id)))});}
+  else if(cache38?.cattura){const tipi=['marciapiede','lungolago','parco','zebra'],archi=[];for(const n of nodi)for(const e of n.archi)archi.push(e.a.id,e.b.id,tipi.indexOf(e.tipo),e.zebra?.id??-1);cache38.salva38('grafo',{celle,pos:new Float64Array(nodi.flatMap(n=>[n.x,n.z,n.componente])),archi:new Int32Array(archi),zebre:attraversamenti.map(({a,b,attivi,inAttesa,corsie,...z})=>({...z,a:a.id,b:b.id})),componenti:componenti.map(c=>new Uint32Array(c.map(n=>n.id)))});}
 // --- citta-nuova-38 grafo-salva fine ---
   const coda=new Int32Array(nodi.length),visti=new Uint32Array(nodi.length),padri=new Int32Array(nodi.length);let turno=0;
   function percorso(da,a){if(da.componente!==a.componente)return [];let testa=0,fine=1;coda[0]=a.id;visti[a.id]=++turno;while(testa<fine&&visti[da.id]!==turno){const n=nodi[coda[testa++]];for(const e of n.archi)if(visti[e.b.id]!==turno){visti[e.b.id]=turno;padri[e.b.id]=n.id;coda[fine++]=e.b.id;}}const via=[];for(let n=da;n!==a;){const b=nodi[padri[n.id]],e=n.archi.find(e=>e.b===b);if(!e)return [];via.push(e);n=b;}return via;}
