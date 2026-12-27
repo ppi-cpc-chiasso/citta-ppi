@@ -8,20 +8,23 @@ const MURO = '#f1eee6', FASCIA = '#dcdfdd', TELAIO = '#e9ecec', VETRO = '#3f6377
   ROSSO = '#cf2b30', SCURO = '#444d53', METALLO = '#8d979c', PIETRA = '#c9c5bb';
 const CALDA = [1, .83, .56], BIANCA = [.86, .95, 1], ORO = [.8, .5, .17], SPENTA = null;
 
-function costruttore(T) {
+export function costruttore(T) {
   const pos = [], nor = [], col = [], luc = [], c = new T.Color(), cache = new Map();
-  const tinta = v => { let t = cache.get(v); if (!t) { c.set(v); t = [c.r, c.g, c.b]; cache.set(v, t); } return t; };
+  const tinta = v => { if (typeof v !== 'string') return v; let t = cache.get(v); if (!t) { c.set(v); t = [c.r, c.g, c.b]; cache.set(v, t); } return t; };
   // luce: null, [r,g,b] oppure funzione (x,y,z,normale) => [r,g,b]
+  // colore: '#rrggbb', [r,g,b] lineare, oppure elenco di colori, uno per vertice
+  const perVertice = c => Array.isArray(c) && typeof c[0] !== 'number';
   const tri = (a, b, d, colore, luce) => {
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = d[0] - a[0], vy = d[1] - a[1], vz = d[2] - a[2];
     let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz); if (l < 1e-9) return;
-    nx /= l; ny /= l; nz /= l; const t = tinta(colore);
+    nx /= l; ny /= l; nz /= l; const vari = perVertice(colore); let t = vari ? null : tinta(colore), i = 0;
     for (const p of [a, b, d]) {
+      if (vari) t = tinta(colore[i++]);
       pos.push(...p); nor.push(nx, ny, nz); col.push(...t);
       luc.push(...(typeof luce === 'function' ? luce(p[0], p[1], p[2], [nx, ny, nz], t) : luce || [0, 0, 0]));
     }
   };
-  const quad = (a, b, d, e, colore, luce) => { tri(a, b, d, colore, luce); tri(a, d, e, colore, luce); };
+  const quad = (a, b, d, e, colore, luce) => { const v = perVertice(colore); tri(a, b, d, v ? colore.slice(0, 3) : colore, luce); tri(a, d, e, v ? [colore[0], colore[2], colore[3]] : colore, luce); };
   // Scatola dal centro; "senza" elenca le facce che non si vedono: x X y Y z Z (minuscola = lato negativo).
   const box = (x, y, z, w, h, d, colore, luce = SPENTA, senza = '') => {
     const x0 = x - w / 2, x1 = x + w / 2, y0 = y - h / 2, y1 = y + h / 2, z0 = z - d / 2, z1 = z + d / 2;
@@ -41,7 +44,7 @@ function costruttore(T) {
   return { tri, quad, box, geometria };
 }
 
-function materialeLuce(materiale, uNotte, opz, uGiro) {
+export function materialeLuce(materiale, uNotte, opz, uGiro) {
   const m = materiale({ vertexColors: true, roughness: .8, ...opz });
   m.onBeforeCompile = s => {
     s.uniforms.uNotte108 = uNotte;
@@ -227,7 +230,17 @@ export function creaOspedale108(T, h, materiale, uNotte, caso) {
   for (const x of [-9, -3, 3, 9]) alone(x, .16, -9.4, 3.2, 2.2, CALDA, .24); for (const z of [-5, 0, 5]) alone(-14.5, .16, z, 2.2, 3, CALDA, .24);
   for (let i = 0; i < L; i += 2) { const q = giro(P.r - .2, i, P.y + .03); alone(q[0], q[1], q[2], .95, .95, [.08, 1, .28], .45); }
   alone(P.x, P.y + .02, P.z, 7, 7, BIANCA, .06); alone(-9.2, Tz + .03, 3.4, 4, 4, CALDA, .2);
-  const ga = new T.BufferGeometry(); ga.setAttribute('position', new T.Float32BufferAttribute(ap, 3)); ga.setAttribute('color', new T.Float32BufferAttribute(ac, 3));
+  const ga = new T.BufferGeometry(), chiudi = () => { ga.setAttribute('position', new T.Float32BufferAttribute(ap, 3)); ga.setAttribute('color', new T.Float32BufferAttribute(ac, 3)); ga.computeBoundingSphere(); };
+  chiudi();
+  // 109: anche i cerchi di luce dell'isolotto [x, y, z, raggio, colore, forza] stanno in questo unico disegno notturno.
+  // Sfumano in due anelli: piena al centro, un terzo a metà raggio, nulla al bordo.
+  const aggiungiAloni = lista => {
+    for (const [X, y, Z, r, c, k] of lista) for (let i = 0, x = X - h.x, z = Z - h.z; i < 14; i++) {
+      const a = i / 14 * 6.2832, b = (i + 1) / 14 * 6.2832, p = (w, q) => [x + Math.cos(w) * r * q, y, z + Math.sin(w) * r * q], v = [[x, y, z], p(b, .5), p(a, .5), p(b, 1), p(a, 1)], f = [1, .32, .32, 0, 0];
+      for (const j of [0, 1, 2, 2, 1, 3, 2, 3, 4]) { ap.push(...v[j]); ac.push(c[0] * k * f[j], c[1] * k * f[j], c[2] * k * f[j]); }
+    }
+    chiudi();
+  };
   const aloni = new T.Mesh(ga, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false })); aloni.name = '108 · aloni'; aloni.visible = false; gruppo.add(aloni);
 
   const elicottero = creaElicottero108(T, materiale, uNotte); gruppo.add(elicottero.gruppo);
@@ -237,7 +250,7 @@ export function creaOspedale108(T, h, materiale, uNotte, caso) {
   const aggiorna = secondi => { volo.posa(secondi, elicottero); };
   const aggiornaNotte = acc => { edificio.material.emissiveIntensity = acc * 1.25; aloni.visible = acc > .02; aloni.material.opacity = acc; };
   aggiorna(0);
-  return { gruppo, disegni: 3, triangoli, finestre, piani: 4, x: h.x, z: h.z, aggiorna, aggiornaNotte, volo, elicottero };
+  return { gruppo, disegni: 3, triangoli, finestre, piani: 4, x: h.x, z: h.z, aggiorna, aggiornaNotte, aggiungiAloni, volo, elicottero };
 }
 
 // Elicottero di soccorso rosso e bianco, muso verso +x, pattini a y = 0. Nessun marchio: solo il nome scritto e la croce svizzera sulla deriva.
