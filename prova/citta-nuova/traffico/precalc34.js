@@ -40,12 +40,12 @@ function leggi105(C,n,d,u){
   if(d.f===1){const o=ordina105(u,C.BYTES_PER_ELEMENT);return new C(o.buffer,0,n);}
   if(d.f===3){
     const s=d.s,q=d.q,z=new Uint32Array(ordina105(u.subarray(0,d.u*4),4).buffer),ix=new Uint32Array(ordina105(u.subarray(d.u*4),4).buffer),V=new C(d.u),I=new Int32Array(d.u),a=new C(n);
-    for(let i=0;i<d.u;i++){const v=z[i],x=((v>>>1)^-(v&1))+(i>=s?I[i-s]:0);I[i]=x;V[i]=x/q;}
+    for(let i=0;i<d.u;i++){const v=z[i],x=(((v>>>1)^-(v&1))+(i>=s?I[i-s]:0))|0;I[i]=x;V[i]=x/q;}
     let alto=0;for(let i=0,k=0;i<ix.length;i++){let v=ix[i];if(v===0)v=alto++;else v=alto-v;if(v<0||v>=d.u/s)throw Error('vertice nativo');for(let j=0,o=v*s;j<s;j++)a[k++]=V[o+j];}
     return a;
   }
   const z=new Uint32Array(ordina105(u,4).buffer),I=new Int32Array(n),a=new C(n),q=d.q,s=d.s;
-  for(let i=0;i<n;i++){const v=z[i],x=((v>>>1)^-(v&1))+(i>=s?I[i-s]:0);I[i]=x;a[i]=x/q;}
+  for(let i=0;i<n;i++){const v=z[i],x=(((v>>>1)^-(v&1))+(i>=s?I[i-s]:0))|0;I[i]=x;a[i]=x/q;}
   return a;
 }
 const lungo105=d=>d.f===3?4*(d.u+d.n/d.s):d.f===2?d.n*4:d.n*tipi[d.tipo].BYTES_PER_ELEMENT;
