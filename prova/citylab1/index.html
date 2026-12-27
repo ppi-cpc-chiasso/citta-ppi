@@ -81736,7 +81736,8 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
       return mesh;
     };
     INVERNO.creaCumuliNuova78 = creaCumuliNeveNuova78;
-    if (INVERNO.punti && (INVERNO.attivo || !METEO.fallito || PARAMETRI_INVERNO.get("neve") === "1")) {
+    // 105: con ?neve=0 (il sito la usa di norma) niente mucchi invisibili; se servono li crea aggiornaInverno.
+    if (INVERNO.punti && PARAMETRI_INVERNO.get("neve") !== "0" && (INVERNO.attivo || !METEO.fallito || PARAMETRI_INVERNO.get("neve") === "1")) {
       creaCumuliNeveNuova78();
     }
   }
