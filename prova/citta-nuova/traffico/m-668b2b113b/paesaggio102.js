@@ -246,9 +246,11 @@ export function installaPaesaggio102(o) {
       }`).replace("#include <opaque_fragment>", `
       if ( uG102 > .001 && ${dove103} ) {
         vec3 aC = cameraPosition - vAcqua15; float d102 = length( aC ); vec3 V = aC / d102; vec2 w = vAcqua15.xz;
-        vec2 s1 = texture2D( uOnde, w / 23. + vec2( .021, .013 ) * uT102 ).rg - .5;
-        vec3 larga = texture2D( uOnde, w.yx / 61. - vec2( .009, .012 ) * uT102 ).grb; vec2 s2 = larga.xy - .5;
-        vec4 lento = texture2D( uRum, w / 520. + uT102 * .0008 ); vec2 s3 = ( lento.gb - vec2( .35, .3 ) ) * .22;
+        // 107: le trame leggono coordinate ruotate e piegate dalla macchia larga (già letta): dall'alto non si vede più il quadro ripetuto.
+        vec4 lento = texture2D( uRum, mat2( .857, .515, -.515, .857 ) * w / 710. + uT102 * .0008 );
+        vec2 piega = ( lento.rb - vec2( .5, .35 ) ) * 46.;
+        vec2 s1 = texture2D( uOnde, mat2( .921, -.389, .389, .921 ) * w / 23. + piega / 61. + vec2( .021, .013 ) * uT102 ).rg - .5;
+        vec3 larga = texture2D( uOnde, mat2( .485, .875, -.875, .485 ) * ( w + piega ) / 67. - vec2( .009, .012 ) * uT102 ).grb; vec2 s2 = larga.xy - .5; vec2 s3 = ( lento.gb - vec2( .35, .3 ) ) * .22;
         vec2 pe = s1 * .55 * smoothstep( 420., 40., d102 ) + s2 * .6 * smoothstep( 1300., 150., d102 ) + s3 * .5;
         vec3 n = normalize( vec3( -pe.x * .42, 1., -pe.y * .42 ) );
         float nv = max( dot( n, V ), .02 ), rd = max( 0., 1. - nv ), F = .03 + .52 * rd * rd * rd * rd * sqrt( rd );
@@ -256,17 +258,17 @@ export function installaPaesaggio102(o) {
         vec3 rif = mix( mix( uOriz, uCielo, .45 ), uCielo, smoothstep( 0., .45, R.y ) );
         float prof = ${prof103}, chiazza = lento.r;
         prof = clamp( prof + ( chiazza - .5 ) * .18 * smoothstep( .05, .3, prof ), 0., 1. );
-        vec3 corpo = mix( vec3( .070, .33, .34 ), vec3( .012, .155, .245 ), smoothstep( .02, .34, prof ) );
-        corpo = mix( corpo, vec3( .006, .072, .155 ), smoothstep( .28, 1., prof ) );
-        corpo *= .84 + .32 * chiazza + ( s1.x + s2.y ) * .30;
-        corpo += vec3( .015, .10, .085 ) * smoothstep( .52, .80, larga.z ) * ( 1. - prof * .6 ); // luce che attraversa la cresta dell'onda
+        vec3 corpo = mix( vec3( .060, .35, .40 ), vec3( .013, .160, .245 ), smoothstep( .02, .34, prof ) );
+        corpo = mix( corpo, vec3( .008, .080, .155 ), smoothstep( .28, 1., prof ) );
+        corpo *= .84 + .32 * chiazza + ( s1.x + s2.y ) * mix( .10, .30, smoothstep( 700., 120., d102 ) );
+        corpo += vec3( .015, .10, .085 ) * smoothstep( .52, .80, larga.z ) * ( 1. - prof * .6 ) * mix( .25, 1., smoothstep( 600., 90., d102 ) ); // luce che attraversa la cresta dell'onda
         float ombra = clamp( luminance( reflectedLight.directDiffuse ) / max( .001, luminance( diffuseColor.rgb ) * .55 ), .55, 1. );
         vec3 c = mix( corpo * ombra, rif, F );
         vec3 H = normalize( V + normalize( uSole102 ) );
         float sc = max( dot( n, H ), 0. ); sc *= sc; sc *= sc; sc *= sc; sc *= sc; sc *= sc; float s32 = sc; sc *= sc; sc *= sc; c += vec3( 1., .90, .72 ) * sc * sc * sc * s32 * 2.4; // potenza 416
         float gr = texture2D( uRum, w / 17. + vec2( .006, -.004 ) * uT102 ).a, onda = .5 + .5 * sin( prof * 150. - uT102 * .55 + chiazza * 9. );
-        float sch = smoothstep( .10, .0, prof ) * smoothstep( .48, .66, gr * .72 + onda * .30 );
-        sch += smoothstep( .74, .80, larga.z ) * smoothstep( .52, .62, gr ) * .35 * smoothstep( 700., 120., d102 );
+        float sch = smoothstep( .055, .0, prof ) * smoothstep( .50, .70, gr * .72 + onda * .30 );
+        sch += smoothstep( .74, .80, larga.z ) * smoothstep( .54, .66, gr ) * .12 * smoothstep( 500., 90., d102 );
         c = mix( c, vec3( .86, .93, .93 ), clamp( sch, 0., 1. ) * .72 );
         outgoingLight = mix( outgoingLight, c, uG102 );
       }
@@ -330,14 +332,46 @@ export function installaPaesaggio102(o) {
     avvolgi(m, "prati102", comuni, s => {
       mondo(s, "vP");
       s.fragmentShader = testa + s.fragmentShader.replace("#include <opaque_fragment>", `
-        { float a = texture2D( uRum, vP.xz / 190. ).r, f = 0.; vec4 g102 = texture2D( uRum, vP.xz / 37. ); float b = g102.r; f = g102.a;
+        { float a = texture2D( uRum, vP.xz / 190. ).r, f = 0.; vec4 g102 = texture2D( uRum, mat2( .819, .574, -.574, .819 ) * vP.xz / 41. + a * .6 ); float b = g102.r; f = g102.a;
           float v = dot( diffuseColor.rgb, vec3( -1., 2., -1. ) );
-          vec3 t = mix( vec3( .66, .80, .62 ), vec3( .98, .96, .80 ), a * .55 + b * .45 ) * ( .90 + .22 * f );
+          vec3 t = mix( vec3( .58, .75, .54 ), vec3( .98, .95, .76 ), smoothstep( .18, .82, a * .55 + b * .45 ) ) * ( .88 + .24 * f );
+          t = mix( t, vec3( 1.16, .98, .66 ), smoothstep( .60, .80, b * .62 + ( 1. - a ) * .38 ) * .38 );
+          outgoingLight *= mix( vec3( .66, .64, .60 ), vec3( 1. ), smoothstep( -.38, -.04, vP.y ) ); // battigia bagnata
           outgoingLight *= mix( vec3( 1. ), t, smoothstep( .02, .12, v ) ); }
         #include <opaque_fragment>`);
     });
   });
+  // --- 107: tetti piani in ghiaia, lastre dei marciapiedi e asfalto vissuto. Una lettura della trama già in memoria, solo dove serve. ---
+  // `dove`: quale faccia; `trama`: tinta moltiplicata su diffuseColor. Niente triangoli, disegni o file in più.
+  const superficie107 = (m, tipo) => avvolgi(m, "superficie107" + tipo, comuni, s => {
+    // Asfalto e lastre sono sempre in piano e hanno già la posizione nel mondo: nessun dato in più dai vertici.
+    const piano = tipo === "lastre" || tipo === "strada", gia = piano && s.fragmentShader.includes("varying vec3 vStile15;"), P = gia ? "vStile15" : "vS";
+    if (!gia) mondo(s, "vS", !piano);
+    const ghiaia = `if ( vSN.y > .97 && vS.y > 2.2 && max( diffuseColor.r, max( diffuseColor.g, diffuseColor.b ) ) < 1.35 * min( diffuseColor.r, min( diffuseColor.g, diffuseColor.b ) ) ) {
+          vec4 g107 = texture2D( uRum, vS.xz / 11. ); diffuseColor.rgb *= .74 + .17 * g107.r + ( g107.a - .5 ) * .55; }`;
+    const lastre = `{ vec2 l107 = floor( ${P}.xz / vec2( 1.25, .85 ) );
+          diffuseColor.rgb *= ( .80 + .26 * texture2D( uRum, ${P}.xz / 53. ).r ) * ( 1. + ( fract( sin( dot( l107, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ) - .5 ) * .16 * smoothstep( 130., 30., vViewPosition.z ) ); }`;
+    const strada = `{ vec4 m107 = texture2D( uRum, ${P}.xz / 34. ); diffuseColor.rgb *= .80 + .34 * m107.r + ( m107.a - .5 ) * .30; }`;
+    // La vecchia grana dell'asfalto (un seno per punto, tremolante da lontano) è sostituita dalla trama.
+    if (tipo === "strada") s.fragmentShader = s.fragmentShader.replace(/float grana15=[^;]*;\s*diffuseColor\.rgb\*=\.965\+\.07\*grana15;/, "");
+    s.fragmentShader = testa + s.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n" + { ghiaia, lastre, strada, misto: `${ghiaia} else if ( vSN.y > .97 && vS.y < .7 ) ${strada}` }[tipo]);
+  });
+  if (!bassa) { const v107 = new Set(); scena.traverse(q => {
+    const m = q.isMesh && !Array.isArray(q.material) ? q.material : null;
+    if (!m || v107.has(m)) return; v107.add(m);
+    const tipo = o.uno ? (o.uno.tetti?.(q, m) ? "ghiaia" : "") : /^(tetti-11|76: facciate negozi)$/.test(m.name) ? "ghiaia" : /^(marciapiede|lago-pavimento)$/.test(m.name) ? "lastre" : m.name === "asfalto" ? "strada" : m.name === "parcheggi37" ? "misto" : "";
+    if (tipo) { superficie107(m, tipo); fatto.superfici = (fatto.superfici || 0) + 1; }
+  }); }
   // --- Palazzi, asfalto e alberi: un materiale condiviso per famiglia, nessun triangolo in più ---
+  // 106: City Lab 1, gli alberi importati hanno la chioma verde acqua: stessa luminosità, tinta vicina agli altri alberi.
+  if (o.uno) { const m106 = new Set(); scena.traverse(q => {
+    const m = q.isMesh && !Array.isArray(q.material) ? q.material : null;
+    if (!m || m.name !== "colormap" || !m.map || m106.has(m)) return;
+    m106.add(m); fatto.alberi = m106.size;
+    avvolgi(m, "chioma106", comuni, s => { s.fragmentShader = s.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
+      { float v106 = smoothstep( 1.25, 1.7, min( diffuseColor.g, diffuseColor.b * 1.35 ) / max( .001, diffuseColor.r ) ) * step( diffuseColor.b, diffuseColor.g );
+        diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.g * vec3( .36, .92, .13 ), v106 ); }`); });
+  }); }
   const griglia = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) griglia.push([c * 64 + 12, r * 64 + 12, 40, 44]);
   const muri = {
     facciate: [256, 256, griglia, .5, [0, 1, 2, 3].map(r => [r * 64, 3])],
@@ -357,7 +391,15 @@ export function installaPaesaggio102(o) {
           { float i102 = texture2D( uRum, vec2( vF.x + vF.z, vF.y * 1.6 ) / 21. ).r;
             diffuseColor.rgb *= ( 1. + ( i102 - .5 ) * .16 * tela102.a ) * mix( .74, 1., smoothstep( .1, 1.7, vF.y ) ); }`);
       });
-    } else if (m.name === "asfalto") m.color.set(0x62646b);
+    } else if (m.name === "asfalto") m.color.set(0x5b6064);
+    else if (/^(tetti-11|coppi-62|ciclabile-42b|sottopassi51)$/.test(m.name || "")) {
+      // Cotto e ciclabile: rosso mattone invece di arancio acceso. Grigi, bianchi e cemento restano uguali.
+      const cotto = /^(tetti|coppi)/.test(m.name) ? "vec3( .84, .84, .92 )" : "vec3( .74, .76, .82 )";
+      avvolgi(m, "cotto106" + cotto.length + cotto, comuni, s => {
+        s.fragmentShader = s.fragmentShader.replace("#include <opaque_fragment>", `outgoingLight *= mix( vec3( 1. ), ${cotto}, smoothstep( 1.45, 2.1, diffuseColor.r / max( .001, diffuseColor.g ) ) );
+        #include <opaque_fragment>`);
+      });
+    }
     else if (/^(alberi23|rotonde30-chioma89|lago-chiome)/.test(m.name || "")) {
       fatto.alberi = (fatto.alberi || 0) + 1;
       avvolgi(m, "alberi102", comuni, s => {
