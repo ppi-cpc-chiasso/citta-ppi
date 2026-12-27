@@ -1,5 +1,5 @@
 {
-  "generatoIl": "2026-12-27T15:36:04.927Z",
+  "generatoIl": "2026-12-27T16:58:46.521Z",
   "profili": {
     "std": {
       "profilo": "std",
@@ -35,8 +35,8 @@
         },
         "ordine": 4255093396
       },
-      "msBuild": 5457.2,
-      "msPack": 5257.9,
+      "msBuild": 5544.2,
+      "msPack": 5243.3,
       "privacyOk": true
     },
     "bassa": {
@@ -44,8 +44,8 @@
       "codice": "2026-12-19-ritocchi52",
       "impronta": "3226d8738e8c6779",
       "file": "precalc/bassa.clpc.gz",
-      "gzBytes": 2022221,
-      "rawBytes": 31132708,
+      "gzBytes": 2022229,
+      "rawBytes": 31132712,
       "geometrie": 205,
       "filariAlberi": 89,
       "rampeRitagli": 59,
@@ -73,8 +73,8 @@
         },
         "ordine": 4255093396
       },
-      "msBuild": 4298.1,
-      "msPack": 5390.4,
+      "msBuild": 4239.7,
+      "msPack": 3944,
       "privacyOk": true
     }
   }

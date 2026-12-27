@@ -256,8 +256,8 @@ export function installaPaesaggio102(o) {
         vec3 rif = mix( mix( uOriz, uCielo, .45 ), uCielo, smoothstep( 0., .45, R.y ) );
         float prof = ${prof103}, chiazza = lento.r;
         prof = clamp( prof + ( chiazza - .5 ) * .18 * smoothstep( .05, .3, prof ), 0., 1. );
-        vec3 corpo = mix( vec3( .070, .33, .34 ), vec3( .012, .155, .245 ), smoothstep( .02, .34, prof ) );
-        corpo = mix( corpo, vec3( .006, .072, .155 ), smoothstep( .28, 1., prof ) );
+        vec3 corpo = mix( vec3( .060, .35, .40 ), vec3( .013, .160, .245 ), smoothstep( .02, .34, prof ) );
+        corpo = mix( corpo, vec3( .008, .080, .155 ), smoothstep( .28, 1., prof ) );
         corpo *= .84 + .32 * chiazza + ( s1.x + s2.y ) * .30;
         corpo += vec3( .015, .10, .085 ) * smoothstep( .52, .80, larga.z ) * ( 1. - prof * .6 ); // luce che attraversa la cresta dell'onda
         float ombra = clamp( luminance( reflectedLight.directDiffuse ) / max( .001, luminance( diffuseColor.rgb ) * .55 ), .55, 1. );
@@ -265,8 +265,8 @@ export function installaPaesaggio102(o) {
         vec3 H = normalize( V + normalize( uSole102 ) );
         float sc = max( dot( n, H ), 0. ); sc *= sc; sc *= sc; sc *= sc; sc *= sc; sc *= sc; float s32 = sc; sc *= sc; sc *= sc; c += vec3( 1., .90, .72 ) * sc * sc * sc * s32 * 2.4; // potenza 416
         float gr = texture2D( uRum, w / 17. + vec2( .006, -.004 ) * uT102 ).a, onda = .5 + .5 * sin( prof * 150. - uT102 * .55 + chiazza * 9. );
-        float sch = smoothstep( .10, .0, prof ) * smoothstep( .48, .66, gr * .72 + onda * .30 );
-        sch += smoothstep( .74, .80, larga.z ) * smoothstep( .52, .62, gr ) * .35 * smoothstep( 700., 120., d102 );
+        float sch = smoothstep( .055, .0, prof ) * smoothstep( .50, .70, gr * .72 + onda * .30 );
+        sch += smoothstep( .74, .80, larga.z ) * smoothstep( .54, .66, gr ) * .12 * smoothstep( 500., 90., d102 );
         c = mix( c, vec3( .86, .93, .93 ), clamp( sch, 0., 1. ) * .72 );
         outgoingLight = mix( outgoingLight, c, uG102 );
       }
@@ -332,12 +332,22 @@ export function installaPaesaggio102(o) {
       s.fragmentShader = testa + s.fragmentShader.replace("#include <opaque_fragment>", `
         { float a = texture2D( uRum, vP.xz / 190. ).r, f = 0.; vec4 g102 = texture2D( uRum, vP.xz / 37. ); float b = g102.r; f = g102.a;
           float v = dot( diffuseColor.rgb, vec3( -1., 2., -1. ) );
-          vec3 t = mix( vec3( .66, .80, .62 ), vec3( .98, .96, .80 ), a * .55 + b * .45 ) * ( .90 + .22 * f );
+          vec3 t = mix( vec3( .58, .75, .54 ), vec3( .98, .95, .76 ), smoothstep( .18, .82, a * .55 + b * .45 ) ) * ( .88 + .24 * f );
+          outgoingLight *= mix( vec3( .66, .64, .60 ), vec3( 1. ), smoothstep( -.38, -.04, vP.y ) ); // battigia bagnata
           outgoingLight *= mix( vec3( 1. ), t, smoothstep( .02, .12, v ) ); }
         #include <opaque_fragment>`);
     });
   });
   // --- Palazzi, asfalto e alberi: un materiale condiviso per famiglia, nessun triangolo in più ---
+  // 106: City Lab 1, gli alberi importati hanno la chioma verde acqua: stessa luminosità, tinta vicina agli altri alberi.
+  if (o.uno) { const m106 = new Set(); scena.traverse(q => {
+    const m = q.isMesh && !Array.isArray(q.material) ? q.material : null;
+    if (!m || m.name !== "colormap" || !m.map || m106.has(m)) return;
+    m106.add(m); fatto.alberi = m106.size;
+    avvolgi(m, "chioma106", comuni, s => { s.fragmentShader = s.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
+      { float v106 = smoothstep( 1.25, 1.7, min( diffuseColor.g, diffuseColor.b * 1.35 ) / max( .001, diffuseColor.r ) ) * step( diffuseColor.b, diffuseColor.g );
+        diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.g * vec3( .36, .92, .13 ), v106 ); }`); });
+  }); }
   const griglia = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) griglia.push([c * 64 + 12, r * 64 + 12, 40, 44]);
   const muri = {
     facciate: [256, 256, griglia, .5, [0, 1, 2, 3].map(r => [r * 64, 3])],
@@ -357,7 +367,15 @@ export function installaPaesaggio102(o) {
           { float i102 = texture2D( uRum, vec2( vF.x + vF.z, vF.y * 1.6 ) / 21. ).r;
             diffuseColor.rgb *= ( 1. + ( i102 - .5 ) * .16 * tela102.a ) * mix( .74, 1., smoothstep( .1, 1.7, vF.y ) ); }`);
       });
-    } else if (m.name === "asfalto") m.color.set(0x62646b);
+    } else if (m.name === "asfalto") m.color.set(0x5b6064);
+    else if (/^(tetti-11|coppi-62|ciclabile-42b|sottopassi51)$/.test(m.name || "")) {
+      // Cotto e ciclabile: rosso mattone invece di arancio acceso. Grigi, bianchi e cemento restano uguali.
+      const cotto = /^(tetti|coppi)/.test(m.name) ? "vec3( .84, .84, .92 )" : "vec3( .74, .76, .82 )";
+      avvolgi(m, "cotto106" + cotto.length + cotto, comuni, s => {
+        s.fragmentShader = s.fragmentShader.replace("#include <opaque_fragment>", `outgoingLight *= mix( vec3( 1. ), ${cotto}, smoothstep( 1.45, 2.1, diffuseColor.r / max( .001, diffuseColor.g ) ) );
+        #include <opaque_fragment>`);
+      });
+    }
     else if (/^(alberi23|rotonde30-chioma89|lago-chiome)/.test(m.name || "")) {
       fatto.alberi = (fatto.alberi || 0) + 1;
       avvolgi(m, "alberi102", comuni, s => {

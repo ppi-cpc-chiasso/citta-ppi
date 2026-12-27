@@ -34,6 +34,19 @@ export function dentro32(x,z,p) {
 export function distanza32(x,z,p) {
   let d=Infinity;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],dx=b[0]-a[0],dz=b[1]-a[1],u=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));d=Math.min(d,Math.hypot(x-a[0]-dx*u,z-a[1]-dz*u));}return d;
 }
+// 105: come distanza32(x,z,p)<r, ma scarta prima col rettangolo d'ingombro (la gran parte delle domande).
+const ingombri105=new WeakMap();
+function ingombro105(p) {
+  let b=ingombri105.get(p);
+  if(!b||b[4]!==p.length){b=[Infinity,Infinity,-Infinity,-Infinity,p.length];for(const q of p){b[0]=Math.min(b[0],q[0]);b[1]=Math.min(b[1],q[1]);b[2]=Math.max(b[2],q[0]);b[3]=Math.max(b[3],q[1]);}ingombri105.set(p,b);}
+  return b;
+}
+// Come dentro32, con lo stesso scarto rapido.
+export function dentro105(x,z,p) {const b=ingombro105(p);return x>=b[0]&&x<=b[2]&&z>=b[1]&&z<=b[3]&&dentro32(x,z,p);}
+export function vicino105(x,z,p,r) {
+  const b=ingombro105(p);
+  return x>=b[0]-r&&x<=b[2]+r&&z>=b[1]-r&&z<=b[3]+r&&distanza32(x,z,p)<r;
+}
 function convesso(p) {
   const q=p.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
   const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]);
