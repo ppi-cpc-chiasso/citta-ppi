@@ -1,4 +1,4 @@
-// Paesaggio 102: luce, foschia, cielo, montagne, acqua, nuvole e prati (prova, solo con ?paesaggio=nuovo).
+// Paesaggio 102: luce, foschia, cielo, montagne, acqua, nuvole e prati.
 // Idee riprese dal gioco Flight Fighter, riscritte leggere: nessuna passata in più, due sole texture generate qui.
 
 const LATO = 256;
