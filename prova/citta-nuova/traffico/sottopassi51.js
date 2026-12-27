@@ -1,7 +1,7 @@
 // Compito 51. Coordinate e quote in metri, con la strada a quota +0,15.
 import clip from './poligoni39.js';
 import {area35, geometria35, nastro35, offset35} from './viabilita35.js';
-import {dentro32, distanza32} from './viabilita32.js';
+import {dentro32, dentro105, distanza32} from './viabilita32.js';
 import {puntoVia} from './segnaletica.js';
 import {SEMILATO_SEGNI68} from './bivi68.js';
 import {curva104,CODA_PENISOLA104,FARO_EST104} from './ciclabile42b.js';
@@ -19,7 +19,7 @@ const norm = (a, b) => { const l = dist(a, b); return [(b[0]-a[0])/l, (b[1]-a[1]
 const proietta = (c, u, v) => [c.cx+c.tx*u+c.px*v, c.cz+c.tz*u+c.pz*v];
 const aperti = pol => pol.flatMap(p => p.map(r => r.slice(0, -1)));
 const contiene = (mp, x, z) => mp.some(([esterno,...buchi]) =>
-  dentro32(x,z,esterno) && !buchi.some(p => dentro32(x,z,p)));
+  dentro105(x,z,esterno) && !buchi.some(p => dentro32(x,z,p)));
 
 // Preserva i rettilinei tangenti agli archi, compresi quelli nelle due canne.
 function raccorda(punti) {

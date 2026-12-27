@@ -1719,7 +1719,7 @@ const PRECALC_CODICE_VER = "2026-12-19-ritocchi52";
 // 23.12.2026: la città nuova già calcolata (8 MB) si scarica subito, mentre il PC prepara il resto; prima partiva a metà avvio.
 const ANTICIPO90 = new Map();
 // 102: la pubblicazione scrive qui {cartella:"m-<impronta>/", file:[...]}. L'impronta copre il contenuto di tutti i moduli.
-const MODULI102 = {"cartella":"m-e5a2b7261f/","file":["accessi42.js","ambiente58.js","arredo-segnaletica.js","auto56.js","bivi49.js","bivi68.js","ciclabile42b.js","curve32.js","curve49c.js","edifici44.js","incroci.js","interni41.js","laghetto99.js","motore.js","negozi76.js","negozi93.js","ospedale49b.js","paesaggio102.js","palazzi50.js","parcheggi42.js","pedoni-bici.js","piste-mobilita.js","poligoni39.js","pr56.js","precalc34.js","raccordi70.js","rete.js","riva45.js","rotonde.js","segnaletica.js","segnaletica56.js","segnaletica69.js","servizio-bus.js","sottopassi51.js","stadio75.js","viabilita32.js","viabilita35.js","viabilita39.js","vialetti56.js","vicino94.js"]};
+const MODULI102 = {"cartella":"m-b5bc27a1c5/","file":["accessi42.js","ambiente58.js","arredo-segnaletica.js","auto56.js","bivi49.js","bivi68.js","ciclabile42b.js","curve32.js","curve49c.js","edifici44.js","incroci.js","interni41.js","laghetto99.js","motore.js","negozi76.js","negozi93.js","ospedale49b.js","paesaggio102.js","palazzi50.js","parcheggi42.js","pedoni-bici.js","piste-mobilita.js","poligoni39.js","pr56.js","precalc34.js","raccordi70.js","rete.js","riva45.js","rotonde.js","segnaletica.js","segnaletica56.js","segnaletica69.js","servizio-bus.js","sottopassi51.js","stadio75.js","viabilita32.js","viabilita35.js","viabilita39.js","vialetti56.js","vicino94.js"]};
 if (CITTA_NUOVA && !window.__PRECALC_NUOVA34_CATTURA && typeof DecompressionStream === "function") try {
   const base = window.__TRAFFICO_BASE ? new URL("precalc35/", window.__TRAFFICO_BASE) : new URL("precalc35/", new URL("prova/citta-nuova/traffico/", document.baseURI));
   const mese = dataInverno().getMonth();
@@ -1894,6 +1894,18 @@ const PRECALC = (() => {
     stato.msDecode += performance.now() - t0;
     return new Float32Array(unshuf.buffer, unshuf.byteOffset, count);
   };
+  // 105: valori salvati come interi (vedi filtra105 in strumenti/precalcola/formato.mjs).
+  const leggiAttributo105 = (a, n) => {
+    const dati = stato.bin.subarray(a.off, a.off + a.len), s = a.itemSize, q = a.q;
+    if (!a.f) { const un = byteUnshuffle(dati, 4); return new Float32Array(un.buffer, un.byteOffset, n); }
+    const nu = a.f === 3 ? a.u : n, z = new Uint32Array(byteUnshuffle(dati.subarray(0, nu * 4), 4).buffer), I = new Int32Array(nu), V = new Float32Array(nu);
+    for (let i = 0; i < nu; i++) { const v = z[i], x = ((v >>> 1) ^ -(v & 1)) + (i >= s ? I[i - s] : 0); I[i] = x; V[i] = x / q; }
+    if (a.f === 2) return V;
+    const ix = new Uint32Array(byteUnshuffle(dati.subarray(nu * 4), 4).buffer), arr = new Float32Array(n);
+    let alto = 0;
+    for (let i = 0, k = 0; i < ix.length; i++) { const o = (ix[i] ? alto - ix[i] : alto++) * s; for (let j = 0; j < s; j++) arr[k++] = V[o + j]; }
+    return arr;
+  };
   stato.decodificaGeo = geoId => {
     const cached = stato.cacheGeo.get(geoId);
     if (cached) return cached.clone();
@@ -1924,8 +1936,7 @@ const PRECALC = (() => {
       }
     }
     for (const a of desc.attrs) {
-      const un = byteUnshuffle(stato.bin.subarray(a.off, a.off + a.len), 4);
-      const arr = new Float32Array(un.buffer, un.byteOffset, desc.vCount * a.itemSize);
+      const arr = leggiAttributo105(a, desc.vCount * a.itemSize);
       g.setAttribute(a.name, new C.BufferAttribute(arr, a.itemSize, !!a.normalized));
     }
     if (desc.groups) for (const [s, c, m] of desc.groups) g.addGroup(s, c, m);
@@ -1959,7 +1970,7 @@ const PRECALC = (() => {
           const u8 = new Uint8Array(outBuf), dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
           if (u8.byteLength < 16 || dv.getUint32(0, true) !== 0x43504c43) throw new Error("magic CLPC non valido");
           const ver = dv.getUint32(4, true);
-          if (ver !== 1) throw new Error("versione CLPC " + ver);
+          if (ver !== 1 && ver !== 2) throw new Error("versione CLPC " + ver);
           const jsonLen = dv.getUint32(8, true), binLen = dv.getUint32(12, true);
           const pad = (4 - (jsonLen & 3)) & 3, binStart = 16 + jsonLen + pad;
           if (binStart + binLen > u8.byteLength) throw new Error("file CLPC troncato");
@@ -2516,7 +2527,7 @@ const PAESAGGIO102 = { modulo: null, vivo: null };
 if (!LEGGERA && !/[?&]paesaggio=vecchio\b/.test(location.search)) {
   try {
     const baseTraffico = window.__TRAFFICO_BASE || new URL("prova/citta-nuova/traffico/", document.baseURI).href;
-    PAESAGGIO102.modulo = await import(baseTraffico + "m-e5a2b7261f/paesaggio102.js");
+    PAESAGGIO102.modulo = await import(baseTraffico + "m-b5bc27a1c5/paesaggio102.js");
     PAESAGGIO102.modulo.preparaColori102(_0x2c0457);
   } catch (e) { console.warn("paesaggio", e); }
 }
@@ -11206,9 +11217,9 @@ const LAGHETTO99 = { modulo: null, attesa: null, vecchio: null, vivo: null };
 const NEGOZI98 = { moduli: null, ci: [], attesa: null, agg: null, notte: null };
 if (!CITTA_NUOVA) {
   const baseTraffico = window.__TRAFFICO_BASE ? window.__TRAFFICO_BASE : new URL("prova/citta-nuova/traffico/", document.baseURI).href;
-  NEGOZI98.attesa = Promise.all([import(baseTraffico + "m-e5a2b7261f/negozi76.js"), import(baseTraffico + "m-e5a2b7261f/interni41.js")])
+  NEGOZI98.attesa = Promise.all([import(baseTraffico + "m-b5bc27a1c5/negozi76.js"), import(baseTraffico + "m-b5bc27a1c5/interni41.js")])
     .then(([negozi, interni]) => { NEGOZI98.moduli = { negozi, interni }; }, e => console.warn("negozi del laboratorio", e));
-  LAGHETTO99.attesa = import(baseTraffico + "m-e5a2b7261f/laghetto99.js").then(m => { LAGHETTO99.modulo = m; }, e => console.warn("laghetto", e));
+  LAGHETTO99.attesa = import(baseTraffico + "m-b5bc27a1c5/laghetto99.js").then(m => { LAGHETTO99.modulo = m; }, e => console.warn("laghetto", e));
 }
 // PATCH 11.12 (Intel): un solo canvas e URL per logo, condivisi da texture, schede e Riepilogo.
 // Gli URL restano validi per tutta la pagina, anche quando il Riepilogo viene ricostruito.
@@ -69838,29 +69849,29 @@ return {creaLungolago, creaCasualeDefault};
     }
   };
 // --- citta-nuova-72 worker geometria fine ---
-  const viab32 = await import(base32 + "m-e5a2b7261f/viabilita32.js");
+  const viab32 = await import(base32 + "m-b5bc27a1c5/viabilita32.js");
 // --- citta-nuova-58 modulo inizio ---
-  const ambiente58 = await import(base32 + "m-e5a2b7261f/ambiente58.js");
+  const ambiente58 = await import(base32 + "m-b5bc27a1c5/ambiente58.js");
 // --- citta-nuova-58 modulo fine ---
 // --- citta-nuova-45 import inizio ---
-  const riva45 = await import(base32 + "m-e5a2b7261f/riva45.js");
+  const riva45 = await import(base32 + "m-b5bc27a1c5/riva45.js");
 // --- citta-nuova-45 import fine ---
 // --- citta-nuova-35 mappa inizio ---
-  const viab35 = await import(base32 + "m-e5a2b7261f/viabilita35.js");
+  const viab35 = await import(base32 + "m-b5bc27a1c5/viabilita35.js");
 // --- citta-nuova-69 modulo inizio ---
-  const segni69 = await import(base32 + "m-e5a2b7261f/segnaletica69.js");
+  const segni69 = await import(base32 + "m-b5bc27a1c5/segnaletica69.js");
 // --- citta-nuova-69 modulo fine ---
   viab35.preparaMappa35(mappa);
 // --- citta-nuova-35 mappa fine ---
   viab32.preparaMappa32(mappa);
 // --- citta-nuova-51 sottopassi inizio ---
-  const mod51=await import(base32 + "m-e5a2b7261f/sottopassi51.js");
+  const mod51=await import(base32 + "m-b5bc27a1c5/sottopassi51.js");
   const scavi51=mod51.preparaSottopassi51(mappa);
 // --- citta-nuova-51 sottopassi fine ---
 // --- citta-nuova-42 pianta inizio ---
-  const accessi42=await import(base32 + "m-e5a2b7261f/accessi42.js");
+  const accessi42=await import(base32 + "m-b5bc27a1c5/accessi42.js");
 // --- citta-nuova-50 palazzi inizio ---
-  const mod50 = await import(base32 + "m-e5a2b7261f/palazzi50.js");
+  const mod50 = await import(base32 + "m-b5bc27a1c5/palazzi50.js");
 // --- citta-nuova-50 palazzi fine ---
 // --- citta-nuova-43 pianta-prima inizio ---
 /*
@@ -69873,12 +69884,12 @@ return {creaLungolago, creaCasualeDefault};
 // --- citta-nuova-56 vialetti inizio ---
   // Vialetti dritti dalla porta: uscita perpendicolare alla facciata e al massimo una svolta a 90° (Gemini, 19.12).
   if(!globalThis.__SENZA56&&!(typeof location!=="undefined"&&/[?&]senza56\b/.test(location.search))){
-    const mod56=await import(base32 + "m-e5a2b7261f/vialetti56.js");
+    const mod56=await import(base32 + "m-b5bc27a1c5/vialetti56.js");
     pianta42.paths=mod56.raddrizzaVialettiSicuro56(pianta42.paths);
   }
   // P+R della stazione: il parcheggio a raso piccolo su via-nord diventa Park & Rail da 28 posti (Gemini, compito 8).
   if(!globalThis.__SENZA56&&!(typeof location!=="undefined"&&/[?&]senza56\b/.test(location.search))){
-    const pr56=await import(base32 + "m-e5a2b7261f/pr56.js");
+    const pr56=await import(base32 + "m-b5bc27a1c5/pr56.js");
     // Nella città nuova (compito 43) il vecchio parcheggio di via-nord non c'è più: il P+R si aggiunge in fondo
     // all'elenco (gli indici dei posti già assegnati non cambiano), sul prato a ovest della strada d'accesso.
     // Un solo passo carrabile a senso alternato tra la zebra e la mini-rotatoria.
@@ -69908,13 +69919,13 @@ return {creaLungolago, creaCasualeDefault};
 // --- citta-nuova-34 cache-carica inizio ---
   let cache34=null,cache34Attesa=Promise.resolve(null);
   try {
-    const native34=await import(base32 + "m-e5a2b7261f/precalc34.js");
+    const native34=await import(base32 + "m-b5bc27a1c5/precalc34.js");
     const mese34=(typeof dataInverno==="function"?dataInverno():new Date()).getMonth();
     const stagione34=mese34>=8&&mese34<=10?"autunno":"estate";
     const inv34=typeof INVERNO!=="undefined"&&INVERNO.attivo;
     const profilo34=(bassa?"bassa":_0x5bbe6d)+"-"+(inv34?"inverno":stagione34);
     const input34=aziende.map(a=>[a.name,a.type,a.sign,a.color,a.fg,a.icon,a.esterna,a.place]);
-    const moduli34=await Promise.all([import(base32 + "m-e5a2b7261f/rete.js"),import(base32 + "m-e5a2b7261f/incroci.js"),import(base32 + "m-e5a2b7261f/rotonde.js")]);
+    const moduli34=await Promise.all([import(base32 + "m-b5bc27a1c5/rete.js"),import(base32 + "m-b5bc27a1c5/incroci.js"),import(base32 + "m-b5bc27a1c5/rotonde.js")]);
 // --- citta-nuova-35 firma-prima inizio ---
 /*
 // --- citta-nuova-35 firma-prima fine ---
@@ -69927,21 +69938,21 @@ return {creaLungolago, creaCasualeDefault};
     const codice34=montaCittaNuova.toString()+[viab32,viab35,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
 // --- citta-nuova-42 firma-dopo inizio ---
 */
-    const segnali42=await import(base32 + "m-e5a2b7261f/segnaletica.js");
+    const segnali42=await import(base32 + "m-b5bc27a1c5/segnaletica.js");
 // --- citta-nuova-42b firma-prima inizio ---
 /*
 // --- citta-nuova-42b firma-prima fine ---
     const codice34=montaCittaNuova.toString()+[viab32,viab35,accessi42,segnali42,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
 // --- citta-nuova-42b firma-dopo inizio ---
 */
-    const mobilita42b=await import(base32 + "m-e5a2b7261f/piste-mobilita.js");
+    const mobilita42b=await import(base32 + "m-b5bc27a1c5/piste-mobilita.js");
 // --- citta-nuova-45 firma-prima inizio ---
 /*
 // --- citta-nuova-45 firma-prima fine ---
     const codice34=montaCittaNuova.toString()+[viab32,viab35,accessi42,segnali42,mobilita42b,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
 // --- citta-nuova-45 firma-dopo inizio ---
 */
-    const arredo09=await import(base32 + "m-e5a2b7261f/arredo-segnaletica.js");
+    const arredo09=await import(base32 + "m-b5bc27a1c5/arredo-segnaletica.js");
     const codice34=montaCittaNuova.toString()+[viab32,viab35,accessi42,segnali42,mobilita42b,riva45,mod51,arredo09,...moduli34].flatMap(m=>Object.values(m).filter(v=>typeof v==="function").map(v=>v.toString())).join("\n");
 // --- citta-nuova-45 firma-dopo fine ---
 // --- citta-nuova-42b firma-dopo fine ---
@@ -71166,7 +71177,7 @@ return {creaLungolago, creaCasualeDefault};
 // --- citta-nuova-51 sottopassi fine ---
     if(piano32.contiene(x,z,rObj+.35))return true;
     if(!consentiIsolaRotonda&&mappa.nodi.some(n=>n.tipo==="rotonda"&&Math.hypot(x-n.x,z-n.z)<n.raggio+8+rObj))return true;
-    if(mappa.piste32.some(p=>viab32.distanza32(x,z,p.punti)<1.7+rObj))return true;
+    if(mappa.piste32.some(p=>viab32.vicino105(x,z,p.punti,1.7+rObj)))return true;
     const h=mappa.ospedale32;
     if(Math.abs(x-h.x)<21+rObj&&Math.abs(z-h.z)<13+rObj)return true;
     if (!ignoraFermate09 && Array.from(candidati34(segPista10,x,z,1.45+rObj)).some(s => distSeg(x, z, s).d <= 1.45 + rObj)) return true;
@@ -71206,7 +71217,7 @@ return {creaLungolago, creaCasualeDefault};
 // --- citta-nuova-32 riserve inizio ---
     if(piano32.contiene(x,z,rObj+.35))return true;
     if(!consentiIsolaRotonda&&mappa.nodi.some(n=>n.tipo==="rotonda"&&Math.hypot(x-n.x,z-n.z)<n.raggio+8+rObj))return true;
-    if(mappa.piste32.some(p=>viab32.distanza32(x,z,p.punti)<1.7+rObj))return true;
+    if(mappa.piste32.some(p=>viab32.vicino105(x,z,p.punti,1.7+rObj)))return true;
     const h=mappa.ospedale32;
     if(Math.abs(x-h.x)<21+rObj&&Math.abs(z-h.z)<13+rObj)return true;
 // --- citta-nuova-32 riserve fine ---
@@ -71251,7 +71262,7 @@ return {creaLungolago, creaCasualeDefault};
   // Prima degli arredi: nessun albero, lampione o panca verrà creato nello spazio di attesa.
   const baseRiserva09 = typeof window !== "undefined" && window.__TRAFFICO_BASE ? window.__TRAFFICO_BASE : new URL("prova/citta-nuova/traffico/", document.baseURI).href;
   const [reteRis09, incRis09, rotRis09, busRis09] = await Promise.all([
-    import(baseRiserva09 + "m-e5a2b7261f/rete.js"), import(baseRiserva09 + "m-e5a2b7261f/incroci.js"), import(baseRiserva09 + "m-e5a2b7261f/rotonde.js"), import(baseRiserva09 + "m-e5a2b7261f/servizio-bus.js")
+    import(baseRiserva09 + "m-b5bc27a1c5/rete.js"), import(baseRiserva09 + "m-b5bc27a1c5/incroci.js"), import(baseRiserva09 + "m-b5bc27a1c5/rotonde.js"), import(baseRiserva09 + "m-b5bc27a1c5/servizio-bus.js")
   ]);
 // --- citta-nuova-34 rete-fermate-prima inizio ---
 /*
@@ -73273,7 +73284,7 @@ return {creaLungolago, creaCasualeDefault};
 
 // --- citta-nuova-44 sistema inizio ---
   {
-    const mod44 = await import(base32 + "m-e5a2b7261f/edifici44.js");
+    const mod44 = await import(base32 + "m-b5bc27a1c5/edifici44.js");
     // Distanza al bordo della carreggiata vera (griglia di piano32), non all'asse.
     // Prova d'asfalto veloce ed esatta (griglia di celle): prima 31 s di avvio sul Mac.
     const suAsf44 = piano32.__rapido44 || (piano32.__rapido44 = mod44.contieneRapido44(piano32));
@@ -73498,7 +73509,7 @@ return {creaLungolago, creaCasualeDefault};
   }
 
   // Compito 76: negozi al piano terra delle 5 aziende del laboratorio (facciate, vetrine 3D, bandiere, luci)
-  const modNegozi76 = await import(base32 + "m-e5a2b7261f/negozi76.js");
+  const modNegozi76 = await import(base32 + "m-b5bc27a1c5/negozi76.js");
   const bandiereLab76 = modNegozi76.calcolaBandiereLab76(lottiAziende, edificiOBB11);
   const negozi76 = modNegozi76.creaNegozi76(THREE, {
     lotti: lottiAziende,
@@ -73676,7 +73687,7 @@ return {creaLungolago, creaCasualeDefault};
 // --- citta-nuova-20 montaggio inizio ---
   // Riserve della sede ciclabile realmente libera: la fascia teorica passa anche dentro le aziende.
   const [{compilaTerreno:terrenoPiazze20},{preparaPiste:pistePiazze20}] = await Promise.all([
-    import(baseRiserva09 + "m-e5a2b7261f/pedoni-bici.js"),import(baseRiserva09 + "m-e5a2b7261f/piste-mobilita.js")]);
+    import(baseRiserva09 + "m-b5bc27a1c5/pedoni-bici.js"),import(baseRiserva09 + "m-b5bc27a1c5/piste-mobilita.js")]);
 // --- citta-nuova-38 terreno-piazze-prima inizio ---
 /*
 // --- citta-nuova-38 terreno-piazze-prima fine ---
@@ -76278,7 +76289,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
 // --- citta-nuova-45 alberi-sorgente fine ---
 // --- citta-nuova-44 alberi inizio ---
     {
-      const mod44 = await import(base32 + "m-e5a2b7261f/edifici44.js");
+      const mod44 = await import(base32 + "m-b5bc27a1c5/edifici44.js");
       const suAsf44 = piano32.__rapido44 || (piano32.__rapido44 = mod44.contieneRapido44(piano32));
       const distBordo44 = (x, z) => {
         if (suAsf44(x, z)) return 0;
@@ -77879,7 +77890,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
     const q=[p.porta,...p.punti],vicini=edificiOBB11.filter(e=>Math.hypot(e.cx-p.porta[0],e.cz-p.porta[1])<70);
     const libero=(a,b)=>{const n=Math.max(2,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.5));
       for(let k=0;k<=n;k++){const x=a[0]+(b[0]-a[0])*k/n,z=a[1]+(b[1]-a[1])*k/n;
-        if(k<n&&piano32.contiene(x,z,.2)||mappa.piste32?.some(v=>viab32.distanza32(x,z,v.punti)<1.7))return false;
+        if(k<n&&piano32.contiene(x,z,.2)||mappa.piste32?.some(v=>viab32.vicino105(x,z,v.punti,1.7)))return false;
         for(const e of vicini){const c=e.cos??Math.cos(e.rot||0),t=e.sin??Math.sin(e.rot||0),dx=x-e.cx,dz=z-e.cz,u=Math.abs(dx*c-dz*t),v=Math.abs(dx*t+dz*c);if(u<e.hw+.75&&v<e.hd+.75)return false;}}
       return true;};
     // Il primo tratto resta: esce dritto dalla porta.
@@ -77904,7 +77915,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
   // I vialetti in ghiaia (y 0,2175) si fermano al bordo esterno della pista rossa (y 0,130),
   // così non invadono gli anelli ciclabili dei fari dove affonderebbero le ruote.
   if(mappa.piste32?.length){
-    const suPista83=(x,z)=>mappa.piste32.some(v=>viab32.distanza32(x,z,v.punti)<1.57);
+    const suPista83=(x,z)=>mappa.piste32.some(v=>viab32.vicino105(x,z,v.punti,1.57));
     for(const p of piano37.paths){
       if(p.orfano56||!p.punti.length)continue;
       const pts=[p.porta,...p.punti];
@@ -78021,7 +78032,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
   }
   await cedi34();
   // Compito 75 / 87: stadio a due anelli come riferimento (105×68 m campo, 175×134 m, torri 38 m) + 3 parcheggi + bus.
-  const modStadio75 = await import(base32 + "m-e5a2b7261f/stadio75.js");
+  const modStadio75 = await import(base32 + "m-b5bc27a1c5/stadio75.js");
   const stadio75 = modStadio75.creaStadio75(THREE, { bassa });
   gruppo.add(stadio75.gruppo);
   if (Array.isArray(stadio75.solidiBox) && stadio75.solidiBox.length) {
@@ -78139,7 +78150,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
   // con LOD a 120 m: oltre 120 m resta il blocco semplice autoMesh37; ombre solo in qualità alta.
   const autoGeo37=modelli37.auto(THREE,mergeGeometries),autoMesh37=new THREE.InstancedMesh(autoGeo37,mat37,Math.max(1,auto37.length)),obj37=new THREE.Object3D(),col37=new THREE.Color();
   autoMesh37.name='37: auto parcheggiate';autoMesh37.castShadow=(qualitaLago12==='alta');autoMesh37.receiveShadow=true;
-  const modAuto56 = await import(base32 + "m-e5a2b7261f/auto56.js");
+  const modAuto56 = await import(base32 + "m-b5bc27a1c5/auto56.js");
   const matAuto56 = creaMatCN({name:'auto56',vertexColors:true,color:0xffffff,flatShading:false,...(qualitaLago12==='bassa'?{}:{roughness:.44,metalness:.14})});
   matAuto56.userData.noPastello = true;
   matAuto56.onBeforeCompile = (shader) => {
@@ -78290,7 +78301,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
 // --- citta-nuova-56 pr inizio ---
   // P+R: siepe, percorso, stalli disabili e cartello alla quota delle auto parcheggiate del lotto.
   if(globalThis.__PR56){
-    const pr56=await import(base32 + "m-e5a2b7261f/pr56.js"),L=globalThis.__PR56.lotto;
+    const pr56=await import(base32 + "m-b5bc27a1c5/pr56.js"),L=globalThis.__PR56.lotto;
     const vicine=auto37.filter(p=>Math.hypot(p.x-L.x,p.z-L.z)<L.w/2+2),quota56=vicine.length?vicine.reduce((s,p)=>s+p.y,0)/vicine.length:.04;
     const g56=pr56.disegnaPR56(THREE,globalThis.__PR56,quota56);g56.userData.cittaNuova=1;gruppo.add(g56);
     registraSolidoRuotato(globalThis.__PR56.cartello.x,globalThis.__PR56.cartello.z,.2,.2,2.6,0);
@@ -78499,7 +78510,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
     const specchi99 = gruppo.getObjectByName("Stile 15 · laghetti");
     if (specchi99?.isInstancedMesh && specchi99.count) {
       const baseTraffico = typeof window !== "undefined" && window.__TRAFFICO_BASE ? window.__TRAFFICO_BASE : new URL("prova/citta-nuova/traffico/", document.baseURI).href;
-      const { creaLaghetto99 } = await import(baseTraffico + "m-e5a2b7261f/laghetto99.js");
+      const { creaLaghetto99 } = await import(baseTraffico + "m-b5bc27a1c5/laghetto99.js");
       const m99 = new THREE.Matrix4(), p99 = new THREE.Vector3(), q99 = new THREE.Quaternion(), s99 = new THREE.Vector3(), laghi = [];
       for (let i = 0; i < specchi99.count; i++) {
         specchi99.getMatrixAt(i, m99); m99.decompose(p99, q99, s99);
@@ -79199,10 +79210,10 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
           ? new URL("prova/citta-nuova/traffico/", document.baseURI).href
           : "./prova/citta-nuova/traffico/";
       const [reteMod, incMod, rotMod, motMod] = await Promise.all([
-        import(baseTraffico + "m-e5a2b7261f/rete.js"),
-        import(baseTraffico + "m-e5a2b7261f/incroci.js"),
-        import(baseTraffico + "m-e5a2b7261f/rotonde.js"),
-        import(baseTraffico + "m-e5a2b7261f/motore.js")
+        import(baseTraffico + "m-b5bc27a1c5/rete.js"),
+        import(baseTraffico + "m-b5bc27a1c5/incroci.js"),
+        import(baseTraffico + "m-b5bc27a1c5/rotonde.js"),
+        import(baseTraffico + "m-b5bc27a1c5/motore.js")
       ]);
 // --- citta-nuova-34 rete-traffico-prima inizio ---
 /*
@@ -79237,7 +79248,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
       await cedi34();
 // --- citta-nuova-34 motore-pausa fine ---
       const [segnali09, bus09, disegno09] = await Promise.all([
-        import(baseTraffico + "m-e5a2b7261f/segnaletica.js"), import(baseTraffico + "m-e5a2b7261f/servizio-bus.js"), import(baseTraffico + "m-e5a2b7261f/arredo-segnaletica.js")
+        import(baseTraffico + "m-b5bc27a1c5/segnaletica.js"), import(baseTraffico + "m-b5bc27a1c5/servizio-bus.js"), import(baseTraffico + "m-b5bc27a1c5/arredo-segnaletica.js")
       ]);
 // --- citta-nuova-72 griglia arredo inizio ---
       // Le ricerche dei cartelli leggono registri ormai completi. L'AABB della
@@ -79762,7 +79773,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
       const zebre58 = zoneZebre.map((z, i) => ({ ...z, stradaId: zebreDati[i].stradaId }));
       const pianoLuci58 = ambiente58.pianoSemafori58(motore, mappa, piano32, zebre58, lineeArresto, (x,z,r) =>
         liberoArredo09(x,z,r) && !mod51.riserva51(scavi51,x,z,r)
-        && !mappa.piste32.some(p => viab32.distanza32(x,z,p.punti) < 1.55+r)
+        && !mappa.piste32.some(p => viab32.vicino105(x,z,p.punti,1.55+r))
         && !arredo09.pali.some(p => Math.hypot(x-p.x,z-p.z) < r+.18));
       await cedi34();
       const semafori32 = creaSemafori({ ...pianoLuci58, gruppo, mesh: [], luci: [], semafori: motore.stat.semafori,
@@ -80649,7 +80660,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
       // --- citta-nuova-10 inizio ---
       let mobilita10 = null, aggiornaMobilita10 = () => {}, posaMobilita10 = () => {};
       if (typeof _0x229859 !== "undefined" && Array.isArray(_0x229859)) {
-        const mod10 = await import(baseTraffico + "m-e5a2b7261f/pedoni-bici.js");
+        const mod10 = await import(baseTraffico + "m-b5bc27a1c5/pedoni-bici.js");
         // 23.12.2026: ciò che si vede tra 0,38 e 1,5 m (siepi dei parcheggi, rocce, muri, pensiline, pali) in una griglia
         // da 25 cm. Serve solo a potare il grafo dei pedoni quando si genera; poi arriva dal precalcolo.
         const ostacoli90 = () => {
@@ -81270,7 +81281,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,terracotta17,cotto17*.65);`);
   }
   // --- citta-nuova-06 fine ---
 // --- citta-nuova-41 vetrine inizio ---
-  const modInterni41=await import(base32 + "m-e5a2b7261f/interni41.js");
+  const modInterni41=await import(base32 + "m-b5bc27a1c5/interni41.js");
   // Compito 94: commessi e clienti si vedono a ogni qualità (prima sparivano appena la città rallentava): sono solo 21 vetrine.
   const hide41={value:0};
   const interni41=modInterni41.creaInterni41(THREE,{
