@@ -416,7 +416,32 @@ function* passiMobilita34(mappa,geo,motore,solidi) {
   const zebrePerComp=grafo.componenti.map((_,ci)=>grafo.attraversamenti.filter(z=>z.a.componente===ci));
   const zebreAttive=[],pedoniInCross=[];
   let passoId=0,inAggiornaPedoni=false;
-  function toccaVeicolo(ent,x,z){const ve=motore.veicoli;for(let i=0;i<ve.length;i++){const v=ve[i];if(v.fantasma)continue;if(Math.abs(x-v.x)+Math.abs(z-v.z)>v.semiL+ent.semiL+v.semiW+ent.semiW+2)continue;if(contattoMobilita(v,ent,x,z))return true;}return false;}
+  // 101: le pose dei mezzi restano fisse durante l'aggiornamento di pedoni e bici.
+  let celleVeicoli = new Int32Array(0), prossimiVeicoli = new Int32Array(0);
+  let minX, minZ, nx, nz, semiLMax, semiWMax, indicizzati;
+  function toccaVeicolo(ent,x,z){
+    const ve = motore.veicoli;
+    const r = semiLMax + ent.semiL + semiWMax + ent.semiW + 2.001;
+    if (indicizzati && Number.isFinite(x) && Number.isFinite(z) && Number.isFinite(r)) {
+      const x0 = Math.max(0, Math.floor((x - r) / 16) - minX);
+      const x1 = Math.min(nx - 1, Math.floor((x + r) / 16) - minX);
+      const z0 = Math.max(0, Math.floor((z - r) / 16) - minZ);
+      const z1 = Math.min(nz - 1, Math.floor((z + r) / 16) - minZ);
+      for (let iz = z0; iz <= z1; iz++) {
+        for (let ix = x0; ix <= x1; ix++) {
+          for (let k = celleVeicoli[iz * nx + ix]; k; k = prossimiVeicoli[k - 1]) {
+            if (contattoMobilita(ve[k - 1],ent,x,z)) return true;
+          }
+        }
+      }
+      return false;
+    }
+    for (let i = 0; i < ve.length; i++) {
+      const v = ve[i];
+      if (!v.fantasma && contattoMobilita(v,ent,x,z)) return true;
+    }
+    return false;
+  }
   function distanzaFisica(v,z){const dx=z.cx-v.x,dz=z.cz-v.z,ux=z.dx??1,uz=z.dz??0,fu=v.fx*ux+v.fz*uz,fv=-v.fx*uz+v.fz*ux,pu=dx*ux+dz*uz,pv=-dx*uz+dz*ux,hu=z.hl+v.semiL*Math.abs(fu)+v.semiW*Math.abs(fv)+.4,hv=z.hw+1.5+v.semiL*Math.abs(fv)+v.semiW*Math.abs(fu)+.4;let lo=-Infinity,hi=Infinity;
     for(let i=0;i<2;i++){const p=i?pv:pu,f=i?fv:fu,h=i?hv:hu;if(Math.abs(f)<1e-5){if(Math.abs(p)>h)return Infinity;}else{const a=(p-h)/f,b=(p+h)/f;lo=Math.max(lo,Math.min(a,b));hi=Math.min(hi,Math.max(a,b));}}return hi<0||lo>hi?Infinity:lo;}
   function sicura(z){
@@ -559,7 +584,44 @@ function* passiMobilita34(mappa,geo,motore,solidi) {
       return stop;
     }};
 
-  return {terreno,grafo,ciclabile,pedoni,bici,biciPista,varchi,aggiungiPedone,aggiungiBiciStrada,aggiungiBiciPista,aggiorna(dt){aggiornaPedoni(dt);aggiornaBiciPista(dt);},sicura,distanzaFisica,get tempo(){return tempo;}};
+  return {terreno,grafo,ciclabile,pedoni,bici,biciPista,varchi,aggiungiPedone,aggiungiBiciStrada,aggiungiBiciPista,aggiorna(dt){
+    if (!(dt > 0)) return;
+    const ve = motore.veicoli;
+    minX = minZ = Infinity;
+    let maxX = -Infinity, maxZ = -Infinity;
+    semiLMax = semiWMax = 0;
+    for (let i = 0; i < ve.length; i++) {
+      const v = ve[i];
+      if (v.fantasma) continue;
+      const x = Math.floor(v.x / 16), z = Math.floor(v.z / 16);
+      minX = Math.min(minX, x);
+      maxX = Math.max(maxX, x);
+      minZ = Math.min(minZ, z);
+      maxZ = Math.max(maxZ, z);
+      semiLMax = Math.max(semiLMax, v.semiL);
+      semiWMax = Math.max(semiWMax, v.semiW);
+    }
+    nx = maxX - minX + 1;
+    nz = maxZ - minZ + 1;
+    // 101: riusa i buffer e limita l'area indicizzata se i mezzi sono molto distanti.
+    const dimensione = nx * nz;
+    indicizzati = nx > 0 && nz > 0 && dimensione <= ve.length * 64 && Number.isFinite(semiLMax + semiWMax);
+    if (indicizzati) {
+      if (celleVeicoli.length < dimensione) celleVeicoli = new Int32Array(dimensione * 2);
+      else celleVeicoli.fill(0, 0, dimensione);
+      if (prossimiVeicoli.length < ve.length) prossimiVeicoli = new Int32Array(ve.length * 2);
+      for (let i = ve.length - 1; i >= 0; i--) {
+        const v = ve[i];
+        if (v.fantasma) continue;
+        const ix = Math.floor(v.x / 16) - minX, iz = Math.floor(v.z / 16) - minZ;
+        const k = iz * nx + ix;
+        prossimiVeicoli[i] = celleVeicoli[k];
+        celleVeicoli[k] = i + 1;
+      }
+    }
+    aggiornaPedoni(dt);
+    aggiornaBiciPista(dt);
+  },sicura,distanzaFisica,get tempo(){return tempo;}};
 }
 // --- citta-nuova-34 mobilita-cooperativa inizio ---
 // Solo il montaggio ?citta=nuova usa l'API asincrona; API storiche sincrone intatte.

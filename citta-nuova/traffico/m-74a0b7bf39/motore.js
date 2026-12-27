@@ -1920,16 +1920,69 @@ function sistemaCoppia(mot, a, b, sep) {
 function separaObb(mot) {
   const ve = mot.veicoli;
   const n = ve.length;
+  const blocchi = Math.ceil(n / 32);
   for (let iter = 0; iter < 4; iter++) {
     let mosso = false;
+    // 101: ogni fascia X di 16 m contiene una maschera per 32 indici originali.
+    let minX = Infinity, maxX = -Infinity, semiL = 0, semiW = 0;
+    let indicizzata = n >= 16;
+    if (indicizzata) for (let i = 0; i < n; i++) {
+      const v = ve[i];
+      if (v.fantasma) continue;
+      const x = Math.floor(v.x / 16);
+      minX = Math.min(minX, x);
+      maxX = Math.max(maxX, x);
+      semiL = Math.max(semiL, v.semiL);
+      semiW = Math.max(semiW, v.semiW);
+      if (!Number.isFinite(v.z)) indicizzata = false;
+    }
+    const fasce = maxX - minX + 1;
+    indicizzata = indicizzata && fasce > 0 && fasce <= n * 2 && Number.isFinite(semiL + semiW);
+    let griglia = mot.fasceObb101;
+    if (indicizzata) {
+      const dimensione = fasce * blocchi;
+      if (griglia.length < dimensione) {
+        griglia = mot.fasceObb101 = new Int32Array(dimensione * 2);
+      } else {
+        griglia.fill(0, 0, dimensione);
+      }
+      for (let i = 0; i < n; i++) {
+        if (ve[i].fantasma) continue;
+        const fascia = Math.floor(ve[i].x / 16) - minX;
+        griglia[fascia * blocchi + (i >>> 5)] |= 1 << (i & 31);
+      }
+    }
     for (let i = 0; i < n; i++) {
       const a = ve[i];
       if (a.fantasma) continue;
+      let da, fino, candidati = 0, blocco;
+      if (indicizzata) {
+        // 101: stesso limite di gapObb, con le semi-dimensioni massime e margine di arrotondamento.
+        const r = a.semiL + semiL + a.semiW + semiW + .201;
+        da = Math.max(0, Math.floor((a.x - r) / 16) - minX);
+        fino = Math.min(fasce - 1, Math.floor((a.x + r) / 16) - minX);
+      }
       for (let j = i + 1; j < n; j++) {
+        if (indicizzata) {
+          if (!candidati) {
+            const primo = j >>> 5;
+            for (blocco = primo; blocco < blocchi; blocco++) {
+              for (let c = da; c <= fino; c++) candidati |= griglia[c * blocchi + blocco];
+              if (blocco === primo) candidati &= -1 << (j & 31);
+              if (candidati) break;
+            }
+            if (!candidati) break;
+          }
+          const bit = candidati & -candidati;
+          j = blocco * 32 + 31 - Math.clz32(bit);
+          candidati ^= bit;
+        }
         const b = ve[j];
         if (b.fantasma) continue;
         const sep = gapObb(a, b);
         if (sep >= 0.15) continue;
+        // 101: una correzione può spostare anche la coda. Riprendi da j+1 con le pose vive.
+        indicizzata = false;
         if (a.tratto === b.tratto) {
           const dietro = a.s <= b.s ? a : b;
           const davanti = dietro === a ? b : a;
@@ -2708,6 +2761,7 @@ export function creaMotoreTraffico(rete, opz) {
     rete,
     urbano: !!opt.urbano, // Compito 09: attivo soltanto per il servizio della città nuova.
     veicoli: [],
+    fasceObb101: new Int32Array(0),
     tempo: 0,
     dt: 1 / 60,
     passi: 0,

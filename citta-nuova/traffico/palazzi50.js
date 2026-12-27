@@ -207,7 +207,13 @@ function* scegliPalazzi50(T, p) {
   const arredi = rilevaArredi(T, p.gruppo, p.giardini);
   const alti = p.edifici.filter(b => b.tipo === 'torre' || b.tipo === 'palazzo' && b.portineria50)
     .map(edificio => ({ edificio, porta: edificio.portineria50?.porta }));
-  yield* pianifica(p, alti, arredi);
+  // 102: la ricerca delle rampe prova migliaia di posizioni e dà sempre lo stesso esito: si legge dalla scena preparata.
+  const chiave = 'rampe102:' + alti.length, pronte = p.cache102?.leggi38?.(chiave);
+  if (pronte && pronte.length === alti.length) alti.forEach((a, i) => Object.assign(a, pronte[i]));
+  else {
+    yield* pianifica(p, alti, arredi);
+    p.cache102?.salva38?.(chiave, alti.map(({ rampa, motivo }) => ({ ...(rampa && { rampa }), ...(motivo && { motivo }) })));
+  }
   return { alti, arredi };
 }
 // --- citta-nuova-72 ricerca rampe a lotti fine ---
