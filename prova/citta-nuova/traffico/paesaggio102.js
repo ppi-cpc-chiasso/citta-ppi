@@ -129,6 +129,9 @@ ${nome} = ( modelMatrix * q102 ).xyz; ${conNormale ? `${nome}N = mat3( modelMatr
   s.fragmentShader = dich + s.fragmentShader;
 };
 
+// 107: posizione nel mondo ricavata da ciò che il materiale passa già (vViewPosition): nessun dato in più per vertice.
+const MONDO107 = "( cameraPosition - vViewPosition * mat3( viewMatrix ) )";
+
 // Ridisegna le facciate sulle stesse finestre (la tela notturna resta allineata): vetro più stretto, persiane, cornici.
 // Il canale A dice quanto il colore del muro tinge il punto: prima tingeva anche vetri e cornici.
 function telaFacciata(THREE, mat, L, H, finestre, taglio, fasce) {
@@ -241,15 +244,18 @@ export function installaPaesaggio102(o) {
   // Di giorno il riflesso dell'ambiente del materiale verrebbe sostituito: si salta, ed è la parte più pesante dell'acqua.
   if (lago) avvolgi(lago.material, "acqua102", comuni, s => {
     if (o.uno) mondo(s, "vAcqua15");
+    // 107: di giorno le vecchie onde (una quindicina di seni per punto) vengono coperte da quelle nuove: si calcolano solo al buio.
+    const q107 = s.fragmentShader.replace(/float onda15=([\s\S]*?)float chiazza91=([\s\S]*?)float fine91=([\s\S]*?\*\.11\*chiazza91;)/, "float onda15=0.,chiazza91=0.,fine91=0.;\nif(uG102<.999){onda15=$1chiazza91=$2fine91=$3fine91*=smoothstep(300.,50.,vViewPosition.z);}");
+    s.fragmentShader = q107.replace("{vec2 p99=vAcqua15.xz;", "if(uG102<.999){vec2 p99=vAcqua15.xz;");
     s.fragmentShader = testa + s.fragmentShader.replace("#include <lights_fragment_maps>", `if ( uG102 < .999 || ! ( ${dove103} ) ) {
       #include <lights_fragment_maps>
       }`).replace("#include <opaque_fragment>", `
       if ( uG102 > .001 && ${dove103} ) {
         vec3 aC = cameraPosition - vAcqua15; float d102 = length( aC ); vec3 V = aC / d102; vec2 w = vAcqua15.xz;
         // 107: le trame leggono coordinate ruotate e piegate dalla macchia larga (già letta): dall'alto non si vede più il quadro ripetuto.
-        vec4 lento = texture2D( uRum, mat2( .857, .515, -.515, .857 ) * w / 710. + uT102 * .0008 );
+        vec4 lento = texture2D( uRum, w / 710. + uT102 * .0008 );
         vec2 piega = ( lento.rb - vec2( .5, .35 ) ) * 46.;
-        vec2 s1 = texture2D( uOnde, mat2( .921, -.389, .389, .921 ) * w / 23. + piega / 61. + vec2( .021, .013 ) * uT102 ).rg - .5;
+        vec2 s1 = texture2D( uOnde, mat2( .921, -.389, .389, .921 ) * w / 23. + vec2( .021, .013 ) * uT102 ).rg - .5;
         vec3 larga = texture2D( uOnde, mat2( .485, .875, -.875, .485 ) * ( w + piega ) / 67. - vec2( .009, .012 ) * uT102 ).grb; vec2 s2 = larga.xy - .5; vec2 s3 = ( lento.gb - vec2( .35, .3 ) ) * .22;
         vec2 pe = s1 * .55 * smoothstep( 420., 40., d102 ) + s2 * .6 * smoothstep( 1300., 150., d102 ) + s3 * .5;
         vec3 n = normalize( vec3( -pe.x * .42, 1., -pe.y * .42 ) );
@@ -330,9 +336,8 @@ export function installaPaesaggio102(o) {
     if (!m || visti.has(m) || !m.isMeshStandardMaterial || !(o.uno ? o.uno.prato(m) : /^(erba|prati|lago-prato|stile15-costa17|prato|quartieri-prato)/.test(m.name || ""))) return;
     visti.add(m); fatto.prati++;
     avvolgi(m, "prati102", comuni, s => {
-      mondo(s, "vP");
       s.fragmentShader = testa + s.fragmentShader.replace("#include <opaque_fragment>", `
-        { float a = texture2D( uRum, vP.xz / 190. ).r, f = 0.; vec4 g102 = texture2D( uRum, mat2( .819, .574, -.574, .819 ) * vP.xz / 41. + a * .6 ); float b = g102.r; f = g102.a;
+        { vec3 vP = ${MONDO107}; float a = texture2D( uRum, vP.xz / 190. ).r, f = 0.; vec4 g102 = texture2D( uRum, mat2( .819, .574, -.574, .819 ) * vP.xz / 41. + a * .6 ); float b = g102.r; f = g102.a;
           float v = dot( diffuseColor.rgb, vec3( -1., 2., -1. ) );
           vec3 t = mix( vec3( .58, .75, .54 ), vec3( .98, .95, .76 ), smoothstep( .18, .82, a * .55 + b * .45 ) ) * ( .88 + .24 * f );
           t = mix( t, vec3( 1.16, .98, .66 ), smoothstep( .60, .80, b * .62 + ( 1. - a ) * .38 ) * .38 );
@@ -344,17 +349,23 @@ export function installaPaesaggio102(o) {
   // --- 107: tetti piani in ghiaia, lastre dei marciapiedi e asfalto vissuto. Una lettura della trama già in memoria, solo dove serve. ---
   // `dove`: quale faccia; `trama`: tinta moltiplicata su diffuseColor. Niente triangoli, disegni o file in più.
   const superficie107 = (m, tipo) => avvolgi(m, "superficie107" + tipo, comuni, s => {
-    // Asfalto e lastre sono sempre in piano e hanno già la posizione nel mondo: nessun dato in più dai vertici.
-    const piano = tipo === "lastre" || tipo === "strada", gia = piano && s.fragmentShader.includes("varying vec3 vStile15;"), P = gia ? "vStile15" : "vS";
-    if (!gia) mondo(s, "vS", !piano);
-    const ghiaia = `if ( vSN.y > .97 && vS.y > 2.2 && max( diffuseColor.r, max( diffuseColor.g, diffuseColor.b ) ) < 1.35 * min( diffuseColor.r, min( diffuseColor.g, diffuseColor.b ) ) ) {
+    // Asfalto e lastre sono sempre in piano; per i tetti la normale c'è già. Nessun dato in più dai vertici.
+    const P = "vS";
+    const suolo = s.fragmentShader.includes("varying vec3 vStile15;") ? "vStile15" : MONDO107;
+    const inPiano = `#ifdef FLAT_SHADED
+        float su107 = abs( dot( normalize( cross( dFdx( vViewPosition ), dFdy( vViewPosition ) ) ), viewMatrix[ 1 ].xyz ) );
+        #else
+        float su107 = dot( vNormal, viewMatrix[ 1 ].xyz );
+        #endif
+        if ( su107 > .97 ) { vec3 vS = ${suolo};`;
+    const ghiaia = `if ( vS.y > 2.2 && max( diffuseColor.r, max( diffuseColor.g, diffuseColor.b ) ) < 1.35 * min( diffuseColor.r, min( diffuseColor.g, diffuseColor.b ) ) ) {
           vec4 g107 = texture2D( uRum, vS.xz / 11. ); diffuseColor.rgb *= .74 + .17 * g107.r + ( g107.a - .5 ) * .55; }`;
     const lastre = `{ vec2 l107 = floor( ${P}.xz / vec2( 1.25, .85 ) );
           diffuseColor.rgb *= ( .80 + .26 * texture2D( uRum, ${P}.xz / 53. ).r ) * ( 1. + ( fract( sin( dot( l107, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ) - .5 ) * .16 * smoothstep( 130., 30., vViewPosition.z ) ); }`;
     const strada = `{ vec4 m107 = texture2D( uRum, ${P}.xz / 34. ); diffuseColor.rgb *= .80 + .34 * m107.r + ( m107.a - .5 ) * .30; }`;
     // La vecchia grana dell'asfalto (un seno per punto, tremolante da lontano) è sostituita dalla trama.
     if (tipo === "strada") s.fragmentShader = s.fragmentShader.replace(/float grana15=[^;]*;\s*diffuseColor\.rgb\*=\.965\+\.07\*grana15;/, "");
-    s.fragmentShader = testa + s.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n" + { ghiaia, lastre, strada, misto: `${ghiaia} else if ( vSN.y > .97 && vS.y < .7 ) ${strada}` }[tipo]);
+    s.fragmentShader = testa + s.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n" + { ghiaia: `${inPiano} ${ghiaia} }`, lastre: `{ vec3 vS = ${suolo}; ${lastre} }`, strada: `{ vec3 vS = ${suolo}; ${strada} }`, misto: `${inPiano} ${ghiaia} else if ( vS.y < .7 ) ${strada} }` }[tipo]);
   });
   if (!bassa) { const v107 = new Set(); scena.traverse(q => {
     const m = q.isMesh && !Array.isArray(q.material) ? q.material : null;
