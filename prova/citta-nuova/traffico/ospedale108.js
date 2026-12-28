@@ -253,7 +253,10 @@ export function creaOspedale108(T, h, materiale, uNotte, caso) {
   return { gruppo, disegni: 3, triangoli, finestre, piani: 4, x: h.x, z: h.z, aggiorna, aggiornaNotte, aggiungiAloni, volo, elicottero };
 }
 
-// Elicottero di soccorso rosso e bianco, muso verso +x, pattini a y = 0. Nessun marchio: solo il nome scritto e la croce svizzera sulla deriva.
+// Logo Rega (marchio della Guardia aerea svizzera di soccorso, messo su richiesta): contorni ripresi dal disegno vettoriale del loro sito.
+// Punti x,y in decimi dell'originale, dal centro; per ogni parte: colore, sporgenza in metri, contorno ed eventuale foro.
+const LOGO_REGA = [["#b6b9ba",0.022,[1465,104,1105,104,1236,463,810,463,679,103,894,103,763,-256,548,-256,417,-615,843,-615,974,-256,1334,-256]],["#ff0000",0.034,[1369,255,1009,255,1140,614,714,614,583,255,943,255,812,-104,452,-104,321,-464,747,-464,877,-105,1238,-105]],["#1d1d1b",0.034,[-347,221,-366,180,-387,208,-419,225,-463,230,-535,220,-592,192,-635,148,-665,90,-675,33,-663,-15,-628,-49,-569,-62,-535,-60,-500,-53,-467,-40,-438,-19,-449,-48,-462,-78,-481,-102,-508,-118,-546,-124,-578,-117,-587,-86,-714,-90,-710,-138,-699,-154,-674,-171,-633,-184,-569,-189,-526,-187,-482,-180,-440,-167,-403,-148,-369,-122,-344,-95,-325,-65,-310,-31,-218,221],[-401,84,-414,56,-433,30,-461,10,-497,3,-535,16,-545,47,-536,86,-522,113,-502,139,-474,159,-438,166,-401,153,-392,122]],["#1d1d1b",0.034,[-869,230,-949,222,-1018,195,-1074,150,-1111,85,-1124,10,-1102,-41,-1051,-71,-974,-80,-943,-79,-912,-75,-881,-68,-852,-58,-826,-45,-803,-29,-782,-10,-765,13,-763,18,-781,19,-822,21,-863,23,-882,24,-899,1,-925,-13,-960,-18,-1002,6,-997,53,-748,53,-731,123,-743,179,-788,217],[-850,112,-973,112,-955,145,-929,166,-889,175,-850,156]],["#1d1d1b",0.034,[-1135,229,-1168,224,-1196,214,-1221,196,-1243,170,-1228,221,-1358,221,-1466,-72,-1332,-72,-1292,41,-1275,79,-1251,108,-1217,126,-1172,133,-1139,129,-1096,230]],["#1d1d1b",0.034,[57,230,27,230,-5,228,-37,223,-69,215,-112,194,-138,168,-150,147,-154,138,-135,138,-93,137,-52,136,-33,136,-14,165,25,179,60,157,49,118,7,118,-73,114,-138,99,-188,71,-221,27,-228,-16,-212,-52,-193,-67,-166,-77,-128,-81,-85,-76,-51,-64,-25,-48,-6,-32,-16,-71,105,-71,176,124,180,168,157,202,113,223],[-61,-16,-90,-5,-96,23,-86,41,-63,57,-26,66,31,68,19,37,1,10,-24,-9]]];
+// Elicottero di soccorso rosso e bianco, muso verso +x, pattini a y = 0, croce svizzera sulla deriva.
 export function creaElicottero108(T, materiale, uNotte) {
   const B = costruttore(T), { box, quad, tri } = B, R = '#d5232b', W = '#f7f5f0', V = '#22323c', S = 12;
   const luce = (x, y, z, n, t) => t.map(v => v * .2);
@@ -264,7 +267,7 @@ export function creaElicottero108(T, materiale, uNotte) {
     const m = Math.sin((i + .5) / S * Math.PI * 2);
     let c = m < -.55 ? W : R;
     if (k >= 1 && k <= 2 && m > .1) c = V; else if (k >= 3 && k <= 5 && m > .2 && m < .8) c = V; else if (k >= 3 && k <= 6 && m > -.3 && m < .1) c = R;
-    if (k >= 7 && m < 0) c = W;
+    if (k >= 4 && m < 0) c = W; // fondo bianco per il logo
     quad(punto(k, i), punto(k, i + 1), punto(k + 1, i + 1), punto(k + 1, i), c, luce);
   }
   // Montanti dei vetri, carenatura dei motori, albero.
@@ -281,9 +284,25 @@ export function creaElicottero108(T, materiale, uNotte) {
   box(-5.1, 2.2, 0, .55, .07, 3, R, luce); for (const z of [-1.5, 1.5]) box(-5.2, 2.35, z, .75, .8, .06, W, luce);
   // Pattini.
   for (const z of [-1.12, 1.12]) { box(.1, .06, z, 3.9, .1, .1, '#50585c'); box(2.15, .16, z, .4, .1, .1, '#50585c'); for (const x of [1.1, -1]) box(x, .38, z * .8, .09, .62, .5, '#50585c'); }
-  // Nome sulla fiancata, a quadretti (alto 0,46 m), leggibile dai due lati.
-  const LETTERE = { R: ['1110', '1001', '1110', '1010', '1001'], E: ['1111', '1000', '1110', '1000', '1111'], G: ['0111', '1000', '1011', '1001', '0111'], A: ['0110', '1001', '1111', '1001', '1001'] }, q = .105;
-  for (const z of [1, -1]) [...'REGA'].forEach((l, k) => LETTERE[l].forEach((r, y) => [...r].forEach((v, i) => { if (v === '1') { const u = -1.05 + (k * 5 + i) * q; box(z > 0 ? u : -u - .2, 1.6 - y * q, z * .895, q, q, .05, W, luce); } })));
+  // Logo sulle due fiancate, steso sulle facce della fusoliera: i triangoli lunghi si dividono, così non entrano nella lamiera.
+  const pelle = (x, y) => {
+    let k = 0; while (k < sez.length - 2 && x < sez[k + 1][0]) k++;
+    const f = (sez[k][0] - x) / (sez[k][0] - sez[k + 1][0]), v = i => { const a = punto(k, i), b = punto(k + 1, i); return [a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; };
+    for (let i = -3; i < 3; i++) { const a = v(i), b = v(i + 1); if (y <= b[0] || i === 2) return a[1] + (b[1] - a[1]) * (y - a[0]) / (b[0] - a[0]); }
+  };
+  const mis = .0007, cx = -.45, cy = 1.13;
+  for (const [colore, fuori, ...anelli] of LOGO_REGA) {
+    const [bordo, ...fori] = anelli.map(a => { const r = []; for (let i = 0; i < a.length; i += 2) r.push(new T.Vector2(a[i] * mis, a[i + 1] * mis)); return r; });
+    if (T.ShapeUtils.isClockWise(bordo)) bordo.reverse(); for (const f of fori) if (!T.ShapeUtils.isClockWise(f)) f.reverse();
+    const tutti = [bordo, ...fori].flat();
+    const stendi = (a, b, c, n) => {
+      const l = [[a, b, c], [b, c, a], [c, a, b]].map(t => [Math.hypot(t[0].x - t[1].x, t[0].y - t[1].y), t]).sort((p, q) => q[0] - p[0])[0];
+      if (l[0] > .2 && n < 7) { const [p, q, r] = l[1], m = p.clone().add(q).multiplyScalar(.5); stendi(p, m, r, n + 1); stendi(m, q, r, n + 1); return; }
+      const su = (p, z) => { const x = cx + p.x * z, y = cy + p.y; return [x, y, z * (pelle(x, y) + fuori)]; };
+      tri(su(a, 1), su(b, 1), su(c, 1), colore, luce); tri(su(a, -1), su(b, -1), su(c, -1), colore, luce); // mezzo giro: il verso non cambia
+    };
+    for (const [a, b, c] of T.ShapeUtils.triangulateShape(bordo, fori)) stendi(tutti[a], tutti[b], tutti[c], 0);
+  }
   // Luci di navigazione, faro e lampeggiante.
   box(-5.2, 2.8, 1.5, .12, .1, .1, '#38c26a', [.1, 1.3, .3]); box(-5.2, 2.8, -1.5, .12, .1, .1, '#e33', [1.4, .05, .05]); box(2.4, .66, 0, .22, .12, .22, '#fff7dd', [1.4, 1.3, 1]); box(-7.2, 4.16, 0, .14, .12, .14, '#e33', [1.5, .06, .05]);
   for (let k = 0; k < 5; k++) { const a = k / 5 * 6.2832, c = Math.cos(a), s = Math.sin(a), p = (r, l, y) => [c * r - s * l, 3.38 + y, s * r + c * l];
