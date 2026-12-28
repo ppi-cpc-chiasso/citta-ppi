@@ -45610,7 +45610,7 @@ function ottieniMatLabPersone() {
   SCUOLA_LAB.matPersonaVC = mat;
   return mat;
 }
-// 110: persone degli uffici al 1° piano dell'ala ovest (segreteria, vicedirezione, direzione).
+// 110: persone degli uffici al piano terra dell'ala ovest (segreteria, vicedirezione, direzione).
 // `posti` cambia i colori delle parti senza ruolo (7 abito, 10 capelli dei tipi "grigi").
 const ABITI_UFFICI110 = {
   segretaria1: { shirt: "#c0504d", pants: "#2f3a55", shoe: "#2a2a2e", hair: "#c9a15b" },
@@ -46581,8 +46581,8 @@ async function creaLaboratoriScuola() {
   // Configurazione delle 10 aule: 6 nelle ali + 4 nel corpo centrale (quote pavimento sopra zoccolo e marcapiani)
   const AULE_CFG = [
     {
-      alaIdx: 0, sx: -1, piano: 0, tipo: "classica", nome: "Ala Ovest · Piano terra",
-      yPav: 1.60, hSoff: 3.15, finY0: 2.2, finY1: 4.4,
+      alaIdx: 0, sx: -1, piano: 1, tipo: "classica", nome: "Ala Ovest · 1° piano",
+      yPav: 5.10, hSoff: 3.18, finY0: 5.6, finY1: 7.8,
       colSedia: "#467c5c", colFascia: "#d7e6da", colParete: "#f2f0e6", colPavA: "#d7c6a5", colPavB: "#cebc9c",
       lavagna: "verde", posterFondo: "cartina", posterLato: "poster",
       vuoti: [11, 18], animPosti: [14, 15], // 22 studenti (fila 2 coppia centrale davanti alla finestra)
@@ -46597,8 +46597,8 @@ async function creaLaboratoriScuola() {
       docKind: "casual_m", docVar: 1, docPelle: 1
     },
     {
-      alaIdx: 0, sx: -1, piano: 1, tipo: "uffici", nome: "Ala Ovest · 1° piano · Segreteria e direzione",
-      yPav: 5.10, hSoff: 3.18, finY0: 5.6, finY1: 7.8,
+      alaIdx: 0, sx: -1, piano: 0, tipo: "uffici", nome: "Ala Ovest · Piano terra · Segreteria e direzione",
+      yPav: 1.60, hSoff: 3.15, finY0: 2.2, finY1: 4.4,
       colSedia: "#3c6387", colFascia: "#d6e0e6", colParete: "#f0ece2", colPavA: "#d7c8ac", colPavB: "#cfc0a2",
       docKind: "casual_f", docVar: 2, docPelle: 0
     },
