@@ -45682,11 +45682,14 @@ function creaGeoAnimataLab(kind, varIdx, pelle, baseGeo) {
     col[i * 3 + 2] = palLin[s * 3 + 2];
   }
   if (ABITI_UFFICI110[varIdx] && ABITI_UFFICI110[varIdx].senzaBarba && uv) {
-    // il tipo calvo ha la barba (parte bassa davanti dello slot capelli): qui prende il colore della pelle
+    // il tipo calvo ha barba e corona di capelli: qui prendono il colore della pelle, restano solo le sopracciglia (davanti, in alto)
     const P = baseGeo.attributes.position, box = new _0x2c0457.Box3(), v = new _0x295fe7(), capelli = [];
     for (let i = 0; i < n; i++) if (Math.floor(uv.getX(i) * _0x50bdfd) === 1) { capelli.push(i); box.expandByPoint(v.fromBufferAttribute(P, i)); }
     const yB = (box.min.y + box.max.y) / 2, zB = (box.min.z + box.max.z) / 2;
-    for (const i of capelli) if (P.getY(i) < yB && P.getZ(i) > zB) for (let k = 0; k < 3; k++) col[i * 3 + k] = palLin[k];
+    for (const i of capelli) if (P.getY(i) < yB || P.getZ(i) <= zB) for (let k = 0; k < 3; k++) col[i * 3 + k] = palLin[k];
+    // la sommità della testa, sotto le lampade, diventerebbe bianca come una cuffia: più scura resta pelle
+    const N = baseGeo.attributes.normal;
+    for (let i = 0; i < n; i++) if (P.getY(i) > yB && N.getY(i) > .5) for (let k = 0; k < 3; k++) col[i * 3 + k] *= [.62, .56, .5][k];
   }
   g.setAttribute("color", new _0x2c0457.BufferAttribute(col, 3));
   SCUOLA_LAB.geoAnimate.set(chiave, g);
