@@ -253,7 +253,10 @@ export function creaOspedale108(T, h, materiale, uNotte, caso) {
   return { gruppo, disegni: 3, triangoli, finestre, piani: 4, x: h.x, z: h.z, aggiorna, aggiornaNotte, aggiungiAloni, volo, elicottero };
 }
 
-// Elicottero di soccorso rosso e bianco, muso verso +x, pattini a y = 0. Nessun marchio: solo il nome scritto e la croce svizzera sulla deriva.
+// Insegna inventata per la città: cuore con elica e scritta REGAL (nessun marchio esistente).
+// Punti x,y dal centro; per ogni parte: colore, sporgenza in metri, contorno.
+const LOGO_REGAL = [["#d5232b",0.022,[1010,165,1013,184,1032,233,1079,290,1151,330,1240,335,1325,299,1387,229,1410,140,1387,47,1325,-42,1240,-124,1151,-200,1079,-270,1032,-330,1013,-370,1010,-385,1007,-370,988,-330,941,-270,869,-200,780,-124,695,-42,633,47,610,140,633,229,695,299,780,335,869,330,941,290,988,233,1007,184]],["#1b6872",0.034,[-1410,-260,-1410,260,-1306,260,-1306,-260]],["#1b6872",0.034,[-1306,260,-1240,260,-1168,241,-1110,183,-1089,104,-1110,25,-1168,-33,-1240,-52,-1306,-52,-1306,52,-1254,52,-1222,61,-1204,79,-1197,104,-1204,129,-1222,147,-1254,156,-1306,156]],["#1b6872",0.034,[-1221,24,-1089,-236,-1181,-284,-1314,-24]],["#1b6872",0.034,[-735,156,-925,156,-925,-156,-735,-156,-735,-260,-1029,-260,-1029,260,-735,260]],["#1b6872",0.034,[-925,52,-776,52,-776,-52,-925,-52]],["#1b6872",0.034,[-435,116,-470,149,-492,153,-516,143,-543,109,-563,53,-568,-15,-556,-80,-531,-128,-504,-150,-483,-153,-458,-141,-431,-104,-411,-41,-419,-82,-475,-82,-475,22,-293,22,-310,-67,-337,-152,-389,-222,-465,-260,-548,-249,-614,-194,-655,-115,-673,-21,-666,74,-635,161,-580,229,-502,262,-420,244,-364,193]],["#1b6872",0.034,[-240,-246,-103,260,28,260,165,-246,65,-274,-51,156,-24,156,-140,-274]],["#1b6872",0.034,[-129,-48,54,-48,54,-152,-129,-152]],["#1b6872",0.034,[333,260,333,-156,508,-156,508,-260,229,-260,229,260]],["#ffffff",0.034,[1049,37,1153,37,1221,90,1221,151,1187,175,1113,146,1023,83]],["#ffffff",0.034,[997,83,945,173,865,205,813,175,809,133,871,84,971,37]],["#ffffff",0.034,[984,15,932,-75,944,-160,996,-191,1034,-173,1046,-95,1036,15]],["#ffffff",0.034,[1070,45,1062,75,1040,97,1010,105,980,97,958,75,950,45,958,15,980,-7,1010,-15,1040,-7,1062,15]]];
+// Elicottero di soccorso rosso e bianco, muso verso +x, pattini a y = 0, croce svizzera sulla deriva.
 export function creaElicottero108(T, materiale, uNotte) {
   const B = costruttore(T), { box, quad, tri } = B, R = '#d5232b', W = '#f7f5f0', V = '#22323c', S = 12;
   const luce = (x, y, z, n, t) => t.map(v => v * .2);
@@ -264,7 +267,7 @@ export function creaElicottero108(T, materiale, uNotte) {
     const m = Math.sin((i + .5) / S * Math.PI * 2);
     let c = m < -.55 ? W : R;
     if (k >= 1 && k <= 2 && m > .1) c = V; else if (k >= 3 && k <= 5 && m > .2 && m < .8) c = V; else if (k >= 3 && k <= 6 && m > -.3 && m < .1) c = R;
-    if (k >= 7 && m < 0) c = W;
+    if (k >= 4 && m < 0) c = W; // fondo bianco per il logo
     quad(punto(k, i), punto(k, i + 1), punto(k + 1, i + 1), punto(k + 1, i), c, luce);
   }
   // Montanti dei vetri, carenatura dei motori, albero.
@@ -281,9 +284,25 @@ export function creaElicottero108(T, materiale, uNotte) {
   box(-5.1, 2.2, 0, .55, .07, 3, R, luce); for (const z of [-1.5, 1.5]) box(-5.2, 2.35, z, .75, .8, .06, W, luce);
   // Pattini.
   for (const z of [-1.12, 1.12]) { box(.1, .06, z, 3.9, .1, .1, '#50585c'); box(2.15, .16, z, .4, .1, .1, '#50585c'); for (const x of [1.1, -1]) box(x, .38, z * .8, .09, .62, .5, '#50585c'); }
-  // Nome sulla fiancata, a quadretti (alto 0,46 m), leggibile dai due lati.
-  const LETTERE = { R: ['1110', '1001', '1110', '1010', '1001'], E: ['1111', '1000', '1110', '1000', '1111'], G: ['0111', '1000', '1011', '1001', '0111'], A: ['0110', '1001', '1111', '1001', '1001'] }, q = .105;
-  for (const z of [1, -1]) [...'REGA'].forEach((l, k) => LETTERE[l].forEach((r, y) => [...r].forEach((v, i) => { if (v === '1') { const u = -1.05 + (k * 5 + i) * q; box(z > 0 ? u : -u - .2, 1.6 - y * q, z * .895, q, q, .05, W, luce); } })));
+  // Logo sulle due fiancate, steso sulle facce della fusoliera: i triangoli lunghi si dividono, così non entrano nella lamiera.
+  const pelle = (x, y) => {
+    let k = 0; while (k < sez.length - 2 && x < sez[k + 1][0]) k++;
+    const f = (sez[k][0] - x) / (sez[k][0] - sez[k + 1][0]), v = i => { const a = punto(k, i), b = punto(k + 1, i); return [a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; };
+    for (let i = -3; i < 3; i++) { const a = v(i), b = v(i + 1); if (y <= b[0] || i === 2) return a[1] + (b[1] - a[1]) * (y - a[0]) / (b[0] - a[0]); }
+  };
+  const mis = .0007, cx = -.45, cy = 1.275;
+  for (const [colore, fuori, ...anelli] of LOGO_REGAL) {
+    const [bordo, ...fori] = anelli.map(a => { const r = []; for (let i = 0; i < a.length; i += 2) r.push(new T.Vector2(a[i] * mis, a[i + 1] * mis)); return r; });
+    if (T.ShapeUtils.isClockWise(bordo)) bordo.reverse(); for (const f of fori) if (!T.ShapeUtils.isClockWise(f)) f.reverse();
+    const tutti = [bordo, ...fori].flat();
+    const stendi = (a, b, c, n) => {
+      const l = [[a, b, c], [b, c, a], [c, a, b]].map(t => [Math.hypot(t[0].x - t[1].x, t[0].y - t[1].y), t]).sort((p, q) => q[0] - p[0])[0];
+      if (l[0] > .2 && n < 7) { const [p, q, r] = l[1], m = p.clone().add(q).multiplyScalar(.5); stendi(p, m, r, n + 1); stendi(m, q, r, n + 1); return; }
+      const su = (p, z) => { const x = cx + p.x * z, y = cy + p.y; return [x, y, z * (pelle(x, y) + fuori)]; };
+      tri(su(a, 1), su(b, 1), su(c, 1), colore, luce); tri(su(a, -1), su(b, -1), su(c, -1), colore, luce); // mezzo giro: il verso non cambia
+    };
+    for (const [a, b, c] of T.ShapeUtils.triangulateShape(bordo, fori)) stendi(tutti[a], tutti[b], tutti[c], 0);
+  }
   // Luci di navigazione, faro e lampeggiante.
   box(-5.2, 2.8, 1.5, .12, .1, .1, '#38c26a', [.1, 1.3, .3]); box(-5.2, 2.8, -1.5, .12, .1, .1, '#e33', [1.4, .05, .05]); box(2.4, .66, 0, .22, .12, .22, '#fff7dd', [1.4, 1.3, 1]); box(-7.2, 4.16, 0, .14, .12, .14, '#e33', [1.5, .06, .05]);
   for (let k = 0; k < 5; k++) { const a = k / 5 * 6.2832, c = Math.cos(a), s = Math.sin(a), p = (r, l, y) => [c * r - s * l, 3.38 + y, s * r + c * l];
