@@ -2,6 +2,10 @@
 // Coordinate locali: x verso est, z verso la strada (facciata d'ingresso a z = +8), y = 0 a terra.
 // Un solo oggetto per edificio, pista e insegne, uno per l'elicottero: la luce notturna è un colore per vertice (attributo luce108) acceso con uNotte.
 
+import { RIQUADRO110, URL_REGA110, disegnaCartello110, geometriaCartello110, facce110 } from './cartello110.js';
+
+// 110: totem «Sostieni la Rega» sul prato davanti all'ospedale (coordinate locali), nello stesso oggetto dell'edificio.
+export const CARTELLO110 = { x: 9.5, z: 12.5, url: URL_REGA110 };
 export const TETTO108 = 15.6, PISTA108 = { x: 4.2, z: 0, y: 17.3, r: 7.4 };
 const PT = 4.2, IP = 3.8;                       // piano terra e interpiano
 const MURO = '#f1eee6', FASCIA = '#dcdfdd', TELAIO = '#e9ecec', VETRO = '#3f6377', PETROLIO = '#2f8088',
@@ -85,6 +89,7 @@ function tavola(T) {
     insegna(780, 736, 230, 230, buio ? '#123f86' : '#1d5fb8', 'H', '#ffffff', 190);
   };
   disegna(giorno.getContext('2d'), false); disegna(notte.getContext('2d'), true);
+  disegnaCartello110(giorno.getContext('2d'), false, LOGO_REGA); disegnaCartello110(notte.getContext('2d'), true, LOGO_REGA);
   const tex = t => { const x = new T.CanvasTexture(t); x.colorSpace = T.SRGBColorSpace; x.anisotropy = 4; return x; };
   return { map: tex(giorno), notte: tex(notte) };
 }
@@ -210,6 +215,8 @@ export function creaOspedale108(T, h, materiale, uNotte, caso) {
   // Aiuole basse ai lati dell'ingresso.
   for (const [x, w] of [[7, 5]]) { box(x, .35, 9.6, w, .5, 1.2, PIETRA, tenue(.25), 'y'); box(x, .78, 9.6, w - .3, .5, .9, '#5f9e4c', tenue(.22), 'y'); }
 
+  geometriaCartello110((x, y, z, w, a, d, c, l, senza) => box(x, y, z, w, a, d, c, tenue(.12), senza), CARTELLO110.x, CARTELLO110.z);
+
   // Pista e insegne: una sola tavola disegnata.
   const { map, notte } = tavola(T), pos = [], uv = [], nor = [], N = 1024;
   const riquadro = (a, b, c, d, n, [x, y, w, h2]) => { const U = [[x, y + h2], [x + w, y + h2], [x + w, y], [x, y]].map(([p, q]) => [p / N, 1 - q / N]), V = [a, b, c, d]; for (const i of [0, 1, 2, 0, 2, 3]) { pos.push(...V[i]); uv.push(...U[i]); nor.push(...n); } };
@@ -217,6 +224,7 @@ export function creaOspedale108(T, h, materiale, uNotte, caso) {
   const fronte = (x, y, z, w, a, r) => riquadro([x - w / 2, y - a / 2, z], [x + w / 2, y - a / 2, z], [x + w / 2, y + a / 2, z], [x - w / 2, y + a / 2, z], [0, 0, 1], r);
   fronte(0, TETTO108 + 1.2, 8.42, 10.7, 1.8, [0, 736, 760, 128]); fronte(-9.3, 4.1, 14.34, 7.2, .91, [0, 880, 760, 96]);
   riquadro([13.42, 12.35, 1.3], [13.42, 12.35, -1.3], [13.42, 14.95, -1.3], [13.42, 14.95, 1.3], [1, 0, 0], [780, 736, 230, 230]);
+  facce110(CARTELLO110.x, CARTELLO110.z).forEach((f, i) => riquadro(...f, [0, 0, i ? -1 : 1], [RIQUADRO110.x, RIQUADRO110.y, RIQUADRO110.w, RIQUADRO110.h]));
   // Edificio, pista e insegne in un solo oggetto: l'edificio legge il punto bianco della tavola e colora con i vertici.
   const ge = B.geometria(), ne = ge.attributes.position.count, ns = pos.length / 3, unisci = (nome, dim, coda) => { const a = new Float32Array((ne + ns) * dim); if (ge.attributes[nome]) a.set(ge.attributes[nome].array); a.set(coda, ne * dim); ge.setAttribute(nome, new T.BufferAttribute(a, dim)); return a; };
   unisci('normal', 3, nor); unisci('color', 3, new Float32Array(ns * 3).fill(1)); unisci('luce108', 3, new Float32Array(ns * 3));
@@ -226,7 +234,7 @@ export function creaOspedale108(T, h, materiale, uNotte, caso) {
 
   // Aloni di luce a terra, visibili solo al buio.
   const ap = [], ac = [], alone = (x, y, z, rx, rz, c, k) => { for (let i = 0; i < 20; i++) { const a = i / 20 * 6.2832, b = (i + 1) / 20 * 6.2832; ap.push(x, y, z, x + Math.cos(b) * rx, y, z + Math.sin(b) * rz, x + Math.cos(a) * rx, y, z + Math.sin(a) * rz); ac.push(c[0] * k, c[1] * k, c[2] * k, 0, 0, 0, 0, 0, 0); } };
-  alone(1.2, .24, 11.4, 7.6, 5.4, CALDA, .34); alone(-9.3, .22, 12.4, 6, 5, BIANCA, .12);
+  alone(1.2, .24, 11.4, 7.6, 5.4, CALDA, .34); alone(-9.3, .22, 12.4, 6, 5, BIANCA, .12); alone(CARTELLO110.x, .2, CARTELLO110.z + .9, 2.6, 2.2, BIANCA, .14);
   for (const x of [-9, -3, 3, 9]) alone(x, .16, -9.4, 3.2, 2.2, CALDA, .24); for (const z of [-5, 0, 5]) alone(-14.5, .16, z, 2.2, 3, CALDA, .24);
   for (let i = 0; i < L; i += 2) { const q = giro(P.r - .2, i, P.y + .03); alone(q[0], q[1], q[2], .95, .95, [.08, 1, .28], .45); }
   alone(P.x, P.y + .02, P.z, 7, 7, BIANCA, .06); alone(-9.2, Tz + .03, 3.4, 4, 4, CALDA, .2);
@@ -253,9 +261,9 @@ export function creaOspedale108(T, h, materiale, uNotte, caso) {
   return { gruppo, disegni: 3, triangoli, finestre, piani: 4, x: h.x, z: h.z, aggiorna, aggiornaNotte, aggiungiAloni, volo, elicottero };
 }
 
-// Insegna inventata per la città: cuore con elica e scritta REGAL (nessun marchio esistente).
-// Punti x,y dal centro; per ogni parte: colore, sporgenza in metri, contorno.
-const LOGO_REGAL = [["#d5232b",0.022,[1010,165,1013,184,1032,233,1079,290,1151,330,1240,335,1325,299,1387,229,1410,140,1387,47,1325,-42,1240,-124,1151,-200,1079,-270,1032,-330,1013,-370,1010,-385,1007,-370,988,-330,941,-270,869,-200,780,-124,695,-42,633,47,610,140,633,229,695,299,780,335,869,330,941,290,988,233,1007,184]],["#1b6872",0.034,[-1410,-260,-1410,260,-1306,260,-1306,-260]],["#1b6872",0.034,[-1306,260,-1240,260,-1168,241,-1110,183,-1089,104,-1110,25,-1168,-33,-1240,-52,-1306,-52,-1306,52,-1254,52,-1222,61,-1204,79,-1197,104,-1204,129,-1222,147,-1254,156,-1306,156]],["#1b6872",0.034,[-1221,24,-1089,-236,-1181,-284,-1314,-24]],["#1b6872",0.034,[-735,156,-925,156,-925,-156,-735,-156,-735,-260,-1029,-260,-1029,260,-735,260]],["#1b6872",0.034,[-925,52,-776,52,-776,-52,-925,-52]],["#1b6872",0.034,[-435,116,-470,149,-492,153,-516,143,-543,109,-563,53,-568,-15,-556,-80,-531,-128,-504,-150,-483,-153,-458,-141,-431,-104,-411,-41,-419,-82,-475,-82,-475,22,-293,22,-310,-67,-337,-152,-389,-222,-465,-260,-548,-249,-614,-194,-655,-115,-673,-21,-666,74,-635,161,-580,229,-502,262,-420,244,-364,193]],["#1b6872",0.034,[-240,-246,-103,260,28,260,165,-246,65,-274,-51,156,-24,156,-140,-274]],["#1b6872",0.034,[-129,-48,54,-48,54,-152,-129,-152]],["#1b6872",0.034,[333,260,333,-156,508,-156,508,-260,229,-260,229,260]],["#ffffff",0.034,[1049,37,1153,37,1221,90,1221,151,1187,175,1113,146,1023,83]],["#ffffff",0.034,[997,83,945,173,865,205,813,175,809,133,871,84,971,37]],["#ffffff",0.034,[984,15,932,-75,944,-160,996,-191,1034,-173,1046,-95,1036,15]],["#ffffff",0.034,[1070,45,1062,75,1040,97,1010,105,980,97,958,75,950,45,958,15,980,-7,1010,-15,1040,-7,1062,15]]];
+// Logo Rega (marchio della Guardia aerea svizzera di soccorso, messo su richiesta): contorni ripresi dal disegno vettoriale del loro sito.
+// Punti x,y in decimi dell'originale, dal centro; per ogni parte: colore, sporgenza in metri, contorno ed eventuale foro.
+const LOGO_REGA = [["#b6b9ba",0.022,[1465,104,1105,104,1236,463,810,463,679,103,894,103,763,-256,548,-256,417,-615,843,-615,974,-256,1334,-256]],["#ff0000",0.034,[1369,255,1009,255,1140,614,714,614,583,255,943,255,812,-104,452,-104,321,-464,747,-464,877,-105,1238,-105]],["#1d1d1b",0.034,[-347,221,-366,180,-387,208,-419,225,-463,230,-535,220,-592,192,-635,148,-665,90,-675,33,-663,-15,-628,-49,-569,-62,-535,-60,-500,-53,-467,-40,-438,-19,-449,-48,-462,-78,-481,-102,-508,-118,-546,-124,-578,-117,-587,-86,-714,-90,-710,-138,-699,-154,-674,-171,-633,-184,-569,-189,-526,-187,-482,-180,-440,-167,-403,-148,-369,-122,-344,-95,-325,-65,-310,-31,-218,221],[-401,84,-414,56,-433,30,-461,10,-497,3,-535,16,-545,47,-536,86,-522,113,-502,139,-474,159,-438,166,-401,153,-392,122]],["#1d1d1b",0.034,[-869,230,-949,222,-1018,195,-1074,150,-1111,85,-1124,10,-1102,-41,-1051,-71,-974,-80,-943,-79,-912,-75,-881,-68,-852,-58,-826,-45,-803,-29,-782,-10,-765,13,-763,18,-781,19,-822,21,-863,23,-882,24,-899,1,-925,-13,-960,-18,-1002,6,-997,53,-748,53,-731,123,-743,179,-788,217],[-850,112,-973,112,-955,145,-929,166,-889,175,-850,156]],["#1d1d1b",0.034,[-1135,229,-1168,224,-1196,214,-1221,196,-1243,170,-1228,221,-1358,221,-1466,-72,-1332,-72,-1292,41,-1275,79,-1251,108,-1217,126,-1172,133,-1139,129,-1096,230]],["#1d1d1b",0.034,[57,230,27,230,-5,228,-37,223,-69,215,-112,194,-138,168,-150,147,-154,138,-135,138,-93,137,-52,136,-33,136,-14,165,25,179,60,157,49,118,7,118,-73,114,-138,99,-188,71,-221,27,-228,-16,-212,-52,-193,-67,-166,-77,-128,-81,-85,-76,-51,-64,-25,-48,-6,-32,-16,-71,105,-71,176,124,180,168,157,202,113,223],[-61,-16,-90,-5,-96,23,-86,41,-63,57,-26,66,31,68,19,37,1,10,-24,-9]]];
 // Elicottero di soccorso rosso e bianco, muso verso +x, pattini a y = 0, croce svizzera sulla deriva.
 export function creaElicottero108(T, materiale, uNotte) {
   const B = costruttore(T), { box, quad, tri } = B, R = '#d5232b', W = '#f7f5f0', V = '#22323c', S = 12;
@@ -290,8 +298,8 @@ export function creaElicottero108(T, materiale, uNotte) {
     const f = (sez[k][0] - x) / (sez[k][0] - sez[k + 1][0]), v = i => { const a = punto(k, i), b = punto(k + 1, i); return [a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; };
     for (let i = -3; i < 3; i++) { const a = v(i), b = v(i + 1); if (y <= b[0] || i === 2) return a[1] + (b[1] - a[1]) * (y - a[0]) / (b[0] - a[0]); }
   };
-  const mis = .0007, cx = -.45, cy = 1.275;
-  for (const [colore, fuori, ...anelli] of LOGO_REGAL) {
+  const mis = .0007, cx = -.45, cy = 1.13;
+  for (const [colore, fuori, ...anelli] of LOGO_REGA) {
     const [bordo, ...fori] = anelli.map(a => { const r = []; for (let i = 0; i < a.length; i += 2) r.push(new T.Vector2(a[i] * mis, a[i + 1] * mis)); return r; });
     if (T.ShapeUtils.isClockWise(bordo)) bordo.reverse(); for (const f of fori) if (!T.ShapeUtils.isClockWise(f)) f.reverse();
     const tutti = [bordo, ...fori].flat();
