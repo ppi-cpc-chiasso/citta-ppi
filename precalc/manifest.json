@@ -1,19 +1,19 @@
 {
-  "generatoIl": "2026-12-27T21:12:51.124Z",
+  "generatoIl": "2026-12-28T14:11:29.731Z",
   "profili": {
     "std": {
       "profilo": "std",
       "codice": "2026-12-19-ritocchi52",
       "impronta": "e175f3cedee8cd33",
       "file": "precalc/std.clpc.gz",
-      "gzBytes": 3571046,
-      "rawBytes": 41433156,
-      "geometrie": 459,
+      "gzBytes": 3603547,
+      "rawBytes": 41682808,
+      "geometrie": 458,
       "filariAlberi": 89,
       "rampeRitagli": 58,
-      "distStaticiGruppi": 132,
+      "distStaticiGruppi": 131,
       "distIstanze": 4,
-      "distAuto": 23,
+      "distAuto": 25,
       "rng": {
         "conteggi": {
           "_0x2ffa0d": 239167,
@@ -35,8 +35,8 @@
         },
         "ordine": 4255093396
       },
-      "msBuild": 6324.2,
-      "msPack": 5915.7,
+      "msBuild": 5533.7,
+      "msPack": 5231.1,
       "privacyOk": true
     },
     "bassa": {
@@ -44,14 +44,14 @@
       "codice": "2026-12-19-ritocchi52",
       "impronta": "3226d8738e8c6779",
       "file": "precalc/bassa.clpc.gz",
-      "gzBytes": 2022229,
-      "rawBytes": 31132712,
-      "geometrie": 205,
+      "gzBytes": 2019725,
+      "rawBytes": 31081140,
+      "geometrie": 207,
       "filariAlberi": 89,
       "rampeRitagli": 59,
       "distStaticiGruppi": 50,
       "distIstanze": 0,
-      "distAuto": 23,
+      "distAuto": 25,
       "rng": {
         "conteggi": {
           "_0x2ffa0d": 239167,
@@ -73,8 +73,8 @@
         },
         "ordine": 4255093396
       },
-      "msBuild": 5170.4,
-      "msPack": 4978.4,
+      "msBuild": 4358,
+      "msPack": 3902,
       "privacyOk": true
     }
   }
