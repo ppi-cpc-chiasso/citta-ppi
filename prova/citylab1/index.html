@@ -45613,8 +45613,8 @@ function ottieniMatLabPersone() {
 // 110: persone degli uffici al piano terra dell'ala ovest (segreteria, vicedirezione, direzione).
 // `posti` cambia i colori delle parti senza ruolo (7 abito, 10 capelli dei tipi "grigi").
 const ABITI_UFFICI110 = {
-  segretaria1: { shirt: "#c0504d", pants: "#2f3a55", shoe: "#2a2a2e", hair: "#c9a15b" },
-  segretaria2: { shirt: "#2f8c8c", pants: "#2b2b2e", shoe: "#2a2a2e", hair: "#2b1d14" },
+  segretaria1: { shirt: "#c0504d", pants: "#2f3a55", shoe: "#2a2a2e", hair: "#3a2217" },
+  segretaria2: { shirt: "#2f8c8c", pants: "#2b2b2e", shoe: "#2a2a2e", hair: "#2b1d14", occhialiGatto: true },
   vicedirettore: { shirt: "#2f4668", pants: "#2b2b2e", shoe: "#1e1e20", hair: "#5a4636", senzaBarba: true },
   vicedirettrice: { shirt: "#7a2f4a", pants: "#262c4a", shoe: "#2a2a2e", posti: { 10: "#6b4226" } },
   direttrice: { shirt: "#f4f2ea", shoe: "#1e1e20", hair: "#a9abb0", posti: { 7: "#2c3f5e" } }
@@ -45692,8 +45692,58 @@ function creaGeoAnimataLab(kind, varIdx, pelle, baseGeo) {
     for (let i = 0; i < n; i++) if (P.getY(i) > yB && N.getY(i) > .5) for (let k = 0; k < 3; k++) col[i * 3 + k] *= [.62, .56, .5][k];
   }
   g.setAttribute("color", new _0x2c0457.BufferAttribute(col, 3));
+  if (ABITI_UFFICI110[varIdx] && ABITI_UFFICI110[varIdx].occhialiGatto && uv) g = occhialiGatto111(g, uv);
   SCUOLA_LAB.geoAnimate.set(chiave, g);
   return g;
+}
+// 111: occhiali a occhi di gatto (barra scura sopra, bordo sottile chiaro sotto, punte argentate), misurati sugli occhi del modello
+// e legati all'osso della testa. Restituisce una geometria propria: quella condivisa del tipo non cambia.
+function occhialiGatto111(g, uv) {
+  const P = g.attributes.position, SI = g.attributes.skinIndex, SW = g.attributes.skinWeight, n = P.count;
+  const v = new _0x295fe7(), box = new _0x2c0457.Box3();
+  let alto = -1;
+  const scuri = [];
+  for (let i = 0; i < n; i++) if (Math.floor(uv.getX(i) * _0x50bdfd) === 15) { scuri.push(i); if (alto < 0 || P.getY(i) > P.getY(alto)) alto = i; }
+  if (alto < 0) return g;
+  const osso = SI.getX(alto);
+  for (const i of scuri) if (SI.getX(i) === osso) box.expandByPoint(v.fromBufferAttribute(P, i));
+  const cx = (box.min.x + box.max.x) / 2, L = (box.max.x - box.min.x) / 0.515, cy = (box.min.y + box.max.y) / 2 - L * 0.03, z = box.max.z + 0.018;
+  const pezzi = [], th = L * 0.06, SCURO = [0.010, 0.005, 0.007], CHIARO = [0.10, 0.055, 0.075], ARGENTO = [0.72, 0.72, 0.74];
+  const pezzo = (c, w, h, d, x, y, zz, rz = 0) => { const q = new _0x2c0457.BoxGeometry(w, h, d).rotateZ(rz).translate(x, y, zz); q.userData.c = c; pezzi.push(q); };
+  const fw = L * 0.38, fh = L * 0.31, ex = L * 0.235;
+  for (const s of [-1, 1]) {
+    const x = cx + s * ex;
+    pezzo(SCURO, fw * 1.06, th * 1.3, 0.026, x + s * fw * 0.02, cy + fh * 0.5, z, s * 0.17);
+    pezzo(CHIARO, fw * 0.56, th * 0.7, 0.020, x, cy - fh * 0.56, z);
+    pezzo(CHIARO, th * 0.7, fh * 0.98, 0.018, x - s * fw * 0.40, cy - fh * 0.08, z, s * 0.26);
+    pezzo(CHIARO, th * 0.7, fh * 1.12, 0.018, x + s * fw * 0.42, cy - fh * 0.02, z, -s * 0.30);
+    pezzo(SCURO, th * 1.8, th * 1.2, 0.028, x + s * fw * 0.57, cy + fh * 0.5 + fw * 0.12, z, s * 0.45);
+    pezzo(ARGENTO, th * 0.8, th * 0.8, 0.034, x + s * fw * 0.60, cy + fh * 0.5 + fw * 0.13, z + 0.002, s * 0.45);
+    pezzo(SCURO, 0.018, th, L * 0.60, cx + s * (L * 0.5 + 0.016), cy + fh * 0.5 + fw * 0.06, z - L * 0.30);
+  }
+  pezzo(SCURO, L * 0.13, th * 0.9, 0.022, cx, cy + fh * 0.30, z);
+  const agg = pezzi.reduce((t, p) => t + p.attributes.position.count, 0), tot = n + agg;
+  const pos = new Float32Array(tot * 3), nor = new Float32Array(tot * 3), col = new Float32Array(tot * 3), si = new Uint16Array(tot * 4), sw = new Float32Array(tot * 4);
+  const N = g.attributes.normal, C = g.attributes.color, idx = [];
+  for (let i = 0; i < n; i++) {
+    pos.set([P.getX(i), P.getY(i), P.getZ(i)], i * 3); nor.set([N.getX(i), N.getY(i), N.getZ(i)], i * 3); col.set([C.getX(i), C.getY(i), C.getZ(i)], i * 3);
+    si.set([SI.getX(i), SI.getY(i), SI.getZ(i), SI.getW(i)], i * 4); sw.set([SW.getX(i), SW.getY(i), SW.getZ(i), SW.getW(i)], i * 4);
+  }
+  if (g.index) for (let i = 0; i < g.index.count; i++) idx.push(g.index.getX(i)); else for (let i = 0; i < n; i++) idx.push(i);
+  let o = n;
+  for (const p of pezzi) {
+    const m = p.attributes.position.count;
+    pos.set(p.attributes.position.array, o * 3); nor.set(p.attributes.normal.array, o * 3);
+    for (let i = o; i < o + m; i++) { col.set(p.userData.c, i * 3); si[i * 4] = osso; sw[i * 4] = 1; }
+    for (let i = 0; i < p.index.count; i++) idx.push(p.index.getX(i) + o);
+    o += m; p.dispose();
+  }
+  const f = new _0x2c0457.BufferGeometry();
+  f.setAttribute("position", new _0x2c0457.BufferAttribute(pos, 3)); f.setAttribute("normal", new _0x2c0457.BufferAttribute(nor, 3)); f.setAttribute("color", new _0x2c0457.BufferAttribute(col, 3));
+  f.setAttribute("skinIndex", new _0x2c0457.BufferAttribute(si, 4)); f.setAttribute("skinWeight", new _0x2c0457.BufferAttribute(sw, 4));
+  f.setIndex(idx);
+  f.userData.occhiali111 = true;
+  return f;
 }
 // Ovale bocca sul bone Head del docente (8 triangoli, stesso materiale condiviso vertexColors, riuso tecnica Piazza Viva).
 function preparaBoccaLab(p, baseGeo, palLin) {
